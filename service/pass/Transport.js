@@ -147,7 +147,7 @@ const routes = () =>
 
 /* The gRPC endpoint of an authority's REST URL, for pass@backend-transport grpc with no pass@backend-grpc-url: an
    https:// URL's own host and port (443 when it names none), since the authority's HTTPS listener answers gRPC over
-   HTTP/2 and its dedicated gRPC port is off by default (mr-moqui plans/Runtime-Config.md §3.9); an http:// URL's host
+   HTTP/2 and its dedicated gRPC port is off by default (mr-moqui plans/archive/Runtime-Config.md §3.9); an http:// URL's host
    on the dedicated port, 4317, the only one that takes plain HTTP/2 (the plain HTTP listener is HTTP/1.1). */
 function grpcEndpointOf(backend) {
     const match = /^(https?):\/\/(\[[^\]]+\]|[^/:?#]+)(?::(\d+))?/.exec(String(backend))
