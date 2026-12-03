@@ -110,7 +110,8 @@ function attempt(operation, input, options) {
         return { result: call(operation, input, !!options?.newTransaction) }
     } catch (error) {
         ec.message.clearErrors()
-        const kind = error.moquiErrorKind || 'Unavailable'
+        // a refusal with no kind of its own (Mantle's denied(), mr-moqui MD5-5) is a Conflict, not Unavailable
+        const kind = error.moquiErrorKind || (error.moquiRefusal ? 'Conflict' : 'Unavailable')
         const { reason, field, text } = refusal(error.message)
         const own =
             ['Unprocessable', 'Conflict'].includes(kind) &&
