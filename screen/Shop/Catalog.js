@@ -217,6 +217,16 @@ function param(name) {
 const policyOf = () => ({
     cacheControl: ec.web?.response?.getHeader('Cache-Control') || 'no-store',
 })
+/* A published alias of the original site path, or the store's ordinary not-found page. */
+function redirectOrNotFound(context, path) {
+    const moved = portal().attempt('resolveSiteRedirect', {
+        siteId: context.site.siteId,
+        path,
+    })
+    return moved.result?.url
+        ? redirect(moved.result.url, Number(moved.result.status) || 301)
+        : notFound(context)
+}
 /* A catalog page: its view from the authority (getShopPage with the page kind's input), rendered. options.canonical: the
  * request path, compared with the view's canonical URL (a product's or category's old slug is redirected). */
 function show(context, kind, input, options) {
@@ -228,18 +238,9 @@ function show(context, kind, input, options) {
     })
     if (found.error) {
         if (found.error.kind === 'NotFound') {
-            if (opts.path) {
-                const moved = portal().attempt('resolveSiteRedirect', {
-                    siteId: context.site.siteId,
-                    path: opts.path,
-                })
-                if (moved.result?.url)
-                    return redirect(
-                        moved.result.url,
-                        Number(moved.result.status) || 301,
-                    )
-            }
-            return notFound(context)
+            return opts.path
+                ? redirectOrNotFound(context, opts.path)
+                : notFound(context)
         }
         ec.logger.warn(
             'Shop ' +
@@ -319,6 +320,7 @@ function send(contentType, text) {
 ;({
     show,
     notFound,
+    redirectOrNotFound,
     robots,
     sitemap,
     headExtras,

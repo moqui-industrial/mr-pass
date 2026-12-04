@@ -147,6 +147,16 @@ spec({
             versionName,
             fromDate: 0,
         })
+        make('mantle.public.PublicSiteRedirect', {
+            siteId: SITE,
+            appMountId: shopMount.appMountId,
+            oldPath: '/shop/old-returns',
+            destinationTypeEnumId: 'SdtPath',
+            destinationValue: '/shop/pages/returns',
+            publicationStateEnumId: 'SpsActive',
+            permanent: 'N',
+            fromDate: 0,
+        })
         // the starter theme, published
         const themeId = l.run(T + 'create#ThemeDraft', {
             productStoreId: ids.store,
@@ -166,6 +176,35 @@ spec({
         login('john.doe')
     },
 })
+feature(
+    'an old storefront path resolves its published redirect before returning not found',
+    {
+        when() {
+            logout()
+            const path = '/shop/old-returns'
+            const result = ec.screen
+                .makeTest()
+                .rootScreen('component://mr-pass/screen/Pass.xml')
+                .render(
+                    lib().route(SITE, HOST, path),
+                    {
+                        resolvedSiteId: SITE,
+                        publicHost: HOST,
+                        publicPath: path,
+                    },
+                    'get',
+                )
+            return {
+                status: result.status,
+                location: result.header('Location'),
+            }
+        },
+        then({ status, location }) {
+            status === 302
+            location === '/shop/pages/returns'
+        },
+    },
+)
 feature(
     'each catalog page kind renders once through the published theme, with only public products',
     {

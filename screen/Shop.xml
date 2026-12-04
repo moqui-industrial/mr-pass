@@ -10,7 +10,7 @@
     pages (Home, Categories, CategoryDetail, Search, ProductDetail, Page) render through Shop/Catalog.js. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        require-authentication="false" default-menu-title="Shop">
+        require-authentication="false" default-menu-title="Shop" allow-extra-path="true">
   <always-actions>
     <script><![CDATA[
         passApp='shop'
