@@ -1,8 +1,9 @@
 # IronStone PASS: Smithy design
 
-Nov 13, 2026 · Design, revised the same day from its review. DG1 is being built against it: the framework's F1 and
-F2, mantle's entities, seed data and reads, and pass's routes and pages are in the working trees, not committed. This
-is phase DG0 of [Dogfood](../../../../../plans/Dogfood.md#13-phases): the
+Nov 13, 2026 · Design, revised the same day from its review. DG1 to DG8 and DG10 are built against it (Nov 13–14,
+2026); what each phase built and how it differs from this design is [implementation-smithy](implementation-smithy.md),
+and what is open is Dogfood's DG9 and DG11 to DG14. Its open questions were checked against the code Dec 4, 2026
+([§21](#21-open)). This is phase DG0 of [Dogfood](../../../../../plans/Dogfood.md#13-phases): the
 page-by-page design of **Smithy**, the public git hosting app of mr-pass. Its rules and entities are in mr-mantle
 (package `mantle.smithy`), and the framework stays the git host (Dogfood D2, D3). The phases DG1 to DG8 and DG10 build
 against this document, in three lanes at once (the framework, mr-mantle, mr-pass), so it is a contract: the entity
@@ -466,7 +467,7 @@ visibility while it names the parent. A personal namespace has no ceiling of its
 | Effective visibility | Who may view |
 | --- | --- |
 | `SmvPublic` | anyone, signed in or not |
-| `SmvMembers` | an active member of the site (`PublicSiteParty.state` `active`, in its dates, not suspended), and anyone with a role. As GitLab's "internal". To confirm with the user ([§21](#21-open) question 1) |
+| `SmvMembers` | an active member of the site (`PublicSiteParty.state` `active`, in its dates, not suspended), and anyone with a role. As GitLab's "internal". Confirmed by the user, Dec 4, 2026 ([§21](#21-open) question 1) |
 | `SmvPrivate` | an account with a role of Guest or higher |
 
 Besides visibility, a repository or group is Not Found to everyone but its Owners and the site's staff while it is
@@ -2692,7 +2693,7 @@ name of §3 is in the code.
 | `repositoryId` is the key; `repositoryPath` is what URLs carry, lower case, with `/-/` before a section | D4 | §4.2, §4.4. Lower case, so the framework's exact comparison is enough and no second field is needed; the name as typed is `SmithyRepository.name` |
 | Handles, group paths, mounts and reserved words are one name set, checked in one function | D4, Dogfood §5.1 | §4.2 |
 | The resolver tells a subgroup from a repository by lookup, since sibling names are one set | D4 | §4.4 |
-| Public, members, private; `members` is the site's active members (as GitLab's internal); a repository is no wider than its group | D5 | §5.1. A Guest's role matters for private only. To confirm with the user (§21 question 1) |
+| Public, members, private; `members` is the site's active members (as GitLab's internal); a repository is no wider than its group | D5 | §5.1. A Guest's role matters for private only. Confirmed by the user, Dec 4, 2026 (§21 question 1) |
 | Five roles as rows on a group or a repository, inherited downward; the greater of them and the project roles | D5 | §5.2 |
 | One Mantle check, `check#GitRepositoryAuthz`, for git, REST and pages; for a repository with a Smithy row its answer is Smithy's alone; what a caller may not see is Not Found | D5 | §5.4 |
 | An issue is a task with a `SmithyIssue`; it always belongs to a repository, and a group's tracker is a repository | D6 | §8.1. A group-level issue would have no URL in Dogfood §5.3 |
@@ -2729,6 +2730,7 @@ name of §3 is in the code.
    reads: "Guest | read a members-only or private one", which can be read as members-only needing a role. On
    moqui.org a site member is every registered account; on a dev shop's server, where registration is closed or by
    invitation, it is the people the shop invited. DG1 builds `SmithyVisibility` on this reading.
+   - Answered Dec 4, 2026: confirmed by the user; members-only is the site's active members, as built.
 2. **A provider's login.** The agreement's identities and the claim of an imported placeholder need the GitHub login
    of an account that signs in through the provider. Where the framework keeps it, and how it reaches
    `SmithyAccount.githubLogin`, was not read for this design. DG4 checks it (N-LOGIN); until then the agreement
@@ -2739,13 +2741,23 @@ name of §3 is in the code.
    manager). Which organization owns the project made for a public account's repository, and whether BOSS Projects
    lists such projects, is DG3's check. Proposed: the site's operating organization owns them, in a status that keeps
    them out of Projects' default lists.
+   - Built in DG3 (Nov 13, 2026): a repository's issues are in its own project, else its group's, else one made for
+     it as rows (`SmithyIssues.js` `issueProject`): no owning organization, `WevWorkGroup` visibility, and no account
+     made its manager, since a manager is a role in Projects and in Smithy.
 4. **A refusal from a rule on a merge's write.** A pre-receive rule refuses with a message today. Whether a gitECA
    rule on a merge's write can refuse it (N-WRITE-ECA) decides where the squash check sits for a merge that does not
    come through Smithy. DG4 checks; the design holds either way, with the check in the rule or in N-HOOKS' hook.
+   - Built in DG4 (Nov 14, 2026): the squash check is in Mantle's merge (`SmithyAgreements.js`). For a repository
+     with a Smithy row the framework's REST refuses a merge and names Smithy's operation (§20), and the agreement's
+     one rule guards the default branch and each branch that requires a merge request, however a commit comes.
 5. **A job's log, live.** Polling `getJobLog` is the first version. Whether a signed-out visitor may hold the
    notification socket for a public run's log is DG5's.
+   - Built in DG5 (Nov 14, 2026): a visitor polls; a signed-in reader reads with `watch` and holds the socket
+     (implementation-smithy, JobLog island).
 6. **Private components in `addons.xml`.** A dev shop's group server serves members-only components to a token. How
    `component-get` sends it is DG7's (N-ADDONS).
+   - Built in DG7 (Nov 14, 2026) for public components only: a group's `addons.xml` lists its public components, and
+     their archives open with no login. Members-only components by a token are not built.
 7. **A page URL as a clone address under a mount other than `/`.** The framework serves git at a page's URL by the
    path as it came, so it works where Smithy is the root app. Whether a mount such as `/code` should clone too (the
    host would remove the mount's base) is left until a site asks for it.
