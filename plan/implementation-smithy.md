@@ -544,3 +544,17 @@ Not built: a post's image shown inline (files are listed and downloaded); more t
 
 Not built: the Deploy form's choice of a tag (the operation takes `refName` `refs/tags/...` and `branch`).
 
+## DG14: walks and checks
+
+Dogfood's DG14 (Dec 4, 2026): the walks of what DG1 to DG13 built, and the confidential issue's readers outside Smithy.
+
+| Piece | Where |
+|---|---|
+| The access walk | `test/acceptance/SmithyAccessWalk.spec.js`: every operation of `SmithySchema.js` in a table with the need design §15 gives it (the walk fails when the schema and the table differ); concealment (a private repository or group answers an account with no role as one that does not exist), sign-in (signed out, every operation needing more than any asks for it or is Not Found), members-only (signed out it answers as one that does not exist; a site member reads it), and each role of a private repository (it reads it, and is served by no operation that needs a higher role). |
+| The pipeline walk | `test/acceptance/client/SmithyPipelineWalk.spec.js`, on `SmithyWalkFixtures` (`walk/guide`'s main requires `ci/check/unit`; one merge request's check failed with run 901 and a stored job log, one's passed): the merge box's blocker, the run, the log, the failed test opening the file at its line; 390 px. |
+| The site walk | `test/acceptance/client/SmithySiteWalk.spec.js`, on `SmithyWalkFixtures` (`walk/site` with docs at main and at the tag v1.0, a published release, a stored redirect, an Owner of the group): the landing, Docs, Releases, Search, `addons.xml` and the redirects; at 390 px the settings and the scope's moderation pages. |
+| The deploy walk | `test/acceptance/SmithyDeployWalk.spec.js`: through Smithy/Do and the pages, a Maintainer's environment, a Developer's request, the pipeline's pass (played), a refusal and a cancel each asked again, and the list. The call to a target is the framework's (`ci_deploy_tests`). |
+| Moderation pages | `test/Smithy/Smithy.spec.js` renders each of the scope's moderation pages once: the queue, a review, a member, the log, Report and Hide. |
+| Old paths under the mount | `service/pass/SmithyRoutes.js` `route` asks `resolveSmithyPath` in a transaction of its own, so a name not found leaves the request's transaction able to read the site's old paths (`movedPath`); `Smithy` checks an old path under `/code`. `docs/Deployment.md`: an old path outside a host's conf mounts never reaches the site. |
+| A confidential issue's task | mr-mantle: `get#MyTasks`, CalDAV's `get#TaskObjectTags`, `notify#TaskAssigned`, `send#WorkEffortReminder` (marked sent) and `get#PartyWeek` (the row's hours, without its name or project) ask `get#HiddenTaskIds`; `check#TaskParty` refuses a non-Owner party in `add#WorkEffortParty` and `replace#WorkEffortParty`. mr-marble: My Tasks leaves it out, Task Detail is refused as for a non-party, and `addAssignment` asks `check#TaskParty`. Tests: Mantle's `SmithyConfidential`, Marble's `MyAccountRecords`. |
+

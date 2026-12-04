@@ -3,7 +3,9 @@
 // repository of two files with issues on, and a public account with a confirmed address that is a Maintainer of the group. It runs after
 // the fixtures that store the site's mounts, which keep only the mounts they name. DG6: the group's forum is on, with a
 // topic in its category, and a second public account with a confirmed address and no role writes in it (an account's own
-// posts are ten seconds apart, so the walk's two writers are two accounts). Each record is made once.
+// posts are ten seconds apart, so the walk's two writers are two accounts). DG14: the site walk's repository walk/site with
+// docs, a release and a component, a stored redirect and an Owner of the group (client/SmithySiteWalk); the pipeline walk's
+// merge requests, checks and failed run (client/SmithyPipelineWalk). Each record is made once.
 const fixtures = () => ec.resource.script("component://mr-pass/test/Smithy/SmithyFixtures.js")
 const SITE = "PASS_HTTP"
 spec({
@@ -71,5 +73,97 @@ feature("provision PASS_HTTP's Smithy with a group, a repository and its Maintai
         mount.pathPrefix === "/code"
         mount.enabled === "Y"
         repository.screenPath === "/Smithy/RepositoryDetail/Files"
+    }
+})
+// DG14 (client/SmithySiteWalk): walk/site, a component with docs at main and at the tag v1.0 and a published release of it;
+// the site's redirect of the old path /old-walk-site to it; and pass.smithy.owner, an Owner of the group walk
+feature("provision the site walk's repository with docs, a release and a component, a redirect and the group's Owner", {
+    when() {
+        const f = fixtures()
+        const walk = ec.entity.find("mantle.smithy.SmithyGroup").condition({siteId: SITE, groupPath: "walk"}).one()
+        const siteOf = () => ec.entity.find("mantle.smithy.SmithyRepository").condition({siteId: SITE, repositoryPath: "walk/site"}).one()
+        if (!siteOf()) {
+            const made = f.repository(SITE, walk.groupId, "site", "public", {
+                "README.md": "# Walk site\n\nThe site walk's component.\n",
+                "component.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<component name="walk-site" version="1.0.0"/>\n',
+                "docs/README.md": "# Walk docs\n\nStart with the [guide](guide.md).\n",
+                "docs/guide.md": "# Walk guide v1\n\nThe first guide.\n"
+            })
+            // a release belongs to the repository's project, which its issues make
+            f.turnOn(SITE, made.repositoryId, {docsEnabled: true, issuesEnabled: true})
+            f.run("org.moqui.git.GitServices.create#GitRef", {repositoryId: made.repositoryId, refName: "v1.0", refType: "tag"})
+            // main moves on past the tag: Docs at v1.0 is the first guide
+            f.commit(made.repositoryId, "Second guide", {"docs/guide.md": "# Walk guide v2\n\nThe guide at main.\n"})
+            const release = f.operation("storeRelease", {siteId: SITE, repositoryId: made.repositoryId, tag: "v1.0", name: "Walk site 1.0",
+                notes: "The **first** release of the walk.", sourceFormat: "markdown", published: true, operationId: "pass-smithy-walk-release"})
+            if (!release.tag) throw new Error("No release: " + release.message)
+            const redirect = f.operation("storeRedirect", {siteId: SITE, oldPath: "/code/old-walk-site", targetPath: "/code/walk/site", operationId: "pass-smithy-walk-redirect"})
+            if (redirect.kind) throw new Error("No redirect: " + redirect.message)
+            f.account(SITE, "pass.smithy.owner", {confirmed: true, role: "SmrOwner", groupId: walk.groupId})
+        }
+        return {
+            repository: siteOf(),
+            docs: f.route(SITE, "127.0.0.1", "/code/walk/site/-/docs/v1.0/guide.md"),
+            addons: f.route(SITE, "127.0.0.1", "/code/walk/-/addons.xml")
+        }
+    },
+    then({repository, docs, addons}) {
+        repository.docsEnabled === "Y"
+        docs.screenPath === "/Smithy/RepositoryDetail/Docs"
+        addons.screenPath === "/Smithy/GroupDetail/addons"
+    }
+})
+// DG14 (client/SmithyPipelineWalk): main of walk/guide requires the check ci/check/unit. The branch walk-red's merge request
+// has it failed, with run 901 whose job unit failed a test (rows as the engine writes them, since a spec cannot play the
+// runner); walk-green's has it passed. The merge requests are made before pipelines are on, so the engine starts no run.
+feature("provision the pipeline walk's merge requests, checks and failed run on walk/guide", {
+    when() {
+        const f = fixtures()
+        const guide = ec.entity.find("mantle.smithy.SmithyRepository").condition({siteId: SITE, repositoryPath: "walk/guide"}).one()
+        const repositoryId = guide.repositoryId
+        const requestOf = branch => ec.entity.find("moqui.resource.GitMergeRequest").condition({repositoryId, sourceRef: branch}).one()
+        if (!requestOf("walk-red")) {
+            f.run("org.moqui.git.GitServices.store#GitBranchRule", {repositoryId, refPattern: "main", requiredStatusContexts: "ci/check/unit"})
+            for (const branch of ["walk-red", "walk-green"]) {
+                f.run("org.moqui.git.GitServices.create#GitRef", {repositoryId, refName: branch, refType: "branch"})
+                f.run("org.moqui.git.GitServices.commit#GitFiles", {repositoryId, branch, message: "Change " + branch, fileMap: {["src/" + branch + ".txt"]: branch + "\n"}})
+                f.operation("createMergeRequest", {siteId: SITE, repositoryId, sourceRef: branch, targetRef: "main", title: "Walk " + branch,
+                    body: "A change for the pipeline walk.", operationId: "pass-smithy-walk-" + branch})
+            }
+            const red = requestOf("walk-red")
+            const green = requestOf("walk-green")
+            for (const [request, state, description] of [[red, "failure", "1 test failed"], [green, "success", "3 tests passed"]])
+                f.run("org.moqui.git.GitServices.create#GitCommitStatus", {repositoryId, commitId: request.headCommitId, context: "ci/check/unit", state, description})
+            f.run("update#mantle.smithy.SmithyRepository", {repositoryId, pipelinesEnabled: "Y"})
+            const run = "PASS_SW_RUN901"
+            const job = "PASS_SW_JOB901"
+            // two hours ago: the daily retention (expire#RunData) then stores the ended job's chunks as its log, as the engine does
+            const now = ec.user.timestampMillis(ec.user.nowTimestamp) - 2 * 3600000
+            const rows = [
+                ["moqui.resource.GitPipelineRun", {pipelineRunId: run, repositoryId, runNum: 901, pipelineName: "check", definitionSource: "file", event: "merge-request",
+                    mergeRequestId: red.mergeRequestId, refName: "refs/heads/walk-red", commitId: red.headCommitId, trusted: "Y", statusId: "failure",
+                    statusMessage: "1 test failed", createdDate: now, startedDate: now, finishedDate: now}],
+                ["moqui.resource.GitJobRun", {jobRunId: job, pipelineRunId: run, repositoryId, jobName: "unit", attempt: 1, statusId: "failure", image: "moqui-build",
+                    nextChunkSeq: 2, testCount: 3, testFailedCount: 1, startedDate: now, finishedDate: now}],
+                ["moqui.resource.GitJobStep", {jobRunId: job, stepSeq: 1, command: "./moq test walk", statusId: "failure", exitCode: 1}],
+                ["moqui.resource.GitRunLogChunk", {jobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "walk: 3 tests\nFAIL greets the walker\n", createdDate: now}],
+                ["moqui.resource.GitRunTestFailure", {jobRunId: job, testSeq: 1, suiteName: "Walk", testName: "greets the walker", filePath: "src/hello.txt",
+                    lineNumber: 1, message: "expected hello", durationMillis: 40}]
+            ]
+            for (const [entity, fields] of rows) f.run("create#" + entity, fields)
+            f.run("org.moqui.git.GitCiServices.expire#RunData", {})
+        }
+        return {
+            red: requestOf("walk-red"),
+            run: ec.entity.find("moqui.resource.GitPipelineRun").condition({repositoryId, runNum: 901}).one(),
+            job: ec.entity.find("moqui.resource.GitJobRun").condition({jobRunId: "PASS_SW_JOB901"}).one(),
+            route: f.route(SITE, "127.0.0.1", "/code/walk/guide/-/pipelines/901")
+        }
+    },
+    then({red, run, job, route}) {
+        !!red.headCommitId
+        !!job.logBlobId
+        run.mergeRequestId === red.mergeRequestId
+        route.screenPath === "/Smithy/PipelineDetail"
     }
 })

@@ -1535,7 +1535,7 @@ feature(
     }
 )
 feature(
-    "Report files an item in the scope's queue; Hide is asked again, and what is hidden is Not Found to others and marked for its Owner",
+    "Report files an item in the scope's queue; Hide is asked again, and what is hidden is Not Found to others and marked for its Owner; each moderation page renders once",
     {
         when() {
             const f = fixtures()
@@ -1543,8 +1543,17 @@ feature(
             const spare = f.repository(SITE, state.group, "spare", "public")
             const target = {targetType: "repository", targetId: spare.repositoryId}
             const root = "/code/pass-smg/spare"
-            // a confirmed account that has no role reports the repository
+            // the scope's moderation pages, once each (DG14): the repository's Report as the account that reports it, the rest
+            // as the group's Owner, in the group's shell (Hide of the repository, asked again)
+            const moderation = (name, path, parameters) =>
+                f.render(SITE, HOST, path, "Smithy/Moderation" + (name ? "/" + name : ""), {
+                    namePath: parameters.repositoryId ? "pass-smg/spare" : "pass-smg",
+                    moderationPath: name,
+                    ...parameters
+                })
             login(REPORTS, "moqui1!!")
+            const reportPage = moderation("Report", root + "/-/moderation/report", {repositoryId: spare.repositoryId, moderationPath: "report"})
+            // a confirmed account that has no role reports the repository
             const reported = f.post(SITE, HOST, "reportSmithyTarget", {
                 ...target,
                 reason: "spam",
@@ -1566,6 +1575,21 @@ feature(
                     successTo: root,
                     ...(confirm ? {confirm: "yes"} : {})
                 })
+            const group = {groupId: state.group}
+            const pages = {
+                report: reportPage,
+                queue: moderation("", "/code/pass-smg/-/moderation", group),
+                review: moderation("ReviewDetail", "/code/pass-smg/-/moderation/ReviewDetail", {
+                    ...group,
+                    reviewId: (queue.reviewList || []).find(item => item.targetId === spare.repositoryId)?.reviewId
+                }),
+                member: moderation("MemberDetail", "/code/pass-smg/-/moderation/MemberDetail", {
+                    ...group,
+                    targetPartyId: ec.entity.find("moqui.security.UserAccount").condition("username", REPORTS).disableAuthz().one().partyId
+                }),
+                log: moderation("Log", "/code/pass-smg/-/moderation/Log", group),
+                hide: moderation("Hide", root + "/-/moderation/hide", {repositoryId: spare.repositoryId, moderationPath: "hide"})
+            }
             const unasked = hide(false)
             const hidden = hide(true)
             const shell = smithy.repositoryShell(SITE, spare.repositoryId, "/code", root)
@@ -1580,10 +1604,26 @@ feature(
                 unasked,
                 hidden,
                 marked: shell.hidden,
-                other
+                other,
+                pages
             }
         },
-        then({reported, queued, unasked, hidden, marked, other}) {
+        then({reported, queued, unasked, hidden, marked, other, pages}) {
+            Object.entries(pages).filter(([, page]) => page.errors.length || page.status >= 400).map(([name]) => name) == []
+            // the reporter's form; the queue of the group with the report in it; the report's review, its note and its target;
+            // the reporter as a member of the site, with the trust form; the log, which names the forum turned on; the
+            // repository's Hide, which says what it does
+            pages.report.html.includes("Smithy_reportSmithyTarget")
+            pages.report.html.includes("Report this repository")
+            pages.queue.html.includes("What waits for review around pass-smg")
+            pages.queue.html.includes("Decide selected reviews")
+            pages.review.html.includes("Advertising")
+            pages.review.html.includes("pass-smg/spare")
+            pages.member.html.includes("Set or lock trust level")
+            pages.log.html.includes("Moderation log")
+            pages.log.html.includes("forumOn")
+            pages.hide.html.includes("Smithy_hideSmithyTarget")
+            pages.hide.html.includes("Nothing is deleted, and it can be shown again.")
             reported.status === 303
             reported.location === "/code/pass-smg/spare"
             reported.flash.notice === "Your report was sent to the moderators."
