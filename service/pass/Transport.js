@@ -233,9 +233,31 @@ function grpcAvailable() {
         throw error
     }
 }
-function current() {
+/* The site a call is for when its caller names none: the one the request's public site bound (resolvedSiteId). */
+function boundSite() {
+    try {
+        return String(ec.context.resolvedSiteId || '')
+    } catch (error) {
+        return ''
+    }
+}
+/* Whether a call for siteId (by default the request's site) runs in process, in local mode: with no pass@backend-url;
+   and on an all-in-one node with pass@backend-url edge:, for a site no pairing's setup names, which is the server's own
+   (mr-moqui plans/archive/Edge-Node2.md §4.1), so its own sites stay beside its paired nodes'. A site a pairing names goes down
+   the link to that node. */
+function isLocal(siteId) {
     const backend = property('pass@backend-url')
-    if (!backend) return { kind: 'local' }
+    if (!backend) return true
+    if (backend !== 'edge:') return false
+    if (property('instance@node-role').toLowerCase() !== 'all-in-one') return false
+    const site = String(siteId == null || siteId === '' ? boundSite() : siteId).trim()
+    if (!site || !grpcAvailable()) return false
+    return !ec.service.passAuthority('edge:').names(site)
+}
+/* The transport of a call for siteId (by default the request's site): local, or the remote one select chooses. */
+function current(siteId) {
+    const backend = property('pass@backend-url')
+    if (!backend || isLocal(siteId)) return { kind: 'local' }
     return select({
         backend,
         setting: property('pass@backend-transport'),
@@ -555,9 +577,9 @@ const grpc = (endpoint) => ({
     },
 })
 
-/* The remote transport, which callers use when the authority is not in process. */
-function remote() {
-    const chosen = current()
+/* The remote transport of a call for siteId, which callers use when the authority is not in process. */
+function remote(siteId) {
+    const chosen = current(siteId)
     if (chosen.kind === 'local') fail('Unavailable', ec.l10n.localize('The authority is local'))
     return chosen.kind === 'grpc' ? grpc(chosen.endpoint) : rest
 }
@@ -610,7 +632,7 @@ function siteGeneration(siteId, read) {
     const kept = cache.get(String(siteId))
     if (kept && nowMs() - Number(kept.at) < GENERATION_MS) return kept.value
     try {
-        const answer = (read || ((id) => remote().call('getSiteGeneration', { siteId: id }, { fields: ['siteId'] })))(
+        const answer = (read || ((id) => remote(id).call('getSiteGeneration', { siteId: id }, { fields: ['siteId'] })))(
             siteId,
         )
         const value = {
@@ -665,11 +687,11 @@ function keepable(value, publication) {
 }
 /* A remote operation: its result, or the error kind REST's status would give. */
 function call(operation, input, def) {
-    return readThrough(operation, input, () => remote().call(operation, input, def))
+    return readThrough(operation, input, () => remote(input.siteId).call(operation, input, def))
 }
 /* A remote attachment (getAttachment) or export (getExport) download, streamed to the browser. */
 function download(siteId, attachmentId, variant) {
-    const transport = remote()
+    const transport = remote(siteId)
     if (transport === rest)
         return rest.download(
             siteId,
@@ -683,7 +705,7 @@ function download(siteId, attachmentId, variant) {
     })
 }
 function downloadExport(siteId, exportId) {
-    const transport = remote()
+    const transport = remote(siteId)
     if (transport === rest)
         return rest.download(siteId, 'exports/' + encodeURIComponent(exportId))
     transport.download(siteId, 'getExport', { exportId })
@@ -691,7 +713,7 @@ function downloadExport(siteId, exportId) {
 /* A file an operation answers (the Support app's case file and return label, Customer Service P15), streamed through: over
    REST its route's path with the input as the query, over gRPC the operation itself. */
 function downloadOperation(siteId, operation, input) {
-    const transport = remote()
+    const transport = remote(siteId)
     if (transport === rest) {
         const route = routes().find(([method, , op]) => method === 'GET' && op === operation)
         if (!route) fail('NotFound', ec.l10n.localize('Resource not found'))
@@ -704,12 +726,13 @@ function downloadOperation(siteId, operation, input) {
     transport.download(siteId, operation, input)
 }
 const ssoAccount = (action, input, siteId) =>
-    remote().ssoAccount(action, input, siteId)
+    remote(siteId).ssoAccount(action, input, siteId)
 const account = (action, input, siteId) =>
-    remote().account(action, input, siteId)
+    remote(siteId).account(action, input, siteId)
 ;({
     select,
     current,
+    isLocal,
     grpcAvailable,
     grpcEndpointOf,
     clearToAnotherHost,

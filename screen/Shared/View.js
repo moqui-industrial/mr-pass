@@ -1297,7 +1297,10 @@ function load(name, siteId, parameters, bases, identity, scope) {
             }
         }
     }
-    if (name === 'Sites' && ec.factory.getConfValue('pass@backend-url'))
+    if (
+        name === 'Sites' &&
+        !ec.resource.script('component://mr-pass/service/pass/Transport.js').isLocal(siteId)
+    )
         view.forms = view.forms.filter((form) => form.op !== 'createSite')
     if (name === 'Login' && identity?.ssoFlows?.length)
         view.forms = [

@@ -1,4 +1,4 @@
-// Several sites by host name (docs/Deployment.md; the framework's plans/Edge-Node2.md §4.2 and §5 E14's acceptance): the
+// Several sites by host name (docs/Deployment.md; the framework's plans/archive/Edge-Node2.md §4.2 and §5 E14's acceptance): the
 // Forum at the root of forum.sites.localhost (SITES_FORUM) and ZIZI_SHOP's Shop at the root of shop.sites.localhost, each
 // host's root screen Pass.xml with the framework's routes refused (test/MoquiConf.xml, SiteHostsFixtures). Each host
 // serves its app, Account and the shared static files; the site is the conf's whatever a request sends; /Login, /apps,

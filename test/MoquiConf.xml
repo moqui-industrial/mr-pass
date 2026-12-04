@@ -56,7 +56,7 @@
       <public-site host="preview.shop.zizi.localhost" site-id="ZIZI_SHOP" screen-location="component://mr-pass/screen/Pass.xml" resolver-service="pass.RouteServices.resolve#Route" host-check-service="mantle.public.ThemeServices.get#PreviewHost">
         <mount path="/" screen="Shop"/>
       </public-site>
-      <!-- Several sites by host name (docs/Deployment.md; the framework's plans/Edge-Node2.md §4.2, E14): the Forum at the root
+      <!-- Several sites by host name (docs/Deployment.md; the framework's plans/archive/Edge-Node2.md §4.2, E14): the Forum at the root
           of its own host (SITES_FORUM, test/acceptance/SiteHostsFixtures) and ZIZI_SHOP's Shop at the root of a second host of
           the site. Pass.xml is each host's root screen, with the framework's routes refused there; the public-site binds the
           site. client/SiteHostsHttp walks them. -->

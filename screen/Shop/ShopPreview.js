@@ -30,10 +30,13 @@ const fail = (kind, message) => {
     throw error
 }
 const notFound = () => fail('NotFound', 'Page not found')
-const local = () => !ec.factory.getConfValue('pass@backend-url')
+// in process: no pass@backend-url, or an all-in-one node's own site (Transport.js isLocal)
+const local = (siteId) =>
+    !ec.factory.getConfValue('pass@backend-url') ||
+    ec.resource.script('component://mr-pass/service/pass/Transport.js').isLocal(siteId)
 /* Whether a host of a site is its preview host: only on the authority's runtime (with Mantle in process). */
 function isPreviewHost(siteId, hostname) {
-    if (!local() || !siteId || !hostname) return false
+    if (!siteId || !hostname || !local(siteId)) return false
     ec.message.pushErrors()
     try {
         const answer = ec.service
@@ -126,7 +129,7 @@ function headers(response, scriptNonce) {
 }
 /* The authority's answer for a token on its site's host, or Not Found. */
 function previewOf(siteId, hostname, token, assetPath) {
-    if (!local() || !TOKEN.test(String(token || ''))) notFound()
+    if (!local(siteId) || !TOKEN.test(String(token || ''))) notFound()
     ec.message.pushErrors()
     try {
         const out = ec.service

@@ -1,5 +1,5 @@
 /* PASS owns presentation and one configured authority, never a business replica: in process when pass@backend-url is
-   empty, else over REST or gRPC (Transport.js). */
+   empty (and for an all-in-one node's own sites, Transport.js isLocal), else over REST or gRPC (Transport.js). */
 // Smithy's operations are in their own file, a copy of Mantle's SmithySchema.js (plan/design-smithy.md §4.1), as Schema.js is
 // of its ForumSchema.js; a name is in one of the two
 const schema = {
@@ -61,9 +61,10 @@ function call(operation, input) {
     const def = schema[operation]
     if (!def || Object.keys(input).some((k) => !def.fields.includes(k)))
         fail('Unprocessable', ec.l10n.localize('Unsupported operation or input'))
-    const backend = ec.factory.getConfValue('pass@backend-url')
-    if (!backend) checkLoginKey(operation)
-    if (!backend)
+    // local mode with no pass@backend-url, or for an all-in-one node's own site (Transport.js isLocal)
+    const local = transport().isLocal(input.siteId)
+    if (local) checkLoginKey(operation)
+    if (local)
         return ec.service
             .sync()
             .throwOnError(true)
@@ -73,8 +74,7 @@ function call(operation, input) {
     return transport().call(operation, input, def)
 }
 function download(siteId, attachmentId, variant) {
-    const backend = ec.factory.getConfValue('pass@backend-url')
-    if (!backend) {
+    if (transport().isLocal(siteId)) {
         const result = call('getAttachment', {
             siteId,
             attachmentId,
@@ -109,8 +109,7 @@ function download(siteId, attachmentId, variant) {
 }
 /* An export or report download: the authority rechecks the requester and the expiry. */
 function downloadExport(siteId, exportId) {
-    const backend = ec.factory.getConfValue('pass@backend-url')
-    if (!backend) {
+    if (transport().isLocal(siteId)) {
         const result = call('getExport', { siteId, exportId })
         const type = servedType(result.export.mimeType)
         ec.web.response.setContentType(type)
@@ -140,8 +139,7 @@ function downloadExport(siteId, exportId) {
    Content-Disposition in place of the one made from the file's name, and streamed, to read and write the file a window
    at a time. Every header is set before the body. Through a remote frontend the transport's own answer is forwarded. */
 function downloadFile(siteId, operation, input, options) {
-    const backend = ec.factory.getConfValue('pass@backend-url')
-    if (!backend) {
+    if (transport().isLocal(siteId)) {
         const result = call(operation, { siteId, ...input })
         // Smithy DG5: the authority's operation sent the file as this response itself (a run's artifact, send#RunArtifact)
         if (result.sent === true) return
@@ -205,7 +203,7 @@ function downloadRanged(siteId, operation, input) {
         ...input,
         ...(/^bytes=\d*-\d*$/.test(range) ? { range } : {}),
     }
-    if (ec.factory.getConfValue('pass@backend-url'))
+    if (!transport().isLocal(siteId))
         return transport().downloadOperation(siteId, operation, asked)
     const result = call(operation, asked)
     const response = ec.web.response

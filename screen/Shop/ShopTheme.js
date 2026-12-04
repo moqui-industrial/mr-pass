@@ -391,7 +391,10 @@ function sendBinary(context, release, path, asset, call) {
         digest: asset.digest,
     }
     const response = ec.web?.response
-    if (!call && ec.factory.getConfValue('pass@backend-url')) {
+    if (
+        !call &&
+        !ec.resource.script('component://mr-pass/service/pass/Transport.js').isLocal(context.site.siteId)
+    ) {
         if (response) assetHeaders(response)
         ec.resource
             .script('component://mr-pass/service/pass/Transport.js')

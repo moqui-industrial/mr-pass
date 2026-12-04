@@ -225,6 +225,49 @@ feature(
         },
     },
 )
+// On an all-in-one node (mr-moqui plans/archive/Edge-Node2.md §4.1) pass@backend-url edge: sends a paired node's sites down the
+// link, while a site no pairing's setup names is the server's own and runs in local mode beside them. The host's
+// names(siteId) is stubbed here (this run has no gRPC client); a dedicated edge node and a call naming no site keep edge:.
+feature("an all-in-one node runs its own sites locally and a paired node's down the link", {
+    when() {
+        const saved = ec.service.passAuthority
+        ec.service.passAuthority = (endpoint) => ({
+            names: (site) => endpoint === 'edge:' && site === 'PAIRED_SITE',
+        })
+        const on = (role, backend, run) =>
+            withConf('instance@node-role', role, () => withConf('pass@backend-url', backend, run))
+        const kind = (role, site) =>
+            on(role, 'edge:', () => {
+                try {
+                    return transport().current(site).kind
+                } catch (error) {
+                    return 'refused: ' + error.message
+                }
+            })
+        try {
+            return {
+                own: kind('all-in-one', 'OWN_SITE'),
+                paired: kind('all-in-one', 'PAIRED_SITE'),
+                dedicated: kind('front_edge', 'OWN_SITE'),
+                noSite: kind('all-in-one', ''),
+                ownLocal: on('all-in-one', 'edge:', () => transport().isLocal('OWN_SITE')),
+                direct: on('all-in-one', 'https://authority.example.test', () => transport().isLocal('OWN_SITE')),
+                single: on('', '', () => transport().isLocal('OWN_SITE')),
+            }
+        } finally {
+            ec.service.passAuthority = saved
+        }
+    },
+    then(c) {
+        c.own == 'local'
+        c.paired == 'grpc'
+        c.dedicated == 'grpc'
+        c.noSite == 'grpc'
+        c.ownLocal === true
+        c.direct === false
+        c.single === true
+    },
+})
 // OWASP ASVS 5.0.0 v5.0.0-13.2.3, PASS's in-process proof (docs/ASVS-Matrix.md, V13): no default credential between a
 // PASS frontend and its authority. mr-pass ships pass@client-secret empty, and a frontend with no secret (or the
 // CHANGEME placeholder) calls no remote authority; the authority registers a client only by the secret its conf gives that

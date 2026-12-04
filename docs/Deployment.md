@@ -87,6 +87,13 @@ down the link, and the authority needs no public address, open port or client se
 
 While the link is down every PASS page fails as unavailable; a read cache on the edge node is later work.
 
+**An all-in-one node** (`instance@node-role` `all-in-one`: a full server that also takes a local node's link) serves
+its own sites beside the local node's with `moqui_conf__pass__backend_url=edge:`. A site the local node's Configure
+names goes down the link to it; any other site is the server's own and runs in local mode, as on a single node
+(`Transport.js` `isLocal`, asking the host which sites a pairing names: `ec.service.passAuthority('edge:').names`).
+The server's own sites are its `public-site` bindings, and a local node's Configure that names one of them loses it
+("another node has this name").
+
 ## Host and mount bindings
 
 Configure the public routing allowlist on each presentation runtime:
@@ -159,7 +166,7 @@ the runtime's conf:
 ## Full stack
 
 A higher-volume shop or other public site runs on three tiers (mr-moqui `docs/Run-Deploy.md`, "Full stack", its example
-confs in `runtime/conf/full-stack/`, and `plans/Edge-Node2.md` §3, §4.7):
+confs in `runtime/conf/full-stack/`, and `plans/archive/Edge-Node2.md` §3, §4.7):
 
 ```
  visitors --https--> front node         per-app hosts: forum.example.org, shop.example.com, as terminate hosts

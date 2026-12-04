@@ -1,4 +1,4 @@
-// Several sites by host name (docs/Deployment.md; the framework's plans/Edge-Node2.md §4.2, E14), the data of
+// Several sites by host name (docs/Deployment.md; the framework's plans/archive/Edge-Node2.md §4.2, E14), the data of
 // client/SiteHostsHttp: SITES_FORUM, a published community with the Forum at the root of forum.sites.localhost and one
 // published topic, and shop.sites.localhost as a second host of ZIZI_SHOP (ShopFixtures), whose Shop is at its root. The
 // hosts' root screens and public-site bindings are in test/MoquiConf.xml. Each record is made once.
