@@ -718,7 +718,7 @@ feature("Blob shows rendered Markdown with its relative links and images made th
         !html.includes("<script")
         // a file's text is escaped, with a number and an anchor for each line
         code ===
-            '<span id="L1"><a class="n" href="#L1">1</a>const a = 1</span>\n<span id="L2"><a class="n" href="#L2">2</a>if (a &lt; 2) b(&#39;&lt;i&gt;&#39;)</span>'
+            '<span id="L1"><a class="n" href="#L1">1</a><span data-code>const a = 1</span></span>\n<span id="L2"><a class="n" href="#L2">2</a><span data-code>if (a &lt; 2) b(&#39;&lt;i&gt;&#39;)</span></span>'
         cleaned.includes('<h2 id="install">Install</h2>') && cleaned.includes('<h3 id="next-step">Next</h3>')
         cleaned.includes('src="/code/pass-smg/web/-/raw/main/docs/img/x.png"')
         !/onclick|onerror|<script|alert|javascript:|<iframe/.test(cleaned)
@@ -833,10 +833,13 @@ feature("CommitDetail shows the message, the parent, the changed file and its di
         // the issue the commit is linked to, by its number and title (one the caller may not see is only counted)
         html.includes('<a href="/code/pass-smg/web/-/issues/1">#1</a> Tree page breaks &lt;b&gt;</p>')
         // both line numbers, the changed words marked, the text escaped
-        html.includes('<div class="l a"><span class="n"></span><span class="n">2</span>+console.log(&#39;<span class="x">hello</span>&#39;)</div>')
-        html.includes('<div class="l d"><span class="n">2</span><span class="n"></span>-<span class="x">if (a &lt; 2) </span>console.log(&#39;<span class="x">&lt;script&gt;alert(1)&lt;/script&gt;</span>&#39;)</div>')
+        // DG12: each file's lines are highlighted in the browser by its name, a line alone (moqui-highlight.js)
+        html.includes('data-highlight="lines" data-highlight-file="src/main.js"')
+        html.includes('<div class="l a"><span class="n"></span><span class="n">2</span>+<span data-code>console.log(&#39;<span class="x">hello</span>&#39;)</span></div>')
+        html.includes('<div class="l d"><span class="n">2</span><span class="n"></span>-<span data-code><span class="x">if (a &lt; 2) </span>console.log(&#39;<span class="x">&lt;script&gt;alert(1)&lt;/script&gt;</span>&#39;)</span></div>')
         html.includes('<a class="smithy-viewfile" href="/code/pass-smg/web/-/blob/' + state.second + '/src/main.js">View file</a>')
-        !html.includes("<script")
+        // no script but the highlighter's (escaped text stays text)
+        !html.split('<script src="/js/moqui-highlight.js" defer></script>').join("").includes("<script")
     }
 })
 feature(
@@ -950,9 +953,13 @@ feature("Blame shows each run of lines with the commit that last changed it, as 
                 state.second +
                 '" title="Greet everyone &amp; all">'
         )
-        html.includes("<pre>console.log(&#39;hello&#39;)</pre>")
+        html.includes("<pre data-code>console.log(&#39;hello&#39;)</pre>")
+        // DG12: highlighted in the browser by the file's name (moqui-highlight.js), plain without JavaScript
+        html.includes('data-highlight="file" data-highlight-file="main.js"')
+        html.includes('<script src="/js/moqui-highlight.js" defer></script>')
         html.includes('<a href="/code/pass-smg/web/-/blob/main/src/main.js">File</a>')
-        !html.includes("<script")
+        // no script but the highlighter's (escaped text stays text)
+        !html.split('<script src="/js/moqui-highlight.js" defer></script>').join("").includes("<script")
     }
 })
 feature("archive serves a ref's tree as an attachment, never cached, to a signed-in account and to a visitor of a public repository", {

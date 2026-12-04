@@ -799,7 +799,7 @@ function changes(shell, request, bases, siteInfo, self, asked) {
                 const sign = line.kind === "a" ? "+" : line.kind === "d" ? "-" : " "
                 // the other side's number, after the link; the style puts the old side's number first
                 const other = line.kind === "c" ? line.oldNo : ""
-                out.push('<div class="l ' + line.kind + '" id="' + key + '">' + numberLink(key, shown, false) + '<span class="o">' + other + "</span>" + sign + line.html + "</div>" + follow(key, line, shown))
+                out.push('<div class="l ' + line.kind + '" id="' + key + '">' + numberLink(key, shown, false) + '<span class="o">' + other + "</span>" + sign + "<span data-code>" + line.html + "</span></div>" + follow(key, line, shown))
             })
         } else {
             for (const row of diff.splitRows(lines)) {
@@ -816,7 +816,7 @@ function changes(shell, request, bases, siteInfo, self, asked) {
                     if (!line) return '<span class="n e"></span><span class="t e"></span>'
                     const shown = side === "L" ? line.oldNo : line.newNo
                     const cls = line.kind === "c" ? "c" : side === "L" ? "d" : "a"
-                    return numberLink("F" + index + side + shown, shown, true) + '<span class="t ' + cls + '">' + line.html + "</span>"
+                    return numberLink("F" + index + side + shown, shown, true) + '<span class="t ' + cls + '" data-code>' + line.html + "</span>"
                 }
                 // a context line's threads are on its new side
                 const both = row.left && row.right && row.left === row.right
@@ -845,7 +845,7 @@ function changes(shell, request, bases, siteInfo, self, asked) {
               : file.binary
                 ? h`<p>${ec.l10n.localize("Binary file.")}</p>`
                 : omitted(file, onePath, keep({path: file.path}) + "#file-" + index, fileHref ? u.blob(found.headCommitId, file.path) : null)
-        const head = h`<section class="card smithy-file" id="file-${index}"><details open><summary><h3 class="wrap">${file.oldPath && file.oldPath !== file.path ? file.oldPath + " → " : ""}${file.path} <small>${status(file)}</small> ${new Markup(
+        const head = h`<section class="card smithy-file" id="file-${index}" data-highlight="lines" data-highlight-file="${file.path}"><details open><summary><h3 class="wrap">${file.oldPath && file.oldPath !== file.path ? file.oldPath + " → " : ""}${file.path} <small>${status(file)}</small> ${new Markup(
             diff.statHtml(file.insertions, file.deletions)
         )} <span data-smithy-tools="${index}"></span>${fileHref ? h` <a class="smithy-viewfile" href="${u.blob(found.headCommitId, file.path)}">${ec.l10n.localize("View file")}</a>` : ""}</h3></summary>${above.map(thread =>
             threadHtml(c, o, thread)
@@ -880,7 +880,8 @@ function changes(shell, request, bases, siteInfo, self, asked) {
                     threadCount(file) ? h` · ${threadCount(file)} ${threadCount(file) === 1 ? "thread" : "threads"}` : ""
                 }</small></li>`
         )}</ul></nav><div class="smithy-filelist">`.html
-    const after = h`</div></div></section>${c.signedIn && shell.capabilities.confirmed !== false ? reviewForm(c, shell, request, o.self + "#SmithyReview") : ""}<div id="SmithyDiffReview"></div>${issuePages.islandOf(
+    // DG12: the lines highlighted in the browser (moqui-highlight.js, the file's language; plain without JavaScript)
+    const after = h`</div></div></section><script src="/js/moqui-highlight.js" defer></script>${c.signedIn && shell.capabilities.confirmed !== false ? reviewForm(c, shell, request, o.self + "#SmithyReview") : ""}<div id="SmithyDiffReview"></div>${issuePages.islandOf(
             "SmithyDiffReview",
             "DiffReview",
             c,

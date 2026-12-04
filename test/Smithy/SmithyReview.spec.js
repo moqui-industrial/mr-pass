@@ -208,7 +208,9 @@ feature("Changes shows the diff as escaped text with an anchor a line, a line's 
         page.errors.length === 0
         html.includes("1 file changed")
         // the pushed text is escaped, its changed words marked, each line with its number, its anchor and the link to its comment form
-        html.includes('+console.log(<span class="x">&#39;&lt;script&gt;alert(1)&lt;/script&gt;&#39;, </span>a)</div>')
+        html.includes('+<span data-code>console.log(<span class="x">&#39;&lt;script&gt;alert(1)&lt;/script&gt;&#39;, </span>a)</span></div>')
+        // DG12: each file's lines are highlighted in the browser by its name (moqui-highlight.js)
+        html.includes('data-highlight="lines" data-highlight-file="src/main.js"')
         html.includes('<div class="l a" id="F1R2"><a class="n" href="' + R + '/-/merge-requests/1/changes?line=F1R2#F1R2" data-line="F1R2"')
         html.includes('<div class="l d" id="F1L2">')
         // the thread is under its line, its Markdown rendered and cleaned, with a reply form and Resolve
@@ -253,7 +255,7 @@ feature("Changes side by side (view=split): each side's number is its own anchor
         page.errors.length === 0
         html.includes('<div class="smithy-split" data-file="1">')
         html.includes('<a class="n" id="F1L2" href="' + R + '/-/merge-requests/1/changes?view=split&amp;line=F1L2#F1L2" data-line="F1L2"')
-        html.includes('<span class="t a">console.log(<span class="x">&#39;&lt;script&gt;alert(1)&lt;/script&gt;&#39;, </span>a)</span>')
+        html.includes('<span class="t a" data-code>console.log(<span class="x">&#39;&lt;script&gt;alert(1)&lt;/script&gt;&#39;, </span>a)</span>')
         html.includes('<input type="hidden" name="oldLine" value="2">')
         html.includes('aria-current="true">Split</a>')
         !html.includes("<script>alert")

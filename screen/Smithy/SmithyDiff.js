@@ -326,7 +326,7 @@ function plainHtml(lines, {split = false, fileHref = null} = {}) {
                     if (line.kind === "h") return gap + '<div class="l h">' + hunkHtml(line.text) + "</div>"
                     if (line.kind === "m") return '<div class="l m">' + esc(line.text) + "</div>"
                     const sign = line.kind === "a" ? "+" : line.kind === "d" ? "-" : " "
-                    return '<div class="l ' + line.kind + '">' + num(line.oldNo) + num(line.newNo) + sign + line.html + "</div>"
+                    return '<div class="l ' + line.kind + '">' + num(line.oldNo) + num(line.newNo) + sign + "<span data-code>" + line.html + "</span></div>"
                 })
                 .join("") +
             "</div>"
@@ -339,7 +339,7 @@ function plainHtml(lines, {split = false, fileHref = null} = {}) {
                 if (row.kind === "m") return '<div class="sr m">' + esc(row.line.text) + "</div>"
                 const half = (line, side) =>
                     line
-                        ? '<span class="n">' + (side === "L" ? line.oldNo : line.newNo) + '</span><span class="t ' + (line.kind === "c" ? "c" : side === "L" ? "d" : "a") + '">' + line.html + "</span>"
+                        ? '<span class="n">' + (side === "L" ? line.oldNo : line.newNo) + '</span><span class="t ' + (line.kind === "c" ? "c" : side === "L" ? "d" : "a") + '" data-code>' + line.html + "</span>"
                         : '<span class="n e"></span><span class="t e"></span>'
                 return '<div class="sr">' + half(row.left, "L") + half(row.right, "R") + "</div>"
             })

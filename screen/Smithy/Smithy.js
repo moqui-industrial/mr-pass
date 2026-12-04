@@ -742,9 +742,9 @@ function codeHtml(text) {
                 (i + 1) +
                 '">' +
                 (i + 1) +
-                "</a>" +
+                "</a><span data-code>" +
                 esc(line.replace(/\r$/, "")) +
-                "</span>"
+                "</span></span>"
         )
         .join("\n")
 }
