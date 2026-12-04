@@ -1768,14 +1768,15 @@ const DO = {
     // and the clone's addresses are kept without a user part (inputOf)
     storeCiEnvironment: {
         // the target's token is no field: an item of the vault named (vaultId), which a member makes in their client
-        fields: ["repositoryId", "environmentId", "name", "allowedRefs", "targetUrl", "vaultId", "requiredPipeline", "dataTypes", "cloneUrl", "operationId"],
+        // a repository's, or a top-level group's (groupId, DG13): the form posts one of them
+        fields: ["repositoryId", "groupId", "environmentId", "name", "allowedRefs", "targetUrl", "vaultId", "requiredPipeline", "dataTypes", "cloneUrl", "operationId"],
         flags: ["approvalRequired"],
         // the texts are sent only when changed (the form shows the value it read beside each)
         changed: ["allowedRefs", "targetUrl", "vaultId", "requiredPipeline", "dataTypes", "cloneUrl"],
         // and what the engine cleared for the change (SEC-GIT-91): the secrets' values, to give again
         notice: result => "The environment was saved." + (result?.cleared ? " " + String(result.cleared) : "")
     },
-    deleteCiEnvironment: {fields: ["repositoryId", "environmentId"], confirm: true, notice: () => "The environment was deleted."},
+    deleteCiEnvironment: {fields: ["repositoryId", "groupId", "environmentId"], confirm: true, notice: () => "The environment was deleted."},
     // DG10 (design §10 Deploy environments): a deployment asked for goes to its page; Refuse and Cancel are asked again on
     // the deployment's page (?confirm=refuse, ?confirm=cancel), Approve is not
     requestDeploy: {

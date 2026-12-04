@@ -534,3 +534,13 @@ Not built: `pulls/{n}/update`, merge request labels, a search by part of a name,
 
 Not built: a post's image shown inline (files are listed and downloaded); more than one file a post from these forms; a file on a merge request's opening post; a confidential issue's file is read by the issue's readers, as its text is.
 
+## DG13: the framework's gaps, Smithy's part
+
+| Area | Implementation |
+| --- | --- |
+| A group's environments | mr-mantle `SmithyPipelines.js`: `findCiEnvironments`, `storeCiEnvironment` and `deleteCiEnvironment` take `groupId` (a top-level group, its Owner) beside `repositoryId`, and keep the engine's environments of the group's owner (`groupKey`, the owner its runs count under) with authorization disabled after the Owner check; a repository's list adds its group's that it has none of the name of (`inherited`, `groupPath`); `requestDeploy` passes the group as `ownerId`, takes a group environment's id, and `branch` for a tag. mr-pass: Group Settings › Pipelines lists and edits them (top-level groups only), and a repository's Settings › Pipelines shows them read only, marked as the group's (`SmithyPipelines.js` `environmentsSection`, shared by both); a repository's secret is scoped to its own environments only. |
+| The framework's REST | `check#RestWrite` names `requestDeploy`, `decideDeploy` and `cancelDeploy` for the framework REST's deployment writes. |
+| Tests | mr-mantle `SmithyDeployments` (the Owner keeps them, a Maintainer is refused, a repository lists them, a request finds one by name and by id), `SmithyDevAide` (the REST write's name); mr-pass `SmithyReview` (the group's tab with its environments and a form that posts the group). |
+
+Not built: the Deploy form's choice of a tag (the operation takes `refName` `refs/tags/...` and `branch`).
+

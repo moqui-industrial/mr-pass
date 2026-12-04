@@ -946,120 +946,11 @@ function runnerSettings(c, found, closed, groupPath) {
     )}${submit("Save")}${poolList}`
 }
 
-/* The Pipelines tab of a group's Settings (design §11), for its Owner: the runners of its repositories. */
-function groupSettings(shell, head, bases, siteInfo, self) {
-    const c = contextOf(bases, siteInfo, self, shell.flash)
-    const found = need("getPipelineSettings", {siteId: shell.siteId, groupId: shell.group.groupId})
-    return {
-        html: h`${new Markup(head)}${runnerSettings(c, found, gate(c, shell.capabilities.confirmed), shell.group.groupPath)}`.html
-    }
-}
-
-/* The Pipelines tab of a repository's Settings (design §11), for a Maintainer: the runners (a group's Owner changes them),
- * the secrets (names and scopes: a value is written and never shown again; ?delete=<secretId> asks again) and the
- * environments (?deleteEnvironment=<environmentId> asks again). */
-function repositorySettings(shell, head, bases, siteInfo, self) {
-    const c = contextOf(bases, siteInfo, self, shell.flash)
-    const r = shell.repository
-    const siteId = shell.siteId
-    const id = r.repositoryId
-    const tab = smithy.urls(shell.base, r.repositoryPath).section("settings") + "/pipelines"
-    const closed = gate(c, shell.capabilities.confirmed)
-    const settings = need("getPipelineSettings", {siteId, repositoryId: id})
-    const secrets = need("findCiSecrets", {siteId, repositoryId: id})
-    const environments = need("findCiEnvironments", {siteId, repositoryId: id})
-    const envList = environments.environmentList || []
-    const envName = envId => envList.find(env => env.environmentId === envId)?.name || ""
-    const page = body => ({html: h`${new Markup(head)}${body}`.html})
-    const deleting = param("delete")
-    const doomed = deleting ? (secrets.secretList || []).find(secret => secret.secretId === deleting) : null
-    if (doomed && secrets.canChange && !closed)
-        return page(
-            confirmCard(c, "deleteCiSecret", {
-                title: ec.resource.expand("Delete the secret ${name}", "", {name: doomed.name}),
-                lines: [
-                    doomed.environmentName
-                        ? ec.resource.expand("This deletes the secret ${name} of ${repository}, given to runs of ${scope} ${environment}.", "", {name: doomed.name, repository: r.repositoryPath, scope: {protected: ec.l10n.localize("protected branches"), tags: ec.l10n.localize("tags"), environment: ec.l10n.localize("an environment")}[doomed.scope] || doomed.scope || "", environment: doomed.environmentName})
-                        : ec.resource.expand("This deletes the secret ${name} of ${repository}, given to runs of ${scope}.", "", {name: doomed.name, repository: r.repositoryPath, scope: {protected: ec.l10n.localize("protected branches"), tags: ec.l10n.localize("tags"), environment: ec.l10n.localize("an environment")}[doomed.scope] || doomed.scope || ""}),
-                    ec.l10n.localize("A job that reads it gets nothing from now on. Its value cannot be read back, so it cannot be restored.")
-                ],
-                fields: {repositoryId: id, secretId: doomed.secretId},
-                button: ec.l10n.localize("Delete secret"),
-                cancelHref: tab,
-                returnTo: tab + query({delete: doomed.secretId}),
-                successTo: tab
-            })
-        )
-    const deletingEnv = param("deleteEnvironment")
-    const doomedEnv = deletingEnv ? envList.find(env => env.environmentId === deletingEnv) : null
-    if (doomedEnv && environments.canChange && !closed)
-        return page(
-            confirmCard(c, "deleteCiEnvironment", {
-                title: ec.resource.expand("Delete the environment ${name}", "", {name: doomedEnv.name}),
-                lines: [
-                    ec.resource.expand("This deletes the environment ${name} of ${repository}.", "", {name: doomedEnv.name, repository: r.repositoryPath}),
-                    ec.l10n.localize("An environment with a secret scoped to it is not deleted: delete the secret or move it first.")
-                ],
-                fields: {repositoryId: id, environmentId: doomedEnv.environmentId},
-                button: ec.l10n.localize("Delete environment"),
-                cancelHref: tab,
-                returnTo: tab + query({deleteEnvironment: doomedEnv.environmentId}),
-                successTo: tab
-            })
-        )
-    const common = hidden("repositoryId", id)
-    const envChoices = [["", "None"], ...envList.map(env => [env.environmentId, env.name])]
-    // a secret's value is a password field: never written back into a page, and never kept for the next page
-    const value = (f, label) =>
-        input(f, "value", label, {type: "password", secret: true, required: true, autocomplete: "new-password", maxlength: 65536})
-    const scopeFields = (f, secret) =>
-        h`${select(f, "scope", "Given to runs of", SCOPES, {value: secret?.scope || "protected"})}${
-            envList.length
-                ? select(f, "environmentId", "Environment", envChoices, {
-                      value: secret?.environmentId || "",
-                      hint: "For the scope An environment."
-                  })
-                : ""
-        }`
-    const secretRows = (secrets.secretList || []).map(secret => {
-        const f = formOf(c, "storeCiSecret", secret.secretId)
-        return h`<article class="card smithy-row" id="SmithySecret_${secret.secretId}"><h3 class="wrap"><code>${secret.name}</code></h3><p><small>Given to runs of ${scopeText(secret.scope)}${
-            secret.environmentName || envName(secret.environmentId)
-                ? " " + (secret.environmentName || envName(secret.environmentId))
-                : ""
-        }${secret.createdAt ? " · added " + dateText(secret.createdAt) : ""}${secret.lastUsedAt ? " · last used " + dateText(secret.lastUsedAt) : " · not used yet"}</small></p>${
-            secrets.canChange && !closed
-                ? h`<details${attributes({open: !!f.error})}><summary>Replace the value</summary>${open(c, f, {plain: true})}${common}${hidden("secretId", secret.secretId)}${value(
-                      f,
-                      ec.l10n.localize("New value")
-                  )}${scopeFields(f, secret)}${hint(ec.l10n.localize("A secret moved to another scope or environment takes a new value."))}${submit(ec.l10n.localize("Save secret"))}</details><p><a href="${tab}${query(
-                      {
-                          delete: secret.secretId
-                      }
-                  )}" aria-label="${ec.resource.expand("Delete the secret ${name}", "", {name: secret.name})}">${ec.l10n.localize("Delete secret")}</a></p>`
-                : ""
-        }</article>`
-    })
-    const freshSecret = formOf(c, "storeCiSecret")
-    const secretsHtml = h`<section id="SmithySecrets" aria-label="Secrets"><h3>Secrets</h3><p>A secret is given to a job of a trusted run as an environment variable, and masked in its log. Its value is written here and never shown again.</p>${
-        secretRows.length ? secretRows : h`<p class="card">This repository has no secret.</p>`
-    }${
-        secrets.canChange
-            ? closed ||
-              h`${open(c, freshSecret, {title: ec.l10n.localize("New secret")})}${common}${hidden("secretId", "")}${hidden("operationId", portal.operationId())}${input(
-                  freshSecret,
-                  "name",
-                  "Name",
-                  {
-                      required: true,
-                      maxlength: 64,
-                      pattern: "[A-Za-z_][A-Za-z0-9_]{0,63}",
-                      autocomplete: "off",
-                      hint: ec.l10n.localize("A variable name: letters, digits and _.")
-                  }
-              )}${value(freshSecret, "Value")}${scopeFields(freshSecret, null)}${submit(ec.l10n.localize("Add secret"))}`
-            : ""
-    }</section>`
+/* The environments of a repository or of a top-level group (DG13), and the forms of who may change them (o: list,
+ * canChange, closed, common (the hidden fields of the scope), tab, repositoryPath (a repository's, whose deployments
+ * are linked), empty, intro). A repository's list also has its group's, marked and read only: its group's Owner
+ * changes them. */
+function environmentsSection(c, o) {
     // DG10: the deploy target (an https address, its token written and never shown again), the pipeline that must pass, the
     // approval and the address the target fetches from; each text sent only when changed (was_<name>), the token only when
     // typed
@@ -1122,16 +1013,20 @@ function repositorySettings(shell, head, bases, siteInfo, self) {
             autocomplete: "off",
             hint: "Where the target fetches from (https or ssh); the repository's clone address when empty. An https address has no user or password in it."
         })}`
-    const envRows = envList.map(env => {
+    const envRows = o.list.map(env => {
         const f = formOf(c, "storeCiEnvironment", env.environmentId)
+        const when = env.lastDeployAt ? dateText(env.lastDeployAt) : "the last one"
         const last = env.lastDeploymentId
-            ? h`<a href="${urlsOf(c.base, r.repositoryPath).deployment(env.lastDeploymentId)}">${env.lastDeployAt ? dateText(env.lastDeployAt) : "the last one"}</a>${
+            ? h`${o.repositoryPath && !env.inherited ? h`<a href="${urlsOf(c.base, o.repositoryPath).deployment(env.lastDeploymentId)}">${when}</a>` : when}${
                   env.lastCommitId ? h` · <code>${shortId(env.lastCommitId)}</code>` : ""
               }`
             : "None yet"
+        const editable = o.canChange && !o.closed && !env.inherited
         return h`<article class="card smithy-row" id="SmithyEnvironment_${env.environmentId}"><h3 class="wrap">${env.name}${
+            env.inherited ? h` <small class="smithy-chip">${ec.resource.expand("The group ${group}'s", "", {group: env.groupPath || ""})}</small>` : ""
+        }${
             env.approvalFor === "every" ? h` <small class="smithy-chip">Approval required</small>` : ""
-        }</h3><dl class="wrap"><dt>Target</dt><dd>${env.targetUrl ? plain(env.targetUrl) : environments.canChange ? "None" : "Hidden"}</dd><dt>Token</dt><dd>${
+        }</h3><dl class="wrap"><dt>Target</dt><dd>${env.targetUrl ? plain(env.targetUrl) : o.canChange ? "None" : "Hidden"}</dd><dt>Token</dt><dd>${
             env.hasToken ? "In its vault (not shown)" : env.vaultId ? "Not in its vault yet" : "None"
         }</dd><dt>Required pipeline</dt><dd>${env.requiredPipeline ? plain(env.requiredPipeline) : "None"}</dd><dt>Approval</dt><dd>${
             env.approvalFor === "every"
@@ -1140,27 +1035,195 @@ function repositorySettings(shell, head, bases, siteInfo, self) {
         }</dd><dt>Data types</dt><dd>${
             (env.dataTypes || []).length ? env.dataTypes.map(plain).join(", ") : "The target's defaults"
         }</dd><dt>Branches allowed</dt><dd>${env.allowedRefs ? plain(env.allowedRefs) : "Protected branches only"}</dd><dt>Clone URL</dt><dd>${
-            env.cloneUrl ? plain(env.cloneUrl) : environments.canChange ? "The repository's clone address" : "Hidden"
+            env.cloneUrl ? plain(env.cloneUrl) : o.canChange ? "The repository's clone address" : "Hidden"
         }</dd><dt>Last deployment</dt><dd>${last}</dd></dl>${
-            environments.canChange && !closed
-                ? h`<details${attributes({open: !!f.error})}><summary>Edit</summary>${open(c, f, {plain: true})}${common}${hidden("environmentId", env.environmentId)}${envFields(
+            editable
+                ? h`<details${attributes({open: !!f.error})}><summary>Edit</summary>${open(c, f, {plain: true})}${o.common}${hidden("environmentId", env.environmentId)}${envFields(
                       f,
                       env
-                  )}${submit(ec.l10n.localize("Save environment"))}</details><p><a href="${tab}${query({deleteEnvironment: env.environmentId})}" aria-label="${ec.resource.expand("Delete the environment ${name}", "", {name: env.name})}">${ec.l10n.localize("Delete environment")}</a></p>`
+                  )}${submit(ec.l10n.localize("Save environment"))}</details><p><a href="${o.tab}${query({deleteEnvironment: env.environmentId})}" aria-label="${ec.resource.expand("Delete the environment ${name}", "", {name: env.name})}">${ec.l10n.localize("Delete environment")}</a></p>`
                 : ""
         }</article>`
     })
     const freshEnv = formOf(c, "storeCiEnvironment")
-    const envHtml = h`<section id="SmithyEnvironments" aria-label="Environments"><h3>Environments</h3><p>An environment's secrets are given only to the runs its rules allow. With a target, its token in a vault and a required pipeline, a Developer deploys a branch's head to it from Pipelines › Deployments.</p>${
-        envRows.length ? envRows : h`<p class="card">This repository has no environment.</p>`
+    return h`<section id="SmithyEnvironments" aria-label="Environments"><h3>Environments</h3><p>${o.intro}</p>${
+        envRows.length ? envRows : h`<p class="card">${o.empty}</p>`
     }${
-        environments.canChange
-            ? closed ||
-              h`${open(c, freshEnv, {title: ec.l10n.localize("New environment")})}${common}${hidden("environmentId", "")}${hidden("operationId", portal.operationId())}${envFields(freshEnv, null)}${submit(
+        o.canChange
+            ? o.closed ||
+              h`${open(c, freshEnv, {title: ec.l10n.localize("New environment")})}${o.common}${hidden("environmentId", "")}${hidden("operationId", portal.operationId())}${envFields(freshEnv, null)}${submit(
                   ec.l10n.localize("Add environment")
               )}`
             : ""
     }</section>`
+}
+
+/* The Pipelines tab of a group's Settings (design §11), for its Owner: the runners of its repositories. */
+function groupSettings(shell, head, bases, siteInfo, self) {
+    const c = contextOf(bases, siteInfo, self, shell.flash)
+    const found = need("getPipelineSettings", {siteId: shell.siteId, groupId: shell.group.groupId})
+    const closed = gate(c, shell.capabilities.confirmed)
+    const page = body => ({html: h`${new Markup(head)}${runnerSettings(c, found, closed, shell.group.groupPath)}${body}`.html})
+    // DG13: a top-level group's environments, which its repositories deploy to when they have none of the name
+    if (shell.group.parentGroupId) return page("")
+    const groupId = shell.group.groupId
+    const tab = shell.root + "/-/settings/pipelines"
+    const environments = need("findCiEnvironments", {siteId: shell.siteId, groupId})
+    const list = environments.environmentList || []
+    const deleting = param("deleteEnvironment")
+    const doomed = deleting ? list.find(env => env.environmentId === deleting) : null
+    if (doomed && environments.canChange && !closed)
+        return {
+            html: h`${new Markup(head)}${confirmCard(c, "deleteCiEnvironment", {
+                title: ec.resource.expand("Delete the environment ${name}", "", {name: doomed.name}),
+                lines: [
+                    ec.resource.expand("This deletes the environment ${name} of ${group}, which its repositories deploy to.", "", {
+                        name: doomed.name,
+                        group: shell.group.groupPath
+                    })
+                ],
+                fields: {groupId, environmentId: doomed.environmentId},
+                button: ec.l10n.localize("Delete environment"),
+                cancelHref: tab,
+                returnTo: tab + query({deleteEnvironment: doomed.environmentId}),
+                successTo: tab
+            })}`.html
+        }
+    return page(
+        environmentsSection(c, {
+            list,
+            canChange: environments.canChange,
+            closed,
+            common: hidden("groupId", groupId),
+            tab,
+            repositoryPath: null,
+            empty: ec.l10n.localize("This group has no environment."),
+            intro: ec.l10n.localize(
+                "The environments of this group's repositories, each deployed to from its repository's Pipelines › Deployments; a repository's own environment of the same name is used before the group's. Its secrets go only to the runs its rules allow."
+            )
+        })
+    )
+}
+
+/* The Pipelines tab of a repository's Settings (design §11), for a Maintainer: the runners (a group's Owner changes them),
+ * the secrets (names and scopes: a value is written and never shown again; ?delete=<secretId> asks again) and the
+ * environments (?deleteEnvironment=<environmentId> asks again). */
+function repositorySettings(shell, head, bases, siteInfo, self) {
+    const c = contextOf(bases, siteInfo, self, shell.flash)
+    const r = shell.repository
+    const siteId = shell.siteId
+    const id = r.repositoryId
+    const tab = smithy.urls(shell.base, r.repositoryPath).section("settings") + "/pipelines"
+    const closed = gate(c, shell.capabilities.confirmed)
+    const settings = need("getPipelineSettings", {siteId, repositoryId: id})
+    const secrets = need("findCiSecrets", {siteId, repositoryId: id})
+    const environments = need("findCiEnvironments", {siteId, repositoryId: id})
+    const envList = environments.environmentList || []
+    const envName = envId => envList.find(env => env.environmentId === envId)?.name || ""
+    const page = body => ({html: h`${new Markup(head)}${body}`.html})
+    const deleting = param("delete")
+    const doomed = deleting ? (secrets.secretList || []).find(secret => secret.secretId === deleting) : null
+    if (doomed && secrets.canChange && !closed)
+        return page(
+            confirmCard(c, "deleteCiSecret", {
+                title: ec.resource.expand("Delete the secret ${name}", "", {name: doomed.name}),
+                lines: [
+                    doomed.environmentName
+                        ? ec.resource.expand("This deletes the secret ${name} of ${repository}, given to runs of ${scope} ${environment}.", "", {name: doomed.name, repository: r.repositoryPath, scope: {protected: ec.l10n.localize("protected branches"), tags: ec.l10n.localize("tags"), environment: ec.l10n.localize("an environment")}[doomed.scope] || doomed.scope || "", environment: doomed.environmentName})
+                        : ec.resource.expand("This deletes the secret ${name} of ${repository}, given to runs of ${scope}.", "", {name: doomed.name, repository: r.repositoryPath, scope: {protected: ec.l10n.localize("protected branches"), tags: ec.l10n.localize("tags"), environment: ec.l10n.localize("an environment")}[doomed.scope] || doomed.scope || ""}),
+                    ec.l10n.localize("A job that reads it gets nothing from now on. Its value cannot be read back, so it cannot be restored.")
+                ],
+                fields: {repositoryId: id, secretId: doomed.secretId},
+                button: ec.l10n.localize("Delete secret"),
+                cancelHref: tab,
+                returnTo: tab + query({delete: doomed.secretId}),
+                successTo: tab
+            })
+        )
+    const deletingEnv = param("deleteEnvironment")
+    // a group's environment is its Owner's to delete, on the group's page
+    const doomedEnv = deletingEnv ? envList.find(env => env.environmentId === deletingEnv && !env.inherited) : null
+    if (doomedEnv && environments.canChange && !closed)
+        return page(
+            confirmCard(c, "deleteCiEnvironment", {
+                title: ec.resource.expand("Delete the environment ${name}", "", {name: doomedEnv.name}),
+                lines: [
+                    ec.resource.expand("This deletes the environment ${name} of ${repository}.", "", {name: doomedEnv.name, repository: r.repositoryPath}),
+                    ec.l10n.localize("An environment with a secret scoped to it is not deleted: delete the secret or move it first.")
+                ],
+                fields: {repositoryId: id, environmentId: doomedEnv.environmentId},
+                button: ec.l10n.localize("Delete environment"),
+                cancelHref: tab,
+                returnTo: tab + query({deleteEnvironment: doomedEnv.environmentId}),
+                successTo: tab
+            })
+        )
+    const common = hidden("repositoryId", id)
+    // a repository's secret is scoped to its own environments, not its group's
+    const envChoices = [["", "None"], ...envList.filter(env => !env.inherited).map(env => [env.environmentId, env.name])]
+    // a secret's value is a password field: never written back into a page, and never kept for the next page
+    const value = (f, label) =>
+        input(f, "value", label, {type: "password", secret: true, required: true, autocomplete: "new-password", maxlength: 65536})
+    const scopeFields = (f, secret) =>
+        h`${select(f, "scope", "Given to runs of", SCOPES, {value: secret?.scope || "protected"})}${
+            envChoices.length > 1
+                ? select(f, "environmentId", "Environment", envChoices, {
+                      value: secret?.environmentId || "",
+                      hint: "For the scope An environment."
+                  })
+                : ""
+        }`
+    const secretRows = (secrets.secretList || []).map(secret => {
+        const f = formOf(c, "storeCiSecret", secret.secretId)
+        return h`<article class="card smithy-row" id="SmithySecret_${secret.secretId}"><h3 class="wrap"><code>${secret.name}</code></h3><p><small>Given to runs of ${scopeText(secret.scope)}${
+            secret.environmentName || envName(secret.environmentId)
+                ? " " + (secret.environmentName || envName(secret.environmentId))
+                : ""
+        }${secret.createdAt ? " · added " + dateText(secret.createdAt) : ""}${secret.lastUsedAt ? " · last used " + dateText(secret.lastUsedAt) : " · not used yet"}</small></p>${
+            secrets.canChange && !closed
+                ? h`<details${attributes({open: !!f.error})}><summary>Replace the value</summary>${open(c, f, {plain: true})}${common}${hidden("secretId", secret.secretId)}${value(
+                      f,
+                      ec.l10n.localize("New value")
+                  )}${scopeFields(f, secret)}${hint(ec.l10n.localize("A secret moved to another scope or environment takes a new value."))}${submit(ec.l10n.localize("Save secret"))}</details><p><a href="${tab}${query(
+                      {
+                          delete: secret.secretId
+                      }
+                  )}" aria-label="${ec.resource.expand("Delete the secret ${name}", "", {name: secret.name})}">${ec.l10n.localize("Delete secret")}</a></p>`
+                : ""
+        }</article>`
+    })
+    const freshSecret = formOf(c, "storeCiSecret")
+    const secretsHtml = h`<section id="SmithySecrets" aria-label="Secrets"><h3>Secrets</h3><p>A secret is given to a job of a trusted run as an environment variable, and masked in its log. Its value is written here and never shown again.</p>${
+        secretRows.length ? secretRows : h`<p class="card">This repository has no secret.</p>`
+    }${
+        secrets.canChange
+            ? closed ||
+              h`${open(c, freshSecret, {title: ec.l10n.localize("New secret")})}${common}${hidden("secretId", "")}${hidden("operationId", portal.operationId())}${input(
+                  freshSecret,
+                  "name",
+                  "Name",
+                  {
+                      required: true,
+                      maxlength: 64,
+                      pattern: "[A-Za-z_][A-Za-z0-9_]{0,63}",
+                      autocomplete: "off",
+                      hint: ec.l10n.localize("A variable name: letters, digits and _.")
+                  }
+              )}${value(freshSecret, "Value")}${scopeFields(freshSecret, null)}${submit(ec.l10n.localize("Add secret"))}`
+            : ""
+    }</section>`
+    const envHtml = environmentsSection(c, {
+        list: envList,
+        canChange: environments.canChange,
+        closed,
+        common,
+        tab,
+        repositoryPath: r.repositoryPath,
+        empty: ec.l10n.localize("This repository has no environment."),
+        intro: ec.l10n.localize(
+            "An environment's secrets are given only to the runs its rules allow. With a target, its token in a vault and a required pipeline, a Developer deploys to it from Pipelines › Deployments. The group's environments, marked, are its Owner's to change."
+        )
+    })
     const off = r.features?.pipelines
         ? ""
         : h`<p class="card" id="SmithyPipelinesOff">Pipelines are off in this repository: turn them on in General. Secrets and environments may be set first.</p>`

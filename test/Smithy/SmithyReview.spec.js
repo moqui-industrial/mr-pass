@@ -746,5 +746,10 @@ feature("pipeline page rules: the log's JSON is no-store and Not Found with pipe
         runners.includes('<input type="hidden" name="was_runnerPoolId" value="">')
         runners.includes("In effect now:")
         runners.includes('<option value="" selected>As the group above says</option>')
+        // DG13: a top-level group's environments, for its Owner, with a form that posts the group
+        runners.includes('id="SmithyEnvironments"')
+        runners.includes("This group has no environment.")
+        runners.includes('id="Smithy_storeCiEnvironment" action="/code/-/do/storeCiEnvironment"')
+        runners.includes('<input type="hidden" name="groupId" value="')
     }
 })
