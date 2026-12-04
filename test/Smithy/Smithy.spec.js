@@ -82,7 +82,7 @@ spec({
         state.first = made.commitId
         // a branch whose name has a slash, with a second commit on main after it
         f.run("org.moqui.git.GitServices.create#GitRef", {repositoryId: state.repo, refName: "feature/login", refType: "branch"})
-        state.second = f.commit(state.repo, "Greet everyone & all\n\nA longer note.", {
+        state.second = f.commit(state.repo, "Greet everyone & all\n\nA longer note about #1, not #2 nor a#1.", {
             "src/main.js": "const a = 1\nconsole.log('hello')\n"
         })
         // DG3: issues on, a label, an issue of the site's owner written in Markdown, and an account with no confirmed address
@@ -319,6 +319,8 @@ feature("the grammar: names, then a section after /-/, with the authority tellin
             docs: parse("moqui/mr-moqui/-/docs"),
             docsPage: parse("moqui/mr-moqui/-/docs/v1.0/guide/intro.md"),
             releases: parse("moqui/mr-moqui/-/releases"),
+            groupReleases: parse("moqui/-/releases"),
+            groupReleasesDeeper: parse("moqui/-/releases/v1"),
             release: parse("moqui/mr-moqui/-/releases/release/1.0"),
             releaseAsset: parse("moqui/mr-moqui/-/release-assets/A_1/web-1.0.zip"),
             releaseAssetBad: parse("moqui/mr-moqui/-/release-assets/A_1"),
@@ -515,6 +517,10 @@ feature("the grammar: names, then a section after /-/, with the authority tellin
         built.includes(out.docs.screenPath)
         out.releases.screenPath === "/Smithy/RepositoryDetail/Releases"
         built.includes(out.releases.screenPath)
+        // DG12: a group's releases, a page of its own; a release itself is its repository's
+        out.groupReleases.screenPath === "/Smithy/GroupDetail/Releases"
+        built.includes(out.groupReleases.screenPath)
+        out.groupReleasesDeeper.kind === "NotFound"
         // a tag keeps its slashes
         out.release.screenPath === "/Smithy/ReleaseDetail"
         out.release.screenParameters.tag === "release/1.0"
@@ -817,7 +823,8 @@ feature("CommitDetail shows the message, the parent, the changed file and its di
     then({page, html}) {
         page.errors.length === 0
         html.includes("<h2>Greet everyone &amp; all</h2>")
-        html.includes("A longer note.")
+        // DG12: a reference to an issue the commit is linked to and the caller sees is a link; any other stays text
+        html.includes('A longer note about <a href="/code/pass-smg/web/-/issues/1">#1</a>, not #2 nor a#1.')
         html.includes("<code>" + state.second + "</code>")
         html.includes('href="/code/pass-smg/web/-/commit/' + state.first + '"')
         html.includes('<a href="/code/pass-smg/web/-/commits" aria-current="page">Commits</a>')
@@ -858,6 +865,9 @@ feature(
             html.includes('<option value="main" selected>main</option>')
             html.includes('<option value="feature/login">feature/login</option>')
             html.includes('name="mergeRequestsEnabled" value="true" checked')
+            // DG12: the pin on the group's Overview, for an Owner of the group (Mantle's SmithyRepositorySettings has the rule)
+            html.includes('<input type="number" name="pinnedSequence"')
+            html.includes("Pinned on the group&#39;s page")
             // the header's signed-in links, and Sign out as a form
             html.includes('<a href="/code/new/repository">New repository</a>')
             html.includes('<a href="/account/GitAccess">Git access</a>')
@@ -1171,6 +1181,9 @@ feature("IssueDetail shows the conversation's Markdown rendered and cleaned, and
         html.includes('action="/code/-/do/setReaction"')
         html.includes('<button aria-pressed="false">like 0</button>')
         html.includes('id="Smithy_publishPost" action="/code/-/do/publishPost"')
+        // DG12: a comment takes one file, sent with the form
+        html.includes('<form method="post" enctype="multipart/form-data" class="card" id="Smithy_publishPost"')
+        html.includes('<input type="file" name="file">')
         html.includes('<input type="hidden" name="rootCommEventId" value="' + state.issue.rootCommEventId + '">')
         html.includes('<input type="hidden" name="sourceFormat" value="markdown">')
         html.includes('<textarea name="body" rows="8" maxlength="100000" required>')
@@ -1204,7 +1217,9 @@ feature("NewIssue has the title, a Markdown text with a preview, and the Confide
     },
     then({page, html, token}) {
         page.errors.length === 0
-        html.includes('<form method="post" class="card" id="Smithy_createIssue" action="/code/-/do/createIssue">')
+        // DG12: the issue's first post takes one file, sent with the form
+        html.includes('<form method="post" enctype="multipart/form-data" class="card" id="Smithy_createIssue" action="/code/-/do/createIssue">')
+        html.includes('<input type="file" name="file">')
         html.includes('<input type="hidden" name="moquiSessionToken" value="' + token + '">')
         html.includes('<input type="hidden" name="returnTo" value="/code/pass-smg/web/-/issues/new">')
         html.includes('<input type="text" name="title" value="" maxlength="250" required>')
@@ -1751,6 +1766,8 @@ feature("a release's page shows its notes and its files with size and SHA-256; a
         } finally {
             login("john.doe")
         }
+        // DG12: the group's Releases lists its repositories' releases, each with its repository
+        const group = f.render(SITE, HOST, "/code/pass-smg/-/releases", "Smithy/GroupDetail/Releases", {groupId: state.group, namePath: "pass-smg"})
         const addonsOf = () => f.render(SITE, HOST, "/code/pass-smg/-/addons.xml", "Smithy/GroupDetail/addons", {groupId: state.group, namePath: "pass-smg"})
         const addons = addonsOf()
         // a visitor's copy of a public group's file may be kept by a cache for a while, one per cookie
@@ -1771,10 +1788,15 @@ feature("a release's page shows its notes and its files with size and SHA-256; a
             returnTo: "/code/pass-smg/web/-/releases/v1.0"
         })
         const published = f.operation("getRelease", {siteId: SITE, repositoryId: state.repo, tag: "v1.0"}).release.published
-        return {page, html: page.html, viewer, addons, visitor, unpublish, published}
+        return {page, html: page.html, group, viewer, addons, visitor, unpublish, published}
     },
-    then({page, html, viewer, addons, visitor, unpublish, published}) {
+    then({page, html, group, viewer, addons, visitor, unpublish, published}) {
         page.errors.length === 0
+        group.errors.length === 0
+        !group.html.includes("Error rendering")
+        group.html.includes('<a href="/code/pass-smg/-/releases" aria-current="page">Releases</a>')
+        group.html.includes('id="SmithyRelease_pass-smg_web_v1_0"')
+        group.html.includes('<a href="/code/pass-smg/web">pass-smg/web</a> · <a href="/code/pass-smg/web/-/releases/v1.0">First &amp; best</a>')
         !html.includes("Error rendering")
         html.includes('<small class="smithy-chip" id="SmithyReleaseState">Published</small>')
         html.includes("First &amp; best")

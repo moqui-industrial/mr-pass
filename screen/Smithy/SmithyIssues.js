@@ -9,7 +9,7 @@
  * is kept by a cache (Shared/Headers.js). CC0 plus patent grant. */
 const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
 const forms = ec.resource.script("component://mr-pass/screen/Smithy/SmithyForms.js")
-const {portal, fail, need, maybe, param, enc, query, dateText, holds} = smithy
+const {portal, fail, need, maybe, param, enc, query, dateText, sizeText, holds} = smithy
 const {Markup, h, attributes, hidden, contextOf, gate, formOf, open, input, textarea, select, submit, hint, tabsOf, confirmCard} =
     forms
 
@@ -354,10 +354,10 @@ function newIssue(shell, bases, siteInfo, self) {
     const labels = triage ? maybe("findLabels", {siteId, repositoryId})?.labelList || [] : []
     const milestones = triage ? maybe("findMilestones", {siteId, repositoryId, state: "open"})?.milestoneList || [] : []
     return {
-        html: h`${head}${open(c, f)}${hidden("repositoryId", repositoryId)}${hidden("operationId", portal.operationId())}${input(f, "title", "Title", {
+        html: h`${head}${open(c, f, {multipart: true})}${hidden("repositoryId", repositoryId)}${hidden("operationId", portal.operationId())}${input(f, "title", "Title", {
             required: true,
             maxlength: 250
-        })}${textField(f, "Text", {island: true, rows: 12})}${box(
+        })}${textField(f, "Text", {island: true, rows: 12})}${fileField()}${box(
             f,
             "confidential",
             "Confidential",
@@ -382,9 +382,26 @@ const WATCH = [
     ["Tracking", ec.l10n.localize("Tracking: a count of new comments")],
     ["Muted", ec.l10n.localize("Muted: nothing")]
 ]
-/* One post of the conversation: the author, the day, its marks (edited, waiting for review, Owners only), the body, the
- * reactions as buttons for who may react, and Edit and Report by capability. A state change is one line. */
-function postRow(c, row, here) {
+/* A file with a post (DG12): one, checked by the site's scanner before it is shown; not kept for a preview. */
+const fileField = () =>
+    h`<label>${ec.l10n.localize("Attach a file")} <input type="file" name="file"></label>${hint(
+        "One file. It is checked before it is shown, and every reader of the issue may download it."
+    )}`
+/* A post's files (DG12), each a download by its repository's address, which the authority serves to who reads the post. */
+function filesOf(row, root) {
+    const files = row.attachments || []
+    if (!files.length || !root) return ""
+    return h`<ul class="smithy-asset" aria-label="Files">${files.map(
+        file =>
+            h`<li class="wrap"><a href="${root}/-/attachments/${file.attachmentId}/${encodeURIComponent(file.filename || "file")}" rel="nofollow">${
+                file.filename || "file"
+            }</a>${file.byteSize != null ? h` <small>${sizeText(file.byteSize)}</small>` : ""}</li>`
+    )}</ul>`
+}
+/* One post of the conversation: the author, the day, its marks (edited, waiting for review, Owners only), the body and its
+ * files (by the repository's address, root), the reactions as buttons for who may react, and Edit and Report by
+ * capability. A state change is one line. */
+function postRow(c, row, here, root) {
     const id = "post-" + row.postId
     if (row.kind === "event" || row.postKind === "event")
         return h`<p class="smithy-event" id="${id}"><small>${row.eventText ? row.eventText : clean(row.body)} · ${dateText(row.entryDate)}</small></p>`
@@ -402,7 +419,7 @@ function postRow(c, row, here) {
     }</small>${row.visibility === "pending" ? h` <small class="smithy-chip">Waiting for review</small>` : ""}${
         row.visibility === "staff" ? h` <small class="smithy-chip">Owners only</small>` : ""
     }</h3>${
-        row.visibility === "deleted" ? h`<p><small>This comment was removed.</small></p>` : h`<div class="wrap smithy-body">${clean(row.body)}</div>`
+        row.visibility === "deleted" ? h`<p><small>This comment was removed.</small></p>` : h`<div class="wrap smithy-body">${clean(row.body)}</div>${filesOf(row, root)}`
     }${
         shown.length
             ? h`<div class="reactions" aria-label="Reactions">${shown.map(key =>
@@ -457,7 +474,7 @@ function issueDetail(shell, issueNumber, bases, siteInfo, self, asked) {
     // the page's own address with the conversation's page kept (a reaction, an edit and a report return to it)
     const here = more => self + query({cursor, ...(more || {})})
     // the posts' own capabilities are the forum's, for this reader of this record
-    const conversation = h`<section id="SmithyConversation" aria-label="Conversation">${(posts.postList || []).map(row => postRow(c, row, here))}${
+    const conversation = h`<section id="SmithyConversation" aria-label="Conversation">${(posts.postList || []).map(row => postRow(c, row, here, smithy.urls(c.base, shell.repository.repositoryPath).root))}${
         posts.nextCursor ? h`<p><a href="${self}${query({cursor: posts.nextCursor})}" id="SmithyPostsMore">Later comments</a></p>` : ""
     }</section>`
 
@@ -541,10 +558,10 @@ function issueDetail(shell, issueNumber, bases, siteInfo, self, asked) {
     else if (caps.canComment && root) {
         const f = formOf(c, "publishPost")
         hasText = f
-        form = h`${open(c, f, {title: "Add a comment", returnTo: self + "#" + f.id, successTo: self + "#SmithyConversationEnd"})}${hidden("rootCommEventId", root)}${hidden(
-            "operationId",
-            portal.operationId()
-        )}${textField(f, "Comment", {island: true})}${
+        form = h`${open(c, f, {title: "Add a comment", returnTo: self + "#" + f.id, successTo: self + "#SmithyConversationEnd", multipart: true})}${hidden(
+            "rootCommEventId",
+            root
+        )}${hidden("operationId", portal.operationId())}${textField(f, "Comment", {island: true})}${fileField()}${
             issue.confidential && caps.canSetConfidential
                 ? h`${box(f, "ownersOnly", "Owners only", false)}${hint("The reporter does not read a comment marked Owners only, and is not mailed it.")}`
                 : ""

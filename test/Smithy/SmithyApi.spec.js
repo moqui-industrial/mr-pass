@@ -219,6 +219,24 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
     }
 })
 
+feature("Smithy API links: https by default and behind a proxy that ends TLS, and http with its port on a plain development host", {
+    when() {
+        const base = request => api().baseOf(request, HOST)
+        return {
+            unknown: base({}),
+            proxied: base({secure: true, scheme: "https", serverPort: 8443}),
+            plain: base({secure: false, scheme: "http", serverPort: 8080}),
+            plain80: base({secure: false, scheme: "http", serverPort: 80})
+        }
+    },
+    then({unknown, proxied, plain, plain80}) {
+        unknown === "https://smithy.localhost"
+        proxied === "https://smithy.localhost"
+        plain === "http://smithy.localhost:8080"
+        plain80 === "http://smithy.localhost"
+    }
+})
+
 feature("Smithy API mounting: under a path mount, and on another host, /api/v1 stays the framework's", {
     when() {
         const other = call("GET", "version", {host: "localhost"})

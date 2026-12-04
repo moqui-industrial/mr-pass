@@ -47,10 +47,13 @@ const BUILT = [
     "/Smithy/GroupDetail/Repositories",
     "/Smithy/GroupDetail/Issues",
     "/Smithy/GroupDetail/Members",
+    "/Smithy/GroupDetail/Releases",
     "/Smithy/GroupDetail/Settings",
     "/Smithy/RepositoryDetail/Files",
     "/Smithy/RepositoryDetail/Blob",
     "/Smithy/RepositoryDetail/raw",
+    // DG12: a post's file (a transition of RepositoryDetail)
+    "/Smithy/RepositoryDetail/attachment",
     "/Smithy/RepositoryDetail/Blame",
     "/Smithy/RepositoryDetail/archive",
     "/Smithy/RepositoryDetail/Commits",
@@ -102,6 +105,8 @@ const BUILT = [
     "/Smithy/ReleaseDetail",
     "/Smithy/ReleaseDetail/asset",
     "/Smithy/GroupDetail/addons",
+    // DG12: a group's avatar (a transition of GroupDetail)
+    "/Smithy/GroupDetail/avatar",
     "/Smithy/CommitDetail",
     "/Smithy/Compare",
     "/Smithy/redirect",
@@ -275,7 +280,9 @@ function groupSection(section, parameters) {
     if (word === "repositories") return exact("/Smithy/GroupDetail/Repositories")
     if (word === "issues") return exact("/Smithy/GroupDetail/Issues")
     if (word === "members") return exact("/Smithy/GroupDetail/Members")
+    if (word === "releases") return exact("/Smithy/GroupDetail/Releases")
     if (word === "addons.xml") return exact("/Smithy/GroupDetail/addons")
+    if (word === "avatar") return exact("/Smithy/GroupDetail/avatar")
     if (word === "settings") {
         const tab = tabOf(rest, GROUP_TABS)
         return page("/Smithy/GroupDetail/Settings", tab ? {...parameters, tab} : parameters)
@@ -358,6 +365,9 @@ function repositorySection(section, parameters) {
                 : fail()
         case "releases":
             return rest.length ? with_("/Smithy/ReleaseDetail", {tag: refPath}) : with_(R + "Releases")
+        case "attachments":
+            // DG12: a file of an issue's or a merge request's post, by its id and its name
+            return rest.length === 2 && ID.test(rest[0]) ? with_(R + "attachment", {attachmentId: rest[0]}) : fail()
         case "release-assets":
             return rest.length === 2 && ID.test(rest[0]) ? with_("/Smithy/ReleaseDetail/asset", {assetId: rest[0]}) : fail()
         case "artifacts":

@@ -87,6 +87,14 @@ function siteOf(host) {
 function hostOf(request) {
     return String(request.serverName || '').trim().replace(/\.$/, '').toLowerCase()
 }
+/* The scheme and host the answer's links start with: https unless the request came by plain HTTP (a development host), whose
+   port is kept; behind a proxy that ends TLS the request is secure, and the port is the proxy's own. */
+function baseOf(request, host) {
+    const plain = request.secure === false && String(request.scheme || '').toLowerCase() === 'http'
+    if (!plain) return 'https://' + host
+    const port = Number(request.serverPort || 80)
+    return 'http://' + host + (port && port !== 80 ? ':' + port : '')
+}
 /* Whether the site mounts Smithy at the root of the host (getSiteInfo's mounts). */
 function smithyAtRoot(siteId, host) {
     const info = attempt('getSiteInfo', { siteId, hostname: host })
@@ -1066,8 +1074,7 @@ function route(c, method, segments) {
 /* One API request on a site that mounts Smithy at its root: {status, value, headers}, written to the response. */
 function handle(request, response, siteId, host) {
     ec.web?.declineSession?.()
-    const scheme = 'https'
-    const c = { request, siteId, host, base: scheme + '://' + host, query: query(request), requestPath: String(request.requestURI || '').split('?')[0] }
+    const c = { request, siteId, host, base: baseOf(request, host), query: query(request), requestPath: String(request.requestURI || '').split('?')[0] }
     const method = String(request.method || 'GET').toUpperCase()
     const segments = c.requestPath
         .replace(/^\/api\/v1\/?/, '')
@@ -1105,4 +1112,4 @@ function doFilter(request, response, chain) {
     if (!atRoot) return chain.doFilter()
     handle(request, response, siteId, host)
 }
-;({ doFilter, handle, siteOf, smithyAtRoot, commentRecord, unifiedDiff })
+;({ doFilter, handle, siteOf, baseOf, smithyAtRoot, commentRecord, unifiedDiff })

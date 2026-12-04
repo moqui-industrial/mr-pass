@@ -79,7 +79,7 @@ function formOf(c, name, key) {
 /* A form's start: its refusal, the session token, where a refusal returns (returnTo) and, when it differs, where a success
  * goes (successTo). */
 function open(c, f, options = {}) {
-    return h`<form method="post" class="${options.plain ? "smithy-inline" : "card"}" id="${f.id}" action="${c.base}/-/do/${f.name}">${
+    return h`<form method="post"${options.multipart ? h` enctype="multipart/form-data"` : ""} class="${options.plain ? "smithy-inline" : "card"}" id="${f.id}" action="${c.base}/-/do/${f.name}">${
         options.title ? h`<h2>${options.title}</h2>` : ""
     }${
         f.error
@@ -620,6 +620,7 @@ function groupSettings(shell, bases, siteInfo, self, tab) {
         }
     }
     const general = formOf(c, "updateGroup")
+    const avatar = formOf(c, "updateGroup", "avatar")
     const rename = formOf(c, "renameGroup")
     return {
         html: h`${head}${open(c, general, {title: "General"})}${hidden("groupId", g.groupId)}${hidden("expectedRevision", g.revision)}${input(
@@ -633,7 +634,18 @@ function groupSettings(shell, bases, siteInfo, self, tab) {
             }
         )}${textarea(general, "description", "Description", {value: g.description || "", maxlength: 2000})}${submit(
             "Save"
-        )}<form method="get" action="${root}" class="card" id="SmithyGroupVisibility"><h2>Visibility</h2><input type="hidden" name="confirm" value="visibility">${select(
+        )}${open(c, avatar, {title: "Avatar", multipart: true})}${hidden("groupId", g.groupId)}${hidden("expectedRevision", g.revision)}${
+            g.avatarId ? h`<p><img src="${shell.root}/-/avatar" alt="" width="64" height="64" class="smithy-avatar" id="SmithyGroupAvatar"></p>` : ""
+        }<label>${ec.l10n.localize("Image")} * <input type="file" name="file" accept="image/*" required></label>${hint(
+            "Shown beside the group's name, wherever the group is listed. It is checked before it is used."
+        )}${submit(g.avatarId ? "Replace avatar" : "Upload avatar")}${
+            g.avatarId
+                ? h`${open(c, formOf(c, "updateGroup", "noAvatar"), {plain: true})}${hidden("groupId", g.groupId)}${hidden("expectedRevision", g.revision)}${hidden(
+                      "avatarId",
+                      ""
+                  )}<p><button>${ec.l10n.localize("Remove avatar")}</button></p></form>`
+                : ""
+        }<form method="get" action="${root}" class="card" id="SmithyGroupVisibility"><h2>Visibility</h2><input type="hidden" name="confirm" value="visibility">${select(
             formOf(c, ""),
             "visibility",
             "Who may see this group",
@@ -1048,7 +1060,19 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
                 maxlength: 255,
                 hint: "The directory the Docs pages render; docs when this is empty."
             }
-        )}${submit("Save")}`
+        )}${
+            // DG12: the pin on the group's Overview, an Owner of the group's (canPin, updateRepository's rule)
+            shell.capabilities.canPin
+                ? input(f, "pinnedSequence", "Pinned on the group's page", {
+                      type: "number",
+                      value: r.pinnedSequence ?? "",
+                      min: 1,
+                      step: 1,
+                      inputmode: "numeric",
+                      hint: "Its place among the repositories the group's Overview shows first; empty when it is not pinned."
+                  })
+                : ""
+        }${submit("Save")}`
     )
 }
 
@@ -1241,6 +1265,11 @@ const DO = {
     },
     updateGroup: {
         fields: ["groupId", "name", "description", "visibility"],
+        // DG12: the avatar, an image uploaded with its own form (staged as an avatar and scanned), or "" to remove it
+        optional: ["avatarId"],
+        upload: true,
+        uploadPurpose: "avatar",
+        uploadInto: "avatarId",
         numbers: ["expectedRevision"],
         // a change of who may see the group is asked again first
         confirm: posted => posted.has("visibility"),
@@ -1275,7 +1304,8 @@ const DO = {
         fields: ["repositoryId", "name", "description", "defaultBranch", "docsPath"],
         optional: ["defaultMergeMethod"],
         flags: ["issuesEnabled", "mergeRequestsEnabled", "pipelinesEnabled", "forumEnabled", "docsEnabled"],
-        numbers: ["expectedRevision"],
+        // DG12: the pin, posted only by the form of an Owner of the group (empty: not pinned)
+        numbers: ["expectedRevision", "pinnedSequence"],
         notice: () => "The repository was saved."
     },
     setRepositoryVisibility: {
@@ -1402,6 +1432,11 @@ const DO = {
     createIssue: {
         fields: ["repositoryId", "title", "body", "operationId"],
         optional: ["sourceFormat", "milestoneId"],
+        // DG12: a file with the issue's first post, staged for who may file an issue in the repository
+        upload: true,
+        uploadPurpose: "post",
+        uploadFrom: ["repositoryId"],
+        uploadInto: "attachmentIds",
         flags: ["confidential"],
         optionalArrays: ["labelIds", "assigneeHandles"],
         // the new issue's page, beside the form's own
@@ -1469,6 +1504,11 @@ const DO = {
     },
     publishPost: {
         fields: ["rootCommEventId", "body", "operationId"],
+        // DG12: a file with the comment, staged on its conversation
+        upload: true,
+        uploadPurpose: "post",
+        uploadFrom: ["rootCommEventId"],
+        uploadInto: "attachmentIds",
         optional: ["sourceFormat"],
         // an Owner's answer on a confidential issue that its reporter does not read
         optionalFlags: ["ownersOnly"],
@@ -2053,16 +2093,21 @@ function run(name, siteId, bases) {
     if (spec.upload && ec.web.multiPartParameters?.file) {
         const checked = spec.uploadCheck ? spec.uploadCheck(input, siteId) : null
         if (checked) return refuse(checked)
+        // a release's file is the repository's; a group's avatar is an avatar, and a post's file is staged on its
+        // conversation or for a new issue's repository (DG12), held by the account until it is used
+        const purpose = spec.uploadPurpose || "repositoryFile"
+        const from = spec.uploadFrom || (purpose === "repositoryFile" ? ["repositoryId"] : [])
         const staged = portal.attempt(
             "stageAttachment",
-            {siteId, purpose: "repositoryFile", repositoryId: input.repositoryId || "", file: ec.web.multiPartParameters.file},
+            {siteId, purpose, ...Object.fromEntries(from.map(name => [name, input[name] || ""])), file: ec.web.multiPartParameters.file},
             {newTransaction: true}
         )
         const attachment = staged.result?.attachment
         if (!attachment) return refuse({message: staged.error?.message || "Choose a file to upload.", field: "file"})
         if (attachment.scanState && attachment.scanState !== "clean")
             return refuse({message: "The file was held by the scanner and was not added.", field: "file"})
-        input.attachmentId = attachment.attachmentId
+        // a post takes a list of files; the others one
+        input[spec.uploadInto || "attachmentId"] = spec.uploadInto === "attachmentIds" ? [attachment.attachmentId] : attachment.attachmentId
         stagedId = attachment.attachmentId
     }
     // in its own transaction, so a refusal does not undo this transition's answer

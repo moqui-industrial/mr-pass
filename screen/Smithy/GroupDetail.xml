@@ -26,6 +26,16 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- DG12: the group's avatar, -/avatar, as a thumbnail (Forum's getAttachment: to who views the group; Not Found without one) -->
+  <transition name="avatar" method="get" read-only="true">
+    <actions>
+      <script><![CDATA[
+        if(!smithyGroup.group.avatarId)ec.resource.script('component://mr-pass/screen/Smithy/Smithy.js').fail()
+        ec.resource.script('component://mr-pass/service/pass/Facade.js').download(resolvedSiteId,smithyGroup.group.avatarId,'thumbnail')
+    ]]></script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
   <subscreens default-item="Overview">
     <!-- GroupForum (design-smithy §6): the forum's own screens, limited to the group's category and its subtree -->
     <subscreens-item name="Forum" location="component://mr-pass/screen/Forum.xml"/>

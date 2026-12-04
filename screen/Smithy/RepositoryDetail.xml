@@ -29,6 +29,15 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- DG12: a file of a post in this repository's conversations, -/attachments/<id>/<name> (Forum's getAttachment: to who reads
+      the post; Not Found otherwise) -->
+  <transition name="attachment" method="get" read-only="true">
+    <parameter name="attachmentId"/>
+    <actions>
+      <script>ec.resource.script('component://mr-pass/service/pass/Facade.js').download(resolvedSiteId,String(attachmentId || ''),null)</script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
   <transition name="archive" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="ref"/>

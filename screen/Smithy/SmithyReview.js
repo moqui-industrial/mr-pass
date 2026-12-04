@@ -461,7 +461,7 @@ function overview(shell, request, bases, siteInfo, self, asked) {
     const cursor = ask("cursor")
     const posts = root ? need("getPosts", {siteId, rootCommEventId: root, limit: 30, ...(cursor ? {cursor} : {})}) : {postList: []}
     const here = more => self + query({cursor, ...(more || {})})
-    const conversation = h`<section id="SmithyConversation" aria-label="Conversation">${(posts.postList || []).map(row => postRow(c, row, here))}${
+    const conversation = h`<section id="SmithyConversation" aria-label="Conversation">${(posts.postList || []).map(row => postRow(c, row, here, smithy.urls(c.base, shell.repository.repositoryPath).root))}${
         posts.nextCursor ? h`<p><a href="${self}${query({cursor: posts.nextCursor})}" id="SmithyPostsMore">Later comments</a></p>` : ""
     }</section>`
 

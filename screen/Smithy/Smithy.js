@@ -160,6 +160,8 @@ const groupRow = (base, g) => ({
     name: g.name || g.pathSegment,
     path: g.groupPath,
     href: (base || "") + "/" + enc(g.groupPath),
+    // DG12: its avatar, served at its address to who views the group
+    avatarHref: g.avatarId ? (base || "") + "/" + enc(g.groupPath) + "/-/avatar" : null,
     description: g.description || "",
     visibility: visibilityOf(g),
     repositoryCount: g.repositoryCount,
@@ -258,6 +260,7 @@ function groupShell(siteId, groupId, base, path) {
         flash: takeFlash(),
         visibility: visibilityOf(group),
         crumbs: crumbsOf(base, group.groupPath, group.name),
+        avatarHref: group.avatarId ? root + "/-/avatar" : null,
         // a tab the caller may not use is absent: Settings is an Owner's
         tabs: [
             {label: "Overview", href: root, current: !word},
@@ -270,6 +273,8 @@ function groupShell(siteId, groupId, base, path) {
                 count: openIssueCount(siteId, {groupId: group.groupId})
             },
             ...(forumScope?.enabled ? [{label: "Forum", href: forumScope.base, current: word === "forum"}] : []),
+            // the releases of its repositories that the caller may see
+            {label: "Releases", href: root + "/-/releases", current: word === "releases"},
             {label: "Members", href: root + "/-/members", current: word === "members"},
             // the scope's moderation is its Owners' (and the site's staff's)
             ...(moderationScope ? [{label: "Moderation", href: moderationScope.moderationBase, current: word === "moderation"}] : []),
@@ -1053,6 +1058,27 @@ function changedFiles(fileList, fileDiffList, at = {}) {
 }
 /* CommitDetail (design §7): the message, author and committer, parents, the refs that contain it, its statuses, the file list
  * with counts and the diff, rendered here as unified text. */
+/* A commit message's text as HTML with its references linked (DG12): #n and a task's key to an issue of this repository the
+ * caller may see (the authority's linkedIssues), !n, and #n that is no such issue, to a merge request it lists. Any other
+ * reference stays text, so an item the caller may not see is never named or linked. */
+function referencedText(message, issues, requests) {
+    const text = String(message || "")
+    const issueAt = new Map(issues.map(issue => ["#" + issue.number, issue.href]))
+    for (const issue of issues) if (issue.key) issueAt.set(issue.key, issue.href)
+    const requestAt = new Map(requests.map(request => ["!" + request.number, request.href]))
+    for (const request of requests) if (!issueAt.has("#" + request.number)) requestAt.set("#" + request.number, request.href)
+    const pattern = /([#!][1-9][0-9]{0,8}|[A-Z][A-Z0-9_]*-[0-9]{1,12})(?![A-Za-z0-9_-])/g
+    let out = ""
+    let at = 0
+    for (const found of text.matchAll(pattern)) {
+        const before = found.index > 0 ? text[found.index - 1] : ""
+        const href = /[A-Za-z0-9_&-]/.test(before) ? null : issueAt.get(found[1]) || requestAt.get(found[1])
+        if (!href) continue
+        out += esc(text.slice(at, found.index)) + '<a href="' + esc(href) + '">' + esc(found[1]) + "</a>"
+        at = found.index + found[1].length
+    }
+    return out + esc(text.slice(at))
+}
 function commit(shell, commitId) {
     const u = urls(shell.base, shell.repository.repositoryPath)
     const onePath = param("path") || null
@@ -1078,9 +1104,24 @@ function commit(shell, commitId) {
         const found = /\/-\/pipelines\/([1-9][0-9]{0,8})(?:\/jobs\/([A-Za-z0-9_-]{1,40}))?\/?(?:[?#].*)?$/.exec(String(status.targetUrl || ""))
         return found ? u.section("pipelines") + "/" + found[1] + (found[2] ? "/jobs/" + found[2] : "") : null
     }
+    // the issues it names that the caller may see; one the caller may not see is in the count alone
+    const issues = (found.linkedIssues || (c.issueNumbers || []).map(issueNumber => ({issueNumber}))).map(issue => ({
+        number: issue.issueNumber,
+        key: issue.key || null,
+        title: issue.title || "",
+        closed: issue.state === "closed",
+        href: u.section("issues") + "/" + encodeURIComponent(issue.issueNumber)
+    }))
+    const requests = (found.linkedMergeRequests || []).map(request => ({
+        number: request.mergeRequestNum,
+        href: u.section("merge-requests") + "/" + encodeURIComponent(request.mergeRequestNum)
+    }))
     return {
         ...commitRow(u, shell.base, c),
         body,
+        // DG12: the message with its references linked, escaped here
+        summaryHtml: referencedText(c.summary || "", issues, requests),
+        bodyHtml: referencedText(body, issues, requests),
         committerName: c.committerName && c.committerName !== c.authorName ? c.committerName : null,
         commitDate: dateText(c.commitDate),
         parents: (c.parentIds || []).map(id => ({shortId: shortId(id), href: u.commit(id)})),
@@ -1118,13 +1159,7 @@ function commit(shell, commitId) {
             state: run.state || "",
             href: (shell.base || "") + run.path
         })),
-        // the issues it names that the caller may see; one the caller may not see is in the count alone
-        issues: (found.linkedIssues || (c.issueNumbers || []).map(issueNumber => ({issueNumber}))).map(issue => ({
-            number: issue.issueNumber,
-            title: issue.title || "",
-            closed: issue.state === "closed",
-            href: u.section("issues") + "/" + encodeURIComponent(issue.issueNumber)
-        })),
+        issues,
         hiddenItemCount: Number(found.hiddenItemCount) || 0,
         insertions: Number(found.insertions) || 0,
         deletions: Number(found.deletions) || 0,

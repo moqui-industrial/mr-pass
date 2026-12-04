@@ -173,10 +173,14 @@ function assetsOf(c, u, release, editable) {
         }${editable ? h` <small><a href="${releaseHref(u, release.tag)}${query({removeAsset: asset.assetId})}">Remove</a></small>` : ""}</li>`
     })}</ul>`
 }
-/* One release as a card of the list: its name and tag, its state, day, notes and files. */
-function releaseCard(c, u, release) {
+/* One release as a card of the list: its name and tag, its state, day, notes and files; in a group's list, its repository
+ * first (inGroup). */
+function releaseCard(c, u, release, inGroup) {
     const notes = release.notesHtml ? smithy.rewriteLinks(release.notesHtml, u, release.tag || "", "") : ""
-    return h`<article class="card" id="SmithyRelease_${String(release.tag || "").replace(/[^A-Za-z0-9_-]/g, "_")}"><h3 class="wrap"><a href="${releaseHref(u, release.tag)}">${release.name || release.tag}</a> <small class="smithy-chip">${release.published ? "Published" : "Draft"}</small></h3><p><small>${release.tag}${
+    const key = (inGroup ? String(release.repositoryPath || "") + "_" : "") + String(release.tag || "")
+    return h`<article class="card" id="SmithyRelease_${key.replace(/[^A-Za-z0-9_-]/g, "_")}"><h3 class="wrap">${
+        inGroup ? h`<a href="${u.root}">${release.repositoryPath}</a> · ` : ""
+    }<a href="${releaseHref(u, release.tag)}">${release.name || release.tag}</a> <small class="smithy-chip">${release.published ? "Published" : "Draft"}</small></h3><p><small>${release.tag}${
         release.publishedAt ? " · " + dateText(release.publishedAt) : ""
     }${release.commitId ? h` · <a href="${u.commit(release.commitId)}"><code>${shortId(release.commitId)}</code></a>` : ""}</small></p>${
         notes ? h`<div class="wrap smithy-body">${new Markup(notes)}</div>` : ""
@@ -217,6 +221,24 @@ function releases(shell, bases, siteInfo, self) {
             list.length ? list.map(release => releaseCard(c, u, release)) : h`<p class="card">No releases yet.</p>`
         }</section>${found.nextCursor ? h`<p><a href="${u.section("releases")}${query({cursor: found.nextCursor})}" id="SmithyReleasesMore">More releases</a></p>` : ""}`
             .html
+    }
+}
+/* A group's Releases, at <group>/-/releases: the releases of the repositories of the group and its subgroups that the caller
+ * views, newest first, each with its repository (findReleases by groupId: a draft only where the caller is a Maintainer), by
+ * cursor. A release is made on its repository's page. */
+function groupReleases(shell, bases, siteInfo, self) {
+    const c = contextOf(bases, siteInfo, self, shell.flash)
+    const cursor = param("cursor")
+    const found = need("findReleases", {siteId: shell.siteId, groupId: shell.group.groupId, limit: 20, ...(cursor ? {cursor} : {})})
+    const list = found.releaseList || []
+    return {
+        html: h`<h2>Releases</h2><section id="SmithyGroupReleaseList" aria-label="Releases">${
+            list.length
+                ? list.map(release => releaseCard(c, smithy.urls(c.base, release.repositoryPath), release, true))
+                : h`<p class="card">No releases yet. A release is made on its repository's Releases page.</p>`
+        }</section>${
+            found.nextCursor ? h`<p><a href="${shell.root}/-/releases${query({cursor: found.nextCursor})}" id="SmithyReleasesMore">More releases</a></p>` : ""
+        }`.html
     }
 }
 /* The files of the tag's latest successful pipeline run (not a merge request's), for Attach a run's file: at most three jobs
@@ -515,4 +537,4 @@ function redirects(siteId, c, head, root) {
         )}${select(load, "source", "From", SOURCES, {value: "site"})}${submit("Import")}`.html
     }
 }
-;({search, docs, docsRoot, releases, releaseDetail, asset, addons, landingSettings, redirects})
+;({search, docs, docsRoot, releases, groupReleases, releaseDetail, asset, addons, landingSettings, redirects})
