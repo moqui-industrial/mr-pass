@@ -199,7 +199,8 @@ function repoJson(c, view, rest) {
         ...out,
         description: r.description || '',
         private: r.effectiveVisibility !== 'public',
-        internal: r.effectiveVisibility === 'internal',
+        // Smithy's members-only is Forgejo's internal: every active member of the site reads it
+        internal: r.effectiveVisibility === 'members',
         fork: !!r.forkOf,
         mirror: !!r.mirror,
         archived: !!r.archived,

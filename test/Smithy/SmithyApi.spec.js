@@ -86,6 +86,7 @@ spec({
         s.group = f.group(SITE, "maria", "public")
         s.repo = f.repository(SITE, s.group, "project", "public", {"README.md": "# Project\n", "src/a.js": "const a = 1\n"}).repositoryId
         s.secret = f.repository(SITE, s.group, "secret", "private", {"README.md": "# Secret\n"}).repositoryId
+        f.repository(SITE, s.group, "inside", "members", {"README.md": "# Inside\n"})
         for (const [name, file] of [["fix/one", "src/one.js"], ["fix/two", "src/two.js"]]) {
             f.run("org.moqui.git.GitServices.create#GitRef", {repositoryId: s.repo, refName: name, refType: "branch"})
             f.run("org.moqui.git.GitServices.commit#GitFiles", {repositoryId: s.repo, branch: name, message: "Add " + file, fileMap: {[file]: "export const x = 1\n"}})
@@ -129,16 +130,22 @@ feature("Smithy API sign-in: anonymous reads, a token names its account, a bad t
     }
 })
 
-feature("Smithy API: a private repository is 404 to a stranger and to nobody, and read by its member", {
+feature("Smithy API: a private repository is 404 to a stranger and to nobody, and read by its member; members-only is internal", {
     when() {
         return {
+            inside: call("GET", "repos/maria/inside", {token: s.stranger}),
             nobody: call("GET", "repos/maria/secret"),
             stranger: call("GET", "repos/maria/secret/pulls", {token: s.stranger}),
             member: call("GET", "repos/maria/secret", {token: s.maria}),
             missing: call("GET", "repos/maria/none", {token: s.maria})
         }
     },
-    then({nobody, stranger, member, missing}) {
+    then({inside, nobody, stranger, member, missing}) {
+        // a site member with no role reads a members-only repository, which Forgejo calls internal
+        inside.status === 200
+        inside.json.private === true
+        inside.json.internal === true
+        member.json.internal === false
         nobody.status === 404
         stranger.status === 404
         member.status === 200

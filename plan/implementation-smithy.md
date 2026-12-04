@@ -515,6 +515,6 @@ Not built: the deploy pages at 390 px in a browser; filters on Deployments.
 | Access | `Facade.js` `checkLoginKey`: with `passSmithyApi` set, an access token calls `SMITHY_API_OPERATIONS`, the pages' own operations, so the pages' rules decide. |
 | Framework | `ec.user.loginUserKey(key, scope)`: the scope argument signs in a scoped key (mr-moqui). |
 | Web URLs | `pulls/<n>` is a compatibility form of `-/merge-requests/<n>` (mr-mantle `SmithyCore.js`). |
-| Tests | `SmithyApi`: sign-in and refusals, a private repository 404 to a stranger and to nobody, merge requests created, listed in pages, filtered, read, diffed, commented and merged (and a stranger's merge refused), and the mount rule. |
+| Tests | `SmithyApi`: sign-in and refusals, a private repository 404 to a stranger and to nobody, a members-only one read by a site member as `internal` (fixed at the merge, Dec 4: it compared with a code Smithy does not have), merge requests created, listed in pages, filtered, read, diffed, commented and merged (and a stranger's merge refused), and the mount rule. |
 
 Not built: `pulls/{n}/update`, merge request labels, a search by part of a name, a repository under `user/`, binary contents, remote mode (design §4.5).
