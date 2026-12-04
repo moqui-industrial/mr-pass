@@ -156,6 +156,8 @@ spec({
             createdAt: Date.now()
         })
         f.operation("storeRedirect", {siteId: SITE, oldPath: "/m/docs/web", targetPath: "/code/pass-smg/web/-/docs", operationId: "pass-smg-redirect-1"})
+        // and one under the Smithy mount, whose name the authority does not find first
+        f.operation("storeRedirect", {siteId: SITE, oldPath: "/code/old-web", targetPath: "/code/pass-smg/web", operationId: "pass-smg-redirect-2"})
         // rows of the table its writer would refuse (an old import, a host since gone), which the resolver checks again; the
         // site's theme preview host
         f.run("create#mantle.public.PublicSiteHost", {hostname: "preview." + HOST, siteId: SITE, hostKindEnumId: "PshkPreview"})
@@ -551,6 +553,8 @@ feature("the resolver routes a Smithy mount by segment, so compare's ... passes 
             importRun: f.route(SITE, HOST, "/code/import/SMI_1"),
             // DG7: an old path of the site's table, which no mount takes, is answered with its redirect
             moved: f.route(SITE, HOST, "/m/docs/web/"),
+            // under the Smithy mount: the name not found marks only its own transaction, so the table is still read
+            movedInMount: f.route(SITE, HOST, "/code/old-web"),
             gone: f.route(SITE, HOST, "/m/docs/other"),
             // DG5's pages are routed (the page answers Not Found where pipelines are off)
             pipelines: f.route(SITE, HOST, "/code/pass-smg/web/-/pipelines"),
@@ -574,6 +578,7 @@ feature("the resolver routes a Smithy mount by segment, so compare's ... passes 
     },
     then({
         moved,
+        movedInMount,
         gone,
         repository,
         tree,
@@ -625,6 +630,7 @@ feature("the resolver routes a Smithy mount by segment, so compare's ... passes 
         later.screenParameters.tab === "import"
         moved.screenPath === "/Smithy/redirect"
         moved.screenParameters.location === "/code/pass-smg/web/-/docs"
+        movedInMount.screenParameters.location === "/code/pass-smg/web"
         gone.kind === "NotFound"
         pipelines.screenPath === "/Smithy/RepositoryDetail/Pipelines"
         pipelinesTab.screenParameters.tab === "pipelines"

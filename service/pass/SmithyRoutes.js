@@ -454,11 +454,14 @@ function parse(suffix, base, resolve) {
 }
 /* The route of a request in a Smithy mount: the grammar with the authority's lookup through the facade. */
 function route(siteId, suffix, base) {
+    // in a transaction of its own: a name that is not found marks only its own for rollback, so the request's can still
+    // read the site's old paths (RouteServices.xml, movedPath) before it answers Not Found
     const resolve = path => {
         try {
             return ec.service
                 .sync()
                 .throwOnError(true)
+                .requireNewTransaction(true)
                 .name("pass.Facade.call#Operation")
                 .parameters({operation: "resolveSmithyPath", input: {siteId, path}})
                 .call().result

@@ -889,7 +889,10 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
 - **Redirects for a site move.** The site's owners keep a table of old addresses on `/-/site/redirects`: an old path (or a
   whole address, whose host is kept: `https://forum.example.org/t/12`) and its target, a path of the site or an https
   address of one of its hosts. A request that no mount and no Smithy name takes is looked up there before Not Found,
-  for the request's host and then for any of the site's hosts, and answered with a 301. For a move, give the old host
+  for the request's host and then for any of the site's hosts, and answered with a 301. The framework hands a host's
+  request to the site only under one of the `public-site`'s conf mounts, so an old path outside them (on a host whose
+  mounts are `/forum` and `/code`, say) is the webroot's Not Found: give such a host a mount at its root, or keep its
+  old paths under a mount. For a move, give the old host
   names to the site as hosts too (Several sites by host name, above), then import the inventory as CSV on the same
   tab, one line an address (`old,target,note`; a first line of column names is skipped). An import runs twice safely: an
   old address it has takes the new target, and a line that is not taken is named in the notice. The forum's own Discourse
