@@ -91,7 +91,8 @@ database. For a site of your own, start with [Deployment](docs/Deployment.md).
 Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS.md) and
 [application practices](https://github.com/moqui/mr-moqui/blob/master/docs/dev/Practices-App-Dev.md) first.
 
-- [`plan/`](plan/) has the designs and what is built of each. The Forum design also defines the shared foundation
+- [`plan/`](plan/) has the designs and what is built of each; a development runtime's demo data makes it the Knowledge
+  space *Plans: mr-pass*. The Forum design also defines the shared foundation
   and [how an app registers](plan/design-forum.md#131-shared-foundation-and-independent-app-use). The customer pages of Support, Sales and
   Marketing are designed with their BOSS apps, in mr-boss's `plan/`.
 - `screen/<App>/` and `service/pass/` are the apps, `theme/starter/` the starter shop theme, and `script/` the
