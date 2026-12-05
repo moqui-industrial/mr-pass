@@ -9,7 +9,7 @@
 const fixtures = () =>
     ec.resource.script('component://mr-pass/test/Support/SupportFixtures.js')
 const siteId = 'PASS_SUPPORT_PAGES'
-let docs, people
+let docs, people, returnOrderId
 const render = (path, parameters) => {
     const rendered = ec.screen
         .makeTest()
@@ -102,6 +102,11 @@ spec({
             customer,
         })
         people = fixtures().contacts({
+            prefix: 'PASS_SUPPORT_PAGES',
+            org,
+            customer,
+        })
+        returnOrderId = fixtures().returnableOrder({
             prefix: 'PASS_SUPPORT_PAGES',
             org,
             customer,
@@ -321,6 +326,117 @@ feature(
             afterRepeat === before
             anonymous.kind === 'AuthenticationRequired'
             afterAnonymous === before
+        },
+    },
+)
+// CS-UI-001: a return request refused by the authority (the reason asks for a photo of the goods and none came) goes back to the
+// form with the refusal and what the customer entered, not a server error; the request's own transaction is not the refusal's
+feature(
+    'a return request without its required photo comes back to the form with the refusal and the entered values',
+    {
+        when() {
+            login(people.contact, 'moqui')
+            try {
+                const screens = ec.screen
+                    .makeTest()
+                    .rootScreen('component://mr-pass/screen/Pass.xml')
+                const site = {
+                    resolvedSiteId: siteId,
+                    publicHost: 'support.example.test',
+                }
+                const offer = screens.render(
+                    'Support/RequestReturn',
+                    {
+                        ...site,
+                        publicPath: '/support/requestreturn',
+                        orderId: returnOrderId,
+                    },
+                    null,
+                )
+                const seq =
+                    (/name="return_([A-Za-z0-9]+)"/.exec(
+                        String(offer.output),
+                    ) || [])[1] || '01'
+                // the remedy the form's select starts on
+                const remedy =
+                    (new RegExp(
+                        'name="remedy_' +
+                            seq +
+                            '"><option value="([A-Za-z0-9]+)"',
+                    ).exec(String(offer.output)) || [])[1] || ''
+                const posted = screens.render(
+                    'Support/RequestReturn/submit',
+                    {
+                        ...site,
+                        publicPath: '/support/requestreturn/submit',
+                        orderId: returnOrderId,
+                        operationId: 'return-photo-' + ec.user.randomString(12),
+                        ['return_' + seq]: 'Y',
+                        ['quantity_' + seq]: '1',
+                        ['reason_' + seq]: 'RrsnDefective',
+                        ['remedy_' + seq]: remedy,
+                        ['condition_' + seq]: 'Cracked case',
+                        customerReference: 'REF-PHOTO-1',
+                        note: 'It stopped after a week',
+                    },
+                    'post',
+                )
+                const back = screens.render(
+                    'Support/RequestReturn',
+                    {
+                        ...site,
+                        publicPath: '/support/requestreturn',
+                        orderId: returnOrderId,
+                    },
+                    null,
+                )
+                return {
+                    offered: String(offer.output).includes(
+                        'value="RrsnDefective"',
+                    ),
+                    seq,
+                    remedy,
+                    status: posted.status,
+                    location: posted.header('Location') || '',
+                    postErrors: Array.from(posted.errorMessages || []),
+                    html: String(back.output),
+                    returns: ec.entity
+                        .find('mantle.order.return.ReturnHeader')
+                        .condition({
+                            customerPartyId: 'PASS_SUPPORT_PAGES_CUST',
+                            customerReference: 'REF-PHOTO-1',
+                        })
+                        .disableAuthz()
+                        .count(),
+                }
+            } finally {
+                ec.message.clearErrors()
+                login('john.doe')
+            }
+        },
+        then({
+            offered,
+            seq,
+            remedy,
+            status,
+            location,
+            postErrors,
+            html,
+            returns,
+        }) {
+            offered === true
+            remedy !== ''
+            status >= 300 && status < 400
+            location.includes('/support/requestreturn')
+            postErrors.length === 0
+            html.includes('Add a photo or document of the goods')
+            html.includes('name="return_' + seq + '" value="Y" checked')
+            html.includes('value="RrsnDefective" selected')
+            html.includes('value="' + remedy + '" selected')
+            html.includes('value="Cracked case"')
+            html.includes('value="REF-PHOTO-1"')
+            html.includes('It stopped after a week</textarea>')
+            returns === 0
         },
     },
 )

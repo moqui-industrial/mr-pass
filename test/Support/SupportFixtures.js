@@ -434,4 +434,66 @@ function contacts(p) {
         labelLink,
     }
 }
-;({ feedback, parties, token, contacts })
+/* CS-UI-001: p: {prefix, org, customer}: what the customer's contact needs to request a return of a shipped order: the
+ * organization's accounting, a warehouse with stock, a return policy the customer uses itself and a customer reason that asks
+ * for a photo of the goods; and the order, shipped. The order's id. */
+function returnableOrder(p) {
+    const { prefix, org, customer } = p
+    const facilityId = prefix + '_WH'
+    call('mantle.ledger.LedgerServices.init#PartyAccountingConfiguration', {
+        organizationPartyId: org,
+        sourcePartyId: 'DefaultSettings',
+        baseCurrencyUomId: 'USD',
+    })
+    call('mantle.ledger.LedgerServices.get#OrganizationFiscalTimePeriods', {
+        organizationPartyId: org,
+        filterDate: ec.user.nowTimestamp,
+    })
+    call('create#mantle.facility.Facility', {
+        facilityId,
+        facilityTypeEnumId: 'FcTpWarehouse',
+        ownerPartyId: org,
+    })
+    call('mantle.product.AssetServices.receive#Asset', {
+        productId: 'DEMO_1_1',
+        facilityId,
+        ownerPartyId: org,
+        quantity: 5,
+        acquireCost: 5,
+    })
+    call('mantle.order.ReturnPolicyServices.save#Policy', {
+        organizationPartyId: org,
+        policyName: 'Support pages returns',
+        windowDays: '30',
+        windowFromEnumId: 'RpwShipped',
+        selfServiceEnabled: 'Y',
+        destinationFacilityId: facilityId,
+    })
+    call('mantle.order.ReturnPolicyServices.save#ReturnReason', {
+        organizationPartyId: org,
+        returnReasonEnumId: 'RrsnDefective',
+        customerLabel: 'It does not work',
+        customerVisible: 'Y',
+        evidenceRequired: 'Y',
+    })
+    const order = call('mantle.order.OrderServices.create#Order', {
+        vendorPartyId: org,
+        customerPartyId: customer,
+        facilityId,
+    })
+    call('mantle.order.OrderServices.add#OrderProductQuantity', {
+        orderId: order.orderId,
+        orderPartSeqId: order.orderPartSeqId,
+        productId: 'DEMO_1_1',
+        quantity: 2,
+        unitAmount: 20,
+    })
+    call('mantle.order.OrderServices.place#Order', { orderId: order.orderId })
+    call('mantle.order.OrderServices.approve#Order', { orderId: order.orderId })
+    call('mantle.shipment.ShipmentServices.ship#OrderPart', {
+        orderId: order.orderId,
+        orderPartSeqId: order.orderPartSeqId,
+    })
+    return order.orderId
+}
+;({ feedback, parties, token, contacts, returnableOrder })
