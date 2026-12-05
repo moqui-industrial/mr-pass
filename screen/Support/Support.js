@@ -11,22 +11,23 @@ function param(name) {
         return value.length ? String(value[0]) : null
     return String(value)
 }
-/* The page's notice and error from the last post, and the values a refused post kept for its form (form, a map of
- * field to value), read once. */
+/* The page's notice and error from the last post, and what a refused post kept for its form (form: {key, values}, the key
+ * naming the record the form was for, so a page refills only the form of that record), read once. */
 function take() {
     const s = ec.web.sessionAttributes
     const out = {
         notice: s.passSupportNotice || null,
         error: s.passSupportError || null,
-        form: {},
+        form: { key: null, values: {} },
     }
     if (out.notice) s.remove('passSupportNotice')
     if (out.error) s.remove('passSupportError')
     if (s.passSupportForm) {
         try {
-            out.form = JSON.parse(String(s.passSupportForm)) || {}
+            const kept = JSON.parse(String(s.passSupportForm)) || {}
+            out.form = { key: kept.key ?? null, values: kept.values || {} }
         } catch (error) {
-            out.form = {}
+            out.form = { key: null, values: {} }
         }
         s.remove('passSupportForm')
     }
@@ -40,7 +41,8 @@ const query = (values) => {
     return text ? '?' + text : ''
 }
 /* Run a post's operation and redirect: to done(result) (a path and its parameters) with the result's receipt as the notice,
- * or back to the page with the refusal as the error and keep (the values the customer entered, by field) for its form. The
+ * or back to the page with the refusal as the error and keep ({key, values}: the record the form was for, and the values
+ * the customer entered by field) for its form. The
  * operation runs in its own transaction, so a refusal does not roll back the request's and answer a server error (CS-UI-001). */
 function post(operation, input, back, done, keep) {
     const out = portal.attempt(operation, input, { newTransaction: true })

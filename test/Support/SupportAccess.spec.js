@@ -9,7 +9,7 @@
 const fixtures = () =>
     ec.resource.script('component://mr-pass/test/Support/SupportFixtures.js')
 const siteId = 'PASS_SUPPORT_PAGES'
-let docs, people, returnOrderId
+let docs, people, returnOrders
 const render = (path, parameters) => {
     const rendered = ec.screen
         .makeTest()
@@ -106,7 +106,7 @@ spec({
             org,
             customer,
         })
-        returnOrderId = fixtures().returnableOrder({
+        returnOrders = fixtures().returnableOrder({
             prefix: 'PASS_SUPPORT_PAGES',
             org,
             customer,
@@ -349,7 +349,7 @@ feature(
                     {
                         ...site,
                         publicPath: '/support/requestreturn',
-                        orderId: returnOrderId,
+                        orderId: returnOrders.orderId,
                     },
                     null,
                 )
@@ -364,33 +364,49 @@ feature(
                             seq +
                             '"><option value="([A-Za-z0-9]+)"',
                     ).exec(String(offer.output)) || [])[1] || ''
-                const posted = screens.render(
-                    'Support/RequestReturn/submit',
-                    {
-                        ...site,
-                        publicPath: '/support/requestreturn/submit',
-                        orderId: returnOrderId,
-                        operationId: 'return-photo-' + ec.user.randomString(12),
-                        ['return_' + seq]: 'Y',
-                        ['quantity_' + seq]: '1',
-                        ['reason_' + seq]: 'RrsnDefective',
-                        ['remedy_' + seq]: remedy,
-                        ['condition_' + seq]: 'Cracked case',
-                        customerReference: 'REF-PHOTO-1',
-                        note: 'It stopped after a week',
-                    },
-                    'post',
-                )
+                const post = () =>
+                    screens.render(
+                        'Support/RequestReturn/submit',
+                        {
+                            ...site,
+                            publicPath: '/support/requestreturn/submit',
+                            orderId: returnOrders.orderId,
+                            operationId:
+                                'return-photo-' + ec.user.randomString(12),
+                            ['return_' + seq]: 'Y',
+                            ['quantity_' + seq]: '1',
+                            ['reason_' + seq]: 'RrsnDefective',
+                            ['remedy_' + seq]: remedy,
+                            ['condition_' + seq]: 'Cracked case',
+                            customerReference: 'REF-PHOTO-1',
+                            note: 'It stopped after a week',
+                        },
+                        'post',
+                    )
+                const posted = post()
                 const back = screens.render(
                     'Support/RequestReturn',
                     {
                         ...site,
                         publicPath: '/support/requestreturn',
-                        orderId: returnOrderId,
+                        orderId: returnOrders.orderId,
+                    },
+                    null,
+                )
+                // refused again, then the form of the customer's other order: the values kept are the first order's, so it
+                // refills nothing
+                post()
+                const other = screens.render(
+                    'Support/RequestReturn',
+                    {
+                        ...site,
+                        publicPath: '/support/requestreturn',
+                        orderId: returnOrders.otherOrderId,
                     },
                     null,
                 )
                 return {
+                    other: String(other.output),
                     offered: String(offer.output).includes(
                         'value="RrsnDefective"',
                     ),
@@ -415,6 +431,7 @@ feature(
             }
         },
         then({
+            other,
             offered,
             seq,
             remedy,
@@ -437,6 +454,10 @@ feature(
             html.includes('value="REF-PHOTO-1"')
             html.includes('It stopped after a week</textarea>')
             returns === 0
+            other.includes('Order ' + returnOrders.otherOrderId)
+            !other.includes('value="Cracked case"')
+            !other.includes('REF-PHOTO-1')
+            !other.includes(' checked')
         },
     },
 )

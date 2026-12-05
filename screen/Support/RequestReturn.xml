@@ -19,10 +19,11 @@
         const lines=Object.keys(p).filter(k=>/^return_[A-Za-z0-9]{1,20}$/.test(k)).map(k=>{const seq=k.slice(7)
             return {orderItemSeqId:seq,quantity:support.param('quantity_'+seq),returnReasonEnumId:support.param('reason_'+seq),
                 returnResponseEnumId:support.param('remedy_'+seq),condition:support.param('condition_'+seq)}})
-        // a refused request comes back to the form with what was entered (the file cannot be kept), CS-UI-001
-        const keep={customerReference:support.param('customerReference'),note:support.param('note')}
+        // a refused request comes back to the form of its order with what was entered (the file cannot be kept), CS-UI-001
+        const values={customerReference:support.param('customerReference'),note:support.param('note')}
         for(const line of lines)for(const [field,value] of [['return','Y'],['quantity',line.quantity],['reason',line.returnReasonEnumId],
-            ['remedy',line.returnResponseEnumId],['condition',line.condition]])if(value!=null)keep[field+'_'+line.orderItemSeqId]=value
+            ['remedy',line.returnResponseEnumId],['condition',line.condition]])if(value!=null)values[field+'_'+line.orderItemSeqId]=value
+        const keep={key:orderId,values}
         support.post('requestCustomerReturn',{siteId:resolvedSiteId,orderToken,orderId,lines:JSON.stringify(lines),customerReference:support.param('customerReference'),
             note:support.param('note'),file:support.file(),changeCode:support.param('changeCode'),operationId:support.param('operationId')},
             {path:support.base(publicPath,'submit'),params:{orderId}},

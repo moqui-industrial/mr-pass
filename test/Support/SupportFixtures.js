@@ -436,7 +436,7 @@ function contacts(p) {
 }
 /* CS-UI-001: p: {prefix, org, customer}: what the customer's contact needs to request a return of a shipped order: the
  * organization's accounting, a warehouse with stock, a return policy the customer uses itself and a customer reason that asks
- * for a photo of the goods; and the order, shipped. The order's id. */
+ * for a photo of the goods; and two orders, shipped: {orderId, otherOrderId}. */
 function returnableOrder(p) {
     const { prefix, org, customer } = p
     const facilityId = prefix + '_WH'
@@ -476,24 +476,31 @@ function returnableOrder(p) {
         customerVisible: 'Y',
         evidenceRequired: 'Y',
     })
-    const order = call('mantle.order.OrderServices.create#Order', {
-        vendorPartyId: org,
-        customerPartyId: customer,
-        facilityId,
-    })
-    call('mantle.order.OrderServices.add#OrderProductQuantity', {
-        orderId: order.orderId,
-        orderPartSeqId: order.orderPartSeqId,
-        productId: 'DEMO_1_1',
-        quantity: 2,
-        unitAmount: 20,
-    })
-    call('mantle.order.OrderServices.place#Order', { orderId: order.orderId })
-    call('mantle.order.OrderServices.approve#Order', { orderId: order.orderId })
-    call('mantle.shipment.ShipmentServices.ship#OrderPart', {
-        orderId: order.orderId,
-        orderPartSeqId: order.orderPartSeqId,
-    })
-    return order.orderId
+    const shipped = () => {
+        const order = call('mantle.order.OrderServices.create#Order', {
+            vendorPartyId: org,
+            customerPartyId: customer,
+            facilityId,
+        })
+        call('mantle.order.OrderServices.add#OrderProductQuantity', {
+            orderId: order.orderId,
+            orderPartSeqId: order.orderPartSeqId,
+            productId: 'DEMO_1_1',
+            quantity: 2,
+            unitAmount: 20,
+        })
+        call('mantle.order.OrderServices.place#Order', {
+            orderId: order.orderId,
+        })
+        call('mantle.order.OrderServices.approve#Order', {
+            orderId: order.orderId,
+        })
+        call('mantle.shipment.ShipmentServices.ship#OrderPart', {
+            orderId: order.orderId,
+            orderPartSeqId: order.orderPartSeqId,
+        })
+        return order.orderId
+    }
+    return { orderId: shipped(), otherOrderId: shipped() }
 }
 ;({ feedback, parties, token, contacts, returnableOrder })
