@@ -143,11 +143,12 @@
                             <option value="always">{{ t('Always') }}</option>
                             <option value="closed">{{ t('When the poll closes') }}</option>
                         </select></label
-                    ><label
-                        >{{ t('Closes at') }}<input
-                            type="datetime-local"
-                            v-model="draft.pollClosesAt"
-                    /></label>
+                    >
+                    <m-date-time
+                        name="pollClosesAt"
+                        v-model="draft.pollClosesAt"
+                        :label="t('Closes at')"
+                    ></m-date-time>
                     <label
                         ><input
                             type="checkbox"
@@ -539,8 +540,11 @@ module.exports = {
                                 .filter(Boolean),
                             maxChoices: Number(this.draft.pollMaxChoices || 1),
                             resultsPolicy: this.draft.pollResults,
+                            // m-date-time's local wall clock, YYYY-MM-DD HH:mm, as epoch millis
                             closesAt: this.draft.pollClosesAt
-                                ? new Date(this.draft.pollClosesAt).getTime()
+                                ? new Date(
+                                      this.draft.pollClosesAt.replace(' ', 'T'),
+                                  ).getTime()
                                 : null,
                             allowChange: this.draft.pollAllowChange,
                             revealVoters: this.draft.pollReveal,
