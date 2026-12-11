@@ -32,7 +32,8 @@ feature('provision disabled site and refuse anonymous publication', {
             name: 'PASS test',
             ownerPartyId: ec.user.userAccount.partyId,
         }).siteId
-        return run(S + 'find#Sites', {})
+        // the site asked for by its id: the list pages 30 sites by id, and a full run's other specs (Commerce's) make more
+        return run(S + 'find#Sites', { siteId })
     },
     then(result) {
         result.siteList.some(
