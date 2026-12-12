@@ -550,6 +550,42 @@ feature(
         },
     },
 )
+// an address the ledger blocks for every organization (a hard bounce of another sender's mail) gets no forum email either
+// (plans/Data-Model-Review.md, fault S5)
+feature('a member whose address the ledger blocks gets no forum email', {
+    when() {
+        const suppressions = ec.resource.script('component://mr-mantle/service/mantle/party/MessageSuppressions.js')
+        const block = sys(() =>
+            suppressions.addFromIntake({
+                destination: 'first.notice@example.test',
+                reasonEnumId: 'MsrHardBounce',
+                sourceRef: 'spec',
+            }),
+        )
+        capture.clear()
+        const reply = post({
+            rootCommEventId: rootId,
+            body: '<p>A reply to a blocked address</p>',
+        }).postId
+        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        const email = of(deliveries(reply), member.first, 'email')
+        const sent = capture
+            .getMessages()
+            .filter((m) => m.toList.includes('first.notice@example.test')).length
+        // ended, so the later features mail the member again
+        sys(() =>
+            call('update#mantle.party.MessageSuppression', {
+                suppressionId: block.suppressionId,
+                thruDate: ec.user.nowTimestamp,
+            }),
+        )
+        return { email, sent }
+    },
+    then({ email, sent }) {
+        email.state === 'suppressed'
+        sent === 0
+    },
+})
 feature('a digest names accessible topics once per period', {
     when() {
         capture.clear()

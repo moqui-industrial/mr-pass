@@ -477,8 +477,19 @@ feature('hard bounces for three of a member\'s forum notices stop email to that 
                 partyId: party.ann,
                 scopeType: 'site',
             })[0]
+        // the ledger's blocks of the member's address: the third report blocks it for every sender too (plans/Data-Model-Review.md,
+        // fault S5)
+        const blocks = () => {
+            const address = String(list('moqui.security.UserAccount', { partyId: party.ann })[0]?.emailAddress || '')
+                .trim()
+                .toLowerCase()
+            return list('mantle.party.MessageSuppression', { destinationKey: address, reasonEnumId: 'MsrHardBounce' }).filter(
+                (row) => !row.organizationPartyId && !row.thruDate,
+            ).length
+        }
         const one = report()
         const afterOne = pref()
+        const blocksAfterOne = blocks()
         // two more of the member's deliveries reported before
         sys(() => {
             for (const n of [1, 2])
@@ -493,14 +504,16 @@ feature('hard bounces for three of a member\'s forum notices stop email to that 
                 })
         })
         const third = report()
-        return { one, afterOne, third, afterThird: pref() }
+        return { one, afterOne, blocksAfterOne, third, afterThird: pref(), blocksAfterThird: blocks() }
     },
-    then({ one, afterOne, third, afterThird }) {
+    then({ one, afterOne, blocksAfterOne, third, afterThird, blocksAfterThird }) {
         one.result === 'bounce'
         one.reason.includes('Hard bounce')
         afterOne?.suppressed !== 'Y'
+        blocksAfterOne === 0
         third.result === 'bounce'
         afterThird.suppressed === 'Y'
+        blocksAfterThird === 1
     },
 })
 feature('the mail screen shows routes and masked inbound outcomes', {
