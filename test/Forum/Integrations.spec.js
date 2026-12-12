@@ -427,15 +427,30 @@ feature('a product is linked and shown only while it is the site store\'s, and t
             siteId,
             rootCommEventId: rootId,
         }).linkList.find((l) => l.sourceType === 'product')
+        // a row the store ended is no carrying either: the key is dated, and the check reads the rows in effect
+        // (plans/Data-Model-Review.md, fault B3)
+        sys(() =>
+            call('create#mantle.product.store.ProductStoreProduct', {
+                productStoreId: 'PASS_STORE',
+                productId: 'PASS_PRINTER',
+                fromDate: new Date(Date.now() - 86400000),
+                thruDate: new Date(Date.now() - 3600000),
+            }),
+        )
+        const staffSeesEnded = run(F + 'get#TopicLinks', {
+            siteId,
+            rootCommEventId: rootId,
+        }).linkList.find((l) => l.sourceType === 'product')
         sys(() =>
             call('create#mantle.product.store.ProductStoreProduct', {
                 productStoreId: 'PASS_STORE',
                 productId: 'PASS_PRINTER',
             }),
         )
-        return { notSold, linked, again, hidden, staffSees, shown, joins, memberLinks }
+        return { notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks }
     },
-    then({ notSold, linked, again, hidden, staffSees, shown, joins, memberLinks }) {
+    then({ notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks }) {
+        !staffSeesEnded
         notSold.includes('not found')
         again.linkId === linked.linkId
         !hidden.some((l) => l.sourceType === 'product')
