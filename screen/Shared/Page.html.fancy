@@ -45,7 +45,15 @@
 <#if view.topic?.timers?.length><p>${ec.l10n.localize('Scheduled:')} <#list view.topic.timers as timer>${ec.resource.expand('${timer.action} at ${timer.dueAt}', '', {timer: timer})} </#list></p></#if>
 <#if view.topic?.slowIntervalSeconds><p>${ec.resource.expand('Slow mode: one reply every ${view.topic.slowIntervalSeconds} seconds per member.', '', {view: view})}</p></#if>
 <#if view.activityTitle><h2>${view.activityTitle}</h2></#if>
-<#if screenName == 'Topics'><nav aria-label="${ec.l10n.localize('Topic views')}"><a href="${forumLinkBase}?view=latest">Latest</a><#if siteInfo.authenticated><a href="${forumLinkBase}?view=new">New</a><a href="${forumLinkBase}?view=unread">Unread</a></#if><a href="${forumLinkBase}?view=top">Top</a><a href="${forumLinkBase}/Tags">Tags</a><a href="${forumLinkBase}?solved=Y">Solved</a><a href="${forumLinkBase}?solved=N">Unsolved</a></nav><#if ec.web.parameters.view == 'top'><nav aria-label="${ec.l10n.localize('Top period')}"><a href="?view=top&amp;period=day">Today</a><a href="?view=top&amp;period=week">This week</a><a href="?view=top&amp;period=month">This month</a><a href="?view=top&amp;period=year">This year</a><a href="?view=top&amp;period=all">All time</a></nav></#if></#if>
+<#if screenName == 'Topics'><#assign topicView = ec.web.parameters.solved || ec.web.parameters.view || 'latest'>
+<nav class="pass-views" aria-label="${ec.l10n.localize('Topic views')}">
+<a href="${forumLinkBase}?view=latest"<#if topicView == 'latest'> aria-current="page"</#if>>Latest</a><#if siteInfo.authenticated>
+<a href="${forumLinkBase}?view=new"<#if topicView == 'new'> aria-current="page"</#if>>New</a>
+<a href="${forumLinkBase}?view=unread"<#if topicView == 'unread'> aria-current="page"</#if>>Unread</a></#if>
+<a href="${forumLinkBase}?view=top"<#if topicView == 'top'> aria-current="page"</#if>>Top</a>
+<a href="${forumLinkBase}/Tags">Tags</a>
+<a href="${forumLinkBase}?solved=Y"<#if topicView == 'Y'> aria-current="page"</#if>>Solved</a>
+<a href="${forumLinkBase}?solved=N"<#if topicView == 'N'> aria-current="page"</#if>>Unsolved</a></nav><#if ec.web.parameters.view == 'top'><nav aria-label="${ec.l10n.localize('Top period')}"><a href="?view=top&amp;period=day">Today</a><a href="?view=top&amp;period=week">This week</a><a href="?view=top&amp;period=month">This month</a><a href="?view=top&amp;period=year">This year</a><a href="?view=top&amp;period=all">All time</a></nav></#if></#if>
 <#if view.stream><div id="public-root" style="display:none"></div><div id="pass-ssr-posts"></#if>
 <#list view.rows as row><article>
 <#if view.stream><h2 class="post-meta">${row.author.displayName || row.author.handle || 'Community member'} · ${row.dateText || row.entryDate}</h2><#elseif row.href><h2><a href="${row.href}">${row.label}</a></h2><#elseif row.label><h2>${row.label}</h2></#if>

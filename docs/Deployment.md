@@ -126,6 +126,18 @@ single-use exchange code. Configure allowed provider IDs in `pass-authority@sso-
 framework OIDC/OAuth facilities and account/second-factor policy. SAML remains unavailable where
 the framework package does not provide it.
 
+## Shared appearance
+
+The PASS header loads the local styles, icons and fonts under `/assets/pass/` on the public host.
+Keep this path available through a reverse proxy even if the site mounts its apps under other paths.
+`screen/assets/pass/pass.css` sets the light and dark palettes. Smithy also loads `smithy.css` for
+repository navigation, source and review. The site's `PublicSite.theme` overrides the default logo and
+colors. A themed Shop release serves its own layout and assets independently.
+
+The three fonts are also packaged in `theme/starter/assets/` so the store can travel with its own files.
+Keep the two copies in sync when updating them. See [Archivo](../theme/Archivo-LICENSE.txt) and
+[Atkinson Hyperlegible](../theme/Atkinson-NOTICES.md) for the licenses.
+
 ## Several sites by host name
 
 A server can give each PASS app a host of its own, such as the Forum at `forum.example.org` and the Shop at

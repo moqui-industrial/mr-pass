@@ -8,7 +8,13 @@ feature("a pay link at phone width starts a payment, and the provider's return n
     when() {
         const page = browser.newPage({ viewport: { width: 390, height: 844 } })
         const opened = page.goto('/billing/InvoicePay?token=' + INVOICE_TOKEN)
-        const invoice = { status: opened.status, text: page.text(), overflow: overflow(page) }
+        const invoice = {
+            status: opened.status,
+            text: page.text(),
+            overflow: overflow(page),
+            // The public host must serve the PASS stylesheet even when the site's mounts have other paths.
+            styled: page.evaluate(() => !!getComputedStyle(document.body).getPropertyValue('--ink')),
+        }
         page.getByRole('checkbox').click()
         page.getByRole('button', { name: 'Pay $125.00' }).click()
         page.waitFor(() => location.search.includes('attemptId='), { timeout: 15 })
@@ -37,6 +43,7 @@ feature("a pay link at phone width starts a payment, and the provider's return n
         !elsewhere.text.includes('$125.00')
         elsewhere.text.includes('to see the invoice')
         invoice.status === 200
+        invoice.styled === true
         invoice.text.includes('Due')
         invoice.text.includes('$125.00')
         invoice.text.includes('Pay this invoice')

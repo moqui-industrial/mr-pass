@@ -58,4 +58,10 @@
             <token-path pattern="/preview/{token}"/>
         </webapp>
     </webapp-list>
+    <!-- Public presentation assets shared by PASS sites, independent of their app mounts. -->
+    <screen-facade>
+        <screen location="component://webroot/screen/webroot.xml">
+            <subscreens-item name="assets" menu-include="false" location="component://mr-pass/screen/assets.xml"/>
+        </screen>
+    </screen-facade>
 </moqui-conf>
