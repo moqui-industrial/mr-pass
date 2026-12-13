@@ -672,3 +672,17 @@ feature("a relay posts its form only to the hosted payment page the relay's CSP 
         relay(null) === false
     },
 })
+feature('local Shop links keep the port only for the current demo host', {
+    expect() {
+        const link = shopCheckout().localLink
+        const host = 'shop.zizi.localhost'
+        const path = '/billing/InvoicePay?invoiceId=123'
+        link('https://' + host + path, host) === path
+        const other = 'https://other.localhost' + path
+        link(other, host) === other
+        const live = 'https://retail.example.test' + path
+        link(live, 'retail.example.test') === live
+        const invalid = 'https://' + host + '//other.example.test'
+        link(invalid, host) === invalid
+    },
+})

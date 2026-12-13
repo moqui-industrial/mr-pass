@@ -73,7 +73,7 @@ feature(
             const provider = page
                 .getByRole('link', { name: 'Continue to the payment page' })
                 .attribute('href')
-            page.goto(provider.replace(/^https:\/\/[^/]+/, SHOP))
+            page.getByRole('link', { name: 'Continue to the payment page' }).click()
             page.waitFor(() => location.pathname === '/OrderConfirmation', {
                 timeout: 20,
             })
@@ -81,6 +81,9 @@ feature(
                 text: page.text(),
                 overflow: overflow(page),
                 url: page.url(),
+                labelWidth: page.evaluate(() =>
+                    document.querySelector('.shop-checkout-totals dt').getBoundingClientRect().width,
+                ),
             }
             return { steps, provider, submitForm }
         },
@@ -95,6 +98,7 @@ feature(
             steps.confirmation.text.includes('Demo Product One-One')
             steps.confirmation.text.includes('12 Checkout Lane')
             steps.confirmation.overflow === false
+            steps.confirmation.labelWidth > 70
             !steps.confirmation.url.includes('key=')
         },
     },

@@ -60,11 +60,6 @@ body.pass-shell {
   font: 1.08rem/1.5 Atkinson, system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
-body::before {
-  content: "";
-  height: .5rem;
-  background: linear-gradient(90deg, #006960 41%, var(--key) 41% 64%, var(--signal) 64% 84%, #142b34 84%);
-}
 a { color: var(--link); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px dashed currentColor; outline-offset: 3px; }

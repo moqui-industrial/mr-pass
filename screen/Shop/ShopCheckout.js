@@ -35,6 +35,16 @@ const esc = (text) =>
             })[c],
     )
 const base = (context) => context.mount.base || ''
+// The authority builds canonical HTTPS links without the development server's
+// port. Keep same-host demo navigation on the local server, including the test
+// gateway's return. Other sites and payment providers keep their own URLs.
+function localLink(url, host = ec.web?.request?.serverName) {
+    if (!url || !host) return url
+    const match = /^https:\/\/([a-z0-9.-]+\.localhost)(\/[a-z0-9_-].*)$/i.exec(url)
+    return match && match[1].toLowerCase() === host.toLowerCase()
+        ? match[2]
+        : url
+}
 const session = () => {
     try {
         return ec.web?.sessionAttributes || null
@@ -521,7 +531,7 @@ function checkoutHtml(context, view, deliveryOptions, notice) {
                                   'I accept the <a href="${href}">${title}</a>',
                                   '',
                                   {
-                                      href: esc(c.terms.url),
+                                      href: esc(localLink(c.terms.url)),
                                       title: esc(c.terms.title),
                                   },
                               )
@@ -919,7 +929,7 @@ function resultHtml(context, view, notice) {
         )
         const provider = a.providerForm
             ? base(context) + '/PaymentRelay?ref=' + reference
-            : a.providerUrl
+            : localLink(a.providerUrl)
         if (provider)
             parts.push(
                 '<p><a class="shop-pay-link" href="' +
@@ -1296,6 +1306,7 @@ function act(context, name) {
     resultPage,
     relayPage,
     relayFormUrl,
+    localLink,
     confirmationPage,
     act,
     checkoutHtml,

@@ -35,11 +35,6 @@ body {
   display: flex;
   flex-direction: column;
 }
-body::before {
-  content: "";
-  height: .55rem;
-  background: linear-gradient(90deg, var(--accent) 41%, var(--highlight) 41% 64%, var(--signal) 64% 84%, var(--ink) 84%);
-}
 a { color: var(--accent); text-underline-offset: .21em; font-weight: 700; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px dashed currentColor; outline-offset: 4px; }
@@ -212,13 +207,13 @@ button:disabled { cursor: default; opacity: .65; }
 .shop-cart-line-total { font-weight: 800; }
 .shop-cart-totals, .shop-checkout-totals {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 2fr 3fr;
   gap: .4rem 1rem;
   max-width: 32rem;
   border-block: var(--rule);
   padding-block: 1rem;
 }
-dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 [role=alert], .shop-notice { border-left: .4rem solid var(--signal); padding-left: 1rem; }
 @media (prefers-color-scheme: dark) {
   body {
@@ -257,8 +252,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
   .sku { font-size: .78rem; }
   .shop-search label { flex: 1 1 9rem; }
   .shop-search input { width: 100%; }
-  .shop-cart-totals, .shop-checkout-totals { grid-template-columns: 2fr 3fr; font-size: 1rem; }
-  .shop-cart-totals dd, .shop-checkout-totals dd { text-align: right; }
+  .shop-cart-totals, .shop-checkout-totals { font-size: 1rem; }
   .brand img { width: 2.4rem; }
   .store-header .basket { padding: .45rem .8rem; }
   .shop-cart-item, .shop-cart-codes, .shop-checkout-step { padding: 1rem; }

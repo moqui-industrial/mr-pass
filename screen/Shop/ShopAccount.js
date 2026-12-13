@@ -153,7 +153,7 @@ const accountLinks = (context, links) =>
     '</a>' +
     (links?.hub
         ? ' · <a href="' +
-          esc(links.hub) +
+          esc(checkout().localLink(links.hub)) +
           '">' +
           esc(ec.l10n.localize('My account')) +
           '</a>'
@@ -220,7 +220,7 @@ function accountPage(context) {
                 esc(i.statusText) +
                 (i.billingUrl
                     ? ' · <a href="' +
-                      esc(i.billingUrl) +
+                      esc(checkout().localLink(i.billingUrl)) +
                       '">' +
                       esc(ec.l10n.localize('In Billing')) +
                       '</a>'
@@ -228,31 +228,11 @@ function accountPage(context) {
                 '</li>',
         )
         .join('')
-    const counts = a.pending && a.downloadCount
-        ? ec.resource.expand(
-              '${count} orders, ${pending} in progress · ${downloads} downloads',
-              '',
-              {
-                  count: a.orderCount,
-                  pending: a.pending,
-                  downloads: a.downloadCount,
-              },
-          )
-        : a.pending
-          ? ec.resource.expand(
-                '${count} orders, ${pending} in progress',
-                '',
-                { count: a.orderCount, pending: a.pending },
-            )
-          : a.downloadCount
-            ? ec.resource.expand(
-                  '${count} orders · ${downloads} downloads',
-                  '',
-                  { count: a.orderCount, downloads: a.downloadCount },
-              )
-            : ec.resource.expand('${count} orders', '', {
-                  count: a.orderCount,
-              })
+    const counts = [
+        ec.resource.expand('Orders: ${count}', '', { count: a.orderCount }),
+        a.pending && ec.resource.expand('In progress: ${count}', '', { count: a.pending }),
+        a.downloadCount && ec.resource.expand('Downloads: ${count}', '', { count: a.downloadCount }),
+    ].filter(Boolean).join(' · ')
     return page(
         context,
         title,
@@ -449,7 +429,7 @@ function orderHtml(context, view) {
                 esc(d.statusText) +
                 (d.billingUrl
                     ? ' · <a href="' +
-                      esc(d.billingUrl) +
+                      esc(checkout().localLink(d.billingUrl)) +
                       '">' +
                       esc(ec.l10n.localize('In Billing')) +
                       '</a>'
@@ -472,21 +452,21 @@ function orderHtml(context, view) {
             : '',
         a.requestReturnUrl
             ? '<a href="' +
-              esc(a.requestReturnUrl) +
+              esc(checkout().localLink(a.requestReturnUrl)) +
               '">' +
               esc(ec.l10n.localize('Request a return')) +
               '</a>'
             : '',
         a.askQuestionUrl
             ? '<a href="' +
-              esc(a.askQuestionUrl) +
+              esc(checkout().localLink(a.askQuestionUrl)) +
               '">' +
               esc(ec.l10n.localize('Ask a question')) +
               '</a>'
             : '',
         a.requestCancelUrl
             ? '<a href="' +
-              esc(a.requestCancelUrl) +
+              esc(checkout().localLink(a.requestCancelUrl)) +
               '">' +
               esc(ec.l10n.localize('Request cancellation')) +
               '</a>'
@@ -645,7 +625,7 @@ function documentPage(context) {
             '</strong></p>' +
             (d.billingUrl
                 ? '<p><a href="' +
-                  esc(d.billingUrl) +
+                  esc(checkout().localLink(d.billingUrl)) +
                   '">' +
                   esc(ec.l10n.localize('Open in Billing')) +
                   '</a></p>'
