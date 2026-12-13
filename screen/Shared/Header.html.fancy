@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="${siteInfo.site.locale || 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><#if !passPublicPage><meta name="moquiSessionToken" content="${ec.web.sessionToken}"></#if><title><#if passApp == 'smithy' && view?.title>${view.title} · </#if>${siteInfo.site.name}</title><link rel="icon" href="data:,"><meta property="og:type" content="website"><meta property="og:title" content="${view?.title || siteInfo.site.name}"><meta property="og:site_name" content="${siteInfo.site.name}"><#if canonicalUrl><link rel="canonical" href="${canonicalUrl}"></#if>
+<#assign smithyMark = (passApp == 'smithy' || (passApp == 'account' && smithyAccount)) && !siteInfo.brand?.logoUrl>
+<html lang="${siteInfo.site.locale || 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><#if !passPublicPage><meta name="moquiSessionToken" content="${ec.web.sessionToken}"></#if><title><#if passApp == 'smithy' && view?.title>${view.title} · </#if>${siteInfo.site.name}</title><link rel="icon" href="${smithyMark ? '/assets/pass/smithy.png' : 'data:,'}"><meta property="og:type" content="website"><meta property="og:title" content="${view?.title || siteInfo.site.name}"><meta property="og:site_name" content="${siteInfo.site.name}"><#if canonicalUrl><link rel="canonical" href="${canonicalUrl}"></#if>
 <link rel="stylesheet" href="/assets/pass/pass.css?v=0.1.0">
 <#if passApp == 'smithy'><link rel="stylesheet" href="/assets/pass/smithy.css?v=0.2.0">
 <#elseif passApp == 'account' && (siteInfo.mounts || []).some(m => m.app == 'smithy')><link rel="stylesheet" href="/assets/pass/smithy-account.css?v=0.1.0"></#if>
@@ -17,7 +18,8 @@
 <header>
 <div class="pass-brand">
   <#if siteInfo.brand?.logoUrl><img src="${siteInfo.brand.logoUrl}" alt="" height="36">
-  <#else><img src="/assets/pass/${passApp == 'smithy' ? 'terminal' : passApp == 'forum' ? 'discussion' : 'folder'}.svg" alt="" width="46" height="40"></#if>
+  <#elseif smithyMark><img src="/assets/pass/smithy.png" alt="" width="40" height="40">
+  <#else><img src="/assets/pass/${passApp == 'forum' ? 'discussion' : 'folder'}.svg" alt="" width="46" height="40"></#if>
   <#if passApp == 'smithy'>
 <a href="${passBases.smithy || '/'}"><strong>${siteInfo.site.name}</strong></a>
   <#else><strong>${siteInfo.site.name}</strong></#if>
