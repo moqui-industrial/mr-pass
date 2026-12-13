@@ -2,8 +2,9 @@
   {
     "name": "Colors",
     "settings": [
-      {"id": "accent", "type": "color", "label": "Accent", "default": "#1f5c7a"},
-      {"id": "surface", "type": "color", "label": "Surface", "default": "#ffffff"}
+      {"id": "accent", "type": "color", "label": "Links and buttons", "default": "#006960"},
+      {"id": "surface", "type": "color", "label": "Paper", "default": "#fff6df"},
+      {"id": "highlight", "type": "color", "label": "Price labels and cart", "default": "#ffc443"}
     ]
   }
 ]

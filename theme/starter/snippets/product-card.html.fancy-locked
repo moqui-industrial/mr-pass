@@ -1,1 +1,9 @@
-<a href="${product.url}"><#if product.image><img src="${product.image.url}" alt="${product.image.alt || ''}" loading="lazy"></#if><span>${product.name}</span></a> <#include "price"><#if product.availability> <small class="availability">${product.availability.label}</small></#if>
+<a href="${product.url}">
+  <#if product.image><span class="plate"><img src="${product.image.url}" alt="" loading="lazy"></span></#if>
+  <span>${product.name}</span>
+</a>
+<#if product.badge><span class="badge">${product.badge}</span></#if>
+<div class="offer-line">
+  <#include "price">
+  <#if product.availability><small class="availability">${product.availability.label}</small></#if>
+</div>

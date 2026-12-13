@@ -1,4 +1,4 @@
 <section class="store-section" data-section-id="${section.id}">
-  <h1>${section.settings.heading || page.title}</h1>
+  <#if section.settings.heading && section.settings.heading != page.title><p class="sku">${section.settings.heading}</p></#if>
   <div class="component">${components[section.settings.component]}</div>
 </section>

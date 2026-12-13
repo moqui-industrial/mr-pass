@@ -11,6 +11,8 @@
     "more": "Más productos"
   },
   "grid": {
+    "view": "Ver producto",
+    "featured": "Productos destacados",
     "emptyHeading": "Próximamente",
     "emptyText": "Esta tienda se está preparando. Vuelva pronto para ver sus productos."
   },

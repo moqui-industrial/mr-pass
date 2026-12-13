@@ -11,6 +11,8 @@
     "more": "更多产品"
   },
   "grid": {
+    "view": "查看商品",
+    "featured": "精选商品",
     "emptyHeading": "即将推出",
     "emptyText": "此商店正在准备。请稍后再来浏览其产品。"
   },

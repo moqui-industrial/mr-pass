@@ -47,7 +47,7 @@
                 <dt>{{ t('Items') }}</dt>
                 <dd>{{ cart.totals.items.display }}</dd>
                 <template v-if="Number(cart.totals.discounts.amount) !== 0">
-                    <dt>{{ t('Discounts') }}</dt>
+                    <dt>{{ Number(cart.totals.discounts.amount) > 0 ? t('Adjustments') : t('Discounts') }}</dt>
                     <dd>{{ cart.totals.discounts.display }}</dd>
                 </template>
                 <dt>{{ t('Shipping cost') }}</dt>

@@ -1,1 +1,1 @@
-{"sections": {"main": {"type": "account-main", "settings": {"heading": "Your subscriptions", "component": "shop.subscriptions"}}}}
+{"sections": {"main": {"type": "account-main", "settings": {"component": "shop.subscriptions"}}}}

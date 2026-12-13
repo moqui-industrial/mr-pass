@@ -7,10 +7,10 @@
 <#if page.canonicalUrl><link rel="canonical" href="${page.canonicalUrl}"></#if>
 <link rel="icon" href="${assets["assets/logo.svg"]}">
 ${styles}</head>
-<body style="--accent: ${settings.accent}; --surface: ${settings.surface}">
+<body style="--accent: ${settings.accent}; --surface: ${settings.surface}; --highlight: ${settings.highlight}">
 <a class="skip" href="#main">${t("nav.skip")}</a>
 <header class="store-header">
-<a class="brand" href="${shop.baseUrl}"><img src="${assets["assets/logo.svg"]}" alt="" width="32" height="32"> <span>${shop.name}</span></a>
+<a class="brand" href="${shop.baseUrl}"><img src="${assets["assets/logo.svg"]}" alt="" width="50" height="46"> <span>${shop.name}</span></a>
 <nav aria-label="${t("nav.menu")}"><ul>
 <#if navigation && navigation.length>
 <#list navigation as item>
@@ -19,11 +19,15 @@ ${styles}</head>
 </#if>
 <#if shop.categoriesUrl><li><a href="${shop.categoriesUrl}">${t("nav.categories")}</a></li></#if>
 <#if shop.searchUrl><li><a href="${shop.searchUrl}">${t("nav.search")}</a></li></#if>
-<#if shop.cartUrl><li><a href="${shop.cartUrl}">${t("nav.cart")}</a></li></#if>
+<#if shop.cartUrl><li><a class="basket" href="${shop.cartUrl}">${t("nav.cart")}</a></li></#if>
 </ul></nav>
 </header>
 <main id="main">
 ${content}</main>
-<footer class="store-footer"><small>${site.displayName}</small></footer>
+<footer class="store-footer">
+  <a href="${shop.baseUrl}">${site.displayName}</a>
+  <#if shop.categoriesUrl><a href="${shop.categoriesUrl}">${t("nav.categories")}</a></#if>
+  <#if shop.cartUrl><a href="${shop.cartUrl}">${t("nav.cart")}</a></#if>
+</footer>
 </body>
 </html>

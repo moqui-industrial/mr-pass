@@ -1,12 +1,18 @@
 <article class="store-section product" data-section-id="${section.id}">
-  <h1>${product.name}</h1>
-  <#if product.image><img src="${product.image.url}" alt="${product.image.alt || product.name}"></#if>
-  <#if product.price><p class="price">${product.price.display}<#if product.compareAtPrice> <s>${product.compareAtPrice.display}</s></#if></p></#if>
-  <#if product.availability><p class="availability">${product.availability.label}</p></#if>
-  <#if product.badge><p class="badge">${product.badge}</p></#if>
-  <#if section.settings.showSku && product.sku><p class="sku">${t("product.sku")} ${product.sku}</p></#if>
-  <#if product.description><div class="description">${product.description}</div></#if>
-  <div class="component">${components["shop.productPurchase"]}</div>
+  <div class="product-detail">
+    <#if product.image>
+    <div class="plate"><img src="${product.image.url}" alt="${product.image.alt || product.name}"></div>
+    </#if>
+    <div class="order-panel">
+      <#if section.settings.showSku && product.sku><p class="sku">${t("product.sku")} ${product.sku}</p></#if>
+      <h1>${product.name}</h1>
+      <#if product.price><p class="price">${product.price.display}<#if product.compareAtPrice> <s>${product.compareAtPrice.display}</s></#if></p></#if>
+      <#if product.availability><p class="availability">${product.availability.label}</p></#if>
+      <#if product.badge><p class="badge">${product.badge}</p></#if>
+      <#if product.description><div class="description">${product.description}</div></#if>
+      <div class="component">${components["shop.productPurchase"]}</div>
+    </div>
+  </div>
   <#if product.reviews><section class="reviews" aria-label="${t("reviews.heading")}">
     <h2>${t("reviews.heading")}</h2>
     <#if product.reviews.summary.count><p class="review-summary"><strong>${product.reviews.summary.average} ${t("reviews.ofFive")}</strong> · ${product.reviews.summary.count} ${t("reviews.count")}</p><#else><p class="review-summary">${t("reviews.none")}</p></#if>

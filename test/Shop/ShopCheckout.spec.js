@@ -214,6 +214,7 @@ feature(
                     '/store.css"',
             )
             html.includes('id="ShopCheckout"')
+            html.split('<h1>').length === 2
             html.includes('action="/shop/Checkout/contact"')
             html.includes('value="reader@shop.example.test"')
             html.includes('action="/shop/Checkout/payment"')

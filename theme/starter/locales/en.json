@@ -11,6 +11,8 @@
     "more": "More products"
   },
   "grid": {
+    "view": "View product",
+    "featured": "Featured products",
     "emptyHeading": "Coming soon",
     "emptyText": "This store is getting ready. Check back soon to browse its products."
   },

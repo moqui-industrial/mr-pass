@@ -414,7 +414,7 @@ function cartHtml(context, cartView, notice) {
             '</dd>' +
             (totals.discounts.amount && Number(totals.discounts.amount) !== 0
                 ? '<dt>' +
-                  escapeText(ec.l10n.localize('Discounts')) +
+                  escapeText(ec.l10n.localize(Number(totals.discounts.amount) > 0 ? 'Adjustments' : 'Discounts')) +
                   '</dt><dd>' +
                   escapeText(totals.discounts.display) +
                   '</dd>'
@@ -609,23 +609,18 @@ function add(context) {
     const added = found.result?.cart?.items?.find(
         (item) => item.productId === (chosen.variantId || chosen.productId),
     )
+    const count = found.result?.summary?.itemCount ?? 0
+    const message = added
+        ? Number(count) === 1
+            ? 'Added ${name} to your cart. Your cart has 1 item.'
+            : 'Added ${name} to your cart. Your cart has ${count} items.'
+        : Number(count) === 1
+          ? 'Added the item to your cart. Your cart has 1 item.'
+          : 'Added the item to your cart. Your cart has ${count} items.'
     respond(
         context,
         found,
-        added
-            ? ec.resource.expand(
-                  'Added ${name} to your cart. Your cart has ${count} items.',
-                  '',
-                  {
-                      name: added.name,
-                      count: found.result?.summary?.itemCount ?? 0,
-                  },
-              )
-            : ec.resource.expand(
-                  'Added the item to your cart. Your cart has ${count} items.',
-                  '',
-                  { count: found.result?.summary?.itemCount ?? 0 },
-              ),
+        ec.resource.expand(message, '', { name: added?.name, count }),
         found.error
             ? productPath(context, chosen.productId) +
                   (chosen.variantId || chosen.quantity

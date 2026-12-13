@@ -1,6 +1,6 @@
-<section class="store-section" data-section-id="${section.id}" aria-label="${section.settings.heading || t('grid.emptyHeading')}">
+<section class="store-section featured" data-section-id="${section.id}" aria-label="${section.settings.heading || t('grid.featured')}">
   <#if productList && productList.length>
-  <#if section.settings.heading><h2>${section.settings.heading}</h2></#if>
+  <h2>${section.settings.heading || t("grid.featured")}</h2>
   <ul class="grid">
     <#list productList as product>
     <li class="card"><#include "product-card"></li>

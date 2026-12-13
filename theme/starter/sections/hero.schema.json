@@ -1,6 +1,8 @@
 {
   "name": "Hero",
   "settings": [
+    {"id": "spotlight", "type": "text", "label": "Show this offer when the first product has this ID", "maxLength": 40},
+    {"id": "kicker", "type": "text", "label": "Caption above heading", "maxLength": 80, "localized": true},
     {"id": "heading", "type": "text", "label": "Heading", "maxLength": 160, "localized": true},
     {"id": "text", "type": "multilineText", "label": "Text", "maxLength": 600, "localized": true},
     {"id": "image", "type": "image", "label": "Image"},

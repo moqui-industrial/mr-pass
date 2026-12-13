@@ -472,7 +472,7 @@ function checkoutHtml(context, view, deliveryOptions, notice) {
             '</dd>' +
             (t.discounts && Number(t.discounts.amount) !== 0
                 ? '<dt>' +
-                  esc(ec.l10n.localize('Discounts')) +
+                  esc(ec.l10n.localize(Number(t.discounts.amount) > 0 ? 'Adjustments' : 'Discounts')) +
                   '</dt><dd>' +
                   money(t.discounts) +
                   '</dd>'

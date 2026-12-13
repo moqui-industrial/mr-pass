@@ -1,11 +1,27 @@
 <section class="store-hero" data-section-id="${section.id}">
-  <h1>${section.settings.heading || shop.name}</h1>
-  <#if section.settings.text><p>${section.settings.text}</p></#if>
+  <#if section.settings.spotlight && page.kind == 'home' && productList && productList.length && productList[0].id == section.settings.spotlight>
+  <div class="offer">
+    <#if section.settings.kicker><p class="sku">${section.settings.kicker}</p></#if>
+    <h1>${section.settings.heading || productList[0].name}</h1>
+    <#if section.settings.text><p>${section.settings.text}</p></#if>
+    <a class="action spotlight" href="${productList[0].url}">${t("grid.view")} →</a>
+  </div>
+  <div class="display">
+    <#if productList[0].image><img src="${productList[0].image.url}" alt="${productList[0].image.alt || productList[0].name}"></#if>
+    <#if productList[0].price><span class="ticket">${productList[0].price.display}</span></#if>
+  </div>
+  <#else>
+  <div class="offer">
+    <#if !section.settings.spotlight && section.settings.kicker><p class="sku">${section.settings.kicker}</p></#if>
+    <h1>${section.settings.heading || shop.name}</h1>
+    <#if !section.settings.spotlight && section.settings.text><p>${section.settings.text}</p></#if>
+    <#if section.settings.destination>
+    <a class="action" href="${section.settings.destination.url}">${section.settings.destination.label}</a>
+    </#if>
+  </div>
   <#if section.settings.image>
-  <img src="${section.settings.image.url}" alt="${section.settings.image.alt || ''}" loading="lazy">
+  <div class="display"><img src="${section.settings.image.url}" alt="${section.settings.image.alt || ''}"></div>
   </#if>
-  <#if section.settings.destination>
-  <p><a href="${section.settings.destination.url}">${section.settings.destination.label}</a></p>
   </#if>
   <#list blocks as block>
   ${block.html}
