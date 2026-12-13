@@ -663,6 +663,11 @@ feature("Files shows the tree at a branch with a slash, links by the ref's name,
         html.includes('<a href="/code/pass-smg/web/-/commits">Commits</a>')
         // the header is Smithy's
         html.includes('<a href="/code/explore">Explore</a>')
+        html.includes('href="/code/explore?kind=repositories"')
+        html.includes('id="SmithyRefMenu"')
+        html.includes('name="ref" value="feature/login"')
+        html.includes('name="path" list="SmithyPaths"')
+        html.includes('<option value="README.md"></option>')
         // the tree, by the branch's name
         html.includes('<option value="feature/login" selected>feature/login</option>')
         html.includes('<a href="/code/pass-smg/web/-/tree/feature/login/docs">docs/</a>')

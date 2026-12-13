@@ -271,12 +271,12 @@ feature("a tab is shown to the role that may use it, and Settings is Not Found f
     },
     then({reporter, maintainer, unmounted}) {
         // a Reporter has no Settings tab, and the page is as one that does not exist
-        reporter.tabs === "Files Commits Branches Tags Issues Merge requests Releases"
+        reporter.tabs === "Files Commits Issues Merge requests Branches Tags Releases"
         reporter.kind === "NotFound"
         reporter.settings == null
         // a Maintainer has Settings with Branch rules and (DG5) Pipelines, reads the members without changing them, and has
         // no Archive
-        maintainer.tabs === "Files Commits Branches Tags Issues Merge requests Releases Settings"
+        maintainer.tabs === "Files Commits Issues Merge requests Branches Tags Releases Settings"
         maintainer.kind == null
         maintainer.settings === "general members branch-rules webhooks mirrors pipelines"
         maintainer.changesMembers === false
