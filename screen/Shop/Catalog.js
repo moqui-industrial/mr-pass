@@ -65,7 +65,7 @@ function headExtras(kind, view) {
     if (canonical && kind !== 'search')
         parts.push(
             '<link rel="alternate" hreflang="' +
-                escapeText(view.page.locale || view.locale || 'en') +
+                escapeText(view.page.locale || view.locale || ec.user.defaultLocale) +
                 '" href="' +
                 escapeText(origin + canonical) +
                 '">',

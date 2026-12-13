@@ -133,8 +133,8 @@ function island(context, mountId, screen, islandContext) {
     const config = {
         shell: 'island',
         sessionToken: privatePage() && ec.web ? ec.web.sessionToken : '',
-        locale: context.locale || 'en',
-        timeZone: context.site.timeZone || 'UTC',
+        locale: context.locale || ec.user.defaultLocale,
+        timeZone: context.site.timeZone || ec.user.defaultTimeZone,
         quasar: { dark: false },
         quasarLang: 'enUS',
         qvt: {

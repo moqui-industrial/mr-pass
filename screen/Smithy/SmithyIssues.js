@@ -268,8 +268,8 @@ function islandOf(mount, name, c, siteInfo, context, o = {}) {
     const config = {
         shell: "island",
         sessionToken: ec.web.sessionToken,
-        locale: siteInfo.site?.locale || "en",
-        timeZone: siteInfo.site?.timeZone || "UTC",
+        locale: siteInfo.site?.locale || ec.user.defaultLocale,
+        timeZone: siteInfo.site?.timeZone || ec.user.defaultTimeZone,
         quasar: {dark: "auto"},
         quasarLang: "enUS",
         qvt: {build: "runtime", handles: ["static-template", "bundled-qvue"]},
@@ -293,8 +293,8 @@ function island(c, siteInfo, f, label, o) {
     const config = {
         shell: "island",
         sessionToken: ec.web.sessionToken,
-        locale: siteInfo.site?.locale || "en",
-        timeZone: siteInfo.site?.timeZone || "UTC",
+        locale: siteInfo.site?.locale || ec.user.defaultLocale,
+        timeZone: siteInfo.site?.timeZone || ec.user.defaultTimeZone,
         quasar: {dark: "auto"},
         quasarLang: "enUS",
         qvt: {build: "runtime", handles: ["static-template", "bundled-qvue"]},
