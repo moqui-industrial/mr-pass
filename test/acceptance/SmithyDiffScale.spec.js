@@ -193,7 +193,8 @@ feature("the small odd files keep their text: CRLF, tabs, Unicode, a rename", {
         }
     },
     then({crlf, tabs, unicode, all}) {
-        crlf.includes("</span>+TWO</div>")
+        // a line's code is its own span (data-code), after the +
+        crlf.includes("</span>+<span data-code>TWO</span></div>")
         !crlf.includes("\r")
         tabs.includes("\tif ")
         unicode.includes("🎉")
