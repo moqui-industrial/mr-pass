@@ -105,18 +105,26 @@ feature(
                     },
                 })
                 .json().attachment
-            const published = s.post('/forum/Compose/publish', {
-                json: {
-                    contactListId,
-                    title: 'Remote media',
-                    body: 'A protected attachment',
-                    operationId: 'remote-media-001',
-                    attachmentIds: [
-                        attachment.attachmentId,
-                        image.attachmentId,
-                    ],
-                },
-            })
+            const publish = () =>
+                s.post('/forum/Compose/publish', {
+                    json: {
+                        contactListId,
+                        title: 'Remote media',
+                        body: 'A protected attachment',
+                        operationId: 'remote-media-001',
+                        attachmentIds: [
+                            attachment.attachmentId,
+                            image.attachmentId,
+                        ],
+                    },
+                })
+            let published = publish()
+            // the forum's interval between a member's posts (10 seconds at least): this user's last post may be the
+            // fixtures' or an earlier feature's, moments ago, so a refusal for it is waited out once
+            if (published.status === 429 && /between posts/.test(published.text)) {
+                sleep(10500)
+                published = publish()
+            }
             if (published.status !== 200)
                 return {
                     login: login.status,
