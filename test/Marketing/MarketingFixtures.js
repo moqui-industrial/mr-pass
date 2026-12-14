@@ -218,7 +218,7 @@ function forms(prefix, ids) {
             title: "How was it?",
             fieldTypeEnumId: "DBFFT_radio",
             isRequired: "Y",
-            audienceEnumId: "CfaCustomer",
+            audienceEnumId: "RecExternal",
             layoutSequenceNum: 10,
             fromDate: from
         })
@@ -241,7 +241,7 @@ function forms(prefix, ids) {
             title: "Anything else?",
             fieldTypeEnumId: "DBFFT_text-area",
             isRequired: "N",
-            audienceEnumId: "CfaCustomer",
+            audienceEnumId: "RecExternal",
             layoutSequenceNum: 20,
             fromDate: from
         })

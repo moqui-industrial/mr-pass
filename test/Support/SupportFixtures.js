@@ -52,7 +52,7 @@ function feedbackForm(formId, org) {
             fieldTypeEnumId,
             isRequired,
             layoutSequenceNum,
-            audienceEnumId: 'CfaCustomer',
+            audienceEnumId: 'RecExternal',
             fromDate: since,
         })
     field(
