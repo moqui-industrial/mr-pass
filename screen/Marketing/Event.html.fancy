@@ -8,7 +8,7 @@
 <#list publicEvent.tickets as ticket><tr><td>${ticket.name}</td><td>${ticket.priceText}</td><td>${ticket.availability}</td></tr></#list>
 </tbody></table><p><small>${ec.l10n.localize("Availability is a guide until a place is reserved.")}</small></p></section>
 <p id="EventRegistration"><strong>${publicEvent.registrationText}</strong></p>
-<#if publicEvent.registrationOpen><p><a class="button" id="EventRegister" href="${registerPath}?offer=${encodeURIComponent(publicEvent.registrationPolicyId)}">${ec.l10n.localize("Register")}</a></p></#if>
+<#if publicEvent.registrationOpen><p><a class="button" id="EventRegister" href="${registerPath}?offer=${encodeURIComponent(publicEvent.eventRegistrationOfferId)}">${ec.l10n.localize("Register")}</a></p></#if>
 <section id="EventTerms"><h2>${ec.l10n.localize("Terms")}</h2><#list termsParagraphs as paragraph><p>${paragraph}</p></#list>
 <h3>${ec.l10n.localize("Cancellation")}</h3><p id="EventCancelRule">${publicEvent.cancelRule}</p><#if publicEvent.cancellationTerms><p>${publicEvent.cancellationTerms}</p></#if></section>
 </article>

@@ -331,7 +331,7 @@ function events(prefix, ids) {
         past: offer("PAST"),
         callUrl: "https://call.example.test/c/" + prefix
     }
-    if (row("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: out.published})) return out
+    if (row("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: out.published})) return out
     system(() => {
         if (!row("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: ids.org}))
             make("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: ids.org, baseCurrencyUomId: "USD"})
@@ -376,9 +376,9 @@ function events(prefix, ids) {
             })
             return workEffortId
         }
-        const policy = (registrationPolicyId, workEffortId, startMs, statusId, siteId) =>
-            make("mantle.work.registration.EventRegistrationPolicy", {
-                registrationPolicyId,
+        const policy = (eventRegistrationOfferId, workEffortId, startMs, statusId, siteId) =>
+            make("mantle.work.registration.EventRegistrationOffer", {
+                eventRegistrationOfferId,
                 workEffortId,
                 occurrenceStart: new Date(startMs),
                 occurrenceEnd: new Date(startMs + 2 * 3600000),
@@ -393,15 +393,15 @@ function events(prefix, ids) {
                 waitlistEnabled: "Y",
                 termsText: "Places are held for 15 minutes.",
                 cancellationTerms: "Cancel up to a day before.",
-                policyRevision: 1,
+                offerRevision: 1,
                 termsRevision: 0,
-                publishedDate: statusId === "ErpDraft" ? null : new Date()
+                publishedDate: statusId === "EroDraft" ? null : new Date()
             })
         const open = workshop("OPEN", "Pruning (internal name)", start, {infoUrl: out.callUrl})
-        policy(out.published, open, start, "ErpPublished", ids.siteId)
+        policy(out.published, open, start, "EroPublished", ids.siteId)
         make("mantle.work.registration.EventTicketType", {
             ticketTypeId: out.published + "_STD",
-            registrationPolicyId: out.published,
+            eventRegistrationOfferId: out.published,
             ticketName: "Standard",
             priceSourceEnumId: "EtpProduct",
             productId: prefix + "_SEAT",
@@ -411,7 +411,7 @@ function events(prefix, ids) {
         })
         make("mantle.work.registration.EventTicketType", {
             ticketTypeId: out.published + "_GUEST",
-            registrationPolicyId: out.published,
+            eventRegistrationOfferId: out.published,
             ticketName: "Guest",
             priceSourceEnumId: "EtpFree",
             capacity: 2,
@@ -422,16 +422,16 @@ function events(prefix, ids) {
         for (const n of [1, 2])
             make("mantle.work.registration.EventRegistration", {
                 registrationId: out.published + "_R" + n,
-                registrationPolicyId: out.published,
+                eventRegistrationOfferId: out.published,
                 ticketTypeId: out.published + "_GUEST",
                 statusId: "EvrConfirmed",
                 createdDate: new Date()
             })
-        policy(out.draft, workshop("DRAFT", "Draft workshop", start), start, "ErpDraft", ids.siteId)
-        policy(out.closed, workshop("CLOSED", "Closed workshop", start), start, "ErpClosed", ids.siteId)
-        policy(out.otherSite, workshop("ELSEWHERE", "Elsewhere workshop", start), start, "ErpPublished", ids.siteNone)
+        policy(out.draft, workshop("DRAFT", "Draft workshop", start), start, "EroDraft", ids.siteId)
+        policy(out.closed, workshop("CLOSED", "Closed workshop", start), start, "EroClosed", ids.siteId)
+        policy(out.otherSite, workshop("ELSEWHERE", "Elsewhere workshop", start), start, "EroPublished", ids.siteNone)
         const over = Date.now() - 3 * dayMs
-        policy(out.past, workshop("PAST", "Past workshop", over), over, "ErpPublished", ids.siteId)
+        policy(out.past, workshop("PAST", "Past workshop", over), over, "EroPublished", ids.siteId)
     })
     return out
 }
@@ -440,7 +440,7 @@ function events(prefix, ids) {
  * days on. Answers its ids. */
 function registrations(prefix, ids) {
     const out = {offer: prefix + "_OFFER_FREE", ticket: prefix + "_OFFER_FREE_T", workEffortId: prefix + "_EV_FREE"}
-    if (row("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: out.offer})) return out
+    if (row("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: out.offer})) return out
     system(() => {
         const start = Date.now() + 5 * dayMs
         make("mantle.work.effort.WorkEffort", {
@@ -457,13 +457,13 @@ function registrations(prefix, ids) {
             organizationPartyId: ids.org,
             createdDate: new Date()
         })
-        make("mantle.work.registration.EventRegistrationPolicy", {
-            registrationPolicyId: out.offer,
+        make("mantle.work.registration.EventRegistrationOffer", {
+            eventRegistrationOfferId: out.offer,
             workEffortId: out.workEffortId,
             occurrenceStart: new Date(start),
             occurrenceEnd: new Date(start + 3600000),
             organizationPartyId: ids.org,
-            statusId: "ErpPublished",
+            statusId: "EroPublished",
             publicTitle: "Free garden talk",
             timeZone: "UTC",
             siteId: ids.siteId,
@@ -474,13 +474,13 @@ function registrations(prefix, ids) {
             termsText: "Doors open ten minutes before.",
             cancellationTerms: "Cancel any time.",
             questionScopeEnumId: "ErqAttendee",
-            policyRevision: 1,
+            offerRevision: 1,
             termsRevision: 0,
             publishedDate: new Date()
         })
         make("mantle.work.registration.EventTicketType", {
             ticketTypeId: out.ticket,
-            registrationPolicyId: out.offer,
+            eventRegistrationOfferId: out.offer,
             ticketName: "Free place",
             priceSourceEnumId: "EtpFree",
             perOrderLimit: 2,

@@ -29,14 +29,14 @@ feature(
     {
         when() {
             const page = render("Marketing/Event", {offer: offers.published, publicPath: "/marketing/Event"})
-            const answer = fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: offers.published})
+            const answer = fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: offers.published})
             const misses = [
-                fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: offers.draft}),
-                fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: offers.closed}),
-                fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: offers.past}),
-                fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: offers.otherSite}),
-                fx.call("getMarketingEvent", {siteId: ids.siteNone, registrationPolicyId: offers.published}),
-                fx.call("getMarketingEvent", {siteId: ids.siteId, registrationPolicyId: "NO_SUCH_OFFER"})
+                fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: offers.draft}),
+                fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: offers.closed}),
+                fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: offers.past}),
+                fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: offers.otherSite}),
+                fx.call("getMarketingEvent", {siteId: ids.siteNone, eventRegistrationOfferId: offers.published}),
+                fx.call("getMarketingEvent", {siteId: ids.siteId, eventRegistrationOfferId: "NO_SUCH_OFFER"})
             ]
             return {page, answer, misses}
         },
@@ -55,7 +55,7 @@ feature(
             // nothing internal: the event's own name and notes, its call link, the organization's ids
             !page.html.includes("internal name") && !page.html.includes("budget 900") && !page.html.includes("call.example.test")
             Object.keys(answer.event).sort().join() ===
-                "availability,cancelRule,cancellationTerms,description,endText,location,online,organizationName,registrationOpen,registrationPolicyId,registrationText,startText,terms,tickets,timeZone,title"
+                "availability,cancelRule,cancellationTerms,description,endText,eventRegistrationOfferId,location,online,organizationName,registrationOpen,registrationText,startText,terms,tickets,timeZone,title"
             answer.event.tickets.map(ticket => ticket.name + ": " + ticket.availability).join(", ") ===
                 "Standard: Places available, Guest: Full: join the waitlist"
             misses.every(miss => miss.kind === "NotFound")

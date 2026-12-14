@@ -19,7 +19,7 @@
         const offerParam=marketing.param('offer')
         const notFound=()=>{throw Object.assign(new Error('Page not found'),{moquiErrorKind:'NotFound'})}
         if(!offerParam || !/^[A-Za-z0-9_-]{1,40}$/.test(offerParam))notFound()
-        const found=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,registrationPolicyId:offerParam})
+        const found=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,eventRegistrationOfferId:offerParam})
         if(found.error){
             if(found.error.kind!=='NotFound')throw Object.assign(new Error(found.error.message),{moquiErrorKind:found.error.kind})
             notFound()

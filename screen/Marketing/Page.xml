@@ -49,9 +49,9 @@
                         operationId:marketing.portal.operationId()})
             }else if(part.kind==='event'){
                 // P16: a registration offer published on this site, as a card linking its Event page
-                const offer=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,registrationPolicyId:part.registrationPolicyId})
+                const offer=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,eventRegistrationOfferId:part.eventRegistrationOfferId})
                 if(!offer.error)
-                    landingParts.push({kind:'event',registrationPolicyId:offer.result.event.registrationPolicyId,title:offer.result.event.title,
+                    landingParts.push({kind:'event',eventRegistrationOfferId:offer.result.event.eventRegistrationOfferId,title:offer.result.event.title,
                         whenText:offer.result.event.startText,location:offer.result.event.location || (offer.result.event.online ? 'Online' : ''),
                         availability:offer.result.event.availability})
             }else if(part.kind==='form'){

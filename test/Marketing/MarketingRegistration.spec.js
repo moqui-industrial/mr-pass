@@ -17,7 +17,7 @@ const key = () => "PMRk" + ++keys + "x" + Math.floor(Math.random() * 1e9)
 const reserve = (quantity, email) =>
     fx.call("reserveRegistration", {
         siteId: ids.siteId,
-        registrationPolicyId: offer.offer,
+        eventRegistrationOfferId: offer.offer,
         lines: JSON.stringify([{ticketTypeId: offer.ticket, quantity}]),
         buyerName: "Page buyer",
         buyerEmail: email,
@@ -27,7 +27,7 @@ const places = () =>
     Array.from(
         ec.entity
             .find("mantle.work.registration.EventRegistration")
-            .condition({registrationPolicyId: offer.offer})
+            .condition({eventRegistrationOfferId: offer.offer})
             .disableAuthz()
             .list()
     )
@@ -173,7 +173,7 @@ feature(
             ec.service
                 .sync()
                 .name("update#mantle.work.registration.EventRegistrationTerms")
-                .parameters({registrationPolicyId: offer.offer, termsRevision: 0, cancelDeadlineHours: 200, refundPercent: 50})
+                .parameters({eventRegistrationOfferId: offer.offer, termsRevision: 0, cancelDeadlineHours: 200, refundPercent: 50})
                 .disableAuthz()
                 .call()
             const closed = fx.call("getRegistration", {siteId: ids.siteId, token: firstToken})

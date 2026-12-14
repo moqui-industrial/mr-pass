@@ -19,9 +19,9 @@ feature("provision a free published offer with a waitlist on the Marketing mount
             token: "PASS_HTTP_MK_PREFS" + "0".repeat(22)
         })
         const offer = fx.registrations("PASS_HTTP_MR", ids)
-        return {offer: fx.lib.row("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: offer.offer})}
+        return {offer: fx.lib.row("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: offer.offer})}
     },
     then({offer}) {
-        offer != null && offer.statusId == "ErpPublished" && offer.totalSeats == 3
+        offer != null && offer.statusId == "EroPublished" && offer.totalSeats == 3
     }
 })

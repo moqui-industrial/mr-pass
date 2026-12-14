@@ -27,7 +27,7 @@
         // the places of each ticket the page showed, by its id
         const ids=String(marketing.param('ticketIds') || '').split(',').map(s=>s.trim()).filter(s=>/^[A-Za-z0-9_-]{1,40}$/.test(s))
         const lines=ids.map(id=>({ticketTypeId:id,quantity:Number(marketing.param('quantity_'+id) || 0)})).filter(line=>line.quantity>0)
-        const out=reg.call('reserveRegistration',resolvedSiteId,null,{registrationPolicyId:offer,lines:JSON.stringify(lines),
+        const out=reg.call('reserveRegistration',resolvedSiteId,null,{eventRegistrationOfferId:offer,lines:JSON.stringify(lines),
             buyerName:marketing.param('buyerName'),buyerEmail:marketing.param('buyerEmail'),operationId:marketing.param('operationId')})
         if(out.error)reg.back(page,{offer},out.error)
         else{
@@ -104,7 +104,7 @@
                 else view=found.result.registration
             }
         }else if(offerParam && /^[A-Za-z0-9_-]{1,40}$/.test(offerParam)){
-            const found=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,registrationPolicyId:offerParam})
+            const found=marketing.portal.attempt('getMarketingEvent',{siteId:resolvedSiteId,eventRegistrationOfferId:offerParam})
             if(found.error)failure=found.error.kind==='NotFound'?{kind:'NotFound',message:ec.l10n.localize("This event is not available.")}:found.error
             else{event=found.result.event;if(!event.registrationOpen)failure={kind:'Closed',message:event.registrationText}}
         }else failure={kind:'NotFound',message:ec.l10n.localize("Open this page from the event you want to register for.")}
