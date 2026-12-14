@@ -530,7 +530,7 @@ feature(
                     .condition({ contactListId: categoryId, partyId: party.cy })
                     .one()
                 lp.set('roleTypeId', null)
-                lp.update()
+                ec.transaction.runUseOrBegin(null, 'Set the moderator role', () => lp.update())
             })
             const after = as('cy', () =>
                 failure(O + 'get#Export', {
@@ -755,7 +755,7 @@ feature(
                     .condition({ contactListId: categoryId, partyId: party.cy })
                     .one()
                 lp.set('roleTypeId', 'ListModerator')
-                lp.update()
+                ec.transaction.runUseOrBegin(null, 'Set the moderator role', () => lp.update())
             })
             const moderator = as('cy', () =>
                 run(O + 'get#Activity', {

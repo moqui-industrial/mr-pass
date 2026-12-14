@@ -153,7 +153,8 @@ feature(
                     })
                 }
                 for (const partyId of [party.ana, party.ben, party.owner]) {
-                    call('create#mantle.marketing.contact.ContactListParty', {
+                    // The user who created the category already has its owner membership.
+                    if (partyId !== party.owner) call('create#mantle.marketing.contact.ContactListParty', {
                         contactListId: supportId,
                         partyId,
                         statusId: 'CLPT_ACCEPTED',

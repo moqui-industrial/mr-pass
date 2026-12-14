@@ -389,9 +389,16 @@ feature(
                 siteId,
                 contactListId: helpId,
             }).memberList.find((m) => m.partyId === party.bob)
-            return { missingRevision, added, stale, noAuth, current }
+            const wrong = failure(F + 'set#CategoryMember', {
+                ...input,
+                expectedRevision: current.revision,
+                contactListPartyId: 'OTHER_PERIOD',
+                state: 'ended',
+            })
+            return { missingRevision, added, stale, noAuth, current, wrong }
         },
-        then({ missingRevision, added, stale, noAuth, current }) {
+        then({ missingRevision, added, stale, noAuth, current, wrong }) {
+            !!current.contactListPartyId && wrong.includes('State changed')
             missingRevision.includes('State changed')
             added.revision === 1
             stale.includes('State changed')

@@ -810,6 +810,7 @@ const definitions = {
             ]),
             form('setCategoryMember', 'Change category membership or role', [
                 text('contactListId', 'Category'),
+                field('contactListPartyId', 'Membership', 'hidden'),
                 text('targetPartyId', 'Member'),
                 field('state', 'Membership', 'select', ['active', 'ended']),
                 field('roleTypeId', 'Category role', 'select', [
@@ -1775,6 +1776,17 @@ function load(name, siteId, parameters, bases, identity, scope) {
                     (row.read ? 'Read' : 'Unread') +
                     (row.reason ? ' · ' + row.reason.replace('-', ' ') : '')
             // A row action fills its form with this row's ID and revision instead of asking for them.
+            if (name === 'Members' && row.contactListPartyId)
+                row.action = {
+                    label: ec.l10n.localize('Edit membership'),
+                    href:
+                        '?contactListId=' + encodeURIComponent(parameters.contactListId) +
+                        '&contactListPartyId=' + encodeURIComponent(row.contactListPartyId) +
+                        '&targetPartyId=' + encodeURIComponent(row.partyId) +
+                        '&roleTypeId=' + encodeURIComponent(row.roleTypeId || '') +
+                        '&expectedRevision=' + encodeURIComponent(row.revision) +
+                        '#PassMembersSetCategoryMember',
+                }
             const action = rowActions[name]
             if (action && row[action.key])
                 row.action = {

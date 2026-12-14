@@ -228,6 +228,9 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
+          <field name="contactListPartyId">
+            <default-field><hidden/></default-field>
+          </field>
           <field name="targetPartyId">
             <default-field title="Member">
               <text-line input-type="text"/>

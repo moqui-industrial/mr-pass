@@ -157,8 +157,7 @@ function onSite(prefix, siteId, host, person) {
         for (const contactListId of [ids.garden, ids.kitchen]) {
             const policy = rows("mantle.marketing.contact.ContactListPolicy", {contactListId}).find(r => r.thruDate == null)
             lib.run("update#mantle.marketing.contact.ContactListPolicy", {
-                contactListId,
-                fromDate: policy.fromDate,
+                contactListPolicyId: policy.contactListPolicyId,
                 publicSiteId: siteId
             })
         }
