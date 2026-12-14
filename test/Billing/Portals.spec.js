@@ -248,7 +248,7 @@ feature('a supplier bill upload is scanned, makes an incoming draft and never ap
             foreign,
             bill,
             items: lib.rows('mantle.account.invoice.InvoiceItem', { invoiceId: bill?.invoiceId }),
-            content: lib.rows('mantle.account.invoice.InvoiceContent', { invoiceId: bill?.invoiceId }),
+            content: lib.rows('mantle.record.RecordContent', { recordEntityName: 'mantle.account.invoice.Invoice', recordId: bill?.invoiceId }),
             bills: lib.rows('mantle.account.invoice.Invoice', { fromPartyId: 'PASS_PORTALS_SUPPLIER' }),
         }
     },
