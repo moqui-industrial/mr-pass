@@ -294,7 +294,11 @@ feature('a sixth bill for an order is refused while five wait for review, and ta
         login('john.doe')
         ec.artifactExecution.disableAuthz()
         ec.service.sync().name('update#mantle.account.invoice.Invoice')
-            .parameters({ invoiceId: five[0].submission?.billReference, statusId: 'InvoiceCancelled' }).call()
+            .parameters({
+                invoiceId: five[0].submission?.billReference,
+                lastUpdatedStamp: ec.entity.fastFindOne('mantle.account.invoice.Invoice', false, false, five[0].submission?.billReference).lastUpdatedStamp,
+                statusId: 'InvoiceCancelled'
+            }).call()
         logout()
         const afterDecline = bill(6)
         return { five, sixth, repeat, afterDecline }
