@@ -2,7 +2,7 @@
 <#assign smithyMark = (passApp == 'smithy' || (passApp == 'account' && smithyAccount)) && !siteInfo.brand?.logoUrl>
 <html lang="${siteInfo.site.locale || 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><#if !passPublicPage><meta name="moquiSessionToken" content="${ec.web.sessionToken}"></#if><title><#if passApp == 'smithy' && view?.title>${view.title} · </#if>${siteInfo.site.name}</title><link rel="icon" href="${smithyMark ? '/assets/pass/smithy.png' : 'data:,'}"><meta property="og:type" content="website"><meta property="og:title" content="${view?.title || siteInfo.site.name}"><meta property="og:site_name" content="${siteInfo.site.name}"><#if canonicalUrl><link rel="canonical" href="${canonicalUrl}"></#if>
 <link rel="stylesheet" href="/assets/pass/pass.css?v=0.1.0">
-<#if passApp == 'smithy'><link rel="stylesheet" href="/assets/pass/smithy.css?v=0.2.0">
+<#if passApp == 'smithy'><link rel="stylesheet" href="/assets/pass/smithy.css?v=0.2.1">
 <#elseif passApp == 'account' && (siteInfo.mounts || []).some(m => m.app == 'smithy')><link rel="stylesheet" href="/assets/pass/smithy-account.css?v=0.1.0"></#if>
 <#if siteInfo.brand><style>
 :root {

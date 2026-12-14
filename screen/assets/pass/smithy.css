@@ -698,6 +698,7 @@ section.card.smithy-file { padding: 0; overflow: clip; }
 .smithy-readme > h2 { padding: .8rem 1rem; text-transform: none; font: 600 .875rem system-ui,sans-serif; letter-spacing: normal; }
 .smithy-readme > .b { padding: clamp(1rem, 3vw, 2rem); }
 .smithy-readme .b > :first-child { margin-top: 0; }
+:is(.smithy-readme .b, .smithy-body) :not(pre) > code { overflow-wrap: anywhere; }
 :is(.smithy-readme .b, .smithy-body) :is(h1,h2) { border-bottom: 1px solid var(--line); padding-bottom: .4em; }
 :is(.smithy-readme .b, .smithy-body) pre { background: var(--alt); padding: 1rem; border-radius: 6px; }
 .smithy-readme .b h1 { font-size: 1.9rem; }
