@@ -166,7 +166,7 @@ const NAME_PATH = /^[a-z0-9][a-z0-9_-]{1,38}(?:\/[a-z0-9][a-z0-9_-]{1,38}){0,4}$
 const mibOf = bytes =>
     bytes == null || bytes === "" || !Number.isFinite(Number(bytes)) ? "" : String(Number((Number(bytes) / 1048576).toFixed(3)))
 const tabsOf = (label, tabs, current) =>
-    h`<nav aria-label="${label}" class="card smithy-tabs">${tabs.map(([tab, text, href]) => h`<a href="${href}"${attributes({"aria-current": tab === current ? "page" : null})}>${text}</a>`)}</nav>`
+    h`<nav aria-label="${label}" class="card smithy-tabs sm-settings">${tabs.map(([tab, text, href]) => h`<a href="${href}"${attributes({"aria-current": tab === current ? "page" : null})}>${text}</a>`)}</nav>`
 
 /* A page that asks again before an ending or audience-widening action: the target and the consequence (lines), the action's
  * fields, and for a delete the path typed. A refusal returns here; a success goes to successTo unless the action has its own
@@ -269,15 +269,15 @@ function newRepository(siteId, bases, siteInfo, self) {
     const f = formOf(c, "createRepository")
     const policy = policyOf(settings.repositoryCreate)
     return {
-        html: h`${head}${open(c, f)}${hidden("operationId", portal.operationId())}${select(
+        html: h`${head}${open(c, f)}${hidden("operationId", portal.operationId())}<fieldset><legend>General</legend>${select(
             f,
             "groupId",
-            "Namespace",
+            "Owner",
             [["", handle ? "Your own: " + handle : "Your own namespace"], ...groups.map(g => [g.groupId, g.groupPath])],
             {
                 value: groups.find(g => g.groupPath === namespace)?.groupId || "",
                 hint:
-                    "A group's repository needs its Maintainer." +
+                    "You must be a maintainer to create a repository in a group." +
                     (policy === "operators"
                         ? " On this site only its operators make a repository of their own."
                         : handle
@@ -289,17 +289,17 @@ function newRepository(siteId, bases, siteInfo, self) {
             maxlength: 100,
             pattern: "[a-z0-9_][a-z0-9_.\\-]{0,99}",
             autocomplete: "off",
-            hint: "Lower case letters, digits, underscores, hyphens and dots. It is the last part of the repository's address."
-        })}${input(f, "name", "Name", {maxlength: 255})}${textarea(f, "description", "Description", {maxlength: 255})}${select(
+            hint: "Use lowercase letters, numbers, underscores, hyphens and dots. This path appears in the clone URL."
+        })}${input(f, "name", "Display name", {maxlength: 255})}${textarea(f, "description", "Description", {maxlength: 255})}</fieldset><fieldset><legend>Configuration</legend>${select(
             f,
             "visibility",
             "Visibility",
             VISIBILITY,
             {
                 value: "private",
-                hint: "A repository is no wider than its group."
+                hint: "The group limits who can see this repository."
             }
-        )}${check("withReadme", "Start with a README", false)}${submit("Create repository")}`.html
+        )}${check("withReadme", "Start with a README", false)}</fieldset>${submit("Create repository")}`.html
     }
 }
 

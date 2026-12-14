@@ -143,7 +143,7 @@ function listBody(c, path, filters, found, o) {
         }</a>`
     return h`<nav aria-label="Issue states" class="card smithy-tabs" id="SmithyIssueStates">${tab("open", "Open", counts.open)}${tab("closed", "Closed", counts.closed)}</nav><form method="get" action="${path}" class="card" role="search" id="SmithyIssueFind">${
         s.state === "open" ? "" : hidden("state", s.state)
-    }<label>Search <input type="search" name="q" value="${s.q}" maxlength="200"></label>${
+    }<label>Search <input type="search" name="q" value="${s.q}" maxlength="200" placeholder="Search issues"></label><details class="sm-filters"${attributes({open: !!(s.label || s.milestone || s.author || s.assignee || s.confidential || s.sort !== "created")})}><summary class="smithy-btn">Filters</summary><div>${
         o.labels?.length ? select(none, "label", "Label", [["", "Any label"], ...o.labels.map(l => [l.labelId, l.name])], {value: s.label}) : ""
     }${
         o.milestones?.length
@@ -164,7 +164,7 @@ function listBody(c, path, filters, found, o) {
         o.owner
             ? h`<label><input type="checkbox" name="confidential" value="only"${attributes({checked: s.confidential === "only"})}> Confidential only</label>`
             : ""
-    }<p><button>Show</button></p></form><section id="SmithyIssueList" aria-label="Issues">${
+    }</div></details><p><button>Show</button></p>${s.q || s.label || s.milestone || s.author || s.assignee || s.confidential || s.sort !== "created" ? h`<a href="${path + (s.state === "closed" ? "?state=closed" : "")}">Clear filters</a>` : ""}</form><section id="SmithyIssueList" aria-label="Issues">${
         found.issueList?.length ? issueRows(c, found.issueList, o.withRepository) : h`<p class="card">No issues to show.</p>`
     }</section>${found.nextCursor ? h`<p><a href="${filters.link(path, {cursor: found.nextCursor})}" id="SmithyIssuesMore">More issues</a></p>` : ""}`
 }

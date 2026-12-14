@@ -33,11 +33,19 @@ feature("a visitor browses a group, a repository, a file and a commit; a Maintai
         page.waitForURL(/\/code\/walk\/guide\/-\/commit\/[0-9a-f]{40}$/)
         const commit = page.text()
         // signed in: the group's New repository, its form, and the page of what it made
-        page.goto("/account/Login")
+        page.goto("/code/walk/guide")
+        page.locator(".sm-goto summary").click()
+        page.getByLabel("Path from repository root").fill("src/hello.txt")
+        page.locator(".sm-goto button").click()
+        page.waitForURL("/code/walk/guide/-/blob/main/src/hello.txt")
+        page.locator("header .pass-login").click()
+        page.getByRole("link", {name: "Forgot password?"}).click()
+        page.getByLabel("Email", {exact: true}).fill("reader@example.invalid")
+        page.getByRole("link", {name: "Back to sign in"}).click()
         page.getByLabel("Email or username", {exact: true}).fill("pass.smithy.walker")
         page.getByLabel("Password", {exact: true}).fill("moqui1!!")
         page.getByRole("button", {name: "Sign in", exact: true}).click()
-        page.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
+        page.waitForURL("/code/walk/guide/-/blob/main/src/hello.txt")
         page.goto("/code/walk/-/repositories")
         page.locator("#SmithyGroupNew").getByRole("link", {name: "New repository"}).click()
         page.waitForURL("/code/new/repository?namespace=walk")
@@ -45,6 +53,7 @@ feature("a visitor browses a group, a repository, a file and a commit; a Maintai
         page.getByLabel("Path").fill(slug)
         page.getByRole("button", {name: "Create repository"}).click()
         page.waitForURL("/code/walk/" + slug)
+        page.locator("#SmithyAccountMenu summary").click()
         const created = page.text()
         // an issue, written in the composer's island over the plain form: its preview in the page, then the issue's page
         page.goto("/code/walk/guide/-/issues/new")
@@ -217,6 +226,7 @@ feature("the forum inside a group's shell at a phone's width: a scoped topic, th
         page.goto("/account/Login")
         if (!page.evaluate(() => !!document.querySelector('input[type="password"]'))) {
             page.goto("/code/walk")
+            page.locator("#SmithyAccountMenu summary").click()
             page.getByRole("button", {name: "Sign out"}).click()
             page.goto("/account/Login")
         }
