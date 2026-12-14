@@ -96,6 +96,7 @@ function documents(p) {
     const requestId = prefix + '_RFQ'
     call('create#mantle.request.Request', {
         requestId,
+        organizationPartyId: org,
         requestTypeEnumId: 'RqtPurchaseRfq',
         requestName: 'Brackets for the spring reset',
         description: 'Powder-coated steel, 40 mm.',
@@ -103,12 +104,6 @@ function documents(p) {
         requestDate: ec.user.nowTimestamp,
         responseRequiredDate: new Date(Date.now() + 7 * 86400000),
         currencyUomId: 'USD',
-    })
-    call('create#mantle.request.RequestParty', {
-        requestId,
-        partyId: org,
-        roleTypeId: 'OrgInternal',
-        fromDate: ec.user.nowTimestamp,
     })
     call('create#mantle.request.RequestItem', {
         requestId,

@@ -106,7 +106,7 @@ function feedback(p) {
         formId = prefix + '_FORM'
     call('create#mantle.request.Request', {
         requestId,
-        requestTypeEnumId: 'RqtSupport',
+        organizationPartyId: org, requestTypeEnumId: 'RqtSupport',
         requestName: 'Thermostat reads two degrees high',
         statusId: 'ReqCompleted',
         requestDate: ec.user.nowTimestamp,
@@ -115,16 +115,12 @@ function feedback(p) {
         requestId,
         intakeDate: ec.user.nowTimestamp,
     })
-    for (const [partyId, roleTypeId] of [
-        [org, 'OrgInternal'],
-        [customer, 'Customer'],
-    ])
-        call('create#mantle.request.RequestParty', {
-            requestId,
-            partyId,
-            roleTypeId,
-            fromDate: ec.user.nowTimestamp,
-        })
+    call('create#mantle.request.RequestParty', {
+        requestId,
+        partyId: customer,
+        roleTypeId: 'Customer',
+        fromDate: ec.user.nowTimestamp,
+    })
     feedbackForm(formId, org)
     const publicationId = call('create#mantle.party.FormPublication', {
         formId,
@@ -264,7 +260,7 @@ function contacts(p) {
         const requestId = prefix + '_' + name
         call('create#mantle.request.Request', {
             requestId,
-            requestTypeEnumId: 'RqtSupport',
+            organizationPartyId: org, requestTypeEnumId: 'RqtSupport',
             requestName: 'Case ' + name,
             description: 'About ' + name,
             statusId: 'ReqSubmitted',
@@ -277,7 +273,6 @@ function contacts(p) {
             caseWorkflowId: 'CwfDefault',
         })
         for (const [partyId, roleTypeId] of [
-            [org, 'OrgInternal'],
             [customerPartyId, 'Customer'],
         ].concat(reporter ? [[reporter, 'Reporter']] : []))
             call('create#mantle.request.RequestParty', {
