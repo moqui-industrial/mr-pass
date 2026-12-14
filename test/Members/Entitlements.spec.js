@@ -55,9 +55,11 @@ function buyMonth(partyId) {
             statusId: 'OrderApproved',
             entryDate: Date.now(),
         })
+        // a storeless order, so its seller is the organization the access belongs to
         call('create#mantle.order.OrderPart', {
             orderId,
             orderPartSeqId: '01',
+            vendorPartyId: 'ORG_ZIZI_RETAIL',
             customerPartyId: partyId,
         })
         call('create#mantle.order.OrderItem', {
