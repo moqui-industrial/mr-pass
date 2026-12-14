@@ -16,7 +16,7 @@ PASS has a shell of its own, apart from the one staff use. The Shop's and Smithy
 without JavaScript, with small islands where a page needs them (a cart, an editor, a running job's log). A site is
 bound to a host name and puts each app at a path.
 
-![A product page of the demo shop on the starter theme.](docs/images/shop-product.png)
+![The Pneumatic Memo Express in the demo shop, on the starter theme.](docs/images/shop-product.png)
 
 ## The apps
 
@@ -36,7 +36,7 @@ A site mounts the apps it wants. The paths are the defaults.
 | Members | `/members` | A member's public profile | |
 | Sites | `/sites` | A site's owners manage its identity, hosts and apps | |
 
-![A repository's page in Smithy, with test data.](docs/images/smithy-repository.png)
+![The Memo Express repository in Smithy, with test data.](docs/images/smithy-repository.png)
 
 ## How it runs
 
