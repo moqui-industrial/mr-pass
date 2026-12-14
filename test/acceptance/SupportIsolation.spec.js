@@ -85,8 +85,9 @@ spec({
         })
         people = fixtures().contacts({prefix, org, customer})
         // the other customer's case carries a shared file, and it has a requested return of its own
-        c('create#mantle.request.RequestContent', {
-            requestId: people.foreign,
+        c('create#mantle.record.RecordContent', {
+            recordEntityName: 'mantle.request.Request',
+            recordId: people.foreign,
             contentTypeEnumId: 'RqCntCustomerShared',
             contentLocation: 'dbresource://pass-test/support/other-secret.pdf',
             contentDate: ec.user.nowTimestamp,
@@ -122,11 +123,11 @@ feature(
         when() {
             const fileId = Array.from(
                 ec.entity
-                    .find('mantle.request.RequestContent')
-                    .condition('requestId', people.foreign)
+                    .find("mantle.record.RecordContent").condition("recordEntityName", "mantle.request.Request")
+                    .condition("recordId", people.foreign)
                     .disableAuthz()
                     .list(),
-            )[0]?.requestContentId
+            )[0]?.recordContentId
             login(people.contact, 'moqui')
             const answers = {
                 getCase: operation('getCustomerCase', {

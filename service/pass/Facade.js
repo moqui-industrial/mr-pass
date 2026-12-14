@@ -170,6 +170,12 @@ function downloadFile(siteId, operation, input, options) {
             ec.web.response.setHeader('X-Content-Type-Options', 'nosniff')
             ec.web.response.setHeader('Content-Disposition', disposition)
         }
+        // Protected evidence was read and verified at the authorizing record.
+        if (result.contentBytes) {
+            headers()
+            ec.web.response.write(result.contentBytes)
+            return
+        }
         // the authority checked the asker; the file is read as the authority reads it (a record's content may sit in the
         // database resource store, which a public account may not read itself), before anything is written
         const wasDisabled = ec.artifactExecution.disableAuthz()
