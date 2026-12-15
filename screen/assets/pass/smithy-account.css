@@ -142,3 +142,8 @@ body.pass-shell:has(.smithy-auth) > header:has(.pass-login):not(:has(nav a:not(.
   .smithy-account :is(input, select, textarea, button) { font-size: 1rem; min-height: 2.75rem; }
   .smithy-account input:is([type=checkbox], [type=radio]) { min-height: auto; }
 }
+
+body.pass-shell .pass-brand img.smithy-mark { height: 2.75rem; max-height: 2.75rem; width: auto; }
+@media (prefers-color-scheme: dark) {
+  .smithy-mark, .smithy-auth-mark img[src$="/smithy-pour.png"] { filter: drop-shadow(0 0 1px #f6f8fac9); }
+}

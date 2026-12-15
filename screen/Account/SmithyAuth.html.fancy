@@ -3,7 +3,7 @@
 <#assign loginHref = passBases.account + '/Login' + destination>
 <#assign registerHref = passBases.account + '/Register' + destination>
 <div class="smithy-auth">
-  <a class="smithy-auth-mark" href="${passBases.smithy || '/'}"><img src="${siteInfo.brand?.logoUrl || '/assets/pass/smithy.png'}" alt="${siteInfo.site.name}" height="42"></a>
+  <a class="smithy-auth-mark" href="${passBases.smithy || '/'}"><img src="${siteInfo.brand?.logoUrl || '/assets/pass/smithy-pour.png'}" alt="${siteInfo.site.name}" height="${siteInfo.brand?.logoUrl ? 42 : 64}"></a>
   <#if screenName == 'Login'>
     <#if ec.web.parameters.recover == '1'>
       <h1>${ec.l10n.localize('Reset your password')}</h1>

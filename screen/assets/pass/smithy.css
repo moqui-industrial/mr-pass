@@ -805,3 +805,8 @@ main:has(#Smithy_createRepository, #Smithy_createSubgroup, #Smithy_requestGroup)
   main form[role=search] > label { flex: 1 1 9rem; }
   main form[role=search] input, main form[role=search] select { font-size: 1rem; }
 }
+
+.pass-brand img.smithy-mark { height: 2.75rem; max-height: 2.75rem; width: auto; }
+@media (prefers-color-scheme: dark) {
+  .smithy-mark, .smithy-auth-mark img[src$="/smithy-pour.png"] { filter: drop-shadow(0 0 1px #f6f8fac9); }
+}
