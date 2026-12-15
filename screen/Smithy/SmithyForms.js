@@ -2068,6 +2068,25 @@ function leaseDialog(leaseId) {
         return null
     }
 }
+// The repository comes from the authorized Smithy form. A pasted report cannot select a destination or visibility.
+function appReportInput(repositoryId, text) {
+    if (!repositoryId || !text || text.length > 32768) return null
+    let draft
+    try {
+        draft = JSON.parse(text)
+    } catch {
+        return null
+    }
+    if (draft?.format !== "smithy.issue.v1" || draft.confidential !== true ||
+        typeof draft.operationId !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(draft.operationId) ||
+        typeof draft.title !== "string" || !draft.title.trim() || draft.title.length > 200 || /[\r\n]/.test(draft.title) ||
+        typeof draft.body !== "string" || !draft.body.trim() || draft.body.length > 4000) return null
+    const trace = draft.trace ?? ""
+    if (typeof trace !== "string" || trace.length > 200 || (trace && (trace.split(",").length > 20 ||
+        trace.split(",").some(event => !/^(A(0[1-9]|1[0-6])|E0[1-4])\.[0-9]{1,5}$/.test(event) || Number(event.split(".")[1]) > 60000)))) return null
+    const body = "AppReportV1 " + (trace || "none") + "\n\n" + draft.body.trim()
+    return {repositoryId, title: draft.title.trim(), body, confidential: true, operationId: draft.operationId}
+}
 /* One transition of Smithy/Do (Do.xml): the form's operation, then 303, to the page of what was made or changed with a
  * notice, or back to the form with the refusal. The framework has checked the session token before this runs. */
 function run(name, siteId, bases) {
@@ -2085,6 +2104,13 @@ function run(name, siteId, bases) {
         // what was typed is kept for the form's next page, but not for a record the caller may not see
         smithy.setFlash({form: name, key: param("formKey") || "", error, values: error.notFound ? {} : typed})
         smithy.seeOther(back)
+    }
+    const reporting = name === "createIssue" && (param("formKey") === "appReport" || back.endsWith("/-/issues/report"))
+    if (reporting) {
+        const safe = appReportInput(input.repositoryId, input.body)
+        if (!safe) return refuse({message: "Copy the complete report from the app and paste it here.", field: "body"})
+        for (const k of Object.keys(input)) delete input[k]
+        Object.assign(input, safe)
     }
     const confirm = typeof spec.confirm === "function" ? spec.confirm(posted) : !!spec.confirm
     if (confirm && param("confirm") !== "yes") return refuse({message: "Confirm this change on its own page first.", field: null})
@@ -2138,7 +2164,7 @@ function run(name, siteId, bases) {
         ...(spec.token && result.token ? {token: {name: input.name || "", token: String(result.token)}} : {})
     })
     smithy.seeOther(
-        (spec.done && spec.done(result, c, back, {siteId, ...input})) || (spec.account ? gitAccessPage : under(c.base, param("successTo")) || back)
+        (spec.done && spec.done(result, c, reporting ? back.replace(/\/report$/, "/new") : back, {siteId, ...input})) || (spec.account ? gitAccessPage : under(c.base, param("successTo")) || back)
     )
 }
 /* editFile (design §9.5): one step of a file's edit to the next. What was typed is kept in the session for the one next page
