@@ -175,12 +175,12 @@ feature(
                     siteId: 'ZIZI_SHOP',
                     appMountId: 'shop',
                     routePath: 'returns',
-                    pageRole: one('mantle.public.PublicSitePage', {
+                    pageRoleEnumId: one('mantle.public.PublicSitePage', {
                         siteId: 'ZIZI_SHOP',
                         pageRoleEnumId: 'PsprReturns',
                     })
                         ? null
-                        : 'returns',
+                        : 'PsprReturns',
                     title: 'Returns policy',
                     wikiPageId,
                     versionName,
@@ -385,7 +385,7 @@ feature(
             if (
                 !one('mantle.public.PublicSitePage', {
                     siteId: 'ZIZI_SHOP',
-                    pageRole: 'terms',
+                    pageRoleEnumId: 'PsprTerms',
                 })
             ) {
                 const wiki = (verb, parameters) =>
@@ -406,7 +406,7 @@ feature(
                     siteId: 'ZIZI_SHOP',
                     appMountId: 'shop',
                     routePath: 'terms',
-                    pageRole: 'terms',
+                    pageRoleEnumId: 'PsprTerms',
                     title: 'Terms of sale',
                     wikiPageId,
                     versionName,
@@ -459,7 +459,7 @@ feature(
             }).paymentGatewayConfigId === 'ZIZI_SHOP_HOSTED'
             !!one('mantle.public.PublicSitePage', {
                 siteId: 'ZIZI_SHOP',
-                pageRole: 'terms',
+                pageRoleEnumId: 'PsprTerms',
             })
         },
     },
