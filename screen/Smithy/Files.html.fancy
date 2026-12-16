@@ -10,6 +10,19 @@ git push -u origin ${smithyRepository.repository.defaultBranch || 'main'}</pre><
 git push -u origin --all
 git push origin --tags</pre></#list></section>
 <#if smithyRepository.reportHref><p class="smithy-quiet"><a href="${smithyRepository.reportHref}" id="SmithyReport">${ec.l10n.localize("Report this repository")}</a><#if smithyRepository.hideHref> · <a href="${smithyRepository.hideHref}" id="SmithyHideLink">${smithyRepository.hidden ? 'Show it again' : 'Hide it'}</a></#if></p></#if>
+<#elseif view.card>
+<div class="smithy-files"><div>
+<article class="wrap smithy-readme" id="SmithyCard"><h2>${view.card.title}</h2>
+<#list view.card.metadata as entry><p><strong>${entry.label}</strong> <#list entry.values as value><span class="smithy-chip">${value}</span> </#list></p></#list>
+<#if view.readme><div class="b">${raw(view.card.html)}</div>
+<#else><p>Add a README.md to describe this repository, its license and its limitations.</p></#if></article>
+</div><aside class="smithy-about" aria-label="Artifact files">
+<h2>Files at this revision</h2>
+<p><a class="smithy-btn" href="${view.card.filesHref}">Browse files</a></p>
+<#if view.card.revision><p class="wrap"><code>${view.card.revision}</code></p></#if>
+<#list view.card.artifacts as file><p class="wrap"><a href="${file.href}">${file.name}</a> <small>${file.size}</small></p></#list>
+<#if !view.card.artifacts.length><p>No matching files on this page. Browse files to check subdirectories and other formats.</p></#if>
+</aside></div>
 <#else><div class="smithy-files"><div>
 <div class="smithy-toolbar">
 <details class="smithy-menu" name="smithy-menu" id="SmithyRefMenu"><summary class="smithy-btn" aria-label="${ec.resource.expand("Branch or tag: ${view.ref}", "")}">${view.ref}</summary><div class="smithy-pop"><form method="get" action="${view.pickerAction}" id="SmithyRefPicker"><label>Branch or tag <select name="ref"><#if !view.choices.branches.includes(view.ref) && !view.choices.tags.includes(view.ref)><option value="${view.ref}" selected>${view.ref}</option></#if><optgroup label="Branches"><#list view.choices.branches as name><option value="${name}"<#if name == view.ref> selected</#if>>${name}</option></#list></optgroup><#if view.choices.tags.length><optgroup label="Tags"><#list view.choices.tags as name><option value="${name}"<#if name == view.ref && !view.choices.branches.includes(name)> selected</#if>>${name}</option></#list></optgroup></#if></select></label><input type="hidden" name="path" value="${view.path}"><button>Go</button></form><span class="h">Branches</span><#list view.choices.branches as name><a href="${view.pickerAction}?ref=${encodeURIComponent(name)}&amp;path=${encodeURIComponent(view.path)}"<#if name == view.ref> aria-current="true"</#if>>${name == view.ref ? '✓ ' : ''}${name}</a></#list><#if view.choices.tags.length><span class="h">Tags</span><#list view.choices.tags as name><a href="${view.pickerAction}?ref=${encodeURIComponent(name)}&amp;path=${encodeURIComponent(view.path)}"<#if name == view.ref && !view.choices.branches.includes(name)> aria-current="true"</#if>>${name == view.ref && !view.choices.branches.includes(name) ? '✓ ' : ''}${name}</a></#list></#if>
