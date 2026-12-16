@@ -8,6 +8,18 @@
 // merge requests, checks and failed run (client/SmithyPipelineWalk). Each record is made once.
 const fixtures = () => ec.resource.script("component://mr-pass/test/Smithy/SmithyFixtures.js")
 const SITE = "PASS_HTTP"
+// create# takes no createdDate from its caller (a creation stamp is the clock's): a log chunk made earlier is set by name
+function agedChunk(fields) {
+    const was = ec.artifactExecution.disableAuthz()
+    try {
+        const chunk = ec.entity.makeValue("moqui.resource.GitRunLogChunk")
+        chunk.setFields(fields, true, null, null)
+        chunk.set("createdDate", new Date(fields.createdDate))
+        chunk.create()
+    } finally {
+        if (!was) ec.artifactExecution.enableAuthz()
+    }
+}
 spec({
     dependsOn: ["ClientFixtures", "PortalFixtures"],
     requires: ["git"],
@@ -22,13 +34,13 @@ spec({
 feature("provision PASS_HTTP's Smithy with a group, a repository and its Maintainer", {
     when() {
         const f = fixtures()
-        const mounted = () => ec.entity.find("mantle.public.PublicSiteApp").condition({siteId: SITE, app: "smithy"}).one()
+        const mounted = () => ec.entity.find("mantle.public.PublicSiteApp").condition({siteId: SITE, appCode: "smithy"}).one()
         if (!mounted()) {
             const site = ec.entity.find("mantle.public.PublicSite").condition("siteId", SITE).one()
             const mounts = Array.from(ec.entity.find("mantle.public.PublicSiteApp").condition("siteId", SITE).list()).map(
                 row => ({
                     appMountId: row.appMountId,
-                    app: row.app,
+                    app: row.appCode,
                     pathPrefix: row.pathPrefix,
                     ...(row.targetId ? {targetId: row.targetId} : {})
                 })
@@ -137,7 +149,8 @@ feature("provision the pipeline walk's merge requests, checks and failed run on 
             f.run("update#mantle.smithy.SmithyRepository", {repositoryId, pipelinesEnabled: "Y"})
             const run = "PASS_SW_RUN901"
             const job = "PASS_SW_JOB901"
-            // two hours ago: the daily retention (expire#RunData) then stores the ended job's chunks as its log, as the engine does
+            // two hours ago: the daily retention (expire#RunData) then stores the ended job's chunks as its log, as the engine does;
+            // it is the chunk's age, set by name (agedChunk), that lets retention collect it
             const now = ec.user.timestampMillis(ec.user.nowTimestamp) - 2 * 3600000
             const rows = [
                 ["moqui.resource.GitPipelineRun", {pipelineRunId: run, repositoryId, runNum: 901, pipelineName: "check", definitionSource: "file", event: "merge-request",
@@ -150,7 +163,9 @@ feature("provision the pipeline walk's merge requests, checks and failed run on 
                 ["moqui.resource.GitRunTestFailure", {jobRunId: job, testSeq: 1, suiteName: "Walk", testName: "greets the walker", filePath: "src/hello.txt",
                     lineNumber: 1, message: "expected hello", durationMillis: 40}]
             ]
-            for (const [entity, fields] of rows) f.run("create#" + entity, fields)
+            for (const [entity, fields] of rows)
+                if (entity === "moqui.resource.GitRunLogChunk") agedChunk(fields)
+                else f.run("create#" + entity, fields)
             f.run("org.moqui.git.GitCiServices.expire#RunData", {})
         }
         return {

@@ -127,11 +127,11 @@ function link(f, orderId, customerPartyId, token) {
 /* A site's Billing mount for the organization, and a public account's contact grant of it for a customer. */
 function billing(siteId, organizationPartyId, partyId, outsidePartyId) {
     fx().system(() => {
-        if (!ec.entity.find("mantle.public.PublicSiteApp").condition({siteId, app: "billing"}).one())
+        if (!ec.entity.find("mantle.public.PublicSiteApp").condition({siteId, appCode: "billing"}).one())
             c("create#mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "billing",
-                app: "billing",
+                appCode: "billing",
                 pathPrefix: "/billing",
                 enabled: "Y",
                 targetId: organizationPartyId

@@ -31,7 +31,7 @@ const shopMountId = () =>
     Array.from(
         ec.entity
             .find('mantle.public.PublicSiteApp')
-            .condition({ siteId: SITE, app: 'shop' })
+            .condition({ siteId: SITE, appCode: 'shop' })
             .disableAuthz()
             .list(),
     )[0]?.appMountId
@@ -42,7 +42,7 @@ spec({
         if (!l.siteRow(SITE)) {
             l.site(SITE, HOST, {
                 name: 'Ziziwork Retail Store',
-                registrationMode: 'open',
+                registrationModeEnumId: 'PrmOpen',
                 approvalRequired: 'N',
                 timeZone: 'America/Chicago',
             })
@@ -54,13 +54,13 @@ spec({
                 l.run('create#mantle.public.PublicSiteApp', {
                     siteId: SITE,
                     appMountId: app,
-                    app,
+                    appCode: app,
                     pathPrefix: '/' + app,
                     enabled: 'Y',
                     targetId,
                 })
         }
-        before = l.siteRow(SITE).state
+        before = l.siteRow(SITE).statusId
         bindings = Array.from(
             ec.entity
                 .find(BINDING)
@@ -105,13 +105,13 @@ feature(
                     .list(),
             ).filter(
                 (m) =>
-                    m.app !== 'shop' &&
-                    m.app !== 'billing' &&
-                    m.app !== 'support',
+                    m.appCode !== 'shop' &&
+                    m.appCode !== 'billing' &&
+                    m.appCode !== 'support',
             )
             // each kept with its id and target (Marketing's demo mount serves ORG_ZIZI_RETAIL), as the Sites page sends them
             const core = others.map((m) => ({
-                app: m.app,
+                app: m.appCode,
                 pathPrefix: m.pathPrefix,
                 appMountId: m.appMountId,
                 ...(m.targetId ? { targetId: m.targetId } : {}),

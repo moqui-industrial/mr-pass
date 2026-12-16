@@ -93,7 +93,7 @@
               </drop-down>
             </default-field>
           </field>
-          <field name="expiresAt">
+          <field name="expireDate">
             <default-field title="Until (optional)">
               <text-line input-type="datetime-local"/>
             </default-field>

@@ -28,8 +28,8 @@ function setup(prefix, siteId, host) {
             make("mantle.public.PublicSite", {
                 siteId: site,
                 name: "Marketing pages " + site,
-                state: "published",
-                registrationMode: "closed",
+                statusId: "PsiPublished",
+                registrationModeEnumId: "PrmClosed",
                 locale: "en",
                 timeZone: "UTC",
                 policyRevision: 1,
@@ -39,7 +39,7 @@ function setup(prefix, siteId, host) {
             make("mantle.public.PublicSiteApp", {
                 siteId: site,
                 appMountId: "account",
-                app: "account",
+                appCode: "account",
                 pathPrefix: "/account",
                 enabled: "Y"
             })
@@ -47,7 +47,7 @@ function setup(prefix, siteId, host) {
                 make("mantle.public.PublicSiteApp", {
                     siteId: site,
                     appMountId: "marketing",
-                    app: "marketing",
+                    appCode: "marketing",
                     pathPrefix: "/marketing",
                     enabled: "Y",
                     targetId: ids.org
@@ -149,7 +149,7 @@ function onSite(prefix, siteId, host, person) {
             make("mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "marketing",
-                app: "marketing",
+                appCode: "marketing",
                 pathPrefix: "/marketing",
                 enabled: "Y",
                 targetId: ids.org

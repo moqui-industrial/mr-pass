@@ -101,7 +101,7 @@ feature("provision PASS_HTTP's Shop with a guide and a hosted test gateway", {
         if (
             !ec.entity
                 .find('mantle.public.PublicSiteApp')
-                .condition({ siteId: 'PASS_HTTP', app: 'shop' })
+                .condition({ siteId: 'PASS_HTTP', appCode: 'shop' })
                 .one()
         )
             l.run('mantle.public.SiteServices.store#Mounts', {
@@ -126,7 +126,7 @@ feature("provision PASS_HTTP's Shop with a guide and a hosted test gateway", {
         return {
             mount: ec.entity
                 .find('mantle.public.PublicSiteApp')
-                .condition({ siteId: 'PASS_HTTP', app: 'shop' })
+                .condition({ siteId: 'PASS_HTTP', appCode: 'shop' })
                 .one(),
         }
     },
@@ -161,7 +161,7 @@ feature("the security proofs' theme preview is made or set again", {
         if (!themeOf())
             l.run('mantle.public.ThemeServices.create#ThemeDraft', { productStoreId: ids.store, starter: 'mr-pass/starter' })
         const theme = themeOf()
-        const mount = ec.entity.find('mantle.public.PublicSiteApp').condition({ siteId: 'PASS_HTTP', app: 'shop' }).one()
+        const mount = ec.entity.find('mantle.public.PublicSiteApp').condition({ siteId: 'PASS_HTTP', appCode: 'shop' }).one()
         const now = ec.user.timestampMillis(ec.user.nowTimestamp)
         upsert('mantle.public.PublicThemePreview', { previewId: 'PASS_PROOF_PREVIEW' }, {
             themeId: theme.themeId,
@@ -169,7 +169,7 @@ feature("the security proofs' theme preview is made or set again", {
             appMountId: mount.appMountId,
             userId: ec.user.userId,
             tokenDigest: ec.resource.digestText(PREVIEW_TOKEN, 'sha256'),
-            pageKind: 'home',
+            pageKindCode: 'home',
             draftRevision: Number(theme.draftRevision || 0),
             expireDate: new Date(now + 3600000),
             createdDate: new Date(now),

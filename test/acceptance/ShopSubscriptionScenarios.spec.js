@@ -85,9 +85,9 @@ spec({
             sys('create#mantle.public.PublicSiteParty', {
                 siteId: SITE,
                 partyId: BUYER,
-                state: 'active',
-                role: 'member',
-                joinedAt: ec.user.nowTimestamp,
+                statusId: 'PspActive',
+                roleEnumId: 'PsroMember',
+                joinedDate: ec.user.nowTimestamp,
                 fromDate: ec.user.nowTimestamp,
                 revision: 1,
             })
@@ -138,7 +138,7 @@ feature('a verified buyer subscribes with consent and gets the members\' categor
         view.checkout.recurring.consentRequired == true
         made.length == 1
         made[0].stateEnumId == 'ScsActive' && made[0].consentDate != null && made[0].baseOrderId != null
-        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedAt).length == 1
+        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 1
         // the grant is the members' category's, which the buyer now reads (and could not before)
         grants.find((g) => g.sourceType == 'subscription').targetType == 'category'
         grants.find((g) => g.sourceType == 'subscription').targetId == category.contactListId
@@ -167,7 +167,7 @@ feature('the renewal charges once under a retried job', {
         occurrences.length == 1
         occurrences[0].stateEnumId == 'SrsActivated'
         payments.length == 1
-        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedAt).length == 2
+        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 2
     },
 })
 feature('a declined renewal sends one notice, extends nothing and leaves nothing for Dunning', {
@@ -209,7 +209,7 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
             sourceType: 'manual',
             sourceId: 'PASS_ACC_STAFF',
             fromDate: ec.user.nowTimestamp,
-            createdAt: ec.user.nowTimestamp,
+            createdDate: ec.user.nowTimestamp,
             revision: 1,
         })
         const line = list('mantle.order.OrderItem', { orderId: state.firstOrderId }).find((item) => item.productId === PRODUCT)
@@ -224,8 +224,8 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
     then({ cancelled, after, grants, firstSub }) {
         cancelled.result.subscription.billingState == 'ScsCancelled'
         after.cancelAtDate != null
-        grants.find((g) => g.grantId == 'PASS_ACC_MANUAL_GRANT').revokedAt == null
-        grants.find((g) => g.sourceId == firstSub.subscriptionId).revokedAt != null
-        grants.some((g) => g.sourceType == 'subscription' && !g.revokedAt)
+        grants.find((g) => g.grantId == 'PASS_ACC_MANUAL_GRANT').revokedDate == null
+        grants.find((g) => g.sourceId == firstSub.subscriptionId).revokedDate != null
+        grants.some((g) => g.sourceType == 'subscription' && !g.revokedDate)
     },
 })

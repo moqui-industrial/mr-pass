@@ -17,8 +17,8 @@ function site(siteId, host) {
     run("create#mantle.public.PublicSite", {
         siteId,
         name: "Smithy spec " + siteId,
-        state: "published",
-        registrationMode: "invitation",
+        statusId: "PsiPublished",
+        registrationModeEnumId: "PrmInvitation",
         locale: "en",
         timeZone: "UTC",
         policyRevision: 1,
@@ -27,8 +27,8 @@ function site(siteId, host) {
     run("create#mantle.public.PublicSiteParty", {
         siteId,
         partyId: ec.user.userAccount.partyId,
-        state: "active",
-        role: "owner",
+        statusId: "PspActive",
+        roleEnumId: "PsroOwner",
         revision: 1
     })
     run("mantle.public.SiteServices.store#Mounts", {
@@ -57,9 +57,9 @@ function account(siteId, username, options) {
     run("create#mantle.public.PublicSiteParty", {
         siteId,
         partyId,
-        state: "active",
-        role: "member",
-        joinedAt: Date.now(),
+        statusId: "PspActive",
+        roleEnumId: "PsroMember",
+        joinedDate: Date.now(),
         revision: 1
     })
     if (options?.confirmed) {
@@ -77,7 +77,7 @@ function account(siteId, username, options) {
             partyId,
             handle: options.handle,
             displayName: username,
-            discoverability: "public",
+            discoverabilityEnumId: "PpdPublic",
             revision: 1
         })
     // an account whose first posts are past: the post gate neither holds its text as a first one nor asks it to wait
@@ -85,7 +85,7 @@ function account(siteId, username, options) {
         run("create#mantle.forum.ForumMemberState", {
             siteId,
             partyId,
-            trustLevel: "basic",
+            trustLevelEnumId: "FtlBasic",
             approvedContributions: 5,
             dailyTopics: 0,
             dailyReplies: 0,
@@ -163,7 +163,7 @@ function topic(siteId, contactListId, title, body) {
     const partyId = ec.user.userAccount.partyId
     const forget = () => {
         if (ec.entity.find("mantle.forum.ForumMemberState").condition({siteId, partyId}).disableAuthz().one())
-            run("update#mantle.forum.ForumMemberState", {siteId, partyId, lastPostedAt: null})
+            run("update#mantle.forum.ForumMemberState", {siteId, partyId, lastPostedDate: null})
     }
     forget()
     const out = operation("publishPost", {

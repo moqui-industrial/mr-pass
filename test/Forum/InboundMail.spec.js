@@ -189,10 +189,10 @@ feature('routes take registered domains and unique addresses', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: 'member',
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
                     revision: 1,
-                    joinedAt: baseTime,
+                    joinedDate: baseTime,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
                     contactListId: categoryId,
@@ -203,9 +203,9 @@ feature('routes take registered domains and unique addresses', {
                 call('create#mantle.forum.ForumPreference', {
                     siteId,
                     partyId: party[name],
-                    scopeType: 'category',
+                    scopeTypeCode: 'category',
                     scopeId: categoryId,
-                    watchLevel: 'Watching',
+                    watchLevelEnumId: 'FwlWatching',
                     revision: 1,
                 })
             }
@@ -307,7 +307,7 @@ feature(
                 ec.entity
                     .find('mantle.forum.ForumReplyToken')
                     .condition({ siteId, partyId: party.ann })
-                    .updateAll({ expiresAt: new Date(baseTime - 1000) }),
+                    .updateAll({ expireDate: new Date(baseTime - 1000) }),
             )
             const expired = receive({
                 to: 'support+' + token + '@lists.example.test',
@@ -405,7 +405,7 @@ feature(
             call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
             const outbox = list('mantle.forum.ForumOutbox', {
                 communicationEventId: emailTopic,
-                eventType: 'post',
+                eventTypeCode: 'post',
             })
             return {
                 outbox: outbox.length,

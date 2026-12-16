@@ -43,7 +43,7 @@ spec({
         t.members = f.repository(SITE, t.group, "inside", "members", FILES)
         t.private = f.repository(SITE, t.group, "secret", "private", FILES)
         t.hidden = f.repository(SITE, t.group, "hidden", "public", FILES)
-        f.run("update#mantle.smithy.SmithyRepository", {repositoryId: t.hidden.repositoryId, hiddenAt: Date.now()})
+        f.run("update#mantle.smithy.SmithyRepository", {repositoryId: t.hidden.repositoryId, hiddenDate: Date.now()})
         // the stranger has no confirmed address; the others have one, and a role in the group
         f.account(SITE, STRANGER)
         t.work = f.repository(SITE, t.group, "work", "public", FILES)
@@ -88,11 +88,14 @@ spec({
         t.request = request(t.work.repositoryId, "topic-a")
         t.privateRequest = request(t.private.repositoryId, "topic-a")
         t.held = request(t.work.repositoryId, "topic-b")
-        f.run("update#mantle.forum.ForumPostState", {
-            communicationEventId: f.operation("getMergeRequest", {siteId: SITE, repositoryId: t.work.repositoryId, mergeRequestNum: t.held})
-                .mergeRequest.topic.rootCommEventId,
-            visibility: "pending"
-        })
+        // held as the gate holds a first post (no flow moves an approved post back to pending)
+        const heldRoot = f.operation("getMergeRequest", {siteId: SITE, repositoryId: t.work.repositoryId, mergeRequestNum: t.held})
+            .mergeRequest.topic.rootCommEventId
+        ec.entity
+            .find("mantle.forum.ForumPostState")
+            .condition("communicationEventId", heldRoot)
+            .disableAuthz()
+            .updateAll({statusId: "FpsPending"})
         // DG6: the group's category, the scope of its moderation
         t.category = ec.entity.find("mantle.smithy.SmithyGroup").condition("groupId", t.group).disableAuthz().one().contactListId
         // DG8: an import into the group, as a step leaves one (made here: the start asks GitHub)
@@ -109,11 +112,11 @@ spec({
             countsJson: "{}",
             reportJson: JSON.stringify({items: [], notCarried: {}}),
             startedByPartyId: ec.user.userAccount.partyId,
-            createdAt: Date.now(),
+            createdDate: Date.now(),
             revision: 1
         })
         // the same group's id in an import of another site
-        f.run("create#mantle.public.PublicSite", {siteId: "PASS_SMA_ELSEWHERE", name: "Elsewhere", state: "published", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
+        f.run("create#mantle.public.PublicSite", {siteId: "PASS_SMA_ELSEWHERE", name: "Elsewhere", statusId: "PsiPublished", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
         f.run("create#mantle.smithy.SmithyImportRun", {
             importId: "PASS_SMA_ELSEWHERE",
             siteId: "PASS_SMA_ELSEWHERE",
@@ -122,7 +125,7 @@ spec({
             sourceRepository: "acme/elsewhere",
             statusId: "SmiQueued",
             startedByPartyId: ec.user.userAccount.partyId,
-            createdAt: Date.now(),
+            createdDate: Date.now(),
             revision: 1
         })
     },

@@ -34,8 +34,8 @@ spec({
             make("mantle.public.PublicSite", {
                 siteId,
                 name: "Sales pages",
-                state: "published",
-                registrationMode: "invitation",
+                statusId: "PsiPublished",
+                registrationModeEnumId: "PrmInvitation",
                 locale: "en",
                 timeZone: "UTC",
                 policyRevision: 1,
@@ -45,7 +45,7 @@ spec({
             make("mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "sales",
-                app: "sales",
+                appCode: "sales",
                 pathPrefix: "/sales",
                 enabled: "Y",
                 targetId: f.orgA
@@ -53,7 +53,7 @@ spec({
             make("mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "account",
-                app: "account",
+                appCode: "account",
                 pathPrefix: "/account",
                 enabled: "Y"
             })
@@ -213,7 +213,7 @@ feature("a cancelled order's link shows it marked Cancelled, with no cancellatio
             fx().make("mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "support",
-                app: "support",
+                appCode: "support",
                 pathPrefix: "/support",
                 enabled: "Y",
                 targetId: order.organizationPartyId

@@ -105,7 +105,7 @@ const definitions = {
             form('storeBookmark', 'Edit bookmark', [
                 text('bookmarkId', 'Bookmark'),
                 text('note', 'Note'),
-                field('remindAt', 'Remind me at', 'datetime'),
+                field('remindDate', 'Remind me at', 'datetime'),
                 field('expectedRevision', 'Bookmark revision', 'number'),
             ]),
             form('removeBookmark', 'Remove bookmark', [
@@ -211,7 +211,7 @@ const definitions = {
             form('storeBookmark', 'Bookmark a post', [
                 text('postId', 'Post'),
                 text('note', 'Note'),
-                field('remindAt', 'Remind me at', 'datetime'),
+                field('remindDate', 'Remind me at', 'datetime'),
             ]),
             form('acceptAnswer', 'Accept an answer', [
                 text('postId', 'Answer (empty to clear)'),
@@ -270,7 +270,7 @@ const definitions = {
                     'list',
                     'cancel',
                 ]),
-                field('dueAt', 'Timer due at', 'datetime'),
+                field('dueDate', 'Timer due at', 'datetime'),
                 field(
                     'confirmAudience',
                     'I reviewed the destination audience',
@@ -377,7 +377,7 @@ const definitions = {
             form('storeBookmark', 'Bookmark a post', [
                 text('postId', 'Post'),
                 text('note', 'Note'),
-                field('remindAt', 'Remind me at', 'datetime'),
+                field('remindDate', 'Remind me at', 'datetime'),
             ]),
             form('deletePost', 'Delete a post', [
                 text('postId', 'Post'),
@@ -412,7 +412,7 @@ const definitions = {
                     'mute',
                     'block',
                 ]),
-                field('expiresAt', 'Until (optional)', 'datetime'),
+                field('expireDate', 'Until (optional)', 'datetime'),
             ]),
         ],
     },
@@ -1170,7 +1170,7 @@ function inputFor(op, siteId, parameters) {
     ])
         if (k in input) input[k] = Number(input[k])
     // A browser datetime-local value is local time; send epoch milliseconds.
-    for (const k of ['remindAt', 'dueAt', 'expiresAt', 'fromDate', 'thruDate'])
+    for (const k of ['remindDate', 'dueDate', 'expireDate', 'fromDate', 'thruDate'])
         if (typeof input[k] === 'string')
             input[k] = new Date(input[k]).getTime()
     for (const k of [
@@ -1464,7 +1464,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 reason: report.reason || '',
                 evidence: report.evidence || '',
                 reporterPartyId: report.reporterPartyId || null,
-                createdAt: report.createdAt,
+                createdAt: report.createdDate,
             }))
             // a reported group or repository (its path and whether it is hidden), for what a scope's page adds
             view.target = data.target || null
@@ -1472,9 +1472,9 @@ function load(name, siteId, parameters, bases, identity, scope) {
             // item's detail
             if (data.held) {
                 const held = data.held
-                const until = Number.isFinite(Number(held.expiresAt))
-                    ? Number(held.expiresAt)
-                    : String(held.expiresAt)
+                const until = Number.isFinite(Number(held.expireDate))
+                    ? Number(held.expireDate)
+                    : String(held.expireDate)
                 view.details = view.details.concat(
                     [
                         [
@@ -1493,7 +1493,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                         ['Subject', held.subject],
                         [
                             ec.l10n.localize('Waits until'),
-                            held.expiresAt
+                            held.expireDate
                                 ? ec.l10n.format(new Date(until), 'MMM d, yyyy')
                                 : null,
                         ],
@@ -1601,7 +1601,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 (action) => ({
                     action: action.action,
                     reason: action.reason || '',
-                    createdAt: action.createdAt,
+                    createdAt: action.createdDate,
                 }),
             )
             view.forms = view.forms.filter((f) => f.op !== 'setTrust')

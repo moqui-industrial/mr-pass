@@ -98,7 +98,7 @@
     },
     createInvitation: {
         service: 'mantle.public.SiteServices.create#Invitation',
-        fields: ['siteId', 'emailAddress', 'expiresAt', 'operationId'],
+        fields: ['siteId', 'emailAddress', 'expireDate', 'operationId'],
     },
     inspectInvitation: {
         service: 'mantle.public.SiteServices.inspect#Invitation',
@@ -322,7 +322,7 @@
             'targetRootCommEventId',
             'slowIntervalSeconds',
             'timerAction',
-            'dueAt',
+            'dueDate',
         ],
     },
     findActions: {
@@ -366,6 +366,8 @@
             'expectedRevision',
             'digestPeriod',
             'includeOwn',
+            'clearWatch',
+            'clearEmail',
         ],
     },
     findDeliveries: {
@@ -584,7 +586,7 @@
             'bookmarkId',
             'postId',
             'note',
-            'remindAt',
+            'remindDate',
             'expectedRevision',
         ],
     },
@@ -707,7 +709,7 @@
     },
     setMemberPreference: {
         service: 'mantle.forum.ForumServices.set#MemberPreference',
-        fields: ['siteId', 'targetHandle', 'preference', 'expiresAt'],
+        fields: ['siteId', 'targetHandle', 'preference', 'expireDate'],
     },
     escalateReview: {
         service: 'mantle.forum.ModerationServices.escalate#Review',

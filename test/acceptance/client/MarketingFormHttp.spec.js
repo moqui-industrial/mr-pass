@@ -51,7 +51,7 @@ feature(
             r.page.includes('id="PublicForm"') && r.page.includes('name="f_rating"') && r.page.includes('id="FormSubscription"')
             r.sent.includes('id="FormReceipt"') && r.sent.includes("Thank you for telling us.")
             r.after === r.before + 1
-            r.request.statusEnumId === "SrsPending"
+            r.request.statusId === "SrsPending"
         }
     }
 )

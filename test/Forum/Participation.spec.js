@@ -47,9 +47,9 @@ function ready(partyId, trustLevel = 'basic') {
             }))
                 v.set(k, x)
         }
-        v.set('trustLevel', trustLevel)
+        v.set('trustLevelEnumId', 'Ftl' + trustLevel.charAt(0).toUpperCase() + trustLevel.slice(1))
         v.set('approvedContributions', 10)
-        v.set('lastPostedAt', null)
+        v.set('lastPostedDate', null)
         v.createOrUpdate()
     })
 }
@@ -125,9 +125,9 @@ feature('owners create site tags; restricted tags reveal no category', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: 'member',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
                 call('create#mantle.public.PublicSiteProfile', {
@@ -135,7 +135,7 @@ feature('owners create site tags; restricted tags reveal no category', {
                     partyId: party[name],
                     handle: name,
                     displayName: name,
-                    discoverability: 'members',
+                    discoverabilityEnumId: 'PpdMembers',
                     revision: 1,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
@@ -361,7 +361,7 @@ feature('bookmarks are personal and saved once per post', {
             siteId,
             postId: replyId,
             note: 'Try this',
-            remindAt: Date.now() + 3600000,
+            remindDate: Date.now() + 3600000,
         })
         const repeat = run(F + 'store#Bookmark', {
             siteId,
@@ -390,7 +390,7 @@ feature('a due reminder becomes one in-app notice', {
             ec.entity
                 .find('mantle.forum.ForumBookmark')
                 .condition({ siteId, partyId: party.cy })
-                .updateAll({ remindAt: Date.now() - 1000 }),
+                .updateAll({ remindDate: Date.now() - 1000 }),
         )
         call('mantle.forum.ForumServices.remind#Bookmarks', {})
         call('mantle.forum.ForumServices.remind#Bookmarks', {})
@@ -409,7 +409,7 @@ feature('a due reminder becomes one in-app notice', {
         }
     },
     then({ reminded, list }) {
-        reminded.remindedAt != null
+        reminded.remindedDate != null
         list.length === 1
         list[0].postId === replyId
     },

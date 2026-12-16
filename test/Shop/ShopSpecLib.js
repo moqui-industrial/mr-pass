@@ -69,8 +69,8 @@ function site(siteId, hostname, fields) {
     run('create#mantle.public.PublicSite', {
         siteId,
         name: 'Shop spec ' + siteId,
-        state: 'disabled',
-        registrationMode: 'closed',
+        statusId: 'PsiDisabled',
+        registrationModeEnumId: 'PrmClosed',
         locale: 'en',
         timeZone: 'UTC',
         policyRevision: 1,
@@ -89,14 +89,18 @@ const siteRow = (siteId) =>
         .condition({ siteId })
         .disableAuthz()
         .one()
+/* A site's state: its word (disabled, published) or its PublicSite.statusId (PsiDisabled, PsiPublished). */
 function setState(siteId, state) {
-    run('update#mantle.public.PublicSite', { siteId, state })
+    run('update#mantle.public.PublicSite', {
+        siteId,
+        statusId: ['published', 'PsiPublished'].includes(state) ? 'PsiPublished' : 'PsiDisabled',
+    })
 }
 /* Enable or disable a site's Shop mount. */
 function setShopEnabled(siteId, enabled) {
     const mount = ec.entity
         .find('mantle.public.PublicSiteApp')
-        .condition({ siteId, app: 'shop' })
+        .condition({ siteId, appCode: 'shop' })
         .disableAuthz()
         .one()
     run('update#mantle.public.PublicSiteApp', {

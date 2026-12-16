@@ -163,11 +163,11 @@ spec({
             ['billing', '/billing', 'ORG_ZIZI_RETAIL'],
             ['support', '/support', 'ORG_ZIZI_RETAIL'],
         ])
-            if (!one('mantle.public.PublicSiteApp', { siteId: SITE, app }))
+            if (!one('mantle.public.PublicSiteApp', { siteId: SITE, appCode: app }))
                 sys('create#mantle.public.PublicSiteApp', {
                     siteId: SITE,
                     appMountId: app,
-                    app,
+                    appCode: app,
                     pathPrefix,
                     enabled: 'Y',
                     ...(targetId ? { targetId } : {}),

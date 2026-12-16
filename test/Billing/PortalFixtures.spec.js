@@ -129,6 +129,6 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
     then({ invoiceId, redeemed, org }) {
         !!invoiceId
         redeemed.state === 'active'
-        ec.entity.find('mantle.public.PublicSiteApp').condition({ siteId: 'PASS_HTTP', app: 'billing' }).one().targetId === org
+        ec.entity.find('mantle.public.PublicSiteApp').condition({ siteId: 'PASS_HTTP', appCode: 'billing' }).one().targetId === org
     },
 })

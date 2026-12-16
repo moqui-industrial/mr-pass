@@ -49,9 +49,9 @@ function ready(partyId, trustLevel = 'basic') {
             }))
                 v.set(k, x)
         }
-        v.set('trustLevel', trustLevel)
+        v.set('trustLevelEnumId', 'Ftl' + trustLevel.charAt(0).toUpperCase() + trustLevel.slice(1))
         v.set('approvedContributions', 10)
-        v.set('lastPostedAt', null)
+        v.set('lastPostedDate', null)
         v.createOrUpdate()
     })
 }
@@ -85,7 +85,7 @@ feature('a basic member starts a conversation; a new member cannot', {
                 partyId: party.owner,
                 handle: 'owner',
                 displayName: 'Site owner',
-                discoverability: 'members',
+                discoverabilityEnumId: 'PpdMembers',
                 revision: 1,
             })
             for (const name of ['ann', 'ben', 'cy', 'dee']) {
@@ -103,9 +103,9 @@ feature('a basic member starts a conversation; a new member cannot', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: 'member',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
                 call('create#mantle.public.PublicSiteProfile', {
@@ -113,7 +113,7 @@ feature('a basic member starts a conversation; a new member cannot', {
                     partyId: party[name],
                     handle: name,
                     displayName: name,
-                    discoverability: 'members',
+                    discoverabilityEnumId: 'PpdMembers',
                     revision: 1,
                 })
             }
@@ -443,9 +443,9 @@ feature(
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party.owner2,
-                    state: 'active',
-                    role: 'owner',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroOwner',
+                    joinedDate: at,
                     revision: 1,
                 })
             })
@@ -464,7 +464,7 @@ feature(
             const audits = list('mantle.forum.ForumModerationAction', {
                 siteId,
                 targetId: flagged.reviewId,
-            }).map((a) => a.action)
+            }).map((a) => a.actionCode)
             return { narrow, selfApproved, approved, wide, audits }
         },
         then({ narrow, selfApproved, approved, wide, audits }) {
@@ -485,12 +485,12 @@ feature(
             call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
             const outbox = list('mantle.forum.ForumOutbox', {
                 siteId,
-                eventType: 'post',
+                eventTypeCode: 'post',
             }).map((b) => b.outboxId)
             const deliveries = list('mantle.forum.ForumDelivery', {
                 siteId,
             }).filter(
-                (d) => outbox.includes(d.outboxId) && d.channel === 'in-app',
+                (d) => outbox.includes(d.outboxId) && d.channelCode === 'in-app',
             )
             return {
                 recipients: [...new Set(deliveries.map((d) => d.partyId))],
@@ -642,7 +642,7 @@ feature(
                     .find('mantle.public.PublicSiteParty')
                     .condition({ siteId, partyId: party.ann })
                     .one()
-                m.set('state', 'suspended')
+                m.set('statusId', 'PspSuspended')
                 m.update()
             })
             login('pass.pm.ann', 'moqui1!!')

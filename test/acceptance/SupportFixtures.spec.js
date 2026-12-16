@@ -27,13 +27,13 @@ feature("provision the Support app's mount and its feedback links", {
         const siteId = 'PASS_HTTP'
         const org = ec.entity
             .find('mantle.public.PublicSiteApp')
-            .condition({ siteId, app: 'billing' })
+            .condition({ siteId, appCode: 'billing' })
             .disableAuthz()
             .one().targetId
         c('create#mantle.public.PublicSiteApp', {
             siteId,
             appMountId: 'support',
-            app: 'support',
+            appCode: 'support',
             pathPrefix: '/support',
             enabled: 'Y',
             targetId: org,
@@ -73,7 +73,7 @@ feature("provision the Support pages' contacts, cases, return and links", {
     when() {
         const org = ec.entity
             .find('mantle.public.PublicSiteApp')
-            .condition({ siteId: 'PASS_HTTP', app: 'support' })
+            .condition({ siteId: 'PASS_HTTP', appCode: 'support' })
             .disableAuthz()
             .one().targetId
         const walk = fixtures().contacts({

@@ -220,8 +220,10 @@ feature(
             info.subscriptionUrl === null
             home.errors.length === 0
             home.html.includes('Shop Spec Store')
-            home.html.includes('/assets/pass/pass.css')
-            home.html.includes('--link: #7a1f5c;')
+            // the Shop is in the plain layout (since mr-pass 453aac5): its inline style, with the brand's color on links
+            home.html.includes('<style>body{font:1rem/1.6 system-ui,sans-serif;')
+            !home.html.includes('/assets/pass/pass.css')
+            home.html.includes('a{color:#7a1f5c}')
             home.html.includes('aria-label="Shop"')
             // an anonymous visitor's page may be shared-cached (P3, F42): no session token, no signed-in state
             home.html.includes('/account/Settings')

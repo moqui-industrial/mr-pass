@@ -37,8 +37,8 @@ function mount(siteId, organizationPartyId, hostname) {
             c("create#mantle.public.PublicSite", {
                 siteId,
                 name: "Sales " + siteId,
-                state: "published",
-                registrationMode: "invitation",
+                statusId: "PsiPublished",
+                registrationModeEnumId: "PrmInvitation",
                 locale: "en",
                 timeZone: "UTC",
                 policyRevision: 1,
@@ -48,7 +48,7 @@ function mount(siteId, organizationPartyId, hostname) {
             c("create#mantle.public.PublicSiteApp", {
                 siteId,
                 appMountId: "account",
-                app: "account",
+                appCode: "account",
                 pathPrefix: "/account",
                 enabled: "Y"
             })
@@ -56,7 +56,7 @@ function mount(siteId, organizationPartyId, hostname) {
         c("create#mantle.public.PublicSiteApp", {
             siteId,
             appMountId: "sales",
-            app: "sales",
+            appCode: "sales",
             pathPrefix: "/sales",
             enabled: "Y",
             targetId: organizationPartyId

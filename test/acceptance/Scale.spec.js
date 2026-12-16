@@ -70,7 +70,7 @@ feature(
                         rootCommEventId: root,
                         ordinal,
                         revision: 1,
-                        visibility: 'approved',
+                        statusId: 'FpsApproved',
                         approvedRevision: 1,
                     })
                 }
@@ -91,10 +91,10 @@ feature(
                     put('mantle.public.PublicSiteParty', {
                         siteId,
                         partyId,
-                        state: 'active',
-                        role: 'member',
+                        statusId: 'PspActive',
+                        roleEnumId: 'PsroMember',
                         revision: 1,
-                        joinedAt: at,
+                        joinedDate: at,
                     })
                     put('mantle.marketing.contact.ContactListParty', {
                         contactListId: categoryId,

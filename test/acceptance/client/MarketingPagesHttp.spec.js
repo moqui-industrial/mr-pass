@@ -37,7 +37,7 @@ feature("a visitor opens the landing page and subscribes from its box; a draft a
         r.page.status === 200 && r.page.text.includes('id="LandingPage"') && r.page.text.includes("Seedlings are in.")
         r.page.text.includes('action="/marketing/Subscribe/request"') && r.page.text.includes("Garden news")
         r.sent.includes('id="SubscriptionReceipt"') && !r.sent.includes(ADDRESS)
-        r.request.statusEnumId === "SrsPending"
+        r.request.statusId === "SrsPending"
         r.draft === 404 && r.unknown === 404
     }
 })

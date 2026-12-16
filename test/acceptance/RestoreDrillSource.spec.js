@@ -8,6 +8,18 @@ const fixtures = () => ec.resource.script("component://mr-pass/test/Smithy/Smith
 const SITE = "RESTORE_DRILL"
 const HOST = "restore-drill.example.test"
 const t = {}
+// create# takes no createdDate from its caller (a creation stamp is the clock's): a log chunk made earlier is set by name
+function agedChunk(fields) {
+    const was = ec.artifactExecution.disableAuthz()
+    try {
+        const chunk = ec.entity.makeValue("moqui.resource.GitRunLogChunk")
+        chunk.setFields(fields, true, null, null)
+        chunk.set("createdDate", new Date(fields.createdDate))
+        chunk.create()
+    } finally {
+        if (!was) ec.artifactExecution.enableAuthz()
+    }
+}
 spec({
     requires: ["git"],
     setupSpec() {
@@ -25,7 +37,7 @@ feature("the records the drill restores: a db repository, an issue, a forum topi
         const issue = f.issue(SITE, made.repositoryId, {title: "Drill issue", body: "An issue that **survives** a restore."})
         const topic = f.topic(SITE, f.forumOn(SITE, {groupId: group}), "Drill topic", "A topic that survives a restore.")
         // a run that ended two hours ago, its log chunks stored as one content blob by the daily retention, as the engine
-        // leaves an ended job's
+        // leaves an ended job's; it is the chunk's age, set by name (agedChunk), that lets retention collect it
         f.run("update#mantle.smithy.SmithyRepository", {repositoryId: made.repositoryId, pipelinesEnabled: "Y"})
         const ended = ec.user.timestampMillis(ec.user.nowTimestamp) - 2 * 3600000
         for (const [entity, fields] of [
@@ -36,7 +48,8 @@ feature("the records the drill restores: a db repository, an issue, a forum topi
                 attempt: 1, statusId: "success", nextChunkSeq: 2, startedDate: ended, finishedDate: ended}],
             ["moqui.resource.GitRunLogChunk", {jobRunId: "RESTORE_DRILL_JOB", chunkSeq: 1, byteOffset: 0, chunkText: "drill: the log of a run\n", createdDate: ended}]
         ])
-            f.run("create#" + entity, fields)
+            if (entity === "moqui.resource.GitRunLogChunk") agedChunk(fields)
+            else f.run("create#" + entity, fields)
         f.run("org.moqui.git.GitCiServices.expire#RunData", {})
         Object.assign(t, {repositoryId: made.repositoryId})
         return {

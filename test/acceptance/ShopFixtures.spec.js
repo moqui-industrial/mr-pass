@@ -64,8 +64,8 @@ feature(
                     { siteId: site.siteId },
                     {
                         name: site.name,
-                        state: 'disabled',
-                        registrationMode: 'open',
+                        statusId: 'PsiDisabled',
+                        registrationModeEnumId: 'PrmOpen',
                         approvalRequired: 'N',
                         locale: 'en',
                         timeZone: 'America/Chicago',
@@ -86,13 +86,13 @@ feature(
                     once(
                         'mantle.public.PublicSiteApp',
                         { siteId: site.siteId, appMountId: app },
-                        { app, pathPrefix: '/' + app, enabled: 'Y', targetId },
+                        { appCode: app, pathPrefix: '/' + app, enabled: 'Y', targetId },
                     )
                 once(
                     'mantle.public.PublicSiteApp',
                     { siteId: site.siteId, appMountId: 'shop' },
                     {
-                        app: 'shop',
+                        appCode: 'shop',
                         pathPrefix: site.shopPath,
                         enabled: 'Y',
                         targetId: site.productStoreId,
@@ -177,7 +177,7 @@ feature(
                     routePath: 'returns',
                     pageRole: one('mantle.public.PublicSitePage', {
                         siteId: 'ZIZI_SHOP',
-                        pageRole: 'returns',
+                        pageRoleEnumId: 'PsprReturns',
                     })
                         ? null
                         : 'returns',

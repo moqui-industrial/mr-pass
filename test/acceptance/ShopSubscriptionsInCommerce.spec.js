@@ -75,7 +75,7 @@ const contract = () =>
 const grants = () =>
     list('mantle.public.PublicAccessGrant', { partyId: BUYER, siteId: SITE })
 const liveGrants = () =>
-    grants().filter((g) => g.sourceType == 'subscription' && !g.revokedAt)
+    grants().filter((g) => g.sourceType == 'subscription' && !g.revokedDate)
 spec({
     stepwise: true,
     dependsOn: ['ShopFixtures'],
@@ -254,8 +254,8 @@ feature('a refund of one paid-access item revokes that source grant only', {
         }
     },
     then({ before, after, first, renewal, detail }) {
-        first.revokedAt != null
-        renewal.revokedAt == null
+        first.revokedDate != null
+        renewal.revokedDate == null
         // an earlier term refunded: the paid-through stands, the renewed term still to come
         Number(after.paidThroughDate) == Number(before.paidThroughDate)
         after.stateEnumId == 'ScsCancelled'

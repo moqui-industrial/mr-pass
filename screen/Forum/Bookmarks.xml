@@ -83,7 +83,7 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
-          <field name="remindAt">
+          <field name="remindDate">
             <default-field title="Remind me at">
               <text-line input-type="datetime-local"/>
             </default-field>

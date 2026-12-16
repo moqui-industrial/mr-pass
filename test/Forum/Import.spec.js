@@ -35,7 +35,7 @@ function dispatchAll() {
     for (let i = 0; i < 20; i++) if (!sys(() => call(O + 'dispatch#Jobs', { budget: 500 })).processed) return
 }
 const mapOf = (sourceType, sourceId) =>
-    entity('mantle.forum.ForumImportMap', { siteId, sourceType, sourceId: String(sourceId) })
+    entity('mantle.forum.ForumImportMap', { siteId, sourceTypeCode: sourceType, sourceId: String(sourceId) })
 const target = (sourceType, sourceId) => mapOf(sourceType, sourceId)?.targetId
 function base62(hex) {
     const digits = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -167,7 +167,7 @@ feature('an operator registers a checksummed archive from the import directory o
                 const userId = ec.entity.find('moqui.security.UserAccount').condition('username', 'pass.imp.' + name).one().userId
                 call('create#moqui.security.public.VerifiedAddress', { userId, emailAddress: email, verifiedDate: at })
             }
-            call('create#mantle.public.PublicSiteParty', { siteId, partyId: party.member, state: 'active', role: 'owner', joinedAt: at, revision: 1 })
+            call('create#mantle.public.PublicSiteParty', { siteId, partyId: party.member, statusId: 'PspActive', roleEnumId: 'PsroOwner', joinedDate: at, revision: 1 })
         })
         const first = archive('community-2024-01-01-000000-v3.2.0-20240101000000.tar.gz', 'Sub topic body')
         const traversal = failure(I + 'register#Import', { siteId, archiveName: '../etc/passwd', checksum: first.checksum })
@@ -241,7 +241,7 @@ feature('the import creates the community in order, names a bad upload and sends
         dispatchAll()
         const runId = entity('mantle.forum.ForumImportRun', { importId }).importRunId
         const importRun = entity('mantle.forum.ForumJobRun', { runId })
-        const failedItems = list('mantle.forum.ForumJobItem', { runId, state: 'failed' })
+        const failedItems = list('mantle.forum.ForumJobItem', { runId, statusId: 'FjiFailed' })
         const general = target('categories', '1'),
             insiders = target('categories', '2'),
             sub = target('categories', '3')
@@ -257,21 +257,21 @@ feature('the import creates the community in order, names a bad upload and sends
         return {
             importRun,
             failedItems,
-            stage: entity('mantle.forum.ForumImportRun', { importId }).stage,
+            stage: entity('mantle.forum.ForumImportRun', { importId }).statusId,
             subParent: entity('mantle.forum.ForumCategory', { contactListId: sub }).parentContactListId,
             general,
-            insidersVisibility: entity('mantle.forum.ForumCategory', { contactListId: insiders }).visibility,
+            insidersVisibility: entity('mantle.forum.ForumCategory', { contactListId: insiders }).visibilityEnumId,
             insidersGrant: count('mantle.public.PublicAccessGrant', { siteId, partyId: bob, targetId: insiders }),
             daveMapped: dave === party.existing,
-            aliceRole: entity('mantle.public.PublicSiteParty', { siteId, partyId: alice }).role,
-            chatKind: entity('mantle.forum.ForumTopic', { rootCommEventId: chat }).kind,
+            aliceRole: entity('mantle.public.PublicSiteParty', { siteId, partyId: alice }).roleEnumId,
+            chatKind: entity('mantle.forum.ForumTopic', { rootCommEventId: chat }).kindCode,
             participants: list('mantle.forum.ForumParticipant', { rootCommEventId: chat }).map((v) => v.partyId).sort(),
             replyBody: entity('mantle.party.communication.CommunicationEvent', { communicationEventId: reply }).body,
             replyParent: entity('mantle.party.communication.CommunicationEvent', { communicationEventId: reply }).parentCommEventId,
             rootBody: entity('mantle.party.communication.CommunicationEvent', { communicationEventId: hello }).body,
             rootSource: entity('mantle.forum.ForumPostRevision', { communicationEventId: hello, revision: 1 }).sourceText,
-            deletedVisibility: entity('mantle.forum.ForumPostState', { communicationEventId: deleted }).visibility,
-            hiddenVisibility: entity('mantle.forum.ForumPostState', { communicationEventId: target('posts', '10:4') }).visibility,
+            deletedVisibility: entity('mantle.forum.ForumPostState', { communicationEventId: deleted }).statusId,
+            hiddenVisibility: entity('mantle.forum.ForumPostState', { communicationEventId: target('posts', '10:4') }).statusId,
             attachments: list('mantle.forum.ForumAttachment', { communicationEventId: hello }),
             brokenUpload: mapOf('uploads', '2'),
             likes: list('mantle.forum.ForumReaction', { communicationEventId: hello }),
@@ -282,7 +282,7 @@ feature('the import creates the community in order, names a bad upload and sends
             bookmark: count('mantle.forum.ForumBookmark', { siteId, partyId: bob }),
             legacy: count('mantle.forum.ForumLegacyUrl', { siteId }),
             outbox: count('mantle.forum.ForumOutbox', { siteId }),
-            emailModes: list('mantle.forum.ForumPreference', { siteId, scopeType: 'site' }).map((v) => v.emailMode),
+            emailModes: list('mantle.forum.ForumPreference', { siteId, scopeTypeCode: 'site' }).map((v) => v.emailModeEnumId),
             groups: accounts.flatMap((a) => list('moqui.security.UserGroupMember', { userId: a.userId })).filter((g) => g.userGroupId !== 'ALL_USERS'),
             accounts: accounts.length,
             secret,
@@ -290,33 +290,33 @@ feature('the import creates the community in order, names a bad upload and sends
         }
     },
     then(r) {
-        r.stage === 'imported' && r.importRun.state === 'failed'
+        r.stage === 'FirImported' && r.importRun.statusId === 'FjrFailed'
         // The bad upload is named, and the attachment that depends on it waits on it; everything else went in.
         r.failedItems.length === 3
         r.failedItems.some((i) => i.itemId === 'f|3' && i.errorText.includes('not in the archive'))
-        r.hiddenVisibility === 'hidden'
+        r.hiddenVisibility === 'FpsHidden'
         r.failedItems.some((i) => i.itemId === 'f|2' && i.errorText.includes('SHA-1'))
         r.failedItems.some((i) => i.itemId === 'g|101:2' && i.errorText.includes('Upload 2'))
-        r.brokenUpload.state === 'failed' && r.brokenUpload.errorText.includes('Upload 2')
+        r.brokenUpload.statusId === 'FimFailed' && r.brokenUpload.errorText.includes('Upload 2')
         r.subParent === r.general
-        r.insidersVisibility === 'category' && r.insidersGrant === 1
-        r.daveMapped && r.aliceRole === 'owner'
+        r.insidersVisibility === 'FcvCategory' && r.insidersGrant === 1
+        r.daveMapped && r.aliceRole === 'PsroOwner'
         r.chatKind === 'private' && r.participants.length === 2
         !r.replyBody.includes('script') && r.replyBody.includes('I agree')
         r.replyParent === target('topics', '10')
         r.rootBody.includes('<strong>world</strong>') && r.rootBody.includes('attachment: photo.svg')
         r.rootSource.startsWith('Hello **world**')
-        r.deletedVisibility === 'deleted'
-        r.attachments.length === 1 && r.attachments[0].scanState === 'clean' && r.attachments[0].filename === 'photo.svg'
+        r.deletedVisibility === 'FpsDeleted'
+        r.attachments.length === 1 && r.attachments[0].statusId === 'FasClean' && r.attachments[0].filename === 'photo.svg'
         // held to an upload's types (else kept as application/octet-stream), its size the file's own
         r.attachments[0].mimeType === 'application/octet-stream' && Number(r.attachments[0].byteSize) === 14
         r.likes.length === 1
         r.tagged === 1 && r.accepted === r.reply
-        r.poll.voterCount === 1 && r.poll.resultsPolicy === 'always'
+        r.poll.voterCount === 1 && r.poll.resultsPolicyEnumId === 'FpolAlways'
         Number(r.marker.consumedOrdinal) === 3
         r.bookmark === 1 && r.legacy >= 6
         r.outbox === 0
-        r.emailModes.length >= 4 && r.emailModes.every((m) => m === 'None')
+        r.emailModes.length >= 4 && r.emailModes.every((m) => m === 'FemNone')
         r.accounts === 1 && r.groups.length === 0
     },
 })
@@ -371,10 +371,10 @@ feature('replaying the same snapshot duplicates nothing; a changed row is flagge
     },
     then(r) {
         r.topicsAfter === r.topicsBefore && r.postsAfter === r.postsBefore
-        r.flagged.state === 'changed'
+        r.flagged.statusId === 'FimChanged'
         r.blocked.some((b) => b.type === 'changed' && b.sourceId === 'posts:12:1')
         r.blocked.some((b) => b.type === 'removed' && b.sourceId === 'group_users:10:2')
-        !!r.bobGrant.revokedAt
+        !!r.bobGrant.revokedDate
         r.remaining.length === 0
         r.second.reconciliationRevision === r.first.reconciliationRevision + 1
         r.revision.sourceText === 'Sub topic body, corrected' && r.body.includes('corrected')
@@ -415,7 +415,7 @@ feature('activation needs both approvals of this reconciliation, a frozen source
         r.operatorOnly.includes('Both')
         r.memberAsOperator.includes('operator')
         r.noBackup.includes('backup')
-        r.activated.stage === 'active' && r.site.state === 'published'
+        r.activated.stage === 'active' && r.site.statusId === 'PsiPublished'
     },
 })
 feature('legacy URLs resolve after current access checks', {

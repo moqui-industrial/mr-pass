@@ -64,14 +64,14 @@ spec({
         c('create#mantle.public.PublicSite', {
             siteId,
             name: 'Portals community',
-            state: 'published',
-            registrationMode: 'invitation',
+            statusId: 'PsiPublished',
+            registrationModeEnumId: 'PrmInvitation',
             locale: 'en',
             timeZone: 'UTC',
             policyRevision: 1,
             generation: 1,
         })
-        c('create#mantle.public.PublicSiteParty', { siteId, partyId: ec.user.userAccount.partyId, state: 'active', role: 'owner', revision: 1 })
+        c('create#mantle.public.PublicSiteParty', { siteId, partyId: ec.user.userAccount.partyId, statusId: 'PspActive', roleEnumId: 'PsroOwner', revision: 1 })
         c('mantle.public.SiteServices.store#Mounts', {
             input: {
                 siteId,

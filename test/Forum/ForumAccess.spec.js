@@ -111,9 +111,9 @@ feature(
                     call('create#mantle.public.PublicSiteParty', {
                         siteId,
                         partyId: party[name],
-                        state: 'active',
-                        role: 'member',
-                        joinedAt: at,
+                        statusId: 'PspActive',
+                        roleEnumId: 'PsroMember',
+                        joinedDate: at,
                         revision: 1,
                     })
                 }
@@ -649,9 +649,9 @@ feature('a help category cannot be joined to read other members threads', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: name === 'dave' ? 'owner' : 'member',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: name === 'dave' ? 'PsroOwner' : 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
             }
@@ -679,7 +679,7 @@ feature('a staff suspension cannot be undone by joining again', {
                 .find('mantle.public.PublicSite')
                 .condition('siteId', siteId)
                 .one()
-            s.set('registrationMode', 'open')
+            s.set('registrationModeEnumId', 'PrmOpen')
             s.update()
         })
         run(S + 'set#Membership', {
@@ -696,12 +696,12 @@ feature('a staff suspension cannot be undone by joining again', {
             .find('mantle.public.PublicSiteParty')
             .disableAuthz()
             .condition({ siteId, partyId: party.carol })
-            .one().state
+            .one().statusId
         return { rejoin, state }
     },
     then({ rejoin, state }) {
         rejoin.includes('not permitted')
-        state === 'suspended'
+        state === 'PspSuspended'
     },
 })
 feature('category moderators cannot sanction themselves or higher-ranked staff', {

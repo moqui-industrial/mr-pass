@@ -157,9 +157,9 @@ feature(
                         call('create#mantle.public.PublicSiteParty', {
                             siteId,
                             partyId: party[name],
-                            state: 'active',
-                            role: 'member',
-                            joinedAt: at,
+                            statusId: 'PspActive',
+                            roleEnumId: 'PsroMember',
+                            joinedDate: at,
                             revision: 1,
                         })
                     call('create#mantle.public.PublicSiteProfile', {
@@ -167,13 +167,13 @@ feature(
                         partyId: party[name],
                         handle: name,
                         displayName: name,
-                        discoverability: 'members',
+                        discoverabilityEnumId: 'PpdMembers',
                         revision: 1,
                     })
                     call('create#mantle.forum.ForumMemberState', {
                         siteId,
                         partyId: party[name],
-                        trustLevel: 'basic',
+                        trustLevelEnumId: 'FtlBasic',
                         approvedContributions: 10,
                         dailyTopics: 0,
                         dailyReplies: 0,
@@ -382,7 +382,7 @@ feature(
             membership,
         }) {
             rows.length === 1
-            rows[0].targetId === paidId && !rows[0].revokedAt
+            rows[0].targetId === paidId && !rows[0].revokedDate
             joinBefore.includes('invitation')
             joinAfter === ''
             !readBefore
@@ -553,8 +553,8 @@ feature(
             !expired
             !!first.accessRevokedDate && !!second.accessRevokedDate
             !!second.destroyedDate
-            !firstGrant.revokedAt
-            !!secondGrant.revokedAt
+            !firstGrant.revokedDate
+            !!secondGrant.revokedDate
             ec.user.timestampMillis(again.accessRevokedDate) ===
                 ec.user.timestampMillis(second.accessRevokedDate)
         },

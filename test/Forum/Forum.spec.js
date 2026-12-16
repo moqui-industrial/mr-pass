@@ -237,8 +237,8 @@ feature(
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId,
-                    state: 'active',
-                    role: 'member',
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
                     revision: 1,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
@@ -311,7 +311,7 @@ feature(
                         rootCommEventId: rootId,
                         ordinal,
                         revision: 1,
-                        visibility: 'approved',
+                        statusId: 'FpsApproved',
                         approvedRevision: 1,
                     })
                 }
@@ -428,7 +428,7 @@ feature(
                     .condition({ siteId, partyId: ec.user.userAccount.partyId })
                     .one()
                 if (state) {
-                    state.set('lastPostedAt', null)
+                    state.set('lastPostedDate', null)
                     state.update()
                 }
             } finally {

@@ -74,7 +74,7 @@ spec({
         if (!l.siteRow(SITE)) {
             l.site(SITE, HOST, {
                 name: 'Ziziwork Retail Store',
-                registrationMode: 'open',
+                registrationModeEnumId: 'PrmOpen',
                 approvalRequired: 'N',
                 timeZone: 'America/Chicago',
             })
@@ -86,7 +86,7 @@ spec({
                 l.run('create#mantle.public.PublicSiteApp', {
                     siteId: SITE,
                     appMountId: app,
-                    app,
+                    appCode: app,
                     pathPrefix: '/' + app,
                     enabled: 'Y',
                     targetId,
@@ -99,14 +99,14 @@ spec({
                 .disableAuthz()
                 .list(),
         )
-        if (!mounts.some((m) => m.app === 'shop'))
+        if (!mounts.some((m) => m.appCode === 'shop'))
             l.mounts(SITE, [
                 ...mounts
-                    .filter((m) => !['billing', 'support'].includes(m.app))
-                    .map((m) => ({ app: m.app, pathPrefix: m.pathPrefix })),
+                    .filter((m) => !['billing', 'support'].includes(m.appCode))
+                    .map((m) => ({ app: m.appCode, pathPrefix: m.pathPrefix })),
                 { app: 'shop', pathPrefix: '/', targetId: STORE },
             ])
-        state.before = l.siteRow(SITE).state
+        state.before = l.siteRow(SITE).statusId
         const now = Date.now()
         const wasDisabled = ec.artifactExecution.disableAuthz()
         for (const row of Array.from(

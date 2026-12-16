@@ -47,9 +47,10 @@ function forumDeliveries(where) {
             .map((v) => ({
                 deliveryId: v.deliveryId,
                 partyId: v.partyId,
-                channel: v.channel,
-                state: v.state,
-                reason: v.reason,
+                channel: v.channelCode,
+                // the in-app notice's status as the mail's word (FdlSent: sent)
+                state: v.statusId ? v.statusId.slice(3).toLowerCase() : null,
+                reason: v.reasonCode,
             }))
             .concat(
                 Array.from(mailFind(where).list()).map((v) => ({
@@ -151,10 +152,10 @@ feature('prepare a registered sender and independent recipients', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId,
-                    state: 'active',
-                    role: 'member',
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
                     revision: 1,
-                    joinedAt: baseTime,
+                    joinedDate: baseTime,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
                     contactListId: categoryId,
@@ -165,9 +166,9 @@ feature('prepare a registered sender and independent recipients', {
                 call('create#mantle.forum.ForumPreference', {
                     siteId,
                     partyId,
-                    scopeType: 'category',
+                    scopeTypeCode: 'category',
                     scopeId: categoryId,
-                    watchLevel: 'Watching',
+                    watchLevelEnumId: 'FwlWatching',
                     revision: 1,
                 })
             }
@@ -246,6 +247,8 @@ feature(
                 ([key]) => key.toLowerCase() === 'list-unsubscribe',
             )[1]
             const token = String(header).match(/token=([A-Za-z0-9_-]+)/)[1]
+            // the link is under the account app's mount, not under the forum's (the mount found by its appCode)
+            const unsubscribePath = String(header).match(/https:\/\/[^/]+(\/[^/?]+)\/Unsubscribe/)?.[1] || null
             run(D + 'apply#OptOut', { siteId, token })
             run(D + 'apply#OptOut', { siteId, token })
             ec.user.setEffectiveTime(baseTime + 20000)
@@ -268,8 +271,8 @@ feature(
                 .condition({
                     outboxId: outbox.outboxId,
                     partyId: recipient,
-                    channel: 'in-app',
-                    state: 'sent',
+                    channelCode: 'in-app',
+                    statusId: 'FdlSent',
                 })
                 .count()
             const membership = ec.entity
@@ -280,13 +283,15 @@ feature(
             return {
                 emailCount: capture.count(),
                 inApp,
-                state: membership.state,
+                state: membership.statusId,
+                unsubscribePath,
             }
         },
-        then({ emailCount, inApp, state }) {
+        then({ emailCount, inApp, state, unsubscribePath }) {
+            unsubscribePath === '/account'
             emailCount === 0
             inApp === 1
-            state === 'active'
+            state === 'PspActive'
         },
     },
 )
@@ -365,12 +370,12 @@ feature(
                     .condition({
                         siteId,
                         partyId: recipient,
-                        channel: 'in-app',
+                        channelCode: 'in-app',
                     })
                     .list()[0]
                 deliveryId = delivery.deliveryId
-                delivery.set('state', 'sending')
-                delivery.set('startedAt', baseTime - 600000)
+                delivery.set('statusId', 'FdlSending')
+                delivery.set('startedDate', baseTime - 600000)
                 delivery.update()
             })
             call('mantle.forum.DeliveryWorkerServices.reconcile#Delivery', {
@@ -381,11 +386,11 @@ feature(
                     .find('mantle.forum.ForumDelivery')
                     .disableAuthz()
                     .condition('deliveryId', deliveryId)
-                    .one().state,
+                    .one().statusId,
             }
         },
         then({ state }) {
-            state === 'retry'
+            state === 'FdlRetry'
         },
     },
 )
@@ -406,7 +411,7 @@ function deliveries(postId) {
     const outbox = sys(() =>
         ec.entity
             .find('mantle.forum.ForumOutbox')
-            .condition({ communicationEventId: postId, eventType: 'post' })
+            .condition({ communicationEventId: postId, eventTypeCode: 'post' })
             .one(),
     )
     return outbox ? forumDeliveries({ outboxId: outbox.outboxId }) : []
@@ -457,17 +462,17 @@ feature('members with verified addresses and handles for preference checks', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId,
-                    state: 'active',
-                    role: 'member',
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
                     revision: 1,
-                    joinedAt: baseTime,
+                    joinedDate: baseTime,
                 })
                 call('create#mantle.public.PublicSiteProfile', {
                     siteId,
                     partyId,
                     handle: name,
                     displayName: name,
-                    discoverability: 'members',
+                    discoverabilityEnumId: 'PpdMembers',
                     revision: 1,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
@@ -680,7 +685,7 @@ feature(
                 call('create#mantle.forum.ForumMemberState', {
                     siteId,
                     partyId: member.first,
-                    trustLevel: 'basic',
+                    trustLevelEnumId: 'FtlBasic',
                     approvedContributions: 10,
                     dailyTopics: 0,
                     dailyReplies: 0,

@@ -153,7 +153,7 @@ spec({
             contentLocation: "dbresource://pass-smg/web-1.0.zip",
             sizeBytes: 2048,
             sha256: "ab".repeat(32),
-            createdAt: Date.now()
+            createdDate: Date.now()
         })
         f.operation("storeRedirect", {siteId: SITE, oldPath: "/m/docs/web", targetPath: "/code/pass-smg/web/-/docs", operationId: "pass-smg-redirect-1"})
         // and one under the Smithy mount, whose name the authority does not find first
@@ -1080,7 +1080,7 @@ feature("a release's file is answered as an inert type with a sandbox: a script'
             contentLocation: "dbresource://pass-smg/x.js",
             sizeBytes: 9,
             sha256: "cd".repeat(32),
-            createdAt: Date.now()
+            createdDate: Date.now()
         })
         const was = ec.artifactExecution.disableAuthz()
         try {
@@ -1186,8 +1186,8 @@ feature("a form's post answers 303: to its page after a write, back to the form 
         unasked.location === "/code/"
         unasked.flash.error.message === "Confirm this change on its own page first."
         // DG6's heldReport alone is a GET: the page of a held report's link, which writes nothing
-        transitions === 98
-        posts === 97
+        transitions === 99
+        posts === 98
         forms === 97
         optOut === false
     }
@@ -1529,15 +1529,15 @@ feature(
                 heldId: "PASS_SMG_HELD",
                 siteId: SITE,
                 contactListId: state.category,
-                targetType: "issue",
+                targetTypeCode: "issue",
                 targetId: state.repo,
                 senderAddress: SENDER + "@example.test",
                 subject: "A hole in the wall",
                 body: "<p>Where the hole is.</p>",
                 tokenHash: ec.user.singleUseCodeHash(sent),
-                state: "held",
-                createdAt: Date.now(),
-                expiresAt: Date.now() + 86400000
+                statusId: "FhmHeld",
+                createdDate: Date.now(),
+                expireDate: Date.now() + 86400000
             })
             login(SENDER, "moqui1!!")
             const filed = f.post(SITE, HOST, "claimHeldReport", {
@@ -1826,8 +1826,8 @@ feature("Search is reached by its request path, at a root mount too, where the f
         const f = fixtures()
         // Smithy at a site's root (the user's call): the framework's /search proxy (a servlet of the default conf)
         // answers /search on every host ahead of any screen, so the page, the header's box and the docs box use -/search
-        f.run("create#mantle.public.PublicSite", {siteId: ROOT_SITE, name: "Smithy at the root", state: "published", registrationMode: "invitation", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
-        f.run("create#mantle.public.PublicSiteParty", {siteId: ROOT_SITE, partyId: ec.user.userAccount.partyId, state: "active", role: "owner", revision: 1})
+        f.run("create#mantle.public.PublicSite", {siteId: ROOT_SITE, name: "Smithy at the root", statusId: "PsiPublished", registrationModeEnumId: "PrmInvitation", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
+        f.run("create#mantle.public.PublicSiteParty", {siteId: ROOT_SITE, partyId: ec.user.userAccount.partyId, statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1})
         f.run("mantle.public.SiteServices.store#Mounts", {
             input: {siteId: ROOT_SITE, expectedRevision: 1, mounts: [{app: "account", pathPrefix: "/account"}, {app: "smithy", pathPrefix: "/"}], hosts: [{hostname: ROOT_HOST, canonical: true}]}
         })

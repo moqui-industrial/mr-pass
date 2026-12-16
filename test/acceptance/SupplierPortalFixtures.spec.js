@@ -27,7 +27,7 @@ feature(
                     .call()
             const org = ec.entity
                 .find('mantle.public.PublicSiteApp')
-                .condition({ siteId: 'PASS_HTTP', app: 'supplier' })
+                .condition({ siteId: 'PASS_HTTP', appCode: 'supplier' })
                 .disableAuthz()
                 .one().targetId
             const walk = fixtures().documents({

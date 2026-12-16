@@ -541,7 +541,7 @@ module.exports = {
                             maxChoices: Number(this.draft.pollMaxChoices || 1),
                             resultsPolicy: this.draft.pollResults,
                             // m-date-time's local wall clock, YYYY-MM-DD HH:mm, as epoch millis
-                            closesAt: this.draft.pollClosesAt
+                            closeDate: this.draft.pollClosesAt
                                 ? new Date(
                                       this.draft.pollClosesAt.replace(' ', 'T'),
                                   ).getTime()

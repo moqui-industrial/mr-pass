@@ -262,7 +262,7 @@ feature(
                 remove,
                 hidden,
                 visible,
-                expiry: state.expiresAt,
+                expiry: state.expireDate,
                 body: state.communicationEventId,
             }
         },

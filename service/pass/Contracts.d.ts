@@ -22,7 +22,8 @@ export interface Post {
     author: PublicProfile
     entryDate: string | number
     body: string
-    visibility: 'approved' | 'pending' | 'rejected' | 'deleted'
+    /** the post's lifecycle word; staff for an approved post of a record only its Owners read (its event's audience internal) */
+    visibility: 'approved' | 'pending' | 'rejected' | 'hidden' | 'deleted' | 'staff'
     parentCommEventId: string | null
     capabilities: Capabilities
     attachments: Attachment[]
@@ -199,7 +200,7 @@ export interface PollInput {
     question: string
     options: string[]
     maxChoices?: number
-    closesAt?: number | string | null
+    closeDate?: number | string | null
     resultsPolicy?: 'always' | 'voted' | 'closed'
     revealVoters?: boolean
     allowChange?: boolean
@@ -292,7 +293,7 @@ export interface OperationInputs {
     createInvitation: {
         siteId: string
         emailAddress?: string
-        expiresAt?: string | number
+        expireDate?: string | number
         operationId: string
     }
     inspectInvitation: {
@@ -489,7 +490,7 @@ export interface OperationInputs {
         targetRootCommEventId?: string
         slowIntervalSeconds?: number
         timerAction?: string
-        dueAt?: number | string
+        dueDate?: number | string
     }
     findActions: {
         siteId: string
@@ -738,7 +739,7 @@ export interface OperationInputs {
         bookmarkId?: string
         postId?: string
         note?: string
-        remindAt?: number | string
+        remindDate?: number | string
         expectedRevision?: number
     }
     removeBookmark: {
@@ -862,7 +863,7 @@ export interface OperationInputs {
         siteId: string
         targetHandle?: string
         preference?: string
-        expiresAt?: number | string
+        expireDate?: number | string
     }
     escalateReview: {
         siteId: string

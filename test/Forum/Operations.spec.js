@@ -32,7 +32,7 @@ function postable() {
             .find('mantle.forum.ForumMemberState')
             .condition('siteId', siteId)
             .list()) {
-            v.set('lastPostedAt', null)
+            v.set('lastPostedDate', null)
             v.set('dailyTopics', 0)
             v.set('dailyReplies', 0)
             v.update()
@@ -120,9 +120,9 @@ feature('a site with members, topics and old operational data', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: 'member',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
                 call('create#mantle.public.PublicSiteProfile', {
@@ -130,7 +130,7 @@ feature('a site with members, topics and old operational data', {
                     partyId: party[name],
                     handle: name,
                     displayName: name,
-                    discoverability: 'members',
+                    discoverabilityEnumId: 'PpdMembers',
                     revision: 1,
                 })
                 call('create#mantle.marketing.contact.ContactListParty', {
@@ -144,7 +144,7 @@ feature('a site with members, topics and old operational data', {
                 call('create#mantle.forum.ForumMemberState', {
                     siteId,
                     partyId: party[name],
-                    trustLevel: 'basic',
+                    trustLevelEnumId: 'FtlBasic',
                     approvedContributions: 10,
                     dailyTopics: 0,
                     dailyReplies: 0,
@@ -188,12 +188,12 @@ feature('a site with members, topics and old operational data', {
                 .find('mantle.forum.ForumPostState')
                 .condition('communicationEventId', deletedPostId)
                 .one()
-            st.set('visibility', 'deleted')
-            st.set('deletedAt', old)
+            st.set('statusId', 'FpsDeleted')
+            st.set('deletedDate', old)
             st.update()
             const recent = ec.entity.find('mantle.forum.ForumPostState').condition('communicationEventId', recentDeletedId).one()
-            recent.set('visibility', 'deleted')
-            recent.set('deletedAt', at - DAY)
+            recent.set('statusId', 'FpsDeleted')
+            recent.set('deletedDate', at - DAY)
             recent.update()
             const recentEvent = ec.entity
                 .find('mantle.party.communication.CommunicationEvent')
@@ -215,35 +215,41 @@ feature('a site with members, topics and old operational data', {
                     deliveryId,
                     siteId,
                     partyId: party.ben,
-                    channel: 'in-app',
-                    state: 'sent',
+                    channelCode: 'in-app',
+                    statusId: 'FdlSent',
                     attempts: 1,
-                    dueAt,
+                    dueDate: dueAt,
                     revision: 1,
                 })
-            // An old finished operation run goes; an old run of another worker (which may hold a checkpoint) stays.
-            call('create#mantle.forum.ForumJobRun', {
+            // An old finished operation run goes; an old run of another worker (which may hold a checkpoint) stays. Made as
+            // rows, not by create#: an entity-auto create stamps createdDate now, whatever it is given.
+            const backdated = (fields) => {
+                const v = ec.entity.makeValue('mantle.forum.ForumJobRun')
+                for (const [k, x] of Object.entries(fields)) v.set(k, x)
+                v.create()
+            }
+            backdated({
                 runId: 'OPS_OLD_TRUST',
                 siteId,
-                jobType: 'trust',
-                state: 'complete',
-                createdAt: old,
+                jobTypeCode: 'trust',
+                statusId: 'FjrComplete',
+                createdDate: old,
                 successCount: 1,
                 failedCount: 0,
             })
-            call('create#mantle.forum.ForumJobRun', {
+            backdated({
                 runId: 'OPS_OLD_RUN',
                 siteId,
-                jobType: 'op-rebuild-counters',
-                state: 'complete',
-                createdAt: old,
+                jobTypeCode: 'op-rebuild-counters',
+                statusId: 'FjrComplete',
+                createdDate: old,
                 successCount: 1,
                 failedCount: 0,
             })
             call('create#mantle.forum.ForumJobItem', {
                 runId: 'OPS_OLD_RUN',
                 itemId: 'x',
-                state: 'complete',
+                statusId: 'FjiComplete',
                 attempts: 1,
             })
             call('create#mantle.public.PublicSiteInvitation', {
@@ -252,7 +258,7 @@ feature('a site with members, topics and old operational data', {
                 siteId,
                 emailHash: 'x',
                 inviterPartyId: party.owner,
-                expiresAt: old,
+                expireDate: old,
             })
         })
         return { topics: topicIds.length }
@@ -378,13 +384,13 @@ feature(
             r.dry.dryRun && r.dry.retention.jobDays.count === 1
             r.afterDry.delivery && r.afterDry.invite
             r.unconfirmed.includes('State changed')
-            r.appliedRun.state === 'complete' &&
+            r.appliedRun.statusId === 'FjrComplete' &&
                 Number(r.appliedRun.successCount) === 4
             !r.oldDelivery && !!r.newDelivery
             !r.oldRun && !r.invite && !!r.otherWorkerRun
-            r.recent.visibility === 'deleted' && !r.recent.textRemovedAt
+            r.recent.statusId === 'FpsDeleted' && !r.recent.textRemovedDate
             r.restore.includes('cannot be restored')
-            r.post.visibility === 'deleted' && !!r.post.textRemovedAt
+            r.post.statusId === 'FpsDeleted' && !!r.post.textRemovedDate
             !r.body
             r.revisions.length > 0 &&
                 r.revisions.every(
@@ -484,17 +490,17 @@ feature(
         },
         then(r) {
             r.preview.topicCount === 3
-            r.failedRun.state === 'failed'
+            r.failedRun.statusId === 'FjrFailed'
             Number(r.failedRun.failedCount) === 1 &&
                 Number(r.failedRun.successCount) === 2
             r.items.some(
                 (i) =>
                     i.itemId === topicIds[1] &&
-                    i.state === 'failed' &&
+                    i.statusId === 'FjiFailed' &&
                     !!i.errorText,
             )
-            r.doneRun.state === 'complete'
-            r.x.kind === 'site' && r.x.mimeType === 'application/zip'
+            r.doneRun.statusId === 'FjrComplete'
+            r.x.kindCode === 'site' && r.x.mimeType === 'application/zip'
             r.manifest.schemaVersion === 1 && r.manifest.siteId === siteId
             r.manifest.files.some((f) => f.path === 'categories.json')
             r.topicFile.sha256 === r.topicDigest
@@ -543,7 +549,7 @@ feature(
                     .find('mantle.forum.ForumExport')
                     .condition('exportId', exportId)
                     .one()
-                x.set('expiresAt', Date.now() - 1000)
+                x.set('expireDate', Date.now() - 1000)
                 x.update()
             })
             const expired = failure(O + 'get#Export', { siteId, exportId })
@@ -609,8 +615,8 @@ feature('cancel stops a run between items; resume finishes it', {
         return { cancelled, resumed }
     },
     then({ cancelled, resumed }) {
-        cancelled.state === 'cancelled' && Number(cancelled.successCount) === 0
-        resumed.state === 'complete' && Number(resumed.successCount) === 3
+        cancelled.statusId === 'FjrCancelled' && Number(cancelled.successCount) === 0
+        resumed.statusId === 'FjrComplete' && Number(resumed.successCount) === 3
     },
 })
 feature("a personal export holds only the member's own data", {
@@ -641,7 +647,7 @@ feature("a personal export holds only the member's own data", {
         return { request, posts, mine, download, benDownload }
     },
     then({ request, posts, mine, download, benDownload }) {
-        request.state === 'complete'
+        request.statusId === 'FdrComplete'
         posts.length === 3
         posts.every((p) => p.body.length >= 0) &&
             !posts.some((p) => String(p.body).includes('Second thread body'))
@@ -719,7 +725,7 @@ feature(
                 audit: list('mantle.forum.ForumModerationAction', {
                     siteId,
                     targetId: party.ana,
-                    action: 'erasure-approved',
+                    actionCode: 'erasure-approved',
                 }),
             }
         },
@@ -732,11 +738,11 @@ feature(
                 (q) =>
                     q.requestId === r.requested.requestId && q.handle === 'ana',
             )
-            r.request.state === 'complete'
+            r.request.statusId === 'FdrComplete'
             r.profile.handle.startsWith('former-') &&
                 r.profile.displayName === 'Former member' &&
                 !r.profile.bio
-            r.membership.state === 'ended'
+            r.membership.statusId === 'PspEnded'
             !!r.party
             r.topic.fromPartyId === party.ana &&
                 r.topic.body.includes('Welcome thread body')

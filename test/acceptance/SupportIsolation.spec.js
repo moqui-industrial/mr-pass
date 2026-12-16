@@ -58,8 +58,8 @@ spec({
         c('create#mantle.public.PublicSite', {
             siteId,
             name: 'Support isolation',
-            state: 'published',
-            registrationMode: 'invitation',
+            statusId: 'PsiPublished',
+            registrationModeEnumId: 'PrmInvitation',
             locale: 'en',
             timeZone: 'UTC',
             policyRevision: 1,
@@ -68,8 +68,8 @@ spec({
         c('create#mantle.public.PublicSiteParty', {
             siteId,
             partyId: ec.user.userAccount.partyId,
-            state: 'active',
-            role: 'owner',
+            statusId: 'PspActive',
+            roleEnumId: 'PsroOwner',
             revision: 1,
         })
         c('mantle.public.SiteServices.store#Mounts', {

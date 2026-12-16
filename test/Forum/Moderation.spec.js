@@ -52,9 +52,9 @@ function ready(partyId, trustLevel = 'basic') {
             }))
                 v.set(k, x)
         }
-        v.set('trustLevel', trustLevel)
+        v.set('trustLevelEnumId', 'Ftl' + trustLevel.charAt(0).toUpperCase() + trustLevel.slice(1))
         v.set('approvedContributions', 10)
-        v.set('lastPostedAt', null)
+        v.set('lastPostedDate', null)
         v.createOrUpdate()
     })
 }
@@ -173,9 +173,9 @@ feature('rules test safely and block, hold, flag or censor posts', {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
-                    role: 'member',
-                    joinedAt: at,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
                 for (const contactListId of [mainId, otherId])
@@ -222,7 +222,7 @@ feature('rules test safely and block, hold, flag or censor posts', {
         const reviews = (postId) =>
             list('mantle.forum.ForumReviewItem', {
                 targetId: postId,
-                reasonFamily: 'rule',
+                reasonEnumId: 'FrrRule',
             }).length
         return {
             nested,
@@ -304,7 +304,7 @@ feature(
             login('john.doe')
             const r = list('mantle.forum.ForumReviewItem', {
                 targetId: a1,
-                reasonFamily: 'flag',
+                reasonEnumId: 'FrrFlag',
             })[0]
             run(M + 'decide#Review', {
                 siteId,
@@ -320,7 +320,7 @@ feature(
                 anonymous,
                 restored: entity('mantle.forum.ForumPostState', {
                     communicationEventId: a1,
-                }).visibility,
+                }).statusId,
             }
         },
         then({ self, first, second, anonymous, restored }) {
@@ -328,7 +328,7 @@ feature(
             first.hidden === false
             second.hidden === true
             !anonymous.some((p) => p.postId === a1)
-            restored === 'approved'
+            restored === 'FpsApproved'
         },
     },
 )
@@ -352,11 +352,11 @@ feature(
             for (let i = 0; i < 3; i++) call(W + 'classify#Posts', {})
             const box = list('mantle.forum.ForumOutbox', {
                 communicationEventId: outage.postId,
-                eventType: 'classify',
+                eventTypeCode: 'classify',
             })[0]
             const filed = list('mantle.forum.ForumReviewItem', {
                 targetId: suspicious,
-                reasonFamily: 'classifier',
+                reasonEnumId: 'FrrClassifier',
             })[0]
             return {
                 outage,
@@ -364,14 +364,14 @@ feature(
                 filed,
                 visible: entity('mantle.forum.ForumPostState', {
                     communicationEventId: suspicious,
-                }).visibility,
+                }).statusId,
             }
         },
         then({ outage, box, filed, visible }) {
             outage.state === 'published'
-            box.state === 'failed'
+            box.statusId === 'FobFailed'
             JSON.parse(filed.detail).model === 'test-classifier'
-            visible === 'approved'
+            visible === 'FpsApproved'
         },
     },
 )
@@ -382,8 +382,8 @@ feature(
             login('john.doe')
             const pending = list('mantle.forum.ForumReviewItem', {
                 siteId,
-                reasonFamily: 'rule',
-            }).filter((r) => r.state === 'pending')
+                reasonEnumId: 'FrrRule',
+            }).filter((r) => r.statusId === 'FriPending')
             const bulk = run(M + 'decide#Reviews', {
                 siteId,
                 reviewIds: [
@@ -428,7 +428,7 @@ feature(
                     .find('mantle.forum.ForumMemberState')
                     .condition({ siteId, partyId: party.dee })
                     .one()
-                m.set('trustLevel', 'new')
+                m.set('trustLevelEnumId', 'FtlNew')
                 m.set('topicsEntered', 4)
                 m.set('postsRead', 19)
                 m.set('readingSeconds', 600)
@@ -480,8 +480,8 @@ feature(
             Number(measured.topicsEntered) === 5
             Number(measured.postsRead) >= 20
             Number(measured.visitDays) === 2
-            promoted.trustLevel === 'basic'
-            locked.trustLevel === 'new'
+            promoted.trustLevelEnumId === 'FtlBasic'
+            locked.trustLevelEnumId === 'FtlNew'
             locked.trustLocked === 'Y'
         },
     },
@@ -548,7 +548,7 @@ feature('a due timer fires once; a timer on a moved topic is cancelled', {
             rootCommEventId: rootId,
             action: 'timer',
             timerAction: 'close',
-            dueAt: Date.now() + 60000,
+            dueDate: Date.now() + 60000,
             reason: 'Close tonight',
             expectedRevision: topicRevision(rootId),
         })
@@ -564,7 +564,7 @@ feature('a due timer fires once; a timer on a moved topic is cancelled', {
             rootCommEventId: secondRoot,
             action: 'timer',
             timerAction: 'unlist',
-            dueAt: Date.now() + 60000,
+            dueDate: Date.now() + 60000,
             reason: 'Unlist later',
             expectedRevision: topicRevision(secondRoot),
         })
@@ -587,7 +587,7 @@ feature('a due timer fires once; a timer on a moved topic is cancelled', {
             ec.entity
                 .find('mantle.forum.ForumTopicTimer')
                 .condition({ siteId })
-                .updateAll({ dueAt: Date.now() - 1000 }),
+                .updateAll({ dueDate: Date.now() - 1000 }),
         )
         call(W + 'fire#TopicTimers', {})
         call(W + 'fire#TopicTimers', {})
@@ -599,9 +599,9 @@ feature('a due timer fires once; a timer on a moved topic is cancelled', {
     },
     then({ closed, timers }) {
         closed === true
-        timers.find((t) => t.rootCommEventId === rootId).state === 'done'
-        timers.find((t) => t.rootCommEventId === secondRoot).state ===
-            'cancelled'
+        timers.find((t) => t.rootCommEventId === rootId).statusId === 'FttDone'
+        timers.find((t) => t.rootCommEventId === secondRoot).statusId ===
+            'FttCancelled'
     },
 })
 feature(

@@ -135,7 +135,7 @@ spec({
         })
         const shopMount = ec.entity
             .find('mantle.public.PublicSiteApp')
-            .condition({ siteId: SITE, app: 'shop' })
+            .condition({ siteId: SITE, appCode: 'shop' })
             .disableAuthz()
             .one()
         make('mantle.public.PublicSitePage', {

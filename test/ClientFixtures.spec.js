@@ -14,8 +14,8 @@ feature('provision a published HTTP test community', {
         call('create#mantle.public.PublicSite', {
             siteId,
             name: 'PASS HTTP community',
-            state: 'published',
-            registrationMode: 'closed',
+            statusId: 'PsiPublished',
+            registrationModeEnumId: 'PrmClosed',
             locale: 'en',
             timeZone: 'UTC',
             policyRevision: 1,
@@ -24,8 +24,8 @@ feature('provision a published HTTP test community', {
         call('create#mantle.public.PublicSiteParty', {
             siteId,
             partyId,
-            state: 'active',
-            role: 'owner',
+            statusId: 'PspActive',
+            roleEnumId: 'PsroOwner',
             revision: 1,
         })
         const run = (service, input) =>
@@ -68,9 +68,9 @@ feature('provision a published HTTP test community', {
             .find('mantle.forum.ForumMemberState')
             .condition({ siteId, partyId })
             .one()
-        state.set('lastPostedAt', Date.now() - 60000)
+        state.set('lastPostedDate', Date.now() - 60000)
         // The browser specs start several topics in one run; an established owner is past the new-member daily cap.
-        state.set('trustLevel', 'member')
+        state.set('trustLevelEnumId', 'FtlMember')
         state.update()
         // A second member with a public profile, so the browser specs can exchange private messages.
         const reader = call('mantle.party.PartyServices.create#Person', {
@@ -87,8 +87,8 @@ feature('provision a published HTTP test community', {
         call('create#mantle.public.PublicSiteParty', {
             siteId,
             partyId: reader,
-            state: 'active',
-            role: 'member',
+            statusId: 'PspActive',
+            roleEnumId: 'PsroMember',
             revision: 1,
         })
         // Only the recipient needs a handle; the owner's profile is created by the remote profile check.
@@ -97,7 +97,7 @@ feature('provision a published HTTP test community', {
             partyId: reader,
             handle: 'reader',
             displayName: 'reader',
-            discoverability: 'members',
+            discoverabilityEnumId: 'PpdMembers',
             revision: 1,
         })
         return published

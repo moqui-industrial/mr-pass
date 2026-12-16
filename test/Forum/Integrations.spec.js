@@ -13,7 +13,7 @@ function postable() {
             .find('mantle.forum.ForumMemberState')
             .condition('siteId', siteId)
             .list()) {
-            v.set('lastPostedAt', null)
+            v.set('lastPostedDate', null)
             v.set('dailyTopics', 0)
             v.set('dailyReplies', 0)
             v.update()
@@ -138,9 +138,9 @@ feature(
                     call('create#mantle.public.PublicSiteParty', {
                         siteId,
                         partyId: party[name],
-                        state: 'active',
-                        role: 'member',
-                        joinedAt: at,
+                        statusId: 'PspActive',
+                        roleEnumId: 'PsroMember',
+                        joinedDate: at,
                         revision: 1,
                     })
                     call('create#mantle.public.PublicSiteProfile', {
@@ -148,7 +148,7 @@ feature(
                         partyId: party[name],
                         handle: name,
                         displayName: name,
-                        discoverability: 'members',
+                        discoverabilityEnumId: 'PpdMembers',
                         revision: 1,
                     })
                 }
@@ -163,7 +163,7 @@ feature(
                     call('store#mantle.forum.ForumMemberState', {
                         siteId,
                         partyId,
-                        trustLevel: 'basic',
+                        trustLevelEnumId: 'FtlBasic',
                         approvedContributions: 10,
                         dailyTopics: 0,
                         dailyReplies: 0,
@@ -377,7 +377,7 @@ feature('a product is linked and shown only while it is the site store\'s, and t
                 siteId,
                 // the site's Shop mount and the store it sells (impl-shop P3, F28)
                 appMountId: 'shop',
-                app: 'shop',
+                appCode: 'shop',
                 pathPrefix: '/shop',
                 enabled: 'Y',
                 targetId: 'PASS_STORE',
@@ -590,7 +590,7 @@ feature(
                 call('create#mantle.public.PublicSiteApp', {
                     siteId,
                     appMountId: 'forum',
-                    app: 'forum',
+                    appCode: 'forum',
                     pathPrefix: '/',
                     enabled: 'Y',
                 })
@@ -780,7 +780,7 @@ feature('a draft never overwrites a page; an article bound to a subscription gat
                 siteId,
                 targetType: 'article',
                 targetId: wikiPageId,
-                createdAt: Date.now(),
+                createdDate: Date.now(),
                 revision: 1,
             })
         })

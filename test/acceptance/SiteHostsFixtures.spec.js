@@ -24,8 +24,8 @@ feature('provision a community with the Forum at the root of its own host', {
         call('create#mantle.public.PublicSite', {
             siteId: SITE,
             name: 'Forum at its own host',
-            state: 'published',
-            registrationMode: 'closed',
+            statusId: 'PsiPublished',
+            registrationModeEnumId: 'PrmClosed',
             locale: 'en',
             timeZone: 'UTC',
             policyRevision: 1,
@@ -34,8 +34,8 @@ feature('provision a community with the Forum at the root of its own host', {
         call('create#mantle.public.PublicSiteParty', {
             siteId: SITE,
             partyId,
-            state: 'active',
-            role: 'owner',
+            statusId: 'PspActive',
+            roleEnumId: 'PsroOwner',
             revision: 1,
         })
         const run = (service, input) => call(service, { input }).result

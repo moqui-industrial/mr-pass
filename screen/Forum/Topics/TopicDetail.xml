@@ -305,7 +305,7 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
-          <field name="remindAt">
+          <field name="remindDate">
             <default-field title="Remind me at">
               <text-line input-type="datetime-local"/>
             </default-field>
@@ -674,7 +674,7 @@
               </drop-down>
             </default-field>
           </field>
-          <field name="dueAt">
+          <field name="dueDate">
             <default-field title="Timer due at">
               <text-line input-type="datetime-local"/>
             </default-field>
