@@ -58,9 +58,11 @@ feature("v5.0.0-1.3.2: a post's expressions and template directives stay text wh
         !body.includes('<script')
         !body.includes('71337')
         errors.length === 0
-        // the control: the search found the post, and the page shows its title and its body's text
-        html.includes(`Probe zqnoeval ${EXPRESSIONS} &lt;#if true&gt;RAN&lt;/#if&gt;`)
-        html.includes(`Body ${EXPRESSIONS}`)
+        // the control: the search found the post, and the page shows its title and its body's text, with their braces as
+        // references, as the HTML escape writes them (a page may be a Vue template, where {{ }} is an expression)
+        const shown = EXPRESSIONS.replaceAll('{', '&#123;')
+        html.includes(`Probe zqnoeval ${shown} &lt;#if true&gt;RAN&lt;/#if&gt;`)
+        html.includes(`Body ${shown}`)
         !html.includes('71337')
     },
 })
