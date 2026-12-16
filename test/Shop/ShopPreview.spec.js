@@ -218,7 +218,7 @@ feature(
             const revision = Number(
                 ec.entity
                     .find('mantle.public.PublicTheme')
-                    .condition({ themeId: state.themeId })
+                    .condition({ publicThemeId: state.themeId })
                     .disableAuthz()
                     .one().draftRevision,
             )
@@ -275,7 +275,7 @@ feature(
             const digestOf = (text) => ec.resource.digestText(text, 'sha256')
             const release = ec.entity
                 .find('mantle.public.PublicThemeRelease')
-                .condition({ releaseId: published.releaseId })
+                .condition({ publicThemeReleaseId: published.releaseId })
                 .disableAuthz()
                 .one()
             const manifest = JSON.parse(release.manifestText)
@@ -285,12 +285,12 @@ feature(
             )
             const manifestText = JSON.stringify(manifest)
             l.run('update#mantle.public.PublicThemeRelease', {
-                releaseId: published.releaseId,
+                publicThemeReleaseId: published.releaseId,
                 manifestText,
                 manifestDigest: digestOf(manifestText),
             })
             l.run('update#mantle.public.PublicThemeReleaseFile', {
-                releaseId: published.releaseId,
+                publicThemeReleaseId: published.releaseId,
                 filePath: 'assets/hero.png',
                 digest: digestOf(PNG),
                 fileSize: PNG.length,

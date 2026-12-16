@@ -143,7 +143,7 @@ spec({
         })
         const image = ec.entity.find("mantle.smithy.SmithyReleaseAsset").condition({repositoryId: state.repo}).disableAuthz().one()
         f.run("create#mantle.smithy.SmithyReleaseAsset", {
-            assetId: "PASS_SMG_A1",
+            smithyReleaseAssetId: "PASS_SMG_A1",
             siteId: SITE,
             repositoryId: state.repo,
             workEffortId: image.workEffortId,
@@ -174,7 +174,7 @@ spec({
         }
         for (const [name, targetPath] of Object.entries(moves))
             f.run("create#mantle.smithy.SmithyRedirect", {
-                redirectId: "PASS_SMG_MOVE_" + name,
+                smithyRedirectId: "PASS_SMG_MOVE_" + name,
                 siteId: SITE,
                 oldPath: name === "loop" ? "/m/loop" : name === "loopHost" ? "/m/loop2" : "/m/move/" + name,
                 targetPath,
@@ -1068,9 +1068,9 @@ feature("archive serves a ref's tree as an attachment, never cached, to a signed
 feature("a release's file is answered as an inert type with a sandbox: a script's name gives no script of the site (SEC-PSF-08)", {
     when() {
         const f = fixtures()
-        const image = ec.entity.find("mantle.smithy.SmithyReleaseAsset").condition({assetId: "PASS_SMG_A1"}).disableAuthz().one()
+        const image = ec.entity.find("mantle.smithy.SmithyReleaseAsset").condition({smithyReleaseAssetId: "PASS_SMG_A1"}).disableAuthz().one()
         f.run("create#mantle.smithy.SmithyReleaseAsset", {
-            assetId: "PASS_SMG_A2",
+            smithyReleaseAssetId: "PASS_SMG_A2",
             siteId: SITE,
             repositoryId: state.repo,
             workEffortId: image.workEffortId,
@@ -1526,7 +1526,7 @@ feature(
             // link's token known here: the account whose confirmed address sent it files it
             const sent = "pass-smg-held-token"
             f.run("create#mantle.forum.ForumHeldMail", {
-                heldId: "PASS_SMG_HELD",
+                forumHeldMailId: "PASS_SMG_HELD",
                 siteId: SITE,
                 contactListId: state.category,
                 targetTypeCode: "issue",

@@ -33,7 +33,7 @@ feature("provision a campaign link to the published landing page and the visitor
                     publicCode: "PassHttpTrk01",
                     description: "Spring poster",
                     destinationKindEnumId: "TdkSitePage",
-                    sitePageId: pages.spring,
+                    publicSitePageId: pages.spring,
                     utmSource: "poster",
                     utmMedium: "qr",
                     disabled: "N",
@@ -43,6 +43,6 @@ feature("provision a campaign link to the published landing page and the visitor
         return {link: row("mantle.marketing.tracking.TrackingCode", {trackingCodeId: "PASS_HTTP_MK_TRK"}), pages}
     },
     then(r) {
-        r.link != null && r.link.sitePageId == r.pages.spring
+        r.link != null && r.link.publicSitePageId == r.pages.spring
     }
 })

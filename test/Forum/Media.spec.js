@@ -107,7 +107,7 @@ feature(
             const state = ec.entity
                 .find('mantle.forum.ForumAttachment')
                 .disableAuthz()
-                .condition('attachmentId', cleanId)
+                .condition('forumAttachmentId', cleanId)
                 .one()
             return {
                 error,
@@ -169,7 +169,7 @@ feature(
                 remaining: ec.entity
                     .find('mantle.forum.ForumAttachment')
                     .disableAuthz()
-                    .condition('attachmentId', badId)
+                    .condition('forumAttachmentId', badId)
                     .count(),
             }
         },
@@ -253,7 +253,7 @@ feature(
             login('john.doe')
             const state = ec.entity
                 .find('mantle.forum.ForumAttachment')
-                .condition('attachmentId', attachment.attachmentId)
+                .condition('forumAttachmentId', attachment.attachmentId)
                 .disableAuthz()
                 .one()
             return {

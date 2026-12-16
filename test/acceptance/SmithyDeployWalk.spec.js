@@ -57,7 +57,7 @@ spec({
         const made = f.repository(SITE, t.group, "app", "private", {"README.md": "# App\n", "ci.xml": CI_XML})
         t.repo = made.repositoryId
         f.run("update#mantle.smithy.SmithyRepository", {repositoryId: t.repo, pipelinesEnabled: "Y"})
-        f.run("update#mantle.smithy.SmithyGroup", {groupId: t.group, runnerMinutesMonthly: 1000})
+        f.run("update#mantle.smithy.SmithyGroup", {smithyGroupId: t.group, runnerMinutesMonthly: 1000})
         f.account(SITE, DEV, {confirmed: true, handle: "sdwdev", role: "SmrDeveloper", repositoryId: t.repo})
         f.account(SITE, MAINT, {confirmed: true, handle: "sdwmaint", role: "SmrMaintainer", repositoryId: t.repo})
         // the engine on, with a fake container host where nothing runs

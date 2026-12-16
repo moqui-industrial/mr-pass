@@ -627,7 +627,7 @@ feature("a running job's page: its log escaped, a failed test linked, an artifac
             pipelines.runPage(smithy.repositoryShell(SITE, s.repo, "/code", R + "/-/pipelines/41"), "41", "", BASES, INFO, R + "/-/pipelines/41").html
         )
         // Run pipeline through Do: the group has no runner minutes, so it is refused, and the form shows why
-        f.run("update#mantle.smithy.SmithyGroup", {groupId: s.group, runnerMinutesMonthly: 0})
+        f.run("update#mantle.smithy.SmithyGroup", {smithyGroupId: s.group, runnerMinutesMonthly: 0})
         const list = R + "/-/pipelines"
         const posted = f.post(SITE, HOST, "runPipeline", {repositoryId: s.repo, pipelineName: "check", refName: "main", operationId: id(), returnTo: list}, true, true)
         const shown = pipelines.pipelines(smithy.repositoryShell(SITE, s.repo, "/code", list), BASES, INFO, list).html

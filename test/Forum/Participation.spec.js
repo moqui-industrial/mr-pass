@@ -316,7 +316,7 @@ feature(
         when() {
             pollId = entity('mantle.forum.ForumPoll', {
                 communicationEventId: rootId,
-            }).pollId
+            }).forumPollId
             login('pass.part.ben', 'moqui1!!')
             const before = run(F + 'get#Poll', { siteId, pollId }).poll
             const tooMany = failure(F + 'vote#Poll', {

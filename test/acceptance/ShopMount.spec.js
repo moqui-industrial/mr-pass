@@ -17,8 +17,8 @@ const BINDING = 'mantle.public.PublicThemeBinding'
 const bindingFields = [
     'siteId',
     'appMountId',
-    'themeId',
-    'releaseId',
+    'publicThemeId',
+    'publicThemeReleaseId',
     'activation',
     'revision',
     'siteGeneration',

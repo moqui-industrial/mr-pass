@@ -322,7 +322,7 @@ feature(
             const category = ec.entity
                 .find('mantle.forum.ForumReviewItem')
                 .disableAuthz()
-                .condition('reviewId', reviewId)
+                .condition('forumReviewItemId', reviewId)
                 .one().contactListId
             const ordinal = run(F + 'get#Posts', {
                 siteId,
@@ -844,7 +844,7 @@ feature('editing a reported post keeps its review decidable', {
         const item = ec.entity
             .find('mantle.forum.ForumReviewItem')
             .disableAuthz()
-            .condition('reviewId', reviewId)
+            .condition('forumReviewItemId', reviewId)
             .one()
         const decided = run(M + 'decide#Review', {
             siteId,

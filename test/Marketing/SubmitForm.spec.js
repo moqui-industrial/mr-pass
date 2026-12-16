@@ -9,7 +9,7 @@ const fx = ec.resource.script("component://mr-pass/test/Marketing/MarketingFixtu
 const host = "forms.marketing.example.test"
 let ids, pubs
 const operationId = () => "pmf" + ec.user.randomString(16).replace(/[^A-Za-z0-9]/g, "")
-const submissions = publicationId => fx.lib.rows("mantle.party.FormSubmission", {publicationId}).length
+const submissions = publicationId => fx.lib.rows("mantle.party.FormSubmission", {formPublicationId: publicationId}).length
 const render = (path, parameters) => {
     const rendered = ec.screen
         .makeTest()

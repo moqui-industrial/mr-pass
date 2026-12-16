@@ -212,7 +212,7 @@ feature('a site with members, topics and old operational data', {
                 ['OPS_NEW_DELIVERY', at - DAY],
             ])
                 call('create#mantle.forum.ForumDelivery', {
-                    deliveryId,
+                    forumDeliveryId: deliveryId,
                     siteId,
                     partyId: party.ben,
                     channelCode: 'in-app',
@@ -229,7 +229,7 @@ feature('a site with members, topics and old operational data', {
                 v.create()
             }
             backdated({
-                runId: 'OPS_OLD_TRUST',
+                forumJobRunId: 'OPS_OLD_TRUST',
                 siteId,
                 jobTypeCode: 'trust',
                 statusId: 'FjrComplete',
@@ -238,7 +238,7 @@ feature('a site with members, topics and old operational data', {
                 failedCount: 0,
             })
             backdated({
-                runId: 'OPS_OLD_RUN',
+                forumJobRunId: 'OPS_OLD_RUN',
                 siteId,
                 jobTypeCode: 'op-rebuild-counters',
                 statusId: 'FjrComplete',
@@ -247,13 +247,13 @@ feature('a site with members, topics and old operational data', {
                 failedCount: 0,
             })
             call('create#mantle.forum.ForumJobItem', {
-                runId: 'OPS_OLD_RUN',
+                forumJobRunId: 'OPS_OLD_RUN',
                 itemId: 'x',
                 statusId: 'FjiComplete',
                 attempts: 1,
             })
             call('create#mantle.public.PublicSiteInvitation', {
-                invitationId: 'OPS_OLD_INVITE',
+                publicSiteInvitationId: 'OPS_OLD_INVITE',
                 tokenHash: 'ops-old-invite-hash',
                 siteId,
                 emailHash: 'x',
@@ -299,10 +299,10 @@ feature(
             dispatch()
             const afterDry = {
                 delivery: !!entity('mantle.forum.ForumDelivery', {
-                    deliveryId: 'OPS_OLD_DELIVERY',
+                    forumDeliveryId: 'OPS_OLD_DELIVERY',
                 }),
                 invite: !!entity('mantle.public.PublicSiteInvitation', {
-                    invitationId: 'OPS_OLD_INVITE',
+                    publicSiteInvitationId: 'OPS_OLD_INVITE',
                 }),
             }
             const unconfirmed = failure(O + 'start#Operation', {
@@ -320,7 +320,7 @@ feature(
             })
             dispatch()
             const appliedRun = entity('mantle.forum.ForumJobRun', {
-                runId: applied.runId,
+                forumJobRunId: applied.runId,
             })
             const post = entity('mantle.forum.ForumPostState', {
                 communicationEventId: deletedPostId,
@@ -343,16 +343,16 @@ feature(
                 unconfirmed,
                 appliedRun,
                 oldDelivery: entity('mantle.forum.ForumDelivery', {
-                    deliveryId: 'OPS_OLD_DELIVERY',
+                    forumDeliveryId: 'OPS_OLD_DELIVERY',
                 }),
                 newDelivery: entity('mantle.forum.ForumDelivery', {
-                    deliveryId: 'OPS_NEW_DELIVERY',
+                    forumDeliveryId: 'OPS_NEW_DELIVERY',
                 }),
                 oldRun: entity('mantle.forum.ForumJobRun', {
-                    runId: 'OPS_OLD_RUN',
+                    forumJobRunId: 'OPS_OLD_RUN',
                 }),
                 otherWorkerRun: entity('mantle.forum.ForumJobRun', {
-                    runId: 'OPS_OLD_TRUST',
+                    forumJobRunId: 'OPS_OLD_TRUST',
                 }),
                 recent: entity('mantle.forum.ForumPostState', {
                     communicationEventId: recentDeletedId,
@@ -368,7 +368,7 @@ feature(
                     ),
                 }),
                 invite: entity('mantle.public.PublicSiteInvitation', {
-                    invitationId: 'OPS_OLD_INVITE',
+                    publicSiteInvitationId: 'OPS_OLD_INVITE',
                 }),
                 post,
                 body,
@@ -413,7 +413,7 @@ feature(
                 reason: 'Portability',
             }).runId
             const config = JSON.parse(
-                entity('mantle.forum.ForumJobRun', { runId: exportRunId })
+                entity('mantle.forum.ForumJobRun', { forumJobRunId: exportRunId })
                     .checkpoint,
             )
             exportId = config.exportId
@@ -432,10 +432,10 @@ feature(
             )
             dispatch()
             const failedRun = entity('mantle.forum.ForumJobRun', {
-                runId: exportRunId,
+                forumJobRunId: exportRunId,
             })
             const items = list('mantle.forum.ForumJobItem', {
-                runId: exportRunId,
+                forumJobRunId: exportRunId,
             })
             sys(() => {
                 ec.resource
@@ -457,9 +457,9 @@ feature(
             })
             dispatch()
             const doneRun = entity('mantle.forum.ForumJobRun', {
-                runId: exportRunId,
+                forumJobRunId: exportRunId,
             })
-            const x = entity('mantle.forum.ForumExport', { exportId })
+            const x = entity('mantle.forum.ForumExport', { forumExportId: exportId })
             const manifest = JSON.parse(text(dir + '/manifest.json'))
             const topicFile = manifest.files.find(
                 (f) => f.path === 'topics/' + topicIds[0] + '.json',
@@ -547,7 +547,7 @@ feature(
             sys(() => {
                 const x = ec.entity
                     .find('mantle.forum.ForumExport')
-                    .condition('exportId', exportId)
+                    .condition('forumExportId', exportId)
                     .one()
                 x.set('expireDate', Date.now() - 1000)
                 x.update()
@@ -576,7 +576,7 @@ feature('CSV reports neutralize formula text', {
             report: 'moderation',
         })
         const x = entity('mantle.forum.ForumExport', {
-            exportId: report.exportId,
+            forumExportId: report.exportId,
         })
         return { csv: text(x.location) }
     },
@@ -600,7 +600,7 @@ feature('cancel stops a run between items; resume finishes it', {
         })
         dispatch()
         const cancelled = entity('mantle.forum.ForumJobRun', {
-            runId: started.runId,
+            forumJobRunId: started.runId,
         })
         run(O + 'manage#Run', {
             siteId,
@@ -610,7 +610,7 @@ feature('cancel stops a run between items; resume finishes it', {
         })
         dispatch()
         const resumed = entity('mantle.forum.ForumJobRun', {
-            runId: started.runId,
+            forumJobRunId: started.runId,
         })
         return { cancelled, resumed }
     },
@@ -626,23 +626,23 @@ feature("a personal export holds only the member's own data", {
         )
         dispatch()
         const request = entity('mantle.forum.ForumDataRequest', {
-            requestId: requested.requestId,
+            forumDataRequestId: requested.requestId,
         })
         const root = String(ec.factory.getConfValue('pass@media-root')).replace(
             /\/$/,
             '',
         )
         const posts = JSON.parse(
-            text(root + '/exports/' + request.exportId + '/posts.json'),
+            text(root + '/exports/' + request.forumExportId + '/posts.json'),
         )
         const mine = as('ana', () =>
             run(O + 'find#Exports', { siteId }),
         ).exportList
         const download = as('ana', () =>
-            failure(O + 'get#Export', { siteId, exportId: request.exportId }),
+            failure(O + 'get#Export', { siteId, exportId: request.forumExportId }),
         )
         const benDownload = as('ben', () =>
-            failure(O + 'get#Export', { siteId, exportId: request.exportId }),
+            failure(O + 'get#Export', { siteId, exportId: request.forumExportId }),
         )
         return { request, posts, mine, download, benDownload }
     },
@@ -652,7 +652,7 @@ feature("a personal export holds only the member's own data", {
         posts.every((p) => p.body.length >= 0) &&
             !posts.some((p) => String(p.body).includes('Second thread body'))
         mine.some(
-            (x) => x.exportId === request.exportId && x.kind === 'personal',
+            (x) => x.exportId === request.forumExportId && x.kind === 'personal',
         )
         download === ''
         benDownload.includes('not found')
@@ -708,7 +708,7 @@ feature(
                 memberDecides,
                 pending,
                 request: entity('mantle.forum.ForumDataRequest', {
-                    requestId: requested.requestId,
+                    forumDataRequestId: requested.requestId,
                 }),
                 profile: entity('mantle.public.PublicSiteProfile', {
                     siteId,

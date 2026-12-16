@@ -53,7 +53,7 @@ function submit(values) {
 const invitation = () =>
     ec.entity
         .find('mantle.party.FormInvitation')
-        .condition('invitationId', docs.invitationId)
+        .condition('formInvitationId', docs.invitationId)
         .disableAuthz()
         .one()
 spec({

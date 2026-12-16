@@ -486,11 +486,11 @@ feature(
             const outbox = list('mantle.forum.ForumOutbox', {
                 siteId,
                 eventTypeCode: 'post',
-            }).map((b) => b.outboxId)
+            }).map((b) => b.forumOutboxId)
             const deliveries = list('mantle.forum.ForumDelivery', {
                 siteId,
             }).filter(
-                (d) => outbox.includes(d.outboxId) && d.channelCode === 'in-app',
+                (d) => outbox.includes(d.forumOutboxId) && d.channelCode === 'in-app',
             )
             return {
                 recipients: [...new Set(deliveries.map((d) => d.partyId))],
@@ -544,7 +544,7 @@ feature(
             const reviewId = list('mantle.forum.ForumReviewItem', {
                 siteId,
                 targetId: secondReply,
-            })[0].reviewId
+            })[0].forumReviewItemId
             const review = render('Forum/Moderation/ReviewDetail', { reviewId })
             login('pass.pm.ann', 'moqui1!!')
             return {

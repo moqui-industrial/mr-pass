@@ -156,7 +156,7 @@ feature(
             )
             // the provider's answer to this checkout's payment is lost
             sys('update#mantle.order.StoreCheckout', {
-                checkoutId: rowOf(view.checkout.reference).checkoutId,
+                storeCheckoutId: rowOf(view.checkout.reference).storeCheckoutId,
                 paymentGatewayConfigId: 'ZIZI_SHOP_UNKNOWN',
             })
             const submitted = submit(call, token, view)
@@ -227,7 +227,7 @@ feature(
                 'capture@shop-accept.example.test',
             )
             sys('update#mantle.order.StoreCheckout', {
-                checkoutId: rowOf(view.checkout.reference).checkoutId,
+                storeCheckoutId: rowOf(view.checkout.reference).storeCheckoutId,
                 paymentGatewayConfigId: 'ZIZI_SHOP_CAPFAIL',
             })
             const submitted = submit(call, token, view)

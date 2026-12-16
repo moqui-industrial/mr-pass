@@ -71,7 +71,7 @@ function staff(service, parameters) {
 const opened = (rendered) =>
     rendered.status === 200 && rendered.errors.length === 0
 const contract = () =>
-    one(SUB + 'StoreRecurringContract', { contractId: state.contractId })
+    one(SUB + 'StoreRecurringContract', { storeRecurringContractId: state.contractId })
 const grants = () =>
     list('mantle.public.PublicAccessGrant', { partyId: BUYER, siteId: SITE })
 const liveGrants = () =>
@@ -159,7 +159,7 @@ feature('a verified buyer subscribes; the subscription operator finds the contra
         sys('update#mantle.account.payment.PortalPaymentAttempt', { paymentId: row.paymentId, lastCheckDate: null })
         call('getCheckoutPaymentResult', { reference: submitted.checkout.reference, key: submitted.returnKey })
         assert(ec.factory.waitWorkerPoolEmpty(50), 'Worker pool did not drain')
-        state.contractId = list(SUB + 'StoreRecurringContract', { customerPartyId: BUYER, productStoreId: STORE })[0]?.contractId
+        state.contractId = list(SUB + 'StoreRecurringContract', { customerPartyId: BUYER, productStoreId: STORE })[0]?.storeRecurringContractId
         state.firstOrderId = row.orderId
         const listed = staff('find#StoreSubscriptions', { productStoreId: STORE }).subscriptions || []
         const pages = lib.asUser(OPERATOR, () => ({
@@ -183,12 +183,12 @@ feature("a declined renewal retried by the operator resumes the failed occurrenc
         const gateway = one('mantle.account.method.PaymentMethod', { paymentMethodId: before.paymentMethodId }).paymentGatewayConfigId
         sys('update#mantle.account.method.PaymentMethod', { paymentMethodId: before.paymentMethodId, paymentGatewayConfigId: 'PASS_ACC_DECLINE' })
         sys('update#' + SUB + 'StoreRecurringContract', {
-            contractId: state.contractId,
+            storeRecurringContractId: state.contractId,
             nextRenewalDate: new Date(Number(ec.user.nowTimestamp) - 60000),
         })
         // the hourly job starts the renewal; the card declines
         sys(R + 'run#Renewals', {})
-        const failed = list(SUB + 'StoreRenewalOccurrence', { contractId: state.contractId })[0]
+        const failed = list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId })[0]
         sys('update#mantle.account.method.PaymentMethod', { paymentMethodId: before.paymentMethodId, paymentGatewayConfigId: gateway })
         const key = 'accept-retry-' + state.contractId
         const retried = staff('retry#Renewal', { contractId: state.contractId, operationKey: key, reason: 'Customer fixed the card' })
@@ -199,14 +199,14 @@ feature("a declined renewal retried by the operator resumes the failed occurrenc
             failed,
             retried,
             again,
-            occurrences: list(SUB + 'StoreRenewalOccurrence', { contractId: state.contractId }),
+            occurrences: list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId }),
             payments: list('mantle.account.payment.Payment', { orderId: failed.orderId }),
             live: liveGrants(),
         }
     },
     then({ failed, retried, again, occurrences, payments, live }) {
         failed.stateEnumId == 'SrsRetry'
-        retried.error == null && retried.occurrenceId == failed.occurrenceId
+        retried.error == null && retried.occurrenceId == failed.storeRenewalOccurrenceId
         again.alreadyApplied == true
         occurrences.length == 1 && occurrences[0].stateEnumId == 'SrsActivated'
         payments.length == 2

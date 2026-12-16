@@ -308,7 +308,7 @@ feature(
             })[0]
             run(M + 'decide#Review', {
                 siteId,
-                reviewId: r.reviewId,
+                reviewId: r.forumReviewItemId,
                 decision: 'dismissed',
                 reason: 'Not rude',
                 expectedRevision: r.revision,
@@ -387,7 +387,7 @@ feature(
             const bulk = run(M + 'decide#Reviews', {
                 siteId,
                 reviewIds: [
-                    ...pending.map((r) => r.reviewId),
+                    ...pending.map((r) => r.forumReviewItemId),
                     'NO_SUCH_REVIEW',
                 ],
                 decision: 'rejected',
@@ -396,13 +396,13 @@ feature(
             login('pass.mod.ann', 'moqui1!!')
             const appeal = run(M + 'appeal#Review', {
                 siteId,
-                reviewId: pending[0].reviewId,
+                reviewId: pending[0].forumReviewItemId,
                 reason: 'Context matters',
             })
             login('pass.mod.bea', 'moqui1!!')
             const stranger = failure(M + 'appeal#Review', {
                 siteId,
-                reviewId: pending[0].reviewId,
+                reviewId: pending[0].forumReviewItemId,
                 reason: 'Me too',
             })
             return { pending, bulk, appeal, stranger }
@@ -413,8 +413,8 @@ feature(
             bulk.results.find((r) => r.reviewId === 'NO_SUCH_REVIEW').ok ===
                 false
             entity('mantle.forum.ForumReviewItem', {
-                reviewId: appeal.reviewId,
-            }).linkedReviewId === pending[0].reviewId
+                forumReviewItemId: appeal.reviewId,
+            }).linkedReviewId === pending[0].forumReviewItemId
             stranger.includes('not found')
         },
     },

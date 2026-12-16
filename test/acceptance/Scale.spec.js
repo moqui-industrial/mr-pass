@@ -134,7 +134,7 @@ feature(
                     .one()
                 const batch = call(
                     'mantle.forum.DeliveryWorkerServices.prepare#Outbox',
-                    { outboxId: box.outboxId },
+                    { outboxId: box.forumOutboxId },
                 ).result
                 return {
                     first: first.postList.length,

@@ -12,7 +12,7 @@ const operationId = () => "op" + Date.now() + Math.floor(Math.random() * 1e6)
 const admin = () => session({user: "john.doe"})
 const read = (who, entity, values) => who.get(AUTHORITY + "/rest/e1/" + entity, {params: values, accept: "json"}).json()
 const publicationOf = (who, description) =>
-    read(who, "mantle.party.FormPublication", {organizationPartyId: "PASS_HTTP_MK_ORG", description})[0]?.publicationId
+    read(who, "mantle.party.FormPublication", {organizationPartyId: "PASS_HTTP_MK_ORG", description})[0]?.formPublicationId
 feature(
     "an anonymous visitor answers the open survey with the separate subscription choice, filed pending with its own message",
     {
@@ -21,7 +21,7 @@ feature(
             const open = publicationOf(records, "Open survey")
             const visitor = session()
             const page = visitor.get(BASE + "/marketing/SubmitForm?publication=" + open)
-            const before = read(records, "mantle.party.FormSubmission", {publicationId: open}).length
+            const before = read(records, "mantle.party.FormSubmission", {formPublicationId: open}).length
             const sent = visitor.post(BASE + "/marketing/SubmitForm/submit", {
                 form: {
                     publication: open,
@@ -34,7 +34,7 @@ feature(
                 },
                 follow: true
             })
-            const after = read(records, "mantle.party.FormSubmission", {publicationId: open}).length
+            const after = read(records, "mantle.party.FormSubmission", {formPublicationId: open}).length
             const requests = waitUntil(
                 () => {
                     const found = read(records, "mantle.marketing.contact.SubscriptionRequest", {
@@ -62,7 +62,7 @@ feature(
             const records = admin()
             const invited = PREFIX + "_INVITED"
             const scanner = session().get(BASE + "/marketing/SubmitForm?token=" + TOKEN)
-            const afterScan = read(records, "mantle.party.FormSubmission", {publicationId: invited}).length
+            const afterScan = read(records, "mantle.party.FormSubmission", {formPublicationId: invited}).length
             const recipient = session()
             const first = recipient.post(BASE + "/marketing/SubmitForm/submit", {
                 form: {token: TOKEN, fieldNames: "rating", f_rating: "good", operationId: operationId()},
@@ -73,7 +73,7 @@ feature(
                 follow: true
             })
             const page = recipient.get(BASE + "/marketing/SubmitForm?token=" + TOKEN)
-            const kept = read(records, "mantle.party.FormSubmission", {publicationId: invited})
+            const kept = read(records, "mantle.party.FormSubmission", {formPublicationId: invited})
             const visitor = session()
             return {
                 scanner: scanner.text,

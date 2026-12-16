@@ -97,12 +97,12 @@ spec({
             .disableAuthz()
             .updateAll({statusId: "FpsPending"})
         // DG6: the group's category, the scope of its moderation
-        t.category = ec.entity.find("mantle.smithy.SmithyGroup").condition("groupId", t.group).disableAuthz().one().contactListId
+        t.category = ec.entity.find("mantle.smithy.SmithyGroup").condition("smithyGroupId", t.group).disableAuthz().one().contactListId
         // DG8: an import into the group, as a step leaves one (made here: the start asks GitHub)
         f.run("create#mantle.smithy.SmithyImportRun", {
-            importId: "PASS_SMA_IMPORT",
+            smithyImportRunId: "PASS_SMA_IMPORT",
             siteId: SITE,
-            groupId: t.group,
+            smithyGroupId: t.group,
             repositoryId: t.work.repositoryId,
             sourceEnumId: "SisGithub",
             sourceRepository: "acme/work",
@@ -118,9 +118,9 @@ spec({
         // the same group's id in an import of another site
         f.run("create#mantle.public.PublicSite", {siteId: "PASS_SMA_ELSEWHERE", name: "Elsewhere", statusId: "PsiPublished", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
         f.run("create#mantle.smithy.SmithyImportRun", {
-            importId: "PASS_SMA_ELSEWHERE",
+            smithyImportRunId: "PASS_SMA_ELSEWHERE",
             siteId: "PASS_SMA_ELSEWHERE",
-            groupId: t.group,
+            smithyGroupId: t.group,
             sourceEnumId: "SisGithub",
             sourceRepository: "acme/elsewhere",
             statusId: "SmiQueued",

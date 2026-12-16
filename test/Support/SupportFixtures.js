@@ -129,12 +129,12 @@ function feedback(p) {
         accessEnumId: 'FpaInvited',
         repeatEnumId: 'FprOnce',
         fromDate: ec.user.nowTimestamp,
-    }).publicationId
+    }).formPublicationId
     const invitation = (name, statusEnumId, expireMs) => {
         const invitationId = prefix + '_INV_' + name
         call('create#mantle.party.FormInvitation', {
-            invitationId,
-            publicationId,
+            formInvitationId: invitationId,
+            formPublicationId: publicationId,
             formId,
             organizationPartyId: org,
             partyId: customer,

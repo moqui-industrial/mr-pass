@@ -24,9 +24,9 @@ feature("provision the Marketing mount, a public, a draft, a closed and an invit
         const pubs = fx.forms(PREFIX, ids)
         const lib = fx.lib
         lib.system(() => {
-            if (lib.row("mantle.party.FormPublication", {publicationId: PREFIX + "_INVITED"})) return
+            if (lib.row("mantle.party.FormPublication", {formPublicationId: PREFIX + "_INVITED"})) return
             lib.make("mantle.party.FormPublication", {
-                publicationId: PREFIX + "_INVITED",
+                formPublicationId: PREFIX + "_INVITED",
                 formId: pubs.formId,
                 purposeEnumId: "FppSurvey",
                 organizationPartyId: ids.org,
@@ -38,8 +38,8 @@ feature("provision the Marketing mount, a public, a draft, a closed and an invit
                 fromDate: new Date(Date.now() - 86400000)
             })
             lib.make("mantle.party.FormInvitation", {
-                invitationId: PREFIX + "_INVITATION",
-                publicationId: PREFIX + "_INVITED",
+                formInvitationId: PREFIX + "_INVITATION",
+                formPublicationId: PREFIX + "_INVITED",
                 formId: pubs.formId,
                 organizationPartyId: ids.org,
                 partyId: SITE_PREFIX + "_WALKER",

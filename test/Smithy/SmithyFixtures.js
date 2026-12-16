@@ -95,10 +95,10 @@ function account(siteId, username, options) {
         role(siteId, options.groupId ? {groupId: options.groupId} : {repositoryId: options.repositoryId}, partyId, options.role)
     return partyId
 }
-/* A role row on a group ({groupId}) or a repository ({repositoryId}). */
+/* A role row on a group ({groupId}, the row's smithyGroupId) or a repository ({repositoryId}). */
 function role(siteId, target, partyId, roleEnumId) {
     run("create#mantle.smithy." + (target.groupId ? "SmithyGroupParty" : "SmithyRepositoryParty"), {
-        ...target,
+        ...(target.groupId ? {smithyGroupId: target.groupId} : target),
         partyId,
         siteId,
         roleEnumId,

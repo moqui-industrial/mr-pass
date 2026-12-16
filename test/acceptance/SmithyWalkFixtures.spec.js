@@ -66,8 +66,8 @@ feature("provision PASS_HTTP's Smithy with a group, a repository and its Maintai
         if (guide.issuesEnabled !== "Y") f.issuesOn(SITE, guide.repositoryId)
         // DG6: the group's forum on (its Owner, the site's), with one topic in the group's category
         const walk = ec.entity.find("mantle.smithy.SmithyGroup").condition({siteId: SITE, groupPath: "walk"}).one()
-        const scope = () => ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js").groupShell(SITE, walk.groupId, "/code", "/code/walk").forumScope
-        const category = scope()?.enabled ? scope().contactListId : f.forumOn(SITE, {groupId: walk.groupId})
+        const scope = () => ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js").groupShell(SITE, walk.smithyGroupId, "/code", "/code/walk").forumScope
+        const category = scope()?.enabled ? scope().contactListId : f.forumOn(SITE, {groupId: walk.smithyGroupId})
         const topics = f.operation("findTopics", {siteId: SITE, scopeContactListId: category, limit: 30}).topicList || []
         if (!topics.some(topic => topic.title === "Walk topic")) f.topic(SITE, category, "Walk topic", "Talk about the **guide** here.")
         if (!ec.entity.find("moqui.security.UserAccount").condition("username", "pass.smithy.reader").one())
@@ -95,7 +95,7 @@ feature("provision the site walk's repository with docs, a release and a compone
         const walk = ec.entity.find("mantle.smithy.SmithyGroup").condition({siteId: SITE, groupPath: "walk"}).one()
         const siteOf = () => ec.entity.find("mantle.smithy.SmithyRepository").condition({siteId: SITE, repositoryPath: "walk/site"}).one()
         if (!siteOf()) {
-            const made = f.repository(SITE, walk.groupId, "site", "public", {
+            const made = f.repository(SITE, walk.smithyGroupId, "site", "public", {
                 "README.md": "# Walk site\n\nThe site walk's component.\n",
                 "component.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<component name="walk-site" version="1.0.0"/>\n',
                 "docs/README.md": "# Walk docs\n\nStart with the [guide](guide.md).\n",
@@ -111,7 +111,7 @@ feature("provision the site walk's repository with docs, a release and a compone
             if (!release.tag) throw new Error("No release: " + release.message)
             const redirect = f.operation("storeRedirect", {siteId: SITE, oldPath: "/code/old-walk-site", targetPath: "/code/walk/site", operationId: "pass-smithy-walk-redirect"})
             if (redirect.kind) throw new Error("No redirect: " + redirect.message)
-            f.account(SITE, "pass.smithy.owner", {confirmed: true, role: "SmrOwner", groupId: walk.groupId})
+            f.account(SITE, "pass.smithy.owner", {confirmed: true, role: "SmrOwner", groupId: walk.smithyGroupId})
         }
         return {
             repository: siteOf(),

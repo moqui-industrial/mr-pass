@@ -119,7 +119,7 @@ function link(quote, token) {
     fx().system(() => {
         const issue = ec.entity
             .find("mantle.sales.quote.SalesQuoteIssue")
-            .condition({issueId: quote.issueId})
+            .condition({salesQuoteIssueId: quote.issueId})
             .disableAuthz()
             .one()
         c("create#mantle.party.ExternalAccessCapability", {

@@ -79,7 +79,7 @@ const deliveriesFor = (partyId, postId) =>
             (d) =>
                 ec.entity
                     .find('mantle.forum.ForumOutbox')
-                    .condition('outboxId', d.outboxId)
+                    .condition('forumOutboxId', d.forumOutboxId)
                     .one()?.communicationEventId === postId,
         ),
     )

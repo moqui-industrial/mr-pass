@@ -185,7 +185,7 @@ feature("Deployments lists a repository's deployments with Request deploy, which
                 createdDate: now
             }).disableAuthz().call()
             // runner minutes, so a request is not refused for its quota
-            ec.service.sync().name("update#mantle.smithy.SmithyGroup").parameters({groupId: s.group, runnerMinutesMonthly: 1000}).disableAuthz().call()
+            ec.service.sync().name("update#mantle.smithy.SmithyGroup").parameters({smithyGroupId: s.group, runnerMinutesMonthly: 1000}).disableAuthz().call()
         })
         const page = f.render(SITE, HOST, R + "/-/pipelines/deployments", "Smithy/RepositoryDetail/Deployments", {repositoryId: s.repo, namePath: "pass-smd/deploy"})
         // the commit has no ci.xml, so the deployment fails at once; it is made all the same, and the form goes to its page

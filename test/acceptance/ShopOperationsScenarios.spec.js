@@ -177,12 +177,12 @@ feature(
             })
             visitor('selectPayment', { token, paymentOptionId: 'PiCreditCard' })
             view = visitor('getCheckout', { token }).result
-            const checkoutId = one('mantle.order.StoreCheckout', {
+            const storeCheckoutId = one('mantle.order.StoreCheckout', {
                 returnReference: view.checkout.reference,
-            })?.checkoutId
-            if (checkoutId)
+            })?.storeCheckoutId
+            if (storeCheckoutId)
                 sys('update#mantle.order.StoreCheckout', {
-                    checkoutId,
+                    storeCheckoutId,
                     paymentGatewayConfigId: 'ZIZI_SHOP_UNKNOWN',
                 })
             const submitted = visitor('submitCheckout', {

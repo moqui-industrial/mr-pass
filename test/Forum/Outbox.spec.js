@@ -41,11 +41,13 @@ const mailFind = (where) => {
         .condition(fields)
         .condition('sourceEnumId', 'in', ['MdsrcForumNotice', 'MdsrcForumDigest'])
 }
+// a ForumDelivery's condition: its outbox is forumOutboxId (K3)
+const forumWhere = ({ outboxId, ...rest }) => (outboxId ? { ...rest, forumOutboxId: outboxId } : rest)
 function forumDeliveries(where) {
     return sys(() =>
-        Array.from(ec.entity.find('mantle.forum.ForumDelivery').condition(where).list())
+        Array.from(ec.entity.find('mantle.forum.ForumDelivery').condition(forumWhere(where)).list())
             .map((v) => ({
-                deliveryId: v.deliveryId,
+                deliveryId: v.forumDeliveryId,
                 partyId: v.partyId,
                 channel: v.channelCode,
                 // the in-app notice's status as the mail's word (FdlSent: sent)
@@ -54,7 +56,7 @@ function forumDeliveries(where) {
             }))
             .concat(
                 Array.from(mailFind(where).list()).map((v) => ({
-                    deliveryId: v.deliveryId,
+                    deliveryId: v.messageDeliveryId,
                     partyId: v.recipientPartyId,
                     channel: v.sourceEnumId === 'MdsrcForumDigest' ? 'digest' : 'email',
                     state: MAIL_STATES[v.stateEnumId] || v.stateEnumId,
@@ -269,7 +271,7 @@ feature(
                 .find('mantle.forum.ForumDelivery')
                 .disableAuthz()
                 .condition({
-                    outboxId: outbox.outboxId,
+                    forumOutboxId: outbox.forumOutboxId,
                     partyId: recipient,
                     channelCode: 'in-app',
                     statusId: 'FdlSent',
@@ -304,16 +306,16 @@ feature(
             let deliveryId
             sys(() => {
                 const delivery = mailFind({ siteId, partyId: recipient }).list()[0]
-                deliveryId = delivery.deliveryId
+                deliveryId = delivery.messageDeliveryId
                 const key = 'outboxlost' + ec.user.randomString(8).replace(/[^A-Za-z0-9]/g, '')
                 call('update#mantle.party.MessageDelivery', {
-                    deliveryId,
+                    messageDeliveryId: deliveryId,
                     stateEnumId: 'MdsSending',
                     leaseOwner: key,
                     leaseExpireDate: new Date(ec.user.timestampMillis(ec.user.nowTimestamp) - 60000),
                 })
                 call('update#mantle.party.MessageDeliveryAttempt', {
-                    deliveryId,
+                    messageDeliveryId: deliveryId,
                     attemptSeqId: String(Number(delivery.attemptCount || 1)).padStart(3, '0'),
                     attemptKey: key,
                     outcome: 'pending',
@@ -373,7 +375,7 @@ feature(
                         channelCode: 'in-app',
                     })
                     .list()[0]
-                deliveryId = delivery.deliveryId
+                deliveryId = delivery.forumDeliveryId
                 delivery.set('statusId', 'FdlSending')
                 delivery.set('startedDate', baseTime - 600000)
                 delivery.update()
@@ -385,7 +387,7 @@ feature(
                 state: ec.entity
                     .find('mantle.forum.ForumDelivery')
                     .disableAuthz()
-                    .condition('deliveryId', deliveryId)
+                    .condition('forumDeliveryId', deliveryId)
                     .one().statusId,
             }
         },
@@ -414,7 +416,7 @@ function deliveries(postId) {
             .condition({ communicationEventId: postId, eventTypeCode: 'post' })
             .one(),
     )
-    return outbox ? forumDeliveries({ outboxId: outbox.outboxId }) : []
+    return outbox ? forumDeliveries({ outboxId: outbox.forumOutboxId }) : []
 }
 const of = (list, partyId, channel) =>
     list.find((v) => v.partyId === partyId && v.channel === channel)
@@ -611,7 +613,7 @@ feature('a member whose address the ledger blocks gets no forum email', {
         // ended, so the later features mail the member again
         sys(() =>
             call('update#mantle.party.MessageSuppression', {
-                suppressionId: block.suppressionId,
+                messageSuppressionId: block.suppressionId,
                 thruDate: ec.user.nowTimestamp,
             }),
         )

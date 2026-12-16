@@ -147,11 +147,11 @@ spec({
         // the buyer's cancelled subscription, its paid term still running (the purchase itself is Mantle's spec)
         const now = Number(ec.user.nowTimestamp)
         l.run('create#mantle.product.subscription.StoreRecurringContract', {
-            contractId: ids.contract,
+            storeRecurringContractId: ids.contract,
             productStoreId: ids.store,
             siteId: SITE,
             customerPartyId: ids.buyer,
-            offerId: state.offerId,
+            storeRecurringOfferId: state.offerId,
             productId: ids.product,
             subscriptionResourceId: ids.resource,
             priceAmount: '9.00',

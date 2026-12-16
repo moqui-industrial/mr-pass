@@ -155,7 +155,7 @@ feature("a reservation for an address the directory knows answers the name typed
         c("create#mantle.party.contact.PartyContactMech", {partyId, contactMechId, contactMechPurposeId: "EmailPrimary",
             fromDate: ec.user.nowTimestamp})
         const known = reserve(1, address)
-        const row = places().find(place => place.reservationId === known.registration?.reference)
+        const row = places().find(place => place.eventReservationId === known.registration?.reference)
         return {partyId, known, row}
     },
     then({partyId, known, row}) {

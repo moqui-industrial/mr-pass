@@ -561,11 +561,11 @@ feature(
                     .one()
                 const row = ec.entity
                     .find('mantle.order.StoreCheckout')
-                    .condition({ cartAccessId: access.cartAccessId })
+                    .condition({ storeCartAccessId: access.storeCartAccessId })
                     .disableAuthz()
                     .one()
                 lib().run('update#mantle.order.StoreCheckout', {
-                    checkoutId: row.checkoutId,
+                    storeCheckoutId: row.storeCheckoutId,
                     paymentGatewayConfigId: ids.pending,
                 })
                 const submitted = remote('submitCheckout', {

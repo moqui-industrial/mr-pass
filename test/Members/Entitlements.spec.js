@@ -449,7 +449,7 @@ feature(
             const subscriptionGrant = grants(party.ben, 'subscription')[0]
             const endSubscription = failure(S + 'end#AccessGrant', {
                 siteId,
-                grantId: subscriptionGrant.grantId,
+                grantId: subscriptionGrant.publicAccessGrantId,
                 expectedRevision: Number(subscriptionGrant.revision),
                 reason: 'No',
             })

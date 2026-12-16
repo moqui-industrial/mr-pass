@@ -51,7 +51,7 @@ function variant(releaseId, changes) {
     }).themeId
     const row = ec.entity
         .find('mantle.public.PublicTheme')
-        .condition({ themeId })
+        .condition({ publicThemeId: themeId })
         .disableAuthz()
         .one()
     themes().putDraftFiles(row, changes, 'acceptance')

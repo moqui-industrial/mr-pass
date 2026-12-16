@@ -241,7 +241,7 @@ feature('an optional section that fails is left out and the rest renders', {
         }).themeId
         const row = ec.entity
             .find('mantle.public.PublicTheme')
-            .condition({ themeId: failing })
+            .condition({ publicThemeId: failing })
             .disableAuthz()
             .one()
         themes.putDraftFiles(

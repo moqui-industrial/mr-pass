@@ -125,7 +125,7 @@ function checkout(email, productIds, gatewayConfigId) {
             returnReference: view.checkout.reference,
         })
         sys('update#mantle.order.StoreCheckout', {
-            checkoutId: row.checkoutId,
+            storeCheckoutId: row.storeCheckoutId,
             paymentGatewayConfigId: gatewayConfigId,
         })
     }

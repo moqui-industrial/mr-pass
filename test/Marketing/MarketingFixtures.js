@@ -88,7 +88,7 @@ function setup(prefix, siteId, host) {
             statusId: "EasActive"
         })
         make("mantle.party.MessageSendingProfile", {
-            sendingProfileId: prefix + "_PROFILE",
+            messageSendingProfileId: prefix + "_PROFILE",
             organizationPartyId: ids.org,
             profileName: "Notices",
             channelEnumId: "MdcEmail",
@@ -100,8 +100,8 @@ function setup(prefix, siteId, host) {
             fromDate: ago(30)
         })
         for (const [contactListId, contactListName, offer] of [
-            [ids.garden, "Garden news", {publicOffer: "Y", publicSiteId: siteId}],
-            [ids.kitchen, "Kitchen news", {publicOffer: "Y", publicSiteId: siteId}],
+            [ids.garden, "Garden news", {publicOffer: "Y", siteId}],
+            [ids.kitchen, "Kitchen news", {publicOffer: "Y", siteId}],
             [ids.hidden, "Hidden news", {publicOffer: "N"}]
         ]) {
             make("mantle.marketing.contact.ContactList", {
@@ -158,7 +158,7 @@ function onSite(prefix, siteId, host, person) {
             const policy = rows("mantle.marketing.contact.ContactListPolicy", {contactListId}).find(r => r.thruDate == null)
             lib.run("update#mantle.marketing.contact.ContactListPolicy", {
                 contactListPolicyId: policy.contactListPolicyId,
-                publicSiteId: siteId
+                siteId
             })
         }
         if (!row("mantle.party.Party", {partyId: person.partyId})) {
@@ -199,7 +199,7 @@ function onSite(prefix, siteId, host, person) {
 function forms(prefix, ids) {
     const found = rows("mantle.party.FormPublication", {organizationPartyId: ids.org})
     if (found.length) {
-        const by = description => found.find(r => r.description === description)?.publicationId
+        const by = description => found.find(r => r.description === description)?.formPublicationId
         return {open: by("Open survey"), draft: by("Draft survey"), closed: by("Closed survey"), formId: found[0].formId}
     }
     return system(() => {
@@ -260,7 +260,7 @@ function forms(prefix, ids) {
                 fromDate,
                 thruDate,
                 createdDate: from
-            }).publicationId
+            }).formPublicationId
         return {
             open: publication("Open survey", from, null),
             draft: publication("Draft survey", null, null),
@@ -275,8 +275,8 @@ function pages(ids, springText) {
     const found = rows("mantle.public.PublicSitePage", {siteId: ids.siteId, appMountId: "marketing"})
     if (found.length)
         return {
-            spring: found.find(r => r.routePath === "spring")?.sitePageId,
-            summer: found.find(r => r.routePath === "summer")?.sitePageId
+            spring: found.find(r => r.routePath === "spring")?.publicSitePageId,
+            summer: found.find(r => r.routePath === "summer")?.publicSitePageId
         }
     return system(() => {
         const wiki = "org.moqui.resource.WikiServices."
@@ -309,7 +309,7 @@ function pages(ids, springText) {
                 versionName: publish ? written.versionName : null,
                 fromDate: publish ? new Date(Date.now() - dayMs) : null,
                 publicationRevision: publish ? 1 : 0
-            }).sitePageId
+            }).publicSitePageId
         }
         return {
             spring: page("spring", "Spring sale", springText, true),
@@ -400,7 +400,7 @@ function events(prefix, ids) {
         const open = workshop("OPEN", "Pruning (internal name)", start, {infoUrl: out.callUrl})
         policy(out.published, open, start, "EroPublished", ids.siteId)
         make("mantle.work.registration.EventTicketType", {
-            ticketTypeId: out.published + "_STD",
+            eventTicketTypeId: out.published + "_STD",
             eventRegistrationOfferId: out.published,
             ticketName: "Standard",
             priceSourceEnumId: "EtpProduct",
@@ -410,7 +410,7 @@ function events(prefix, ids) {
             fromDate: new Date(Date.now() - dayMs)
         })
         make("mantle.work.registration.EventTicketType", {
-            ticketTypeId: out.published + "_GUEST",
+            eventTicketTypeId: out.published + "_GUEST",
             eventRegistrationOfferId: out.published,
             ticketName: "Guest",
             priceSourceEnumId: "EtpFree",
@@ -421,9 +421,9 @@ function events(prefix, ids) {
         })
         for (const n of [1, 2])
             make("mantle.work.registration.EventRegistration", {
-                registrationId: out.published + "_R" + n,
+                eventRegistrationId: out.published + "_R" + n,
                 eventRegistrationOfferId: out.published,
-                ticketTypeId: out.published + "_GUEST",
+                eventTicketTypeId: out.published + "_GUEST",
                 statusId: "EvrConfirmed",
                 createdDate: new Date()
             })
@@ -479,7 +479,7 @@ function registrations(prefix, ids) {
             publishedDate: new Date()
         })
         make("mantle.work.registration.EventTicketType", {
-            ticketTypeId: out.ticket,
+            eventTicketTypeId: out.ticket,
             eventRegistrationOfferId: out.offer,
             ticketName: "Free place",
             priceSourceEnumId: "EtpFree",

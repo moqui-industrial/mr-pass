@@ -396,7 +396,7 @@ feature(
             capture.clear()
             run(M + 'decide#Review', {
                 siteId,
-                reviewId: r.reviewId,
+                reviewId: r.forumReviewItemId,
                 decision: 'approved',
                 reason: 'Fine',
                 expectedRevision: r.revision,
@@ -499,7 +499,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
             sys(() => {
                 for (const n of [1, 2])
                     call('create#mantle.party.MessageDelivery', {
-                        deliveryId: prefix + n,
+                        messageDeliveryId: prefix + n,
                         eventKey: 'spec:' + prefix + n,
                         sourceEnumId: 'MdsrcForumNotice',
                         recipientPartyId: party.ann,
@@ -525,7 +525,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
             })
             const address = list('moqui.security.UserAccount', { partyId: party.ann })[0].emailAddress
             return list('mantle.party.MessageDelivery', {
-                deliveryId: call('mantle.party.MessageServices.queue#Delivery', {
+                messageDeliveryId: call('mantle.party.MessageServices.queue#Delivery', {
                     eventKey: 'spec:after-forum-bounce',
                     sourceEnumId: 'MdsrcSpecInbound',
                     recipientPartyId: party.ann,

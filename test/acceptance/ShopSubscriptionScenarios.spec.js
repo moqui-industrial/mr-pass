@@ -28,10 +28,10 @@ function call(operation, input) {
         login('john.doe')
     }
 }
-const contract = () => one(SUB + 'StoreRecurringContract', { contractId: state.contractId })
+const contract = () => one(SUB + 'StoreRecurringContract', { storeRecurringContractId: state.contractId })
 const dueNow = () =>
     sys('update#' + SUB + 'StoreRecurringContract', {
-        contractId: state.contractId,
+        storeRecurringContractId: state.contractId,
         nextRenewalDate: new Date(Number(ec.user.nowTimestamp) - 60000),
     })
 const grants = () =>
@@ -128,7 +128,7 @@ feature('a verified buyer subscribes with consent and gets the members\' categor
         call('getCheckoutPaymentResult', { reference: submitted.checkout.reference, key: submitted.returnKey })
         assert(ec.factory.waitWorkerPoolEmpty(50), 'Worker pool did not drain')
         const made = list(SUB + 'StoreRecurringContract', { customerPartyId: BUYER, productStoreId: STORE })
-        state.contractId = made[0]?.contractId
+        state.contractId = made[0]?.storeRecurringContractId
         state.firstOrderId = row.orderId
         const site = one('mantle.public.PublicSite', { siteId: SITE })
         const page = lib().render(SITE, 'digital.zizi.localhost', '/shop/Subscriptions', 'Shop/Subscriptions/SubscriptionList')
@@ -156,7 +156,7 @@ feature('the renewal charges once under a retried job', {
         sys('mantle.order.OrderServices.create#RecurringOrders', {})
         assert(ec.factory.waitWorkerPoolEmpty(100), 'Worker pool did not drain')
         sys(R + 'dispatch#Renewal', { baseOrderId: base })
-        const occurrences = list(SUB + 'StoreRenewalOccurrence', { contractId: state.contractId })
+        const occurrences = list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId })
         return {
             occurrences,
             payments: list('mantle.account.payment.Payment', { orderId: occurrences[0]?.orderId }),
@@ -178,7 +178,7 @@ feature('a declined renewal sends one notice, extends nothing and leaves nothing
         dueNow()
         sys(R + 'dispatch#Renewal', { baseOrderId: before.baseOrderId })
         sys(R + 'run#Renewals', {})
-        const declined = list(SUB + 'StoreRenewalOccurrence', { contractId: state.contractId }).find((row) => row.stateEnumId !== 'SrsActivated')
+        const declined = list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId }).find((row) => row.stateEnumId !== 'SrsActivated')
         const payment = list('mantle.account.payment.Payment', { orderId: declined.orderId })[0]
         sys('update#mantle.account.method.PaymentMethod', { paymentMethodId: before.paymentMethodId, paymentGatewayConfigId: state.methodGateway })
         return {
@@ -201,7 +201,7 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
         const before = contract()
         const cancelled = call('cancelSubscription', { contractId: state.contractId, expectedRevision: before.revision })
         sys('create#mantle.public.PublicAccessGrant', {
-            grantId: 'PASS_ACC_MANUAL_GRANT',
+            publicAccessGrantId: 'PASS_ACC_MANUAL_GRANT',
             partyId: BUYER,
             siteId: SITE,
             targetType: 'category',
@@ -224,7 +224,7 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
     then({ cancelled, after, grants, firstSub }) {
         cancelled.result.subscription.billingState == 'ScsCancelled'
         after.cancelAtDate != null
-        grants.find((g) => g.grantId == 'PASS_ACC_MANUAL_GRANT').revokedDate == null
+        grants.find((g) => g.publicAccessGrantId == 'PASS_ACC_MANUAL_GRANT').revokedDate == null
         grants.find((g) => g.sourceId == firstSub.subscriptionId).revokedDate != null
         grants.some((g) => g.sourceType == 'subscription' && !g.revokedDate)
     },

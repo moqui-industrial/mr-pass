@@ -73,7 +73,7 @@ feature("each public Marketing page at 390 px has its language, a heading, named
         const open = read(records, "mantle.party.FormPublication", {
             organizationPartyId: "PASS_HTTP_MK_ORG",
             description: "Open survey"
-        })[0]?.publicationId
+        })[0]?.formPublicationId
         const page = browser.newPage({viewport})
         const pages = {
             subscribe: check(page, "/marketing/Subscribe"),

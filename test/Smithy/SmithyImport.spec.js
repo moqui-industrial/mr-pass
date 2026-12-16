@@ -103,7 +103,7 @@ feature("an import's page shows its stage, counts, the rate limit's wait with it
         const f = fixtures()
         // the run as a step would leave it (its row written as a step writes it, past the status flow): importing issues, one
         // failed, a reaction the forum lacks, waiting on the limit
-        const run = ec.entity.find("mantle.smithy.SmithyImportRun").condition("importId", t.importId).disableAuthz().one()
+        const run = ec.entity.find("mantle.smithy.SmithyImportRun").condition("smithyImportRunId", t.importId).disableAuthz().one()
         run.set("statusId", "SmiIssues")
         run.set(
             "countsJson",
@@ -155,7 +155,7 @@ feature(
         when() {
             const f = fixtures()
             const stage = () =>
-                ec.entity.find("mantle.smithy.SmithyImportRun").condition("importId", t.importId).disableAuthz().one().statusId
+                ec.entity.find("mantle.smithy.SmithyImportRun").condition("smithyImportRunId", t.importId).disableAuthz().one().statusId
             const before = stage()
             const back = "/code/import/" + t.importId
             const unasked = f.post(SITE, HOST, "cancelGitHubImport", {

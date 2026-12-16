@@ -239,9 +239,9 @@ feature('the import creates the community in order, names a bad upload and sends
     when() {
         run(I + 'run#Import', { siteId, importId, reason: 'Rehearsal' })
         dispatchAll()
-        const runId = entity('mantle.forum.ForumImportRun', { importId }).importRunId
-        const importRun = entity('mantle.forum.ForumJobRun', { runId })
-        const failedItems = list('mantle.forum.ForumJobItem', { runId, statusId: 'FjiFailed' })
+        const runId = entity('mantle.forum.ForumImportRun', { forumImportRunId: importId }).importRunId
+        const importRun = entity('mantle.forum.ForumJobRun', { forumJobRunId: runId })
+        const failedItems = list('mantle.forum.ForumJobItem', { forumJobRunId: runId, statusId: 'FjiFailed' })
         const general = target('categories', '1'),
             insiders = target('categories', '2'),
             sub = target('categories', '3')
@@ -257,7 +257,7 @@ feature('the import creates the community in order, names a bad upload and sends
         return {
             importRun,
             failedItems,
-            stage: entity('mantle.forum.ForumImportRun', { importId }).statusId,
+            stage: entity('mantle.forum.ForumImportRun', { forumImportRunId: importId }).statusId,
             subParent: entity('mantle.forum.ForumCategory', { contactListId: sub }).parentContactListId,
             general,
             insidersVisibility: entity('mantle.forum.ForumCategory', { contactListId: insiders }).visibilityEnumId,
@@ -382,7 +382,7 @@ feature('replaying the same snapshot duplicates nothing; a changed row is flagge
 })
 feature('activation needs both approvals of this reconciliation, a frozen source and a backup', {
     when() {
-        const rev = entity('mantle.forum.ForumImportRun', { importId: changedId }).reconciliationRevision
+        const rev = entity('mantle.forum.ForumImportRun', { forumImportRunId: changedId }).reconciliationRevision
         const report = run(I + 'get#Import', { siteId, importId: changedId }).reconciliation
         const unapproved = failure(I + 'activate#Import', { siteId, importId: changedId, sourceFrozen: true, backupReference: 'snap-1', confirm: true })
         run(I + 'approve#Import', { siteId, importId: changedId, role: 'operator', expectedRevision: Number(rev) })

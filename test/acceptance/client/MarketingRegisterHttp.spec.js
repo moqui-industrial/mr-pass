@@ -64,7 +64,7 @@ feature("a visitor registers two free places from the Event page and confirms th
         const opened = visitor.get(BASE + "/marketing/Registration?token=" + token, {follow: true}).text
         const confirmed = visitor.post(BASE + "/marketing/Registration/confirm", {form: {ref}, follow: true}).text
         const mine = visitor.get(BASE + "/marketing/Registration?ref=" + ref).text
-        const places = read(records, "mantle.work.registration.EventRegistration", {reservationId: ref})
+        const places = read(records, "mantle.work.registration.EventRegistration", {eventReservationId: ref})
         return {event, choice, answers, receipt, opened, confirmed, mine, places}
     },
     then(r) {
@@ -87,8 +87,8 @@ feature("two visitors race for the last seat: one is held, the other waitlisted;
         const heldRef = referenceOf(held),
             waitingRef = referenceOf(waiting)
         const records = admin()
-        const heldPlace = read(records, "mantle.work.registration.EventRegistration", {reservationId: heldRef})[0]
-        const waitingBefore = read(records, "mantle.work.registration.EventRegistration", {reservationId: waitingRef})[0]
+        const heldPlace = read(records, "mantle.work.registration.EventRegistration", {eventReservationId: heldRef})[0]
+        const waitingBefore = read(records, "mantle.work.registration.EventRegistration", {eventReservationId: waitingRef})[0]
         // the held visitor completes and then cancels: the waiting place is offered
         first.post(BASE + "/marketing/Register/complete", {
             form: {
@@ -109,7 +109,7 @@ feature("two visitors race for the last seat: one is held, the other waitlisted;
         }).text
         const offered = waitUntil(
             () => {
-                const place = read(records, "mantle.work.registration.EventRegistration", {reservationId: waitingRef})[0]
+                const place = read(records, "mantle.work.registration.EventRegistration", {eventReservationId: waitingRef})[0]
                 return place.statusId == "EvrHeld" ? place : null
             },
             {timeout: 20}

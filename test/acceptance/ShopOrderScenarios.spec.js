@@ -564,7 +564,7 @@ feature(
             )
             const after = guest('issueDownload', {
                 orderToken: state.mixed.orderToken,
-                downloadGrantId: grant.downloadGrantId,
+                downloadGrantId: grant.storeDownloadGrantId,
             })
             return {
                 finished,
@@ -572,7 +572,7 @@ feature(
                 ending,
                 after,
                 grant: one('mantle.product.store.StoreDownloadGrant', {
-                    downloadGrantId: grant.downloadGrantId,
+                    storeDownloadGrantId: grant.storeDownloadGrantId,
                 }),
             }
         },
