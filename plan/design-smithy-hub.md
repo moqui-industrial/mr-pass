@@ -1,7 +1,7 @@
 # Smithy technical design for models, datasets and evaluations
 
 Proposed implementation of the [delivery plan](smithy-hub.md). No stage is marked complete.
-Baseline revisions are mr-pass c81401d, mr-mantle 4ecbbd5 and mr-moqui 679837a.
+Baseline revisions are mr-pass c81401d, mr-mantle 9fd7ed3 and mr-moqui 679837a.
 Recheck service signatures and migrations against the target revisions before implementation.
 
 ## 1. Ownership and request path
@@ -47,16 +47,16 @@ Check reserved names and nested group paths before registering any client API pr
 
 | Existing records and fields | Contract |
 | --- | --- |
-| SmithyRepository.repositoryId, siteId, groupId, ownerPartyId, slug, visibilityEnumId, revision | Keep identity, ownership, visibility and optimistic concurrency. Reuse SmithyRepositoryParty roles. |
+| SmithyRepository.repositoryId, siteId, smithyGroupId, ownerPartyId, slug, visibilityEnumId, revision | Keep identity, ownership, visibility and optimistic concurrency. Reuse SmithyRepositoryParty roles. |
 | GitRepository.description, branch, repositoryKind | Reuse description and default branch. Preserve remote, local and db storage semantics. |
 | GitRepositoryState.headCommitId, GitRef.refName and objectId, GitObject.blobId | Resolve versions and read content. Key derived data by repository and commit. |
 | GitLfsObject.repositoryId, oid, objectSize | Check repository ownership, digest and length. Never grant access from an object hash alone. |
 | SmithyImportRun.sourceEnumId, sourceRepository, tokenRemoteId, options, cursorJson, countsJson, reportJson, leaseUntil, waitingUntil, statusId | Extend source choices and resume work. Keep only a credential reference. |
-| SmithyImportMap.sourceType, sourceId, targetType, targetId, checksum | Make retries idempotent within site and repository. Include upstream revision and path in source identity. |
+| SmithyImportMap.sourceType, sourceId, targetType, targetId, checksum | Make retries idempotent within site and repository. Hash provider, revision and path into sourceId. Keep readable paths in the manifest. |
 | GitCommitStatus.context, state, targetUrl and GitBranchRule.requiredStatusContexts | Report checks and enforce optional merge requirements. |
 | AgentDataset.agentDatasetId, datasetName, versionNum | Hold selected evaluation cases. Keep general dataset files in Git. |
 | AgentDatasetItem.caseKey, inputText, groundTruth, metadataJson, sourceRunId, fromVersion, thruVersion | Map cases, expected answers, source coordinates and version intervals. Preserve approved run provenance. |
-| AgentScorer.scorerTypeEnumId, serviceName, rubric, configJson, passThreshold and AgentScorerAttach | Reuse scorer definitions and attachments. Freeze the configuration for each benchmark. |
+| AgentScorer.scorerTypeEnumId, serviceName, rubric, configJson, passThreshold and AgentScorerAttach | Reuse scorer definitions and attachments. Check scorer digests before and after each benchmark. |
 | AgentExperiment.agentDatasetId, datasetVersion, agentId, serviceName, trials, statusId, baseExperimentId | Preserve experiment identity, version and target. Use baseExperimentId only where the existing service supports it. |
 | AgentExperimentResult.itemId, trialNum, agentRunId, score, passed, cost and AgentScore.scorerId, reason, judgeJson | Read per-case results and scorer evidence. Use experiment counts, meanScore and passRate for summaries. |
 | LlmModel and the built-in model catalog | Reuse configured inference targets and verified model files. A repository can exist without an endpoint. |
@@ -69,18 +69,23 @@ Keep GitHub-specific worker settings separate from Hub sync. A push mirror canno
 Use the existing Smithy entity package. Check reusable relations and indexes before introducing each addition.
 Use stable IDs for joins. Keep names and mutable paths out of foreign keys.
 
-- Add nullable artifactKindEnumId to SmithyRepository. Null means ordinary code. Backfill nothing. A maintainer chooses the kind explicitly.
+- Add nullable artifactKindEnumId to SmithyRepository. Null means ordinary code. Backfill nothing. A maintainer chooses the kind explicitly. Changing it preserves all paths, commits and clone URLs.
 - Derive a disposable default-branch search projection from README front matter and manifests. Use existing search facilities where available.
   Index task, language, license, format, parameter count and split names. Store the indexed commit. Discard stale worker results.
-- Add a sync subscription only if no durable pull schedule fits. Key by repository and source. Store enabled, interval, last accepted commit and next due time.
-  Reference the original import configuration. Keep attempt details on SmithyImportRun.
+  Apply current repository rights to candidates before pagination, counts and facets. Never authorize from cached metadata.
+  Include hidden, archived, revoked and cross-site repositories in transport tests. Preserve existing owner and staff exceptions.
+- Require a durable pull subscription for recurring sync. Key by repository and source. Store enabled, interval, last accepted commit and next due time.
+  Keep attempt details on SmithyImportRun. Its temporary token reference expires at completion.
+  Store a separate encrypted credential reference on the subscription. Restrict rotation to the owner. Pause on expiry or revocation.
+  Notify the owner. Require a successful credential check before resuming.
 - Bind a benchmark snapshot to agentDatasetId and versionNum. Record repositoryId, commitId, split, mapping digest and selected-case digest.
   Enforce uniqueness for identical source selections. Reuse a snapshot only inside the same access boundary.
 - Bind experimentId to that snapshot and a pinned target manifest. Include model repository and commit when applicable.
   Record scorer digest, runner version, settings digest, publication state and reviewer. Keep one binding per experiment.
   Store the immutable manifest as protected content. Reference it by ID and checksum. Do not copy predictions or score rows.
 - Reuse pipeline reports for quality findings. Add a separate relation only if those reports lack retention or access controls.
-- For gated use, check existing agreement and membership semantics first. Bind acceptance to the exact license digest, user and repository.
+- Defer download gates until a dedicated acceptance binding and all transports enforce them.
+  Contribution agreements authorize no downloads. Disable cloning for gated artifacts until Git and LFS both enforce the gate. Bind acceptance to the exact license digest, user and repository.
   Invalidate acceptance after license changes. Keep approval distinct from normal repository membership.
 
 Use additive migrations. Index snapshot lookups by repository and commit. Index published bindings by snapshot and target.
@@ -94,7 +99,7 @@ Render sanitized Markdown. Reject executable tags, oversized aliases and externa
 Read base_model, datasets, pipeline_tag, library_name, language, license and dataset configurations where supplied.
 Validate file paths and resolve lineage links with read checks. Label declared metadata and measured values separately.
 
-1. Validate the provider, repository ID and selected revision. Use an approved provider endpoint and credential reference.
+1. Add a distinct SmithyImportSource value for Hub imports. Validate the provider, repository ID and selected revision. Use an approved provider endpoint and credential reference.
 2. Resolve a commit. Inventory ordinary files, LFS pointers and provider-managed payloads. Show expected bytes and redistribution restrictions.
 3. Check quotas, storage headroom, proxy limits and worker budgets. The framework default LFS object limit is 5 GiB.
    Accept compatible shards. Reject oversized single files before transfer unless operators explicitly raise the tested limit.
@@ -123,20 +128,20 @@ Start with these read contracts relative to that base. Validate against pinned c
 | HEAD or GET /datasets/{id}/resolve/{revision}/{path} | Dataset bytes under the same read policy. |
 
 Validate encoded refs, nested groups and paths once. Reject traversal and ambiguous IDs.
-Use the Git LFS streaming path for weights. The existing PASS raw handler only implements ranges for video.
+Use the Git LFS streaming path for weights. Reuse rawRange for single-range parsing where the framework does not already handle it. The existing PASS raw handler only implements ranges for video.
 Send X-Repo-Commit, a stable ETag, Content-Length and Accept-Ranges. Return 206 for valid ranges and 416 for invalid ranges.
 Support conditional requests. Recheck access for HEAD, ranges, raw, Git, LFS batch, object reads and caches.
 Keep gated repositories restricted across every transport until enforcement is complete. Deny unsupported transports.
 Never forward provider credentials to clients or redirect hosts. Keep restricted responses out of shared caches.
 
-Test hf_hub_download and snapshot_download first. Test Transformers and load_dataset separately, including streaming and offline reuse.
+Test a mounted endpoint against a stub first. Test hf_hub_download and snapshot_download first. Test Transformers and load_dataset separately, including streaming and offline reuse.
 Use a temporary project-specific endpoint configuration. Document unsupported operations and client versions.
 Generate catalog entries with explicit pinned file URLs, sizes and hashes. Preserve existing allowed formats and trusted loader rules.
 Verify authenticated catalog access before advertising private model loading. Never execute repository-supplied scripts.
 
 ## 6. Dataset viewer and quality
 
-Read a selected configuration, split and commit. Use streaming CSV and JSONL readers and projected Parquet row groups.
+Read a selected configuration, split and commit. Start with CSV and JSONL. Require a reviewed Parquet reader and measured memory ceiling before enabling projected row groups.
 Validate types, compression ratios, nesting, column counts and maximum cell size before rendering.
 Bound page size, scanned bytes, memory and elapsed time. Return a cursor tied to revision, filters and schema.
 Expire cursors on access changes. Reject arbitrary SQL. Escape cell content and formula-like exports.
@@ -159,16 +164,25 @@ Use GitCommitStatus contexts such as smithy/quality and smithy/eval. Only truste
 The existing framework implementation lives in `runtime/components/base/framework/service/org/moqui/agent/AgentEvalServices.xml` and `AgentEval.js`.
 Use a Mantle adapter with explicit repository checks. Preserve MONITOR_EVAL, MONITOR_EVAL_RUN, agent permissions and run-content checks.
 Never expose privileged system screens through a public facade. Confirm system-level readers can respect the intended dataset access boundary.
-Block private case ingestion until that boundary is demonstrated.
+Start with public cases and approved operators who already hold the required permissions.
+Do not elevate callers or grant repository members global permissions.
+Bind every experiment to its site, authorized snapshot and repository. Reject direct experiment IDs outside that binding.
+Require an authorization review of all system readers before enabling private cases. Block private examples from external judges by default.
 
 1. Select an immutable dataset revision, split, input mapping, expected output and case selection. Show estimated calls and cost.
 2. Select an approved target and scorer set. Fix trial count, seed when supported, generation settings and runner version.
 3. Validate permissions and data egress for every target, including external judges. Require review before sending private examples externally.
-4. Materialize only selected cases through add#DatasetItem. Derive caseKey from source coordinates and mapping.
-   Use save#RunAsDatasetItem only after its content checks and redaction review. Exclude unapproved cases.
-5. Seal a dedicated snapshot. The current start#Experiment reads the current dataset version. Rebuild historical selections in a fresh snapshot if needed.
+4. Materialize only selected cases through add#DatasetItem. Use one fresh AgentDataset per snapshot.
+   Put the derived case key in metadataJson. The service takes datasetId and has no caseKey input.
+   The target schema stores agentDatasetId and agentRunId. AgentExperiment.modelId identifies the judge.
+   Each add increments versionNum. Record the final version and item digest only after every add succeeds.
+   Keep partial datasets unpublished. Discard failed staging bindings and rebuild from pinned inputs.
+   Require check#RunReadable and a redaction review screen before saving a run. Save only approved text. Exclude unapproved cases.
+5. Treat completed snapshots as read-only in the adapter. The framework has no seal operation. The current start#Experiment reads the current dataset version. Rebuild historical selections in a fresh snapshot if needed.
    Prevent edits during launch. Check the recorded datasetVersion. Cancel and exclude mismatches.
-6. Attach approved scorers through attach#Scorer. Freeze their definitions and attachments for the run. Reject configuration drift.
+6. Attach approved scorers through attach#Scorer. Record definitions, thresholds and active attachments at launch.
+   Scorers remain live. Check digests again after completion. Reject changed results from comparisons and publication.
+   A digest cannot detect transient edits. Require immutable scorer copies or a complete change log before claiming verified reproducibility.
 7. Start one experiment per target. Require 1–10 trials and at most 200 cases times trials per experiment.
    Reject oversized selections with an explicit sampling option. Never silently truncate a benchmark.
 8. Use agentId for approved agents. Keep policyWrites off. For models, select a server-approved serviceName bound to a pinned configuration.
@@ -180,7 +194,7 @@ Block private case ingestion until that boundary is demonstrated.
 Deduplicate launches by caller, site and request key. Persist the request binding before scheduling work.
 Recover interrupted launches by reconciling the binding. Require review when a previous start cannot be identified safely.
 For automated runs, include source commit, target digest, benchmark digest and policy version in the key.
-Require an approved execution identity and budget. Never use secrets or privileged runners for untrusted contributions.
+Require an approved execution identity and budget. Reuse SmithyRunApproval for outside contributions. Never use secrets or privileged runners for untrusted contributions.
 
 ### Publication and comparison
 

@@ -20,7 +20,7 @@ This is a proposal. The [existing Smithy design](design-smithy.md) and [implemen
 
 1. Search by task. Filter models by license, size and format. Inspect a model card and copy a pinned download.
 2. Import a dataset. Inspect its schema and rows. Find duplicates and compare quality against the previous revision.
-3. Select a dataset split and expected answers. Run two models against the same cases. Inspect failures and compare cost.
+3. Select a dataset split and expected answers. Run two approved targets against the same cases. Inspect failures and compare cost.
 4. Save a permitted agent run as a regression case. Review the redacted case before adding it to a benchmark.
 5. Publish approved results on the model and benchmark pages. Keep restricted inputs and outputs private.
 6. Disable upstream synchronization. Retrieve the same verified bytes without contacting the upstream host.
@@ -41,7 +41,9 @@ This is a proposal. The [existing Smithy design](design-smithy.md) and [implemen
 H1 and storage work can start after H0. H3 and H4 require verified H2 artifacts.
 H5 requires H3 and H4. H6 requires H5. Schedule H7 separately after a capacity and isolation review.
 
-**First release** covers H0 through H5. Ship each capability behind its own switch.
+**First release** covers H0 through H2 and public pinned downloads from H3. Ship behind capability checks.
+Include bounded CSV and JSON Lines inspection. Pilot one public benchmark with existing authorized operators.
+Defer gated downloads, private evaluations, Parquet processing and result publication until their independent gates pass.
 Include one model, one tabular dataset and one reproducible benchmark in acceptance tests.
 Defer full Hub API parity, chunk-level storage changes and general-purpose compute.
 
@@ -51,7 +53,7 @@ Defer full Hub API parity, chunk-level storage changes and general-purpose compu
 | --- | --- |
 | Git import copies pointers alone | Read every declared payload from local storage with upstream access disabled. |
 | Storage, bandwidth or job costs grow without bounds | Enforce object, repository, worker and run budgets. Show estimates before transfer or execution. |
-| Private data appears in previews, scores or search | Test anonymous, member, gated, revoked and cross-site access across every read path. |
+| Private data appears in previews, scores or search | Test anonymous, member, hidden, archived, gated, revoked and cross-site access across every read path. |
 | Untrusted files or metadata execute code | Exercise malformed files, unsafe markup, redirects and unsupported serializers. Reject unsafe inputs. |
 | Dataset changes invalidate comparisons | Pin revisions, split, mapping, scorer and settings. Show missing or changed inputs explicitly. |
 | Automatic imports overwrite local work | Stop on divergence. Preserve local commits. Require explicit conflict resolution. |
