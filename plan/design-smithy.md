@@ -1873,7 +1873,7 @@ settings fields it leaves empty from the nearest group above.
 | `addedByPartyId` | id | |
 | `revision` | number-integer | |
 
-Index: `SMITHY_GROUP_PARTY` (`siteId`, `partyId`). Relationships: one `SmithyGroup`, one `Party`. One row a party a
+Index: `SMITHY_GROUP_PARTY_SITE` (`siteId`, `partyId`). Relationships: one `SmithyGroup`, one `Party`. One row a party a
 group; a change of role updates it, and the audit log keeps the history.
 
 **SmithyRepository** (DG1)
