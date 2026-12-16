@@ -68,3 +68,5 @@ Defer full Hub API parity, chunk-level storage changes and general-purpose compu
 7. Rebuild derived views from pinned sources. Resume only after the failing acceptance case passes.
 
 Record actual test results and remaining limits in the implementation record after each stage.
+
+See the [technical design](design-smithy-hub.md) for field mappings, service contracts and test cases.
