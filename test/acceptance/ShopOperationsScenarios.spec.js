@@ -27,7 +27,9 @@ const one = (entity, fields) =>
         .disableAuthz()
         .one()
 const sys = (name, parameters) => lib().run(name, parameters)
+// a publication row is keyed by its period id (productStoreProductId, data model review K1), kept so a restored row is the same
 const rowFields = [
+    'productStoreProductId',
     'productStoreId',
     'productId',
     'fromDate',
@@ -66,9 +68,7 @@ feature(
             )
             for (const row of kept)
                 sys('delete#' + PSP, {
-                    productStoreId: row.productStoreId,
-                    productId: row.productId,
-                    fromDate: row.fromDate,
+                    productStoreProductId: row.productStoreProductId,
                 })
             let previewed, rowsAfterPreview, approved, rowsAfterApproval
             try {
@@ -93,9 +93,7 @@ feature(
             } finally {
                 for (const row of list(PSP, { productStoreId: STORE }))
                     sys('delete#' + PSP, {
-                        productStoreId: row.productStoreId,
-                        productId: row.productId,
-                        fromDate: row.fromDate,
+                        productStoreProductId: row.productStoreProductId,
                     })
                 for (const row of kept) sys('create#' + PSP, row)
             }

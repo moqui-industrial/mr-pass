@@ -128,8 +128,9 @@ the framework package does not provide it.
 
 ## Shared appearance
 
-The PASS header loads the local styles, icons and fonts under `/assets/pass/` on the public host.
-Keep this path available through a reverse proxy even if the site mounts its apps under other paths.
+Smithy and its account pages load the local styles, icons and fonts under `/assets/pass/` on the public
+host; the other apps (Shop, the portals, the forum) keep the plain layout with its inline style. Keep this path
+available through a reverse proxy even if the site mounts its apps under other paths.
 `screen/assets/pass/pass.css` sets the light and dark palettes. Smithy also loads `smithy.css` for
 repository navigation, source and review. The site's `PublicSite.theme` overrides the default logo and
 colors. A themed Shop release serves its own layout and assets independently.

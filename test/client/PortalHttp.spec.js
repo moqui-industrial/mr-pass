@@ -12,9 +12,13 @@ feature("a pay link at phone width starts a payment, and the provider's return n
             status: opened.status,
             text: page.text(),
             overflow: overflow(page),
-            // The public host must serve the PASS stylesheet even when the site's mounts have other paths.
-            styled: page.evaluate(() => !!getComputedStyle(document.body).getPropertyValue('--ink')),
+            // the portals are in the shared header's plain layout (since mr-pass 453aac5, as the Shop): its inline style, not
+            // the PASS stylesheet, which is Smithy's and its account pages'
+            styled: page.evaluate(() => getComputedStyle(document.body).fontFamily.includes('system-ui')),
+            passCss: page.evaluate(() => !!document.querySelector('link[href^="/assets/pass/pass.css"]')),
         }
+        // the public host still serves the PASS stylesheet when the site's mounts have other paths
+        const stylesheet = session().get('/assets/pass/pass.css')
         page.getByRole('checkbox').click()
         page.getByRole('button', { name: 'Pay $125.00' }).click()
         page.waitFor(() => location.search.includes('attemptId='), { timeout: 15 })
@@ -27,6 +31,7 @@ feature("a pay link at phone width starts a payment, and the provider's return n
         const elsewhere = session().get(provider.replace(/^https:\/\/[^/]+/, ''), { follow: true })
         return {
             invoice,
+            stylesheet: { status: stylesheet.status, ink: stylesheet.text.includes('--ink') },
             pendingText,
             provider,
             resultText: page.text(),
@@ -35,7 +40,7 @@ feature("a pay link at phone width starts a payment, and the provider's return n
             elsewhere: { status: elsewhere.status, text: elsewhere.text },
         }
     },
-    then({ invoice, pendingText, provider, resultText, resultOverflow, url, elsewhere }) {
+    then({ invoice, stylesheet, pendingText, provider, resultText, resultOverflow, url, elsewhere }) {
         elsewhere.status === 200
         elsewhere.text.includes('not confirmed yet')
         !elsewhere.text.includes('Pay this invoice')
@@ -44,6 +49,9 @@ feature("a pay link at phone width starts a payment, and the provider's return n
         elsewhere.text.includes('to see the invoice')
         invoice.status === 200
         invoice.styled === true
+        invoice.passCss === false
+        stylesheet.status === 200
+        stylesheet.ink === true
         invoice.text.includes('Due')
         invoice.text.includes('$125.00')
         invoice.text.includes('Pay this invoice')
