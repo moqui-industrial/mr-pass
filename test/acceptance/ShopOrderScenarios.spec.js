@@ -533,11 +533,9 @@ feature(
                 customerPartyId: ids.buyer,
                 productStoreId: 'POPC_DEFAULT',
             })
-            sys('update#mantle.order.OrderHeader', {
-                orderId: order.orderId,
-                recurCronExpression: '0 0 0 1 * ?',
-                orderName: 'Monthly e-guide',
-            })
+            sys('update#mantle.order.OrderHeader', {orderId: order.orderId, orderName: 'Monthly e-guide'})
+            // its cadence is its recurrence (OrderRecurrence, K5)
+            sys('store#mantle.order.OrderRecurrence', {orderId: order.orderId, recurCronExpression: '0 0 0 1 * ?'})
             sys('mantle.order.OrderServices.add#OrderPartPayment', {
                 orderId: order.orderId,
                 orderPartSeqId: order.orderPartSeqId,
