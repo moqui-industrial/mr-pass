@@ -229,14 +229,14 @@ feature("the security proofs' accounts are made or set again", {
             }
             const old = ec.entity
                 .find('moqui.security.public.RegistrationChallenge')
-                .condition({ challengeId })
+                .condition({ registrationChallengeId: challengeId })
                 .one()
             if (old) {
                 old.setAll(fields)
                 old.update()
             } else {
                 const row = ec.entity.makeValue('moqui.security.public.RegistrationChallenge')
-                row.setAll({ challengeId, ...fields })
+                row.setAll({ registrationChallengeId: challengeId, ...fields })
                 row.create()
             }
         }

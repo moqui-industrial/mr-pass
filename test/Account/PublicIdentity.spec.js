@@ -292,7 +292,7 @@ feature('an unclaimed account stored with capitals verifies by its own link (SEC
             })
             // never verified, its first challenge still there: unclaimed
             call('create#moqui.security.public.RegistrationChallenge', {
-                challengeId: 'PASS_ID_CAPS_1',
+                registrationChallengeId: 'PASS_ID_CAPS_1',
                 userId: 'PASS_ID_CAPS',
                 emailAddress: 'Pass.Caps@Example.test',
                 tokenHash: 'x'.repeat(40),

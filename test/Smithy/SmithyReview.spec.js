@@ -611,13 +611,13 @@ feature("a running job's page: its log escaped, a failed test linked, an artifac
         f.run("update#mantle.smithy.SmithyRepository", {repositoryId: s.repo, pipelinesEnabled: "Y"})
         const rows = [
             ["moqui.resource.GitPipelineRun", {pipelineRunId: run, repositoryId: s.repo, runNum: 41, pipelineName: "check", definitionSource: "file", event: "push", refName: "refs/heads/main", commitId: s.first, trusted: "N", approvalState: "waiting", statusId: "waiting", statusMessage: "Waiting for a Maintainer's approval: a first contribution's runs wait for one", createdDate: now}],
-            ["moqui.resource.GitJobRun", {jobRunId: job, pipelineRunId: run, repositoryId: s.repo, jobName: "unit", attempt: 1, statusId: "running", image: "moqui-build", nextChunkSeq: 3, testCount: 3, testFailedCount: 1, startedDate: now}],
-            ["moqui.resource.GitJobRun", {jobRunId: job + "B", pipelineRunId: run, repositoryId: s.repo, jobName: "report", attempt: 1, needs: "unit", statusId: "waiting"}],
-            ["moqui.resource.GitJobStep", {jobRunId: job, stepSeq: 1, command: "./moq test <web>", statusId: "running"}],
-            ["moqui.resource.GitRunLogChunk", {jobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "\u001b[31mFAIL\u001b[0m <script>alert(9)</script>\n"}],
-            ["moqui.resource.GitRunLogChunk", {jobRunId: job, chunkSeq: 2, stepSeq: 1, byteOffset: 45, chunkText: "progress 10%\rprogress 100%\nok\n"}],
-            ["moqui.resource.GitRunTestFailure", {jobRunId: job, testSeq: 1, suiteName: "Main", testName: "greets <all>", filePath: "./src/main.js", lineNumber: 2, message: "expected <b>", durationMillis: 1200}],
-            ["moqui.resource.GitRunArtifact", {artifactId: "PSMR_ART41", jobRunId: job, pipelineRunId: run, repositoryId: s.repo, artifactKind: "artifact", name: "results", sizeBytes: 2048, sha256: "0123456789abcdef0123", createdDate: now}]
+            ["moqui.resource.GitJobRun", {gitJobRunId: job, pipelineRunId: run, repositoryId: s.repo, jobName: "unit", attempt: 1, statusId: "running", image: "moqui-build", nextChunkSeq: 3, testCount: 3, testFailedCount: 1, startedDate: now}],
+            ["moqui.resource.GitJobRun", {gitJobRunId: job + "B", pipelineRunId: run, repositoryId: s.repo, jobName: "report", attempt: 1, needs: "unit", statusId: "waiting"}],
+            ["moqui.resource.GitJobStep", {gitJobRunId: job, stepSeq: 1, command: "./moq test <web>", statusId: "running"}],
+            ["moqui.resource.GitRunLogChunk", {gitJobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "\u001b[31mFAIL\u001b[0m <script>alert(9)</script>\n"}],
+            ["moqui.resource.GitRunLogChunk", {gitJobRunId: job, chunkSeq: 2, stepSeq: 1, byteOffset: 45, chunkText: "progress 10%\rprogress 100%\nok\n"}],
+            ["moqui.resource.GitRunTestFailure", {gitJobRunId: job, testSeq: 1, suiteName: "Main", testName: "greets <all>", filePath: "./src/main.js", lineNumber: 2, message: "expected <b>", durationMillis: 1200}],
+            ["moqui.resource.GitRunArtifact", {gitRunArtifactId: "PSMR_ART41", gitJobRunId: job, pipelineRunId: run, repositoryId: s.repo, artifactKind: "artifact", name: "results", sizeBytes: 2048, sha256: "0123456789abcdef0123", createdDate: now}]
         ]
         for (const [entity, fields] of rows) f.run("create#" + entity, fields)
         const self = R + "/-/pipelines/41/jobs/" + job

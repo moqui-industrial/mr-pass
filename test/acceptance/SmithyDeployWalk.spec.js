@@ -100,7 +100,7 @@ feature("a Maintainer stores the environment; a Developer asks, the pipeline pas
                 approvalRequired: "true", targetUrl: "https://deploy.sdw.example.com", was_targetUrl: "", vaultId: VAULT, was_vaultId: "",
                 requiredPipeline: "deploy", was_requiredPipeline: "", operationId: ec.user.randomString(32), returnTo: tab})
         )
-        const environmentId = ec.entity.find("moqui.resource.GitCiEnvironment").condition({repositoryId: t.repo, name: "demo"}).disableAuthz().one()?.environmentId
+        const environmentId = ec.entity.find("moqui.resource.GitCiEnvironment").condition({repositoryId: t.repo, name: "demo"}).disableAuthz().one()?.gitCiEnvironmentId
         // the target's token, made in the vault by a member's client: the item bound to the environment
         f.run("create#moqui.security.vault.VaultItem", {vaultItemId: "PSDW_TOKEN_ITEM", vaultId: VAULT, keyVersion: 1, revision: 1, vaultItemTypeId: "api-key",
             bindingKey: "GitCiEnvironment:" + environmentId + ":targetToken", itemName: "demo target token", bodyCipher: "sealed", createdDate: ec.user.nowTimestamp})

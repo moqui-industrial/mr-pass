@@ -156,11 +156,11 @@ feature("provision the pipeline walk's merge requests, checks and failed run on 
                 ["moqui.resource.GitPipelineRun", {pipelineRunId: run, repositoryId, runNum: 901, pipelineName: "check", definitionSource: "file", event: "merge-request",
                     mergeRequestId: red.mergeRequestId, refName: "refs/heads/walk-red", commitId: red.headCommitId, trusted: "Y", statusId: "failure",
                     statusMessage: "1 test failed", createdDate: now, startedDate: now, finishedDate: now}],
-                ["moqui.resource.GitJobRun", {jobRunId: job, pipelineRunId: run, repositoryId, jobName: "unit", attempt: 1, statusId: "failure", image: "moqui-build",
+                ["moqui.resource.GitJobRun", {gitJobRunId: job, pipelineRunId: run, repositoryId, jobName: "unit", attempt: 1, statusId: "failure", image: "moqui-build",
                     nextChunkSeq: 2, testCount: 3, testFailedCount: 1, startedDate: now, finishedDate: now}],
-                ["moqui.resource.GitJobStep", {jobRunId: job, stepSeq: 1, command: "./moq test walk", statusId: "failure", exitCode: 1}],
-                ["moqui.resource.GitRunLogChunk", {jobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "walk: 3 tests\nFAIL greets the walker\n", createdDate: now}],
-                ["moqui.resource.GitRunTestFailure", {jobRunId: job, testSeq: 1, suiteName: "Walk", testName: "greets the walker", filePath: "src/hello.txt",
+                ["moqui.resource.GitJobStep", {gitJobRunId: job, stepSeq: 1, command: "./moq test walk", statusId: "failure", exitCode: 1}],
+                ["moqui.resource.GitRunLogChunk", {gitJobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "walk: 3 tests\nFAIL greets the walker\n", createdDate: now}],
+                ["moqui.resource.GitRunTestFailure", {gitJobRunId: job, testSeq: 1, suiteName: "Walk", testName: "greets the walker", filePath: "src/hello.txt",
                     lineNumber: 1, message: "expected hello", durationMillis: 40}]
             ]
             for (const [entity, fields] of rows)
@@ -171,7 +171,7 @@ feature("provision the pipeline walk's merge requests, checks and failed run on 
         return {
             red: requestOf("walk-red"),
             run: ec.entity.find("moqui.resource.GitPipelineRun").condition({repositoryId, runNum: 901}).one(),
-            job: ec.entity.find("moqui.resource.GitJobRun").condition({jobRunId: "PASS_SW_JOB901"}).one(),
+            job: ec.entity.find("moqui.resource.GitJobRun").condition({gitJobRunId: "PASS_SW_JOB901"}).one(),
             route: f.route(SITE, "127.0.0.1", "/code/walk/guide/-/pipelines/901")
         }
     },

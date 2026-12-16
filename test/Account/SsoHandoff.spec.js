@@ -50,7 +50,7 @@ feature(
             const row = ec.entity
                 .find('moqui.security.public.SsoHandoff')
                 .disableAuthz()
-                .condition('handoffId', handoffId)
+                .condition('ssoHandoffId', handoffId)
                 .one()
             return {
                 callback: row.callbackUri,

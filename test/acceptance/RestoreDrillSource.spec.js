@@ -44,9 +44,9 @@ feature("the records the drill restores: a db repository, an issue, a forum topi
             ["moqui.resource.GitPipelineRun", {pipelineRunId: "RESTORE_DRILL_RUN", repositoryId: made.repositoryId, runNum: 1, pipelineName: "check",
                 definitionSource: "file", event: "push", refName: "refs/heads/main", commitId: made.commitId, trusted: "Y", statusId: "success",
                 createdDate: ended, startedDate: ended, finishedDate: ended}],
-            ["moqui.resource.GitJobRun", {jobRunId: "RESTORE_DRILL_JOB", pipelineRunId: "RESTORE_DRILL_RUN", repositoryId: made.repositoryId, jobName: "unit",
+            ["moqui.resource.GitJobRun", {gitJobRunId: "RESTORE_DRILL_JOB", pipelineRunId: "RESTORE_DRILL_RUN", repositoryId: made.repositoryId, jobName: "unit",
                 attempt: 1, statusId: "success", nextChunkSeq: 2, startedDate: ended, finishedDate: ended}],
-            ["moqui.resource.GitRunLogChunk", {jobRunId: "RESTORE_DRILL_JOB", chunkSeq: 1, byteOffset: 0, chunkText: "drill: the log of a run\n", createdDate: ended}]
+            ["moqui.resource.GitRunLogChunk", {gitJobRunId: "RESTORE_DRILL_JOB", chunkSeq: 1, byteOffset: 0, chunkText: "drill: the log of a run\n", createdDate: ended}]
         ])
             if (entity === "moqui.resource.GitRunLogChunk") agedChunk(fields)
             else f.run("create#" + entity, fields)
@@ -55,7 +55,7 @@ feature("the records the drill restores: a db repository, an issue, a forum topi
         return {
             issue,
             topic,
-            job: ec.entity.find("moqui.resource.GitJobRun").condition("jobRunId", "RESTORE_DRILL_JOB").disableAuthz().one()
+            job: ec.entity.find("moqui.resource.GitJobRun").condition("gitJobRunId", "RESTORE_DRILL_JOB").disableAuthz().one()
         }
     },
     then({issue, topic, job}) {
