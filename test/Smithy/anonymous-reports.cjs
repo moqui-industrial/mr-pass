@@ -204,3 +204,56 @@ test("a protected action does not hide a subsequent failure",()=>{
     assert.equal(a.send({...batch,evidence:{mode:"shared",events}}).accepted,true)
     assert.equal(a.admin.review("one","repo").groups[0].groupCode,"ui.list.load/service/failed")
 })
+
+test("replay a recorded intake exchange through loss, recovery and a duplicate",()=>{
+    // Synthetic wire capture. Replay the same response sequence without network access or production data.
+    const packet={...draft,reason:"missing",evidence}
+    const response={accepted:true,operationId}
+    const tape=[
+        {request:packet,reply:response,deliver:false,records:1},
+        {request:packet,reply:response,deliver:true,records:1},
+        {request:{...packet,reason:"slow"},reply:{accepted:false},deliver:true,records:1},
+        {request:batch,reply:{accepted:false},deliver:true,records:1},
+    ]
+    const replay=()=>{
+        const a=app(config,{admin:true})
+        let confirmed=false,bytes=0
+        const states=[]
+        for(const exchange of tape){
+            const wire=new URLSearchParams({packet:JSON.stringify(exchange.request)}).toString()
+            const reply=JSON.stringify(a.send(new URLSearchParams(wire).get("packet")))
+            assert.deepEqual(JSON.parse(reply),exchange.reply)
+            bytes+=Buffer.byteLength(wire)+Buffer.byteLength(reply)
+            if(exchange.deliver&&exchange.reply.accepted)confirmed=true
+            const reports=a.admin.review("one","repo").groups.flatMap(g=>g.reports)
+            assert.equal(reports.length,exchange.records)
+            assert.equal(a.written.length,exchange.records)
+            states.push({confirmed,issues:a.written.length,reports})
+        }
+        assert(bytes<4096)
+        return states
+    }
+    const states=replay()
+    assert.deepEqual(states.map(x=>x.confirmed),[false,true,true,true])
+    assert.deepEqual(JSON.parse(JSON.stringify(states)),JSON.parse(JSON.stringify(replay())))
+    assert(!JSON.stringify(states).includes(draft.body))
+})
+
+test("a full coded batch stays under the transfer budget and overflow cannot change stored state",()=>{
+    const a=app(shared)
+    const send=events=>{
+        const raw=JSON.stringify({...batch,evidence:{mode:"shared",events}})
+        const encoded=new URLSearchParams({packet:raw}).toString()
+        const reply=a.send(raw)
+        return {sent:Buffer.byteLength(encoded),received:Buffer.byteLength(JSON.stringify(reply)),reply}
+    }
+    const events=Array.from({length:100},()=>({...step,ms:60000}))
+    const first=send(events)
+    assert.equal(first.reply.accepted,true)
+    assert(first.sent<16384)
+    assert(first.received<=80)
+    const stored=JSON.stringify(a.table(entity))
+    assert.equal(send([...events,step]).reply.accepted,false)
+    assert.equal(JSON.stringify(a.table(entity)),stored)
+    assert.equal(a.written.length,0)
+})

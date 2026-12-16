@@ -50,3 +50,20 @@ Supply the site and private repository identifiers. The summary includes up to 2
 It excludes issue text. It groups reports by coded outcomes and includes at most two samples per group.
 Review excludes evidence older than seven days. Install the hourly cleanup job from the seed data.
 Check that it runs after upgrades. Confidential issue text follows the repository retention policy.
+
+## Verify retry behavior
+
+Run `moqui test mr-pass --spec ReportReceipts --db fresh` with the Git feature enabled in an isolated test runtime.
+The fixture creates synthetic private repositories. It replaces only request data, settings and the reply channel.
+The handler runs in separate transactions. The test waits for all workers to finish before it reads durable state.
+
+- Repeat the same request concurrently. Confirm one confidential issue, one receipt and one linked evidence row.
+- Interrupt the reply before commit. Confirm complete rollback. Replay the original request and inspect the new rows.
+- Submit different reasons with one operation identifier. Compare the winner, stored reason and administrator review after replay.
+
+The forum can enforce a minimum interval between new posts from one reporter.
+Reports to the same repository share a reporter. Separate the test repositories to avoid coupling unrelated cases.
+A receipt retry for the same content does not create another post.
+
+The Node suite also replays a synthetic lost reply and checks encoded request and response sizes.
+The transfer budgets cover the example packets. They exclude HTTP headers and transport overhead.
