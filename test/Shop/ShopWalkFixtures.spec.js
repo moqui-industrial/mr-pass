@@ -164,7 +164,7 @@ feature("the security proofs' theme preview is made or set again", {
         const mount = ec.entity.find('mantle.public.PublicSiteApp').condition({ siteId: 'PASS_HTTP', appCode: 'shop' }).one()
         const now = ec.user.timestampMillis(ec.user.nowTimestamp)
         upsert('mantle.public.PublicThemePreview', { publicThemePreviewId: 'PASS_PROOF_PREVIEW' }, {
-            themeId: theme.themeId,
+            publicThemeId: theme.publicThemeId,
             siteId: 'PASS_HTTP',
             appMountId: mount.appMountId,
             userId: ec.user.userId,
@@ -183,7 +183,7 @@ feature("the security proofs' theme preview is made or set again", {
     then({ host, preview, theme }) {
         host.siteId === 'PASS_HTTP'
         host.hostKindEnumId === 'PshkPreview'
-        preview.themeId === theme.themeId
+        preview.publicThemeId === theme.publicThemeId && theme.publicThemeId != null
         theme.productStoreId === ids.store
     },
 })
