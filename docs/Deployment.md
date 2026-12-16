@@ -241,7 +241,7 @@ host, from which every link Mantle mails is built.
   organization's app only. The account holds no user group. A signed-in contact sees the customer's invoices under Billing's Invoices and can make a
   pay link to share; a supplier's contact (invited by AP or, from BOSS's Supplier360, a buyer) sees the supplier's quotes,
   orders and bills on Supplier's SupplierHome. Set the site's registration to invitation so invited contacts can register.
-- **Payment.** Set the organization's invoice payment gateway (`PartyAcctgPreference.invoicePayGatewayConfigId`, one of
+- **Payment.** Set the organization's invoice payment gateway (`AccountingPolicy.invoicePayGatewayConfigId`, one of
   its PaymentGatewayOrganization bindings; BOSS Accounting Preferences). A hosted gateway takes the payer to its page from
   a link on the payment result and sends them back to `<billing mount>/InvoicePay/return?attemptId=&returnToken=`, whose
   reference reads that attempt on any device; the result comes from the gateway's details service, never from the

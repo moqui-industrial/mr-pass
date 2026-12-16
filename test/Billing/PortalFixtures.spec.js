@@ -37,10 +37,8 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
             fromDate: 0,
             isEnabled: 'Y',
         })
-        const preference = ec.entity
-            .find('mantle.ledger.config.PartyAcctgPreference')
-            .condition('organizationPartyId', f.org)
-            .one()
+        // the page's revision: the preference's and the organization's AccountingPolicy's (R42)
+        const preference = c('mantle.ledger.SetupServices.get#Preferences', { organizationPartyId: f.org }).settings
         c('mantle.ledger.SetupServices.store#Preferences', {
             organizationPartyId: f.org,
             lastUpdatedStamp: preference.lastUpdatedStamp,

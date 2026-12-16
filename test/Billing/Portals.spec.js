@@ -115,9 +115,11 @@ spec({
             fromDate: 0,
             isEnabled: 'Y',
         })
-        c('update#mantle.ledger.config.PartyAcctgPreference', {
+        // the invoice payment gateway is the organization's AccountingPolicy (R42)
+        c('mantle.ledger.LedgerServices.store#OrganizationSwitches', {
             organizationPartyId: f.org,
-            invoicePayGatewayConfigId: 'PASS_PORTALS_HOSTED',
+            settings: { invoicePayGatewayConfigId: 'PASS_PORTALS_HOSTED' },
+            changeReason: 'Billing pages pay through the hosted test gateway',
         })
         invoiceId = h.invoice(f, '90')
         const capability = (recordType, recordId, partyId, scopes, token) =>
