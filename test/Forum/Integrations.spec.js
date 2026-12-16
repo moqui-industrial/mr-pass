@@ -429,7 +429,7 @@ feature('a product is linked and shown only while it is the site store\'s, and t
             rootCommEventId: rootId,
         }).linkList.find((l) => l.sourceType === 'product')
         // a row the store ended is no carrying either: the key is dated, and the check reads the rows in effect
-        // (plans/Data-Model-Review.md, fault B3)
+        // (plans/archive/Data-Model-Review.md, fault B3)
         sys(() =>
             call('create#mantle.product.store.ProductStoreProduct', {
                 productStoreId: 'PASS_STORE',

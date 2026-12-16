@@ -480,7 +480,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
                 recipientPartyId: party.ann,
                 receiptEnumId: 'MdrHardBounce',
             }).length
-        // the ledger's blocks of the member's address: the third report blocks it for every sender too (plans/Data-Model-Review.md,
+        // the ledger's blocks of the member's address: the third report blocks it for every sender too (plans/archive/Data-Model-Review.md,
         // fault S5)
         const blocks = () => {
             const address = String(list('moqui.security.UserAccount', { partyId: party.ann })[0]?.emailAddress || '')

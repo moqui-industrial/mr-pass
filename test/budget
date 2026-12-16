@@ -11,7 +11,7 @@
 # 2.1 s measured, set to 3.
 # Dec 10, 2026: raised 1 s with the user's agreement after the Assist model testing and the Marble duplicates work: 22.1 to 23.5 s measured in ./moq test-apps.
 # Dec 16, 2026: server raised with the user's agreement to the final ./moq test-framework and test-apps of the data
-# model review through Step 9 (mr-moqui plans/Data-Model-Review.md): 29.6 s measured, the higher of the day's two runs,
+# model review through Step 9 (mr-moqui plans/archive/Data-Model-Review.md): 29.6 s measured, the higher of the day's two runs,
 # rounded up. A review of regression vs acceptance is due.
 server = 30
 client = 9

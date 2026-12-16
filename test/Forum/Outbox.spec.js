@@ -589,7 +589,7 @@ feature(
     },
 )
 // an address the ledger blocks for every organization (a hard bounce of another sender's mail) gets no forum email either
-// (plans/Data-Model-Review.md, fault S5)
+// (plans/archive/Data-Model-Review.md, fault S5)
 feature('a member whose address the ledger blocks gets no forum email', {
     when() {
         const suppressions = ec.resource.script('component://mr-mantle/service/mantle/party/MessageSuppressions.js')
