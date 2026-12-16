@@ -141,6 +141,7 @@ const visibilities = ceiling => {
     const at = VISIBILITY.findIndex(([value]) => value === ceiling)
     return VISIBILITY.slice(at < 0 ? 0 : at)
 }
+const artifactKinds = [["code", "Code"], ["model", "Model"], ["dataset", "Dataset"]]
 const visibilityText = value =>
     ({public: "anyone, signed in or not", members: "every member of this site", private: "only those given a role"})[value] ||
     value
@@ -290,7 +291,9 @@ function newRepository(siteId, bases, siteInfo, self) {
             pattern: "[a-z0-9_][a-z0-9_.\\-]{0,99}",
             autocomplete: "off",
             hint: "Use lowercase letters, numbers, underscores, hyphens and dots. This path appears in the clone URL."
-        })}${input(f, "name", "Display name", {maxlength: 255})}${textarea(f, "description", "Description", {maxlength: 255})}</fieldset><fieldset><legend>Configuration</legend>${select(
+        })}${input(f, "name", "Display name", {maxlength: 255})}${textarea(f, "description", "Description", {maxlength: 255})}</fieldset><fieldset><legend>Configuration</legend>${select(f, "artifactKind", "Repository type", artifactKinds, {
+            value: "code", hint: "Start with a README to include a model or dataset card template."
+        })}${select(
             f,
             "visibility",
             "Visibility",
@@ -1017,7 +1020,9 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
     const features = r.features || {}
     const defaultBranch = r.defaultBranch || ""
     return page(
-        h`${open(c, f, {title: "General"})}${common}${revision}${input(f, "name", "Name", {value: r.name, required: true, maxlength: 255})}${textarea(
+        h`${open(c, f, {title: "General"})}${common}${revision}${select(f, "artifactKind", "Repository type", artifactKinds, {
+            value: r.artifactKind || "code", hint: "Changes the directory and landing page. Files and clone URLs stay the same."
+        })}${input(f, "name", "Name", {value: r.name, required: true, maxlength: 255})}${textarea(
             f,
             "description",
             "Description",
@@ -1296,13 +1301,14 @@ const DO = {
     leaveGroup: {fields: ["groupId"], notice: () => "You left the group."},
     createRepository: {
         fields: ["groupId", "slug", "name", "description", "visibility", "operationId"],
+        optional: ["artifactKind"],
         flags: ["withReadme"],
         done: repositoryPage,
         notice: result => "The repository " + result.repositoryPath + " was created."
     },
     updateRepository: {
         fields: ["repositoryId", "name", "description", "defaultBranch", "docsPath"],
-        optional: ["defaultMergeMethod"],
+        optional: ["defaultMergeMethod", "artifactKind"],
         flags: ["issuesEnabled", "mergeRequestsEnabled", "pipelinesEnabled", "forumEnabled", "docsEnabled"],
         // DG12: the pin, posted only by the form of an Owner of the group (empty: not pinned)
         numbers: ["expectedRevision", "pinnedSequence"],
