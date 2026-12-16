@@ -215,7 +215,7 @@ feature('a site with members, topics and old operational data', {
                     deliveryId,
                     siteId,
                     partyId: party.ben,
-                    channel: 'email',
+                    channel: 'in-app',
                     state: 'sent',
                     attempts: 1,
                     dueAt,

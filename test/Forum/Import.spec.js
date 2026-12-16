@@ -282,7 +282,7 @@ feature('the import creates the community in order, names a bad upload and sends
             bookmark: count('mantle.forum.ForumBookmark', { siteId, partyId: bob }),
             legacy: count('mantle.forum.ForumLegacyUrl', { siteId }),
             outbox: count('mantle.forum.ForumOutbox', { siteId }),
-            emailModes: list('mantle.forum.ForumDeliveryPreference', { siteId, scopeType: 'site' }).map((v) => v.emailMode),
+            emailModes: list('mantle.forum.ForumPreference', { siteId, scopeType: 'site' }).map((v) => v.emailMode),
             groups: accounts.flatMap((a) => list('moqui.security.UserGroupMember', { userId: a.userId })).filter((g) => g.userGroupId !== 'ALL_USERS'),
             accounts: accounts.length,
             secret,

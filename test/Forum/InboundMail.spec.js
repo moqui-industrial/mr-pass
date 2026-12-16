@@ -449,9 +449,11 @@ feature('an attachment that fails scanning is held and the text still posts', {
         out.reason.includes('held for scanning')
     },
 })
-// a report is no authenticated sender's word (SEC-PFS-106): one fails its delivery alone, and the member's email stops once
-// reports name three of their deliveries
-feature('hard bounces for three of a member\'s forum notices stop email to that member; one does not', {
+// a report is no authenticated sender's word (SEC-PFS-106, fault S5's rule): one marks its delivery alone (the ledger's hard bounce
+// fact), and an address is blocked for every sender once reports name three of the site's deliveries to it (decision R11: the
+// block is the ledger's MessageSuppression, which the forum's own mail meets too); bounces of the member's old address never
+// count for the new one
+feature('hard bounces for three of the forum notices to an address stop email to it; one, or an old address\'s, does not', {
     when() {
         const report = () =>
             receive({
@@ -471,12 +473,13 @@ feature('hard bounces for three of a member\'s forum notices stop email to that 
                     },
                 ],
             })
-        const pref = () =>
-            list('mantle.forum.ForumDeliveryPreference', {
+        // the member's forum mail with a hard bounce fact
+        const bounced = () =>
+            list('mantle.party.MessageDelivery', {
                 siteId,
-                partyId: party.ann,
-                scopeType: 'site',
-            })[0]
+                recipientPartyId: party.ann,
+                receiptEnumId: 'MdrHardBounce',
+            }).length
         // the ledger's blocks of the member's address: the third report blocks it for every sender too (plans/Data-Model-Review.md,
         // fault S5)
         const blocks = () => {
@@ -488,31 +491,64 @@ feature('hard bounces for three of a member\'s forum notices stop email to that 
             ).length
         }
         const one = report()
-        const afterOne = pref()
+        const afterOne = bounced()
         const blocksAfterOne = blocks()
-        // two more of the member's deliveries reported before
-        sys(() => {
-            for (const n of [1, 2])
-                call('create#mantle.forum.ForumDelivery', {
-                    deliveryId: 'IM_BOUNCED_' + n,
-                    siteId,
-                    partyId: party.ann,
-                    channel: 'email',
-                    state: 'failed',
-                    lastError: 'Hard bounce reported',
-                    revision: 1,
-                })
-        })
+        const current = list('mantle.party.MessageDelivery', { siteId, providerMessageId: annMessageId })[0]?.toAddress
+        // deliveries of the member reported before: two to an old address, then two to the address reported now
+        const bouncedTo = (prefix, toAddress) =>
+            sys(() => {
+                for (const n of [1, 2])
+                    call('create#mantle.party.MessageDelivery', {
+                        deliveryId: prefix + n,
+                        eventKey: 'spec:' + prefix + n,
+                        sourceEnumId: 'MdsrcForumNotice',
+                        recipientPartyId: party.ann,
+                        toAddress,
+                        channelEnumId: 'MdcEmail',
+                        templateKey: 'spec',
+                        siteId,
+                        stateEnumId: 'MdsSent',
+                        receiptEnumId: 'MdrHardBounce',
+                    })
+            })
+        bouncedTo('IM_OLD_', 'ann.old@sender.test')
+        const again = report()
+        const blocksAfterOld = blocks()
+        bouncedTo('IM_BOUNCED_', current)
         const third = report()
-        return { one, afterOne, blocksAfterOne, third, afterThird: pref(), blocksAfterThird: blocks() }
+        // the block the forum wrote is every sender's: a ledger delivery of another source to the address, even a transactional one
+        const other = sys(() => {
+            call('create#moqui.basic.Enumeration', {
+                enumId: 'MdsrcSpecInbound',
+                enumTypeId: 'MessageDeliverySource',
+                description: 'Inbound spec source',
+            })
+            const address = list('moqui.security.UserAccount', { partyId: party.ann })[0].emailAddress
+            return list('mantle.party.MessageDelivery', {
+                deliveryId: call('mantle.party.MessageServices.queue#Delivery', {
+                    eventKey: 'spec:after-forum-bounce',
+                    sourceEnumId: 'MdsrcSpecInbound',
+                    recipientPartyId: party.ann,
+                    toAddress: address,
+                    templateKey: 'spec',
+                    bodyParameters: { title: 'Spec' },
+                    sendNow: true,
+                }).deliveryId,
+            })[0]
+        })
+        return { one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, blocksAfterThird: blocks(), other }
     },
-    then({ one, afterOne, blocksAfterOne, third, afterThird, blocksAfterThird }) {
+    then({ one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, blocksAfterThird, other }) {
+        !!current
+        again.result === 'bounce'
+        blocksAfterOld === 0
+        other.stateEnumId === 'MdsSuppressed'
+        other.lastError === 'The address is suppressed'
         one.result === 'bounce'
         one.reason.includes('Hard bounce')
-        afterOne?.suppressed !== 'Y'
+        afterOne === 1
         blocksAfterOne === 0
         third.result === 'bounce'
-        afterThird.suppressed === 'Y'
         blocksAfterThird === 1
     },
 })

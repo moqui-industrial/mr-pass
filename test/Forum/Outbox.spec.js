@@ -10,6 +10,7 @@ const run = (service, input) =>
 const capture = ec.factory.getTool('MailCapture'),
     baseTime = Date.now()
 let siteId, categoryId, rootId, recipient, badRecipient
+const worker = () => ec.resource.script('component://mr-mantle/service/mantle/forum/DeliveryWorker.js')
 function sys(work) {
     const old = ec.artifactExecution.disableAuthz()
     try {
@@ -17,6 +18,49 @@ function sys(work) {
     } finally {
         if (!old) ec.artifactExecution.enableAuthz()
     }
+}
+// The forum's deliveries in its terms: the in-app notices (ForumDelivery) and the email and digests, which are the delivery
+// ledger's MessageDelivery rows of the forum's sources (decision R11).
+const MAIL_STATES = {
+    MdsQueued: 'pending',
+    MdsRetry: 'retry',
+    MdsSending: 'sending',
+    MdsSent: 'sent',
+    MdsFailed: 'failed',
+    MdsSuppressed: 'suppressed',
+    MdsUncertain: 'uncertain',
+}
+const mailFind = (where) => {
+    const fields = {}
+    if (where.siteId) fields.siteId = where.siteId
+    if (where.partyId) fields.recipientPartyId = where.partyId
+    if (where.outboxId)
+        Object.assign(fields, { recordEntityName: 'mantle.forum.ForumOutbox', recordId: where.outboxId })
+    return ec.entity
+        .find('mantle.party.MessageDelivery')
+        .condition(fields)
+        .condition('sourceEnumId', 'in', ['MdsrcForumNotice', 'MdsrcForumDigest'])
+}
+function forumDeliveries(where) {
+    return sys(() =>
+        Array.from(ec.entity.find('mantle.forum.ForumDelivery').condition(where).list())
+            .map((v) => ({
+                deliveryId: v.deliveryId,
+                partyId: v.partyId,
+                channel: v.channel,
+                state: v.state,
+                reason: v.reason,
+            }))
+            .concat(
+                Array.from(mailFind(where).list()).map((v) => ({
+                    deliveryId: v.deliveryId,
+                    partyId: v.recipientPartyId,
+                    channel: v.sourceEnumId === 'MdsrcForumDigest' ? 'digest' : 'email',
+                    state: MAIL_STATES[v.stateEnumId] || v.stateEnumId,
+                    reason: JSON.parse(v.parametersJson || '{}').reason,
+                })),
+            ),
+    )
 }
 spec({
     stepwise: true,
@@ -157,18 +201,9 @@ feature(
             capture.clear()
             call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
             call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
-            const deliveries = ec.entity
-                .find('mantle.forum.ForumDelivery')
-                .disableAuthz()
-                .condition('siteId', siteId)
-                .list()
             return {
                 sent: capture.count(),
-                deliveries: Array.from(deliveries).map((v) => ({
-                    partyId: v.partyId,
-                    channel: v.channel,
-                    state: v.state,
-                })),
+                deliveries: forumDeliveries({ siteId }),
                 publicRows: ec.entity
                     .find('mantle.party.communication.CommunicationEventParty')
                     .disableAuthz()
@@ -259,25 +294,35 @@ feature(
     'interrupted sends become uncertain and require revision-bound provider reconciliation',
     {
         when() {
+            // a send whose worker stopped after the hand-off began: the delivery still sending past its lease, its attempt's
+            // stored message ready with no outcome (the ledger's reconcile keeps it for review, decision R11)
             let deliveryId
             sys(() => {
-                const delivery = ec.entity
-                    .find('mantle.forum.ForumDelivery')
-                    .condition({ siteId, partyId: recipient, channel: 'email' })
-                    .one()
+                const delivery = mailFind({ siteId, partyId: recipient }).list()[0]
                 deliveryId = delivery.deliveryId
-                delivery.set('state', 'sending')
-                delivery.set('startedAt', baseTime - 600000)
-                delivery.update()
+                const key = 'outboxlost' + ec.user.randomString(8).replace(/[^A-Za-z0-9]/g, '')
+                call('update#mantle.party.MessageDelivery', {
+                    deliveryId,
+                    stateEnumId: 'MdsSending',
+                    leaseOwner: key,
+                    leaseExpireDate: new Date(ec.user.timestampMillis(ec.user.nowTimestamp) - 60000),
+                })
+                call('update#mantle.party.MessageDeliveryAttempt', {
+                    deliveryId,
+                    attemptSeqId: String(Number(delivery.attemptCount || 1)).padStart(3, '0'),
+                    attemptKey: key,
+                    outcome: 'pending',
+                })
+                call('create#moqui.basic.email.EmailMessage', {
+                    statusId: 'ES_READY',
+                    emailTemplateId: delivery.templateKey,
+                    headersString: 'X-Mantle-Delivery: ' + key + '\r\n',
+                })
+                call('mantle.party.MessageServices.run#Deliveries', {})
             })
-            call('mantle.forum.DeliveryWorkerServices.reconcile#Delivery', {
-                deliveryId,
-            })
-            const before = ec.entity
-                .find('mantle.forum.ForumDelivery')
-                .disableAuthz()
-                .condition('deliveryId', deliveryId)
-                .one()
+            const before = run(D + 'find#Deliveries', { siteId }).deliveryList.find(
+                (row) => row.deliveryId === deliveryId,
+            )
             const state = before.state,
                 rev = Number(before.revision)
             const result = run(D + 'resolve#Delivery', {
@@ -364,21 +409,7 @@ function deliveries(postId) {
             .condition({ communicationEventId: postId, eventType: 'post' })
             .one(),
     )
-    return outbox
-        ? sys(() =>
-              Array.from(
-                  ec.entity
-                      .find('mantle.forum.ForumDelivery')
-                      .condition('outboxId', outbox.outboxId)
-                      .list(),
-              ).map((v) => ({
-                  partyId: v.partyId,
-                  channel: v.channel,
-                  reason: v.reason,
-                  state: v.state,
-              })),
-          )
-        : []
+    return outbox ? forumDeliveries({ outboxId: outbox.outboxId }) : []
 }
 const of = (list, partyId, channel) =>
     list.find((v) => v.partyId === partyId && v.channel === channel)
@@ -591,18 +622,7 @@ feature('a digest names accessible topics once per period', {
         capture.clear()
         call('mantle.forum.DeliveryWorkerServices.send#Digests', {})
         call('mantle.forum.DeliveryWorkerServices.send#Digests', {})
-        const prepared = sys(() =>
-            Array.from(
-                ec.entity
-                    .find('mantle.forum.ForumDelivery')
-                    .condition({
-                        siteId,
-                        partyId: member.mention,
-                        channel: 'digest',
-                    })
-                    .list(),
-            ),
-        )
+        const prepared = forumDeliveries({ siteId, partyId: member.mention }).filter((v) => v.channel === 'digest')
         call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
         const digest = capture
             .getMessages()
@@ -768,5 +788,178 @@ feature('a site-wide stop wins over a narrower mailing-list mode', {
     },
     then({ mailed }) {
         mailed === false
+    },
+})
+// Decision R11: a member's stop of a site's forum mail is their PartyConsent of the site's forum notices (PcpForumNotice): it
+// stops this site's forum mail at the ledger's attempt and not another site's, and Marketing's purposes are another consent.
+// 'first' stopped the whole site by the unsubscribe link above.
+feature("a member's site stop is a consent of the site: it stops this site's forum mail only, never another site's or Marketing's", {
+    when() {
+        const M = 'mantle.party.MessageServices.'
+        return sys(() => {
+            call('create#moqui.basic.Enumeration', {
+                enumId: 'MdsrcSpecOutbox',
+                enumTypeId: 'MessageDeliverySource',
+                description: 'Outbox spec source',
+            })
+            call('create#mantle.public.PublicSite', { siteId: 'OUTBOX_OTHER_SITE' })
+            const consents = Array.from(
+                ec.entity
+                    .find('mantle.party.PartyConsent')
+                    .condition({ partyId: member.first, purposeEnumId: 'PcpForumNotice' })
+                    .list(),
+            )
+            const forumMail = (eventKey, site) =>
+                call(M + 'queue#Delivery', {
+                    eventKey,
+                    sourceEnumId: 'MdsrcSpecOutbox',
+                    recipientPartyId: member.first,
+                    toAddress: 'first.notice@example.test',
+                    templateKey: 'PASS_TEST_NOTICE',
+                    siteId: site,
+                    transactional: false,
+                    marketingPurposeEnumId: 'PcpForumNotice',
+                    consentOptOut: true,
+                    bodyParameters: { title: 'Spec' },
+                    sendNow: true,
+                }).stateEnumId
+            call('mantle.party.ConsentServices.record#PartyConsent', {
+                partyId: member.first,
+                purposeEnumId: 'PcpMarketingEmail',
+                statusId: 'PconGranted',
+            })
+            const marketing = call(M + 'queue#Delivery', {
+                eventKey: 'spec:outbox-marketing',
+                sourceEnumId: 'MdsrcSpecOutbox',
+                recipientPartyId: member.first,
+                toAddress: 'first.notice@example.test',
+                templateKey: 'PASS_TEST_NOTICE',
+                transactional: false,
+                marketingPurposeEnumId: 'PcpMarketingEmail',
+                bodyParameters: { title: 'Spec' },
+                sendNow: true,
+            }).stateEnumId
+            const state = (site) =>
+                Array.from(
+                    call('mantle.party.ConsentServices.get#PartyConsentState', {
+                        partyId: member.first,
+                        ...(site ? { siteId: site } : {}),
+                    }).consentList,
+                ).find((c) => c.purposeEnumId === 'PcpForumNotice')?.statusId || null
+            return {
+                consents,
+                here: forumMail('spec:outbox-here', siteId),
+                there: forumMail('spec:outbox-there', 'OUTBOX_OTHER_SITE'),
+                marketing,
+                stateHere: state(siteId),
+                stateThere: state('OUTBOX_OTHER_SITE'),
+                stateGlobal: state(null),
+            }
+        })
+    },
+    then(r) {
+        r.consents.length === 1
+        r.consents[0].siteId === siteId
+        r.consents[0].statusId === 'PconWithdrawn'
+        r.consents[0].sourceEnumId === 'PcsEmailLink'
+        r.here === 'MdsSuppressed'
+        r.there === 'MdsSent'
+        r.marketing === 'MdsSent'
+        r.stateHere === 'PconWithdrawn'
+        r.stateThere === null
+        r.stateGlobal === null
+    },
+})
+feature('a narrower mode never lifts the site stop; choosing a mode for the site grants it again', {
+    when() {
+        setPreferences('pass.notice.first', {
+            scopeType: 'category',
+            scopeId: categoryId,
+            emailMode: 'Notifications',
+        })
+        const stillStopped = sys(() => worker().forumStopped(siteId, member.first))
+        setPreferences('pass.notice.first', {
+            scopeType: 'site',
+            scopeId: '_SITE_',
+            emailMode: 'Notifications',
+        })
+        return {
+            stillStopped,
+            lifted: sys(() => worker().forumStopped(siteId, member.first)),
+            rows: sys(() =>
+                Array.from(
+                    ec.entity
+                        .find('mantle.party.PartyConsent')
+                        .condition({ partyId: member.first, purposeEnumId: 'PcpForumNotice', siteId })
+                        .orderBy('consentDate,partyConsentId')
+                        .list(),
+                ).map((v) => v.statusId),
+            ),
+        }
+    },
+    then({ stillStopped, lifted, rows }) {
+        stillStopped === true
+        lifted === false
+        rows.join() === 'PconWithdrawn,PconGranted'
+    },
+})
+// Marketing-Public §2 (forum preferences): one row a scope with a watch group and an email group, each resolved on its own from
+// topic to category to site, an unset group inheriting; saving or clearing one group keeps the other.
+feature('the watch and email settings inherit independently, and each is cleared on its own', {
+    when() {
+        const scopes = [
+            ['topic', secondRoot],
+            ['category', categoryId],
+            ['site', '_SITE_'],
+        ]
+        const now = () => {
+            const e = sys(() => worker().effective(siteId, member.thread, scopes))
+            return {
+                watch: e.watch,
+                watchAt: e.watchScope?.scopeType || null,
+                email: e.email,
+                emailAt: e.emailScope?.scopeType || null,
+                period: e.digestPeriod,
+            }
+        }
+        setPreferences('pass.notice.thread', {
+            scopeType: 'category',
+            scopeId: categoryId,
+            emailMode: 'Digest',
+            digestPeriod: 'weekly',
+        })
+        setPreferences('pass.notice.thread', {
+            scopeType: 'topic',
+            scopeId: secondRoot,
+            watchLevel: 'Watching',
+        })
+        const watchedTopic = now()
+        setPreferences('pass.notice.thread', {
+            scopeType: 'topic',
+            scopeId: secondRoot,
+            emailMode: 'None',
+        })
+        const topicNone = now()
+        setPreferences('pass.notice.thread', {
+            scopeType: 'topic',
+            scopeId: secondRoot,
+            clearEmail: true,
+        })
+        const emailReset = now()
+        setPreferences('pass.notice.thread', {
+            scopeType: 'topic',
+            scopeId: secondRoot,
+            clearWatch: true,
+        })
+        const watchReset = now()
+        return { watchedTopic, topicNone, emailReset, watchReset }
+    },
+    then({ watchedTopic, topicNone, emailReset, watchReset }) {
+        watchedTopic.watch === 'Watching' && watchedTopic.watchAt === 'topic'
+        watchedTopic.email === 'Digest' && watchedTopic.emailAt === 'category' && watchedTopic.period === 'weekly'
+        topicNone.email === 'None' && topicNone.emailAt === 'topic' && topicNone.watch === 'Watching'
+        emailReset.email === 'Digest' && emailReset.emailAt === 'category' && emailReset.watch === 'Watching'
+        watchReset.watch === 'Normal' && watchReset.watchAt === null
+        watchReset.email === 'Digest' && watchReset.emailAt === 'category'
     },
 })
