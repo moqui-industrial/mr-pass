@@ -184,7 +184,7 @@ feature('routes take registered domains and unique addresses', {
                     call('create#moqui.security.public.VerifiedAddress', {
                         userId: account.userId,
                         emailAddress: account.emailAddress,
-                        verifiedAt: baseTime,
+                        verifiedDate: baseTime,
                     })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,

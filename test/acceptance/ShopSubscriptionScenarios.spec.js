@@ -79,7 +79,7 @@ spec({
             sys('create#moqui.security.public.VerifiedAddress', {
                 userId: BUYER,
                 emailAddress: email,
-                verifiedAt: ec.user.nowTimestamp,
+                verifiedDate: ec.user.nowTimestamp,
             })
             // a member of the site, as signing up there makes them: the paid category opens to its members with a grant
             sys('create#mantle.public.PublicSiteParty', {

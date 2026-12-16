@@ -223,8 +223,8 @@ feature("the security proofs' accounts are made or set again", {
                 userId: reg.userId,
                 emailAddress: REG_ADDRESS,
                 tokenHash: ec.user.singleUseCodeHash(code),
-                expiresAt,
-                consumedAt: null,
+                expireDate: expiresAt,
+                usedDate: null,
                 newAccount: 'Y',
             }
             const old = ec.entity
@@ -250,7 +250,7 @@ feature("the security proofs' accounts are made or set again", {
             open: ec.entity
                 .find('moqui.security.public.RegistrationChallenge')
                 .condition('userId', reg.userId)
-                .condition('consumedAt', null)
+                .condition('usedDate', null)
                 .count(),
         }
     },

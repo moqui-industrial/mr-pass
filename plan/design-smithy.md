@@ -153,7 +153,7 @@ this component, **boss** is `runtime/components/addon/mr-boss/`. Each row was re
 | R14 | fw `service/org/moqui/impl/UserServices.xml` | `create#UserSshKey`, `delete#UserSshKey`, `create#UserAccessToken`, `revoke#UserAccessToken`. No list service was found; DG2 adds one. |
 | R15 | boss `screen/Projects/Code/` | `Repositories`, `RepositoryDetail` (Files, Commits, Branches, Tags, Activity, Settings), `CommitDetail`, `Compare`, `MergeRequests`, `MergeRequestDetail` (Overview, Commits, Changes with `Changes.qvue`), `GitAccess`: the internal screens Smithy's pages mirror. Neither app depends on the other (D3). |
 | R16 | fw `webroot/screen/webroot/js/WebrootCode.js`, `WebrootPublic.qvt.js` | The code widgets (`m-diff-view`, `m-file-tree`, `m-code-editor`) and the public shell's script. |
-| R17 | mantle `service/mantle/public/AccountHub.js` | `emailVerified()`: the account's current address has a `moqui.security.public.VerifiedAddress` row with `verifiedAt`. The same check is copied in `Forum.js` (without `verifiedAt`), `ExternalAccess.js`, `StoreTopics.js`, `CartRecovery.js`, `StoreOperations.js`, `DeliveryWorker.js` and `ForumImport.js`; one shared helper replaces the copies ([§5.5](#55-the-confirmed-address-d17)). The row is written only by the framework's registration verify (`org/moqui/public/Account.js`). |
+| R17 | mantle `service/mantle/public/AccountHub.js` | `emailVerified()`: the account's current address has a `moqui.security.public.VerifiedAddress` row with `verifiedDate`. The same check is copied in `Forum.js` (without `verifiedDate`), `ExternalAccess.js`, `StoreTopics.js`, `CartRecovery.js`, `StoreOperations.js`, `DeliveryWorker.js` and `ForumImport.js`; one shared helper replaces the copies ([§5.5](#55-the-confirmed-address-d17)). The row is written only by the framework's registration verify (`org/moqui/public/Account.js`). |
 
 Not found in the code, and so a need of [§16](#16-framework-and-data-needs): a blame service, a service that gives a
 tree as a zip or tar archive (`archive#GitRepository` archives the repository, it does not download it), a
@@ -617,7 +617,7 @@ each read returns `capabilities`.
 - **The helper.** `mantle/service/mantle/public/ConfirmedAddress.js` (built in DG1): `confirmed(userId)` and
   `requireConfirmed()` (fails `Unauthorized` with `addressUnconfirmed`). DG2 replaces the copies of R17 with it.
 - **What "confirmed" is**, a stored fact in each case, so a push by key or token is judged as a page is:
-  - **A public account** (only `ALL_USERS`): its current `emailAddress` has a `VerifiedAddress` row with `verifiedAt`.
+  - **A public account** (only `ALL_USERS`): its current `emailAddress` has a `VerifiedAddress` row with `verifiedDate`.
     That is what the helper checks today.
   - **An internal account** (a `UserAccount` with a current membership of a user group other than `ALL_USERS`,
     `ForumCore.internalParty`'s rule): confirmed when its `emailAddress` is set. An administrator made the account and
@@ -1135,7 +1135,7 @@ it. For a group the page lists the repositories this changes.
 **Accounts and identities.**
 
 - A commit's author is an account when the author's email, in lower case, is a confirmed address of the account
-  (`VerifiedAddress` with `verifiedAt`), or has the form `<digits>+<login>@users.noreply.github.com` or
+  (`VerifiedAddress` with `verifiedDate`), or has the form `<digits>+<login>@users.noreply.github.com` or
   `<login>@users.noreply.github.com` with `<login>` the account's linked GitHub login. The committer is not looked at:
   it is the server's for a page edit, a merge and a rebase.
 - An account's logins are its handle on the site and its linked GitHub login, in lower case.
@@ -2494,7 +2494,7 @@ the N items are what this design adds to them.
 | F3 | framework | DG2 | Git over SSH by key for any account. |
 | N-KEYS | framework | DG2 | List services for an account's SSH keys and access tokens (`find#UserSshKeys`, `find#UserAccessTokens`), for the caller only. |
 | N-PRERECEIVE | framework | DG2 | A pre-receive gitECA rule refuses a push with a message today (checked). Still needed: the rule is told the pushing user, the refs (`refs/for/*` included) and the size of the incoming pack. |
-| N-CONFIRMED | mantle | DG1/DG2 | `mantle/public/ConfirmedAddress.js` (built in DG1 for public accounts). DG2: the internal-account branch (§5.5), and the copies of R17 replaced by it (`Forum.js`, whose copies do not check `verifiedAt`, `AccountHub.js`, `ExternalAccess.js`, `StoreTopics.js`, `CartRecovery.js`, `StoreOperations.js`, `DeliveryWorker.js`, `ForumImport.js`). |
+| N-CONFIRMED | mantle | DG1/DG2 | `mantle/public/ConfirmedAddress.js` (built in DG1 for public accounts). DG2: the internal-account branch (§5.5), and the copies of R17 replaced by it (`Forum.js`, whose copies do not check `verifiedDate`, `AccountHub.js`, `ExternalAccess.js`, `StoreTopics.js`, `CartRecovery.js`, `StoreOperations.js`, `DeliveryWorker.js`, `ForumImport.js`). |
 | N-SSO-VERIFIED | framework | DG2 | A sign-in through a flow of `pass-authority@sso-flows` whose provider gives `email_verified` true for the account's current address writes the `VerifiedAddress` row. Today only the registration verify writes one. |
 | N-DELETE | framework | DG2 | `org.moqui.git.GitServices.delete#GitRepository` (needs delete; removes the rows, the objects not shared with a fork network, the refs, rules, webhooks, statuses and redirects). None exists. |
 | N-USAGE | framework | DG2 | `get#GitRepositoryUsage` (`repositoryId` or a list): stored bytes without the objects shared from a fork parent, LFS bytes, object count. Smithy does not read `GitObject` or `GitLfsObject`. |

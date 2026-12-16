@@ -59,7 +59,7 @@ feature(
             c('create#moqui.security.public.VerifiedAddress', {
                 userId,
                 emailAddress: 'sales@portal-supplier.example.test',
-                verifiedAt: ec.user.nowTimestamp,
+                verifiedDate: ec.user.nowTimestamp,
             })
             // the grant redeeming an invite#Contact invitation makes (PortalFixtures redeems one for the Billing contact)
             c('create#mantle.party.ExternalAccessContact', {

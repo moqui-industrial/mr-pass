@@ -96,7 +96,7 @@ spec({
         l.run('create#moqui.security.public.VerifiedAddress', {
             userId: ids.buyer,
             emailAddress: 'petra@psrev.example.test',
-            verifiedAt: ec.user.nowTimestamp,
+            verifiedDate: ec.user.nowTimestamp,
         })
         // the buyer's completed order of the mug (written as records: the order's rules are Mantle's)
         const orderId = l.run('create#mantle.order.OrderHeader', {

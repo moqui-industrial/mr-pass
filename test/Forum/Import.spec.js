@@ -165,7 +165,7 @@ feature('an operator registers a checksummed archive from the import directory o
                     newPasswordVerify: 'moqui1!!',
                 })
                 const userId = ec.entity.find('moqui.security.UserAccount').condition('username', 'pass.imp.' + name).one().userId
-                call('create#moqui.security.public.VerifiedAddress', { userId, emailAddress: email, verifiedAt: at })
+                call('create#moqui.security.public.VerifiedAddress', { userId, emailAddress: email, verifiedDate: at })
             }
             call('create#mantle.public.PublicSiteParty', { siteId, partyId: party.member, state: 'active', role: 'owner', joinedAt: at, revision: 1 })
         })

@@ -145,7 +145,7 @@ feature('prepare a registered sender and independent recipients', {
             call('create#moqui.security.public.VerifiedAddress', {
                 userId: account.userId,
                 emailAddress: account.emailAddress,
-                verifiedAt: baseTime,
+                verifiedDate: baseTime,
             })
             for (const partyId of [recipient, badRecipient]) {
                 call('create#mantle.public.PublicSiteParty', {
@@ -452,7 +452,7 @@ feature('members with verified addresses and handles for preference checks', {
                 call('create#moqui.security.public.VerifiedAddress', {
                     userId: account.userId,
                     emailAddress: account.emailAddress,
-                    verifiedAt: baseTime,
+                    verifiedDate: baseTime,
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,

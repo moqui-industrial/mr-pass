@@ -99,7 +99,7 @@ spec({
             sys('create#moqui.security.public.VerifiedAddress', {
                 userId: BUYER,
                 emailAddress: email,
-                verifiedAt: ec.user.nowTimestamp,
+                verifiedDate: ec.user.nowTimestamp,
             })
         }
         // Ziziwork Services' subscription operator (the demo one works Ziziwork Retail)

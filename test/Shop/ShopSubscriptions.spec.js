@@ -131,7 +131,7 @@ spec({
         l.run('create#moqui.security.public.VerifiedAddress', {
             userId: ids.buyer,
             emailAddress: 'sam@pssub.example.test',
-            verifiedAt: ec.user.nowTimestamp,
+            verifiedDate: ec.user.nowTimestamp,
         })
         state.offerId = l.run(
             'mantle.product.ShopSubscriptionServices.store#RecurringOffer',

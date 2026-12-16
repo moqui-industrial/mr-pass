@@ -150,7 +150,7 @@ feature(
                     call('create#moqui.security.public.VerifiedAddress', {
                         userId,
                         emailAddress: name + '.ent@example.test',
-                        verifiedAt: at,
+                        verifiedDate: at,
                     })
                     // Ben joins later through his subscription; the others are members now.
                     if (name !== 'ben')

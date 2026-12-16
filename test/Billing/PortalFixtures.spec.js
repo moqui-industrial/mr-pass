@@ -119,7 +119,7 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
         c('create#moqui.security.public.VerifiedAddress', {
             userId,
             emailAddress: 'payer@portal.example.test',
-            verifiedAt: ec.user.nowTimestamp,
+            verifiedDate: ec.user.nowTimestamp,
         })
         login('pass.portal.payer', 'moqui1!!')
         const redeemed = c('mantle.public.SiteServices.redeem#Invitation', { input: { siteId, token: invited.token } })

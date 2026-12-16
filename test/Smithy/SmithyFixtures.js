@@ -67,7 +67,7 @@ function account(siteId, username, options) {
         run("create#moqui.security.public.VerifiedAddress", {
             userId,
             emailAddress: username + "@example.test",
-            verifiedAt: ec.user.nowTimestamp
+            verifiedDate: ec.user.nowTimestamp
         })
     }
     // a handle is the account's namespace (its own repositories and forks)

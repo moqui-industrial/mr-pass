@@ -143,7 +143,7 @@ function account(partyId, email, verified) {
         sys('create#moqui.security.public.VerifiedAddress', {
             userId: partyId,
             emailAddress: email,
-            verifiedAt: ec.user.nowTimestamp,
+            verifiedDate: ec.user.nowTimestamp,
         })
 }
 spec({
@@ -487,7 +487,7 @@ feature(
             sys('create#moqui.security.public.VerifiedAddress', {
                 userId: 'PASS_ACC_PETRA',
                 emailAddress: 'petra@accept.example.test',
-                verifiedAt: ec.user.nowTimestamp,
+                verifiedDate: ec.user.nowTimestamp,
             })
             const hub = call('PASS_ACC_PETRA', 'getAccountHub', {})
             const shop = call('PASS_ACC_PETRA', 'getShopAccount', {})

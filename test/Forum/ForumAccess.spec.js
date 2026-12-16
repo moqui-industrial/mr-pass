@@ -644,7 +644,7 @@ feature('a help category cannot be joined to read other members threads', {
                 call('create#moqui.security.public.VerifiedAddress', {
                     userId,
                     emailAddress: name + '@example.test',
-                    verifiedAt: at,
+                    verifiedDate: at,
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,

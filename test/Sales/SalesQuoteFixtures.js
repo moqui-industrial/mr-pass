@@ -78,7 +78,7 @@ function account(username, emailAddress, grantFor, organizationPartyId) {
             currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
             passwordHashType: "SHA"
         })
-        c("create#moqui.security.public.VerifiedAddress", {userId: partyId, emailAddress, verifiedAt: ec.user.nowTimestamp})
+        c("create#moqui.security.public.VerifiedAddress", {userId: partyId, emailAddress, verifiedDate: ec.user.nowTimestamp})
         if (grantFor)
             c("create#mantle.party.ExternalAccessContact", {
                 partyId,

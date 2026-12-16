@@ -186,7 +186,7 @@ spec({
         l.run('create#moqui.security.public.VerifiedAddress', {
             userId: ids.buyer,
             emailAddress: 'bea@psacc.example.test',
-            verifiedAt: ec.user.nowTimestamp,
+            verifiedDate: ec.user.nowTimestamp,
         })
         logout()
         state.guest = buy('gwen@psacc.example.test')

@@ -70,7 +70,7 @@ feature('registration stores a disabled account and only a token digest', {
             .find('moqui.security.public.RegistrationChallenge')
             .disableAuthz()
             .condition('userId', accountId)
-            .condition('consumedAt', null)
+            .condition('usedDate', null)
             .one()
         return {
             disabled: account.disabled,
@@ -296,7 +296,7 @@ feature('an unclaimed account stored with capitals verifies by its own link (SEC
                 userId: 'PASS_ID_CAPS',
                 emailAddress: 'Pass.Caps@Example.test',
                 tokenHash: 'x'.repeat(40),
-                expiresAt: Date.now() + 3600000,
+                expireDate: Date.now() + 3600000,
                 newAccount: 'Y',
             })
         })
