@@ -135,7 +135,7 @@ function mergeRequests(shell, bases, siteInfo, self) {
     })
     const handle = siteInfo.profile?.handle
     const heading = group
-        ? h`<h2>Reviews</h2><p class="smithy-quiet">Across the first 200 repositories in this group, including subgroups.</p>
+        ? h`<h2>Reviews</h2><p class="smithy-quiet">Across this group and its subgroups.</p>
             ${handle ? h`<nav class="sm-directory-nav" aria-label="My reviews">
                 <a href="${ru.list}">All open</a>
                 <a href="${ru.list + query({reviewer: handle})}">Assigned to me</a>
