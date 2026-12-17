@@ -764,6 +764,7 @@ feature("group reviews link to the target repository and omit repository-only ac
         errors.length == 0
         cache == "no-store"
         html.includes("pass-smr/review")
+        html.includes("Waiting for checks")
         html.includes(R + "/-/merge-requests/")
         !html.includes('id="SmithyNewMergeRequestLink"')
     }
