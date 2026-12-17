@@ -31,8 +31,9 @@ function upload(text) {
 // a real 1x1 PNG
 const PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQMgn7DwAClAGcHVtGXwAAAABJRU5ErkJggg=='
-/* A file given as image/png with these bytes, staged for a post (or with purpose), authorization off as a page's call. */
-function stagePng(bytes, purpose) {
+/* A file given as image/png (or contentType) with these bytes, staged for a post (or with purpose), authorization off as a
+   page's call. */
+function stagePng(bytes, purpose, contentType = 'image/png') {
     const old = ec.artifactExecution.disableAuthz()
     try {
         return ec.resource
@@ -44,11 +45,13 @@ function stagePng(bytes, purpose) {
                         siteId,
                         file: {
                             name:
-                                purpose === 'avatar'
-                                    ? 'avatar.png'
-                                    : 'image.png',
+                                contentType === 'text/plain'
+                                    ? 'notes.txt'
+                                    : purpose === 'avatar'
+                                      ? 'avatar.png'
+                                      : 'image.png',
                             size: bytes.length,
-                            contentType: 'image/png',
+                            contentType,
                             write(location) {
                                 ec.resource
                                     .getLocationReference(location)
@@ -252,6 +255,33 @@ feature(
             kept === 0
             real.scanState === 'clean'
             staged === 1
+        },
+    },
+)
+// the text rule (PortalMedia.matches): no NUL byte and valid UTF-8 throughout
+feature(
+    'a file given as text/plain with a NUL byte or bytes that are not UTF-8 is refused; UTF-8 text is staged',
+    {
+        when() {
+            login('john.doe')
+            const text = (bytes) =>
+                failure(() =>
+                    stagePng(new Uint8Array(bytes), null, 'text/plain'),
+                )
+            return {
+                nul: text([0x61, 0x00, 0x62]),
+                latin1: text([0x63, 0x61, 0x66, 0xe9]),
+                overlong: text([0xc0, 0xaf]),
+                utf8: text([
+                    0x63, 0x61, 0x66, 0xc3, 0xa9, 0x20, 0xe2, 0x82, 0xac,
+                ]),
+            }
+        },
+        then({ nul, latin1, overlong, utf8 }) {
+            nul.includes('is not the text/plain file it says it is')
+            latin1.includes('is not the text/plain file it says it is')
+            overlong.includes('is not the text/plain file it says it is')
+            utf8 === ''
         },
     },
 )

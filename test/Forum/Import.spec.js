@@ -48,7 +48,7 @@ function base62(hex) {
     return out
 }
 /* A Discourse-shaped dump: COPY blocks, tab-separated, backslash escapes, \N for null. */
-function dump(sha1, firstSubBody, insider = true) {
+function dump(sha1, firstSubBody, insider = true, fakeSha1 = 'e'.repeat(40)) {
     const copy = (table, columns, rows) =>
         'COPY public.' + table + ' (' + columns.join(', ') + ') FROM stdin;\n' +
         rows.map((r) => r.join('\t')).join('\n') + (rows.length ? '\n' : '') + '\\.\n'
@@ -102,8 +102,11 @@ function dump(sha1, firstSubBody, insider = true) {
             ['2', '3', 'broken.png', '12', '/uploads/default/original/1X/' + 'b'.repeat(40) + '.png', 'c'.repeat(40)],
             // A URL that tries to leave the archive's uploads tree.
             ['3', '3', 'escape.txt', '12', '/uploads/default/original/1X/../../../dump.sql', 'd'.repeat(40)],
+            // named as a PNG, an inert type, with bytes that are not one (R:B2-9)
+            ['4', '2', 'fake.png', '14', '/uploads/default/original/1X/' + fakeSha1 + '.png', fakeSha1],
         ]),
-        copy('upload_references', ['id', 'upload_id', 'target_type', 'target_id'], [['1', '1', 'Post', '100'], ['2', '2', 'Post', '101']]),
+        copy('upload_references', ['id', 'upload_id', 'target_type', 'target_id'], [['1', '1', 'Post', '100'], ['2', '2', 'Post', '101'],
+            ['3', '4', 'Post', '100']]),
         copy('post_actions', ['id', 'post_id', 'user_id', 'post_action_type_id', 'deleted_at', 'created_at'], [
             ['1', '100', '3', '2', N, '2021-01-01 12:00:00'],
             ['2', '100', '2', '2', N, '2021-01-01 12:00:00'],
@@ -130,11 +133,14 @@ function archive(name, firstSubBody, insider = true) {
         ec.resource.getLocationReference(work + '/photo.png').putText(image)
         const sha1 = ec.resource.digest(work + '/photo.png', 'sha1')
         ec.resource.getLocationReference(work + '/broken.png').putText('not what the sha1 says')
-        ec.resource.getLocationReference(work + '/dump.sql').putText(dump(sha1, firstSubBody, insider))
+        ec.resource.getLocationReference(work + '/fake.png').putText('not a png file')
+        const fakeSha1 = ec.resource.digest(work + '/fake.png', 'sha1')
+        ec.resource.getLocationReference(work + '/dump.sql').putText(dump(sha1, firstSubBody, insider, fakeSha1))
         ec.resource.writeTarGz(root + '/' + name, [
             { path: 'dump.sql', location: work + '/dump.sql' },
             { path: 'uploads/default/original/1X/' + sha1 + '.png', location: work + '/photo.png' },
             { path: 'uploads/default/original/1X/' + 'b'.repeat(40) + '.png', location: work + '/broken.png' },
+            { path: 'uploads/default/original/1X/' + fakeSha1 + '.png', location: work + '/fake.png' },
         ])
         return { name, checksum: ec.resource.digest(root + '/' + name, 'sha256'), sha1 }
     })
@@ -307,9 +313,13 @@ feature('the import creates the community in order, names a bad upload and sends
         r.rootBody.includes('<strong>world</strong>') && r.rootBody.includes('attachment: photo.svg')
         r.rootSource.startsWith('Hello **world**')
         r.deletedVisibility === 'FpsDeleted'
-        r.attachments.length === 1 && r.attachments[0].statusId === 'FasClean' && r.attachments[0].filename === 'photo.svg'
+        r.attachments.length === 2
+        const photo = r.attachments.find((a) => a.filename === 'photo.svg')
+        photo.statusId === 'FasClean'
         // held to an upload's types (else kept as application/octet-stream), its size the file's own
-        r.attachments[0].mimeType === 'application/octet-stream' && Number(r.attachments[0].byteSize) === 14
+        photo.mimeType === 'application/octet-stream' && Number(photo.byteSize) === 14
+        // and to the bytes of its type (PortalMedia.matches): a .png that is not one is application/octet-stream
+        r.attachments.find((a) => a.filename === 'fake.png').mimeType === 'application/octet-stream'
         r.likes.length === 1
         r.tagged === 1 && r.accepted === r.reply
         r.poll.voterCount === 1 && r.poll.resultsPolicyEnumId === 'FpolAlways'
