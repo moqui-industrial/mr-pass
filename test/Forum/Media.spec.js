@@ -28,6 +28,41 @@ function upload(text) {
             },
         }).attachment
 }
+// a real 1x1 PNG
+const PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQMgn7DwAClAGcHVtGXwAAAABJRU5ErkJggg=='
+/* A file given as image/png with these bytes, staged for a post (or with purpose), authorization off as a page's call. */
+function stagePng(bytes, purpose) {
+    const old = ec.artifactExecution.disableAuthz()
+    try {
+        return ec.resource
+            .script('component://mr-mantle/service/mantle/forum/Forum.js')
+            .execute(
+                'stageAttachment',
+                Object.assign(
+                    {
+                        siteId,
+                        file: {
+                            name:
+                                purpose === 'avatar'
+                                    ? 'avatar.png'
+                                    : 'image.png',
+                            size: bytes.length,
+                            contentType: 'image/png',
+                            write(location) {
+                                ec.resource
+                                    .getLocationReference(location)
+                                    .putBytes(bytes)
+                            },
+                        },
+                    },
+                    purpose ? { purpose } : { contactListId: categoryId },
+                ),
+            ).attachment
+    } finally {
+        if (!old) ec.artifactExecution.enableAuthz()
+    }
+}
 spec({
     stepwise: true,
     setupSpec() {
@@ -183,35 +218,52 @@ feature(
     },
 )
 
+// R:B2-9: a file is held to the bytes of the type it is given as (PortalMedia.matches), a post's and an avatar's alike
+feature(
+    'a file given as image/png whose bytes are not a PNG is refused and not kept; a real PNG is staged',
+    {
+        when() {
+            login('john.doe')
+            const count = () =>
+                ec.entity
+                    .find('mantle.forum.ForumAttachment')
+                    .disableAuthz()
+                    .condition('siteId', siteId)
+                    .count()
+            const before = count()
+            const text = new Uint8Array(
+                Array.from('not an image').map((c) => c.charCodeAt(0)),
+            )
+            const post = failure(() => stagePng(text))
+            const avatar = failure(() => stagePng(text, 'avatar'))
+            const after = count()
+            const real = stagePng(StringUtilities.base64Decode(PNG))
+            return {
+                post,
+                avatar,
+                kept: after - before,
+                real,
+                staged: count() - after,
+            }
+        },
+        then({ post, avatar, kept, real, staged }) {
+            post.includes('is not the image/png file it says it is')
+            avatar.includes('is not the image/png file it says it is')
+            kept === 0
+            real.scanState === 'clean'
+            staged === 1
+        },
+    },
+)
 feature(
     'profile avatars finalize only scanned actor-owned images and follow profile visibility',
     {
         when() {
             login('john.doe')
-            const old = ec.artifactExecution.disableAuthz()
-            let attachment
-            try {
-                attachment = ec.resource
-                    .script(
-                        'component://mr-mantle/service/mantle/forum/Forum.js',
-                    )
-                    .execute('stageAttachment', {
-                        siteId,
-                        purpose: 'avatar',
-                        file: {
-                            name: 'avatar.png',
-                            size: 13,
-                            contentType: 'image/png',
-                            write(location) {
-                                ec.resource
-                                    .getLocationReference(location)
-                                    .putText('fixture image')
-                            },
-                        },
-                    }).attachment
-            } finally {
-                if (!old) ec.artifactExecution.enableAuthz()
-            }
+            const attachment = stagePng(
+                StringUtilities.base64Decode(PNG),
+                'avatar',
+            )
             const profile = run(S + 'store#Profile', {
                 siteId,
                 handle: 'media-owner',
