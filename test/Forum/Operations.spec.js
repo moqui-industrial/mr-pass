@@ -742,6 +742,8 @@ feature(
             r.profile.handle.startsWith('former-') &&
                 r.profile.displayName === 'Former member' &&
                 !r.profile.bio
+            // a random handle, not one of the request's sequenced id that a member could take first (Big-Reviews1 5.4)
+            !r.profile.handle.includes(String(r.requested.requestId).toLowerCase())
             r.membership.statusId === 'PspEnded'
             !!r.party
             r.topic.fromPartyId === party.ana &&
