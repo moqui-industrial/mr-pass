@@ -113,7 +113,7 @@ spec({
             organizationPartyId: f.org,
             paymentGatewayConfigId: 'PASS_PORTALS_HOSTED',
             fromDate: 0,
-            isEnabled: 'Y',
+            disabled: 'N',
         })
         // the invoice payment gateway is the organization's AccountingPolicy (R42)
         c('mantle.ledger.LedgerServices.store#OrganizationSwitches', {
@@ -129,7 +129,7 @@ spec({
                 recordType,
                 recordId,
                 scopes,
-                tokenDigest: ec.user.singleUseCodeHash(token),
+                tokenHash: ec.user.singleUseCodeHash(token),
                 fromDate: ec.user.nowTimestamp,
                 thruDate: new Date(Date.now() + 86400000),
             })

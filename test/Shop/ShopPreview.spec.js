@@ -235,20 +235,20 @@ feature(
                 'hero.png',
             )
             l.setState(SITE, 'published')
-            const { validationDigest } = l.run(T + 'validate#Theme', {
+            const { validationHash } = l.run(T + 'validate#Theme', {
                 themeId: state.themeId,
             })
             const published = l.run(T + 'publish#Theme', {
                 operationKey: 'SHOPPRV-' + Date.now(),
                 themeId: state.themeId,
                 siteId: SITE,
-                validationDigest,
+                validationHash,
                 expectedActiveRevision: 0,
             })
             const shop = l.facade('getShopContext', { siteId: SITE }).result
             const live = theme().sendAsset(
                 shop,
-                published.manifestDigest,
+                published.manifestHash,
                 'hero.png',
             )
             const entry = theme().packageOf(SITE, shop.release).files[
@@ -287,7 +287,7 @@ feature(
             l.run('update#mantle.public.PublicThemeRelease', {
                 publicThemeReleaseId: published.releaseId,
                 manifestText,
-                manifestDigest: digestOf(manifestText),
+                manifestHash: digestOf(manifestText),
             })
             l.run('update#mantle.public.PublicThemeReleaseFile', {
                 publicThemeReleaseId: published.releaseId,
@@ -298,7 +298,7 @@ feature(
             const before = l.facade('getShopContext', { siteId: SITE }).result
             const old = theme().sendAsset(
                 before,
-                before.release.manifestDigest,
+                before.release.manifestHash,
                 'hero.png',
             )
             return { uploaded, previewed, live, entry, browser, frontend, old }
@@ -339,18 +339,18 @@ feature(
                     viewApiVersion: 1,
                     files: [pin],
                 })
-                const manifestDigest = ec.resource.digestText(
+                const manifestHash = ec.resource.digestText(
                     manifestText,
                     'sha256',
                 )
                 const ask = (operation) =>
                     operation === 'getShopThemeRelease'
-                        ? { manifestDigest, manifestText }
+                        ? { manifestHash, manifestText }
                         : { files: [Object.assign({}, pin, answered)] }
                 try {
                     return theme().packageOf(
                         'PASS_SHOP_PREVIEW_PIN',
-                        { releaseId: 'R' + manifestDigest, manifestDigest },
+                        { releaseId: 'R' + manifestHash, manifestHash },
                         ask,
                     ).files[path]
                 } catch (error) {

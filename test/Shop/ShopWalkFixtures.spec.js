@@ -68,7 +68,7 @@ feature("provision PASS_HTTP's Shop with a guide and a hosted test gateway", {
                 organizationPartyId: l.ids.org,
                 paymentGatewayConfigId: ids.gateway,
             },
-            { fromDate: 0, isEnabled: 'Y' },
+            { fromDate: 0, disabled: 'N' },
         )
         once(
             'mantle.product.store.ProductStorePaymentGateway',
@@ -132,7 +132,7 @@ feature("provision PASS_HTTP's Shop with a guide and a hosted test gateway", {
     },
     then({ mount }) {
         mount.targetId == ids.store
-        mount.enabled == 'Y'
+        mount.disabled != 'Y'
     },
 })
 // The security proofs' theme preview (test/proofs V3WebFrontend, v5.0.0-3.5.5), set again on every run: here, as the
@@ -168,7 +168,7 @@ feature("the security proofs' theme preview is made or set again", {
             siteId: 'PASS_HTTP',
             appMountId: mount.appMountId,
             userId: ec.user.userId,
-            tokenDigest: ec.resource.digestText(PREVIEW_TOKEN, 'sha256'),
+            tokenHash: ec.resource.digestText(PREVIEW_TOKEN, 'sha256'),
             pageKindCode: 'home',
             draftRevision: Number(theme.draftRevision || 0),
             expireDate: new Date(now + 3600000),

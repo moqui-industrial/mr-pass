@@ -169,7 +169,7 @@ spec({
                     appMountId: app,
                     appCode: app,
                     pathPrefix,
-                    enabled: 'Y',
+                    disabled: 'N',
                     ...(targetId ? { targetId } : {}),
                 })
         // ShopFixtures' digital guide of POPC_DEFAULT made downloadable, and the store's download-ready and receipt emails

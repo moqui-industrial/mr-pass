@@ -83,7 +83,7 @@ feature("provision PASS_HTTP's Smithy with a group, a repository and its Maintai
         forum.screenPath === "/Smithy/GroupDetail/Forum"
         issues.screenPath === "/Smithy/RepositoryDetail/Issues"
         mount.pathPrefix === "/code"
-        mount.enabled === "Y"
+        mount.disabled !== "Y"
         repository.screenPath === "/Smithy/RepositoryDetail/Files"
     }
 })

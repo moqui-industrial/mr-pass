@@ -379,7 +379,7 @@ feature('a product is linked and shown only while it is the site store\'s, and t
                 appMountId: 'shop',
                 appCode: 'shop',
                 pathPrefix: '/shop',
-                enabled: 'Y',
+                disabled: 'N',
                 targetId: 'PASS_STORE',
             })
             call('create#mantle.product.store.ProductStoreProduct', {
@@ -592,7 +592,7 @@ feature(
                     appMountId: 'forum',
                     appCode: 'forum',
                     pathPrefix: '/',
-                    enabled: 'Y',
+                    disabled: 'N',
                 })
             })
             logout()

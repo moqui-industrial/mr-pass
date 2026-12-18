@@ -68,7 +68,7 @@ spec({
             organizationPartyId: l.ids.org,
             paymentGatewayConfigId: ids.gateway,
             fromDate: 0,
-            isEnabled: 'Y',
+            disabled: 'N',
         })
         l.run('create#mantle.product.store.ProductStorePaymentGateway', {
             productStoreId: ids.store,

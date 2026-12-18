@@ -47,7 +47,7 @@ spec({
                 appMountId: "sales",
                 appCode: "sales",
                 pathPrefix: "/sales",
-                enabled: "Y",
+                disabled: "N",
                 targetId: f.orgA
             })
             make("mantle.public.PublicSiteApp", {
@@ -55,7 +55,7 @@ spec({
                 appMountId: "account",
                 appCode: "account",
                 pathPrefix: "/account",
-                enabled: "Y"
+                disabled: "N"
             })
             // the issue as send#Quote makes it, without its PDF, and the recipient's link
             const order = fx().one("mantle.order.OrderHeader", {orderId})
@@ -215,7 +215,7 @@ feature("a cancelled order's link shows it marked Cancelled, with no cancellatio
                 appMountId: "support",
                 appCode: "support",
                 pathPrefix: "/support",
-                enabled: "Y",
+                disabled: "N",
                 targetId: order.organizationPartyId
             })
             const header = ec.entity.find("mantle.order.OrderHeader").condition({orderId: order.orderId}).one()

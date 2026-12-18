@@ -35,7 +35,7 @@ export interface SafeError { code: string; reason: string | null; message: strin
 export interface HostInput { hostname: string; canonical?: boolean }
 export interface MountInput { app: 'forum' | 'account' | 'members' | 'sites' | 'billing' | 'supplier' | 'support' | 'sales' | 'marketing' | 'shop'; pathPrefix: string; enabled?: boolean; appMountId?: string; targetId?: string }
 /** A site's active Shop theme release (impl-shop P2): the manifest digest pins every file. */
-export interface ShopRelease { releaseId: string; manifestDigest: string; engine: string; viewApiVersion: number }
+export interface ShopRelease { releaseId: string; manifestHash: string; engine: string; viewApiVersion: number }
 /** getShopContext (impl-shop P1): the trusted Shop context of the routed site; release is P2's active theme release. */
 export interface ShopContext {
     site: { siteId: string; name: string; locale: string; timeZone: string; generation: number }
@@ -1274,4 +1274,4 @@ export type SubscriptionView = {
 export type AccountCard = { app: string; title: string; lines: string[]; url: string | null; links?: { text: string; url: string }[]; failed?: boolean }
 export type Operation = keyof OperationInputs
 export type Request<O extends Operation> = { operation: O; input: OperationInputs[O] }
-export type Result<O extends Operation> = O extends 'getPosts' ? PostWindow : O extends 'publishPost' ? PublishedPost : O extends 'markRead' ? { marker: ReadMarker } : O extends 'getShopContext' ? ShopContext : O extends 'getShopPage' ? ShopPage : O extends 'getSiteGeneration' ? { siteId: string; generation: number; release: { releaseId: string; manifestDigest: string } | null } : Record<string, unknown>
+export type Result<O extends Operation> = O extends 'getPosts' ? PostWindow : O extends 'publishPost' ? PublishedPost : O extends 'markRead' ? { marker: ReadMarker } : O extends 'getShopContext' ? ShopContext : O extends 'getShopPage' ? ShopPage : O extends 'getSiteGeneration' ? { siteId: string; generation: number; release: { releaseId: string; manifestHash: string } | null } : Record<string, unknown>

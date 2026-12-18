@@ -50,7 +50,7 @@ function mount(siteId, organizationPartyId, hostname) {
                 appMountId: "account",
                 appCode: "account",
                 pathPrefix: "/account",
-                enabled: "Y"
+                disabled: "N"
             })
         }
         c("create#mantle.public.PublicSiteApp", {
@@ -58,7 +58,7 @@ function mount(siteId, organizationPartyId, hostname) {
             appMountId: "sales",
             appCode: "sales",
             pathPrefix: "/sales",
-            enabled: "Y",
+            disabled: "N",
             targetId: organizationPartyId
         })
     })
@@ -128,7 +128,7 @@ function link(quote, token) {
             recordType: "SalesOrder",
             recordId: quote.orderId,
             scopes: "QuoteView,QuoteRespond",
-            tokenDigest: ec.user.singleUseCodeHash(token),
+            tokenHash: ec.user.singleUseCodeHash(token),
             issuerKind: "organization",
             recordRevision: quote.revision,
             fromDate: ec.user.nowTimestamp,

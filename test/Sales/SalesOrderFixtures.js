@@ -116,7 +116,7 @@ function link(f, orderId, customerPartyId, token) {
             recordType: "SalesOrder",
             recordId: orderId,
             scopes: "OrderView",
-            tokenDigest: ec.user.singleUseCodeHash(token),
+            tokenHash: ec.user.singleUseCodeHash(token),
             issuerKind: "organization",
             fromDate: ec.user.nowTimestamp,
             thruDate: new Date(Date.now() + 30 * 86400000)
@@ -133,7 +133,7 @@ function billing(siteId, organizationPartyId, partyId, outsidePartyId) {
                 appMountId: "billing",
                 appCode: "billing",
                 pathPrefix: "/billing",
-                enabled: "Y",
+                disabled: "N",
                 targetId: organizationPartyId
             })
         if (partyId)

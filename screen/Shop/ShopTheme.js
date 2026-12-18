@@ -86,7 +86,7 @@ const digestOf = (text) => ec.resource.digestText(String(text), 'sha256')
  * call (the facade by default). */
 function packageOf(siteId, release, call) {
     const ask = call || facade
-    const key = release.releaseId + ':' + release.manifestDigest
+    const key = release.releaseId + ':' + release.manifestHash
     const cache = ec.cache.getCache(CACHE)
     const kept = cache.get(siteId)
     if (kept && kept.key === key) return kept.verified
@@ -95,8 +95,8 @@ function packageOf(siteId, release, call) {
         releaseId: release.releaseId,
     })
     if (
-        found.manifestDigest !== release.manifestDigest ||
-        digestOf(found.manifestText) !== release.manifestDigest
+        found.manifestHash !== release.manifestHash ||
+        digestOf(found.manifestText) !== release.manifestHash
     )
         fail(
             'Unavailable',
@@ -219,7 +219,7 @@ function unavailablePage(context) {
 }
 /* The asset prefix of a release under the site's Shop mount: immutable by the manifest's digest. */
 const assetBase = (context, release) =>
-    (context.mount.base || '') + '/theme/' + release.manifestDigest
+    (context.mount.base || '') + '/theme/' + release.manifestHash
 /* Render a Shop page through the active theme: {status, html, ok, omitted, failedRequired, releaseId}, or null when
  * the site has no published theme (the page keeps the PASS shell). `call` is the authority call (the facade by
  * default). */
@@ -334,12 +334,12 @@ function renderView(context, pageKind, page, call) {
  * process read from the location the authority answers, through a remote frontend the authority's download forwarded
  * (its Cache-Control the framework's immutable theme asset value). Anything else, or another release's digest, is Not
  * Found. */
-function sendAsset(context, manifestDigest, assetPath, call) {
+function sendAsset(context, manifestHash, assetPath, call) {
     const release = context.release
     const path = 'assets/' + String(assetPath || '')
     if (
         !release ||
-        release.manifestDigest !== manifestDigest ||
+        release.manifestHash !== manifestHash ||
         !/^assets\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_.-]+)*\.[A-Za-z0-9]+$/.test(path) ||
         path.includes('..')
     )

@@ -41,7 +41,7 @@ function setup(prefix, siteId, host) {
                 appMountId: "account",
                 appCode: "account",
                 pathPrefix: "/account",
-                enabled: "Y"
+                disabled: "N"
             })
             if (mounted)
                 make("mantle.public.PublicSiteApp", {
@@ -49,7 +49,7 @@ function setup(prefix, siteId, host) {
                     appMountId: "marketing",
                     appCode: "marketing",
                     pathPrefix: "/marketing",
-                    enabled: "Y",
+                    disabled: "N",
                     targetId: ids.org
                 })
         }
@@ -151,7 +151,7 @@ function onSite(prefix, siteId, host, person) {
                 appMountId: "marketing",
                 appCode: "marketing",
                 pathPrefix: "/marketing",
-                enabled: "Y",
+                disabled: "N",
                 targetId: ids.org
             })
         for (const contactListId of [ids.garden, ids.kitchen]) {

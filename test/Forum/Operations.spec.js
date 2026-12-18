@@ -504,7 +504,7 @@ feature(
             r.manifest.schemaVersion === 1 && r.manifest.siteId === siteId
             r.manifest.files.some((f) => f.path === 'categories.json')
             r.topicFile.sha256 === r.topicDigest
-            r.x.checksum === r.zipDigest
+            r.x.contentHash === r.zipDigest
             r.allText.includes('Welcome thread body')
             !/tokenHash|password|secret/i.test(r.allText)
             r.download.export.exportId === exportId

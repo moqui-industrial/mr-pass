@@ -35,7 +35,7 @@ feature("provision the Support app's mount and its feedback links", {
             appMountId: 'support',
             appCode: 'support',
             pathPrefix: '/support',
-            enabled: 'Y',
+            disabled: 'N',
             targetId: org,
         })
         const customer = 'PASS_HTTP_FB_CUST'

@@ -152,7 +152,7 @@ spec({
             assetKindEnumId: "SakFile",
             contentLocation: "dbresource://pass-smg/web-1.0.zip",
             sizeBytes: 2048,
-            sha256: "ab".repeat(32),
+            contentHash: "ab".repeat(32),
             createdDate: Date.now()
         })
         f.operation("storeRedirect", {siteId: SITE, oldPath: "/m/docs/web", targetPath: "/code/pass-smg/web/-/docs", operationId: "pass-smg-redirect-1"})
@@ -1079,7 +1079,7 @@ feature("a release's file is answered as an inert type with a sandbox: a script'
             assetKindEnumId: "SakFile",
             contentLocation: "dbresource://pass-smg/x.js",
             sizeBytes: 9,
-            sha256: "cd".repeat(32),
+            contentHash: "cd".repeat(32),
             createdDate: Date.now()
         })
         const was = ec.artifactExecution.disableAuthz()

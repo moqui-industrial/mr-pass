@@ -35,7 +35,7 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
             organizationPartyId: f.org,
             paymentGatewayConfigId: 'PASS_PORTAL_HOSTED',
             fromDate: 0,
-            isEnabled: 'Y',
+            disabled: 'N',
         })
         // the page's revision: the preference's and the organization's AccountingPolicy's (R42)
         const preference = c('mantle.ledger.SetupServices.get#Preferences', { organizationPartyId: f.org }).settings
@@ -69,7 +69,7 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
                 recordType,
                 recordId,
                 scopes,
-                tokenDigest: ec.user.singleUseCodeHash(token),
+                tokenHash: ec.user.singleUseCodeHash(token),
                 fromDate: ec.user.nowTimestamp,
                 thruDate: new Date(Date.now() + 30 * 86400000),
                 createdByUserId: ec.user.userId,

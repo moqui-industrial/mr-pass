@@ -54,7 +54,7 @@ feature("provision the Marketing mount, a public, a draft, a closed and an invit
                 recordType: "FormInvitation",
                 recordId: PREFIX + "_INVITATION",
                 scopes: "MarketingSurvey",
-                tokenDigest: ec.user.singleUseCodeHash(TOKEN),
+                tokenHash: ec.user.singleUseCodeHash(TOKEN),
                 issuerKind: "organization",
                 fromDate: new Date(Date.now() - 86400000),
                 thruDate: new Date(Date.now() + 30 * 86400000)

@@ -56,7 +56,7 @@ spec({
                     appMountId: app,
                     appCode: app,
                     pathPrefix: '/' + app,
-                    enabled: 'Y',
+                    disabled: 'N',
                     targetId,
                 })
         }

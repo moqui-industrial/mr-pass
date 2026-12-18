@@ -82,7 +82,7 @@ function capability(
         recordId,
         scopes,
         recordRevision,
-        tokenDigest: ec.user.singleUseCodeHash(value),
+        tokenHash: ec.user.singleUseCodeHash(value),
         fromDate: ec.user.nowTimestamp,
         thruDate: new Date(Date.now() + 30 * 86400000),
         createdByUserId: ec.user.userId,

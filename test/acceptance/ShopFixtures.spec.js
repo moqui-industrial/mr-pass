@@ -86,7 +86,7 @@ feature(
                     once(
                         'mantle.public.PublicSiteApp',
                         { siteId: site.siteId, appMountId: app },
-                        { appCode: app, pathPrefix: '/' + app, enabled: 'Y', targetId },
+                        { appCode: app, pathPrefix: '/' + app, disabled: 'N', targetId },
                     )
                 once(
                     'mantle.public.PublicSiteApp',
@@ -94,7 +94,7 @@ feature(
                     {
                         appCode: 'shop',
                         pathPrefix: site.shopPath,
-                        enabled: 'Y',
+                        disabled: 'N',
                         targetId: site.productStoreId,
                     },
                 )
@@ -198,14 +198,14 @@ feature(
                     productStoreId: 'POPC_DEFAULT',
                     starter: 'mr-pass/starter',
                 }).themeId
-                const { validationDigest } = l.run(T + 'validate#Theme', {
+                const { validationHash } = l.run(T + 'validate#Theme', {
                     themeId,
                 })
                 l.run(T + 'publish#Theme', {
                     operationKey: 'SHOPHTTP-' + Date.now(),
                     themeId,
                     siteId: 'ZIZI_SHOP',
-                    validationDigest,
+                    validationHash,
                     expectedActiveRevision: 0,
                 })
             }
@@ -353,7 +353,7 @@ feature(
                         organizationPartyId: 'ORG_ZIZI_RETAIL',
                         paymentGatewayConfigId: id,
                     },
-                    { fromDate: ec.user.nowTimestamp, isEnabled: 'Y' },
+                    { fromDate: ec.user.nowTimestamp, disabled: 'N' },
                 )
             }
             const binding = one(

@@ -106,7 +106,7 @@ function setShopEnabled(siteId, enabled) {
     run('update#mantle.public.PublicSiteApp', {
         siteId,
         appMountId: mount.appMountId,
-        enabled: enabled ? 'Y' : 'N',
+        disabled: enabled ? 'N' : 'Y',
     })
 }
 /* What a page's call answers: {result} or {kind, reason, message, fieldErrors} (Shared/Portal.js attempt). */

@@ -68,7 +68,7 @@ spec({
             productStoreId: ids.store,
             starter: 'mr-pass/starter',
         }).themeId
-        const { validationDigest } = l.run(T + 'validate#Theme', { themeId })
+        const { validationHash } = l.run(T + 'validate#Theme', { themeId })
         state.release = l.run(T + 'publish#Theme', {
             operationKey:
                 'SHOPCART-' +
@@ -77,7 +77,7 @@ spec({
                 Math.floor(Math.random() * 1e6),
             themeId,
             siteId: SITE,
-            validationDigest,
+            validationHash,
             expectedActiveRevision: 0,
         })
     },
@@ -125,7 +125,7 @@ feature(
             token.length == 48
             html.includes(
                 'href="/shop/theme/' +
-                    state.release.manifestDigest +
+                    state.release.manifestHash +
                     '/store.css"',
             )
             html.includes('Spec cart mug')

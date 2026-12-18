@@ -21,7 +21,7 @@ const draftFiles = (themeId) =>
 /* Validate a theme's draft and publish it to the spec's site over the active revision. */
 function publish(themeId) {
     const l = lib()
-    const { validationDigest, ok, diagnostics } = l.run(T + 'validate#Theme', {
+    const { validationHash, ok, diagnostics } = l.run(T + 'validate#Theme', {
         themeId,
     })
     const binding = ec.entity
@@ -34,7 +34,7 @@ function publish(themeId) {
             'SHOPTHM-' + Date.now() + '-' + Math.floor(Math.random() * 1e6),
         themeId,
         siteId: SITE,
-        validationDigest,
+        validationHash,
         expectedActiveRevision: binding ? Number(binding.revision) : 0,
     })
     return { ok, diagnostics, ...out }
@@ -158,12 +158,12 @@ feature(
             const home = l.render(SITE, HOST, '/shop', 'Shop')
             const css = theme().sendAsset(
                 shop,
-                published.manifestDigest,
+                published.manifestHash,
                 'store.css',
             )
             const svg = theme().sendAsset(
                 shop,
-                published.manifestDigest,
+                published.manifestHash,
                 'logo.svg',
             )
             const refused = (digest, path) => {
@@ -181,11 +181,11 @@ feature(
                 css,
                 svg,
                 wrongDigest: refused('0'.repeat(64), 'store.css'),
-                notAsset: refused(published.manifestDigest, '../theme.json'),
+                notAsset: refused(published.manifestHash, '../theme.json'),
                 route: l.route(
                     SITE,
                     HOST,
-                    '/shop/theme/' + published.manifestDigest + '/store.css',
+                    '/shop/theme/' + published.manifestHash + '/store.css',
                 ),
                 badRoute: l.route(SITE, HOST, '/shop/theme/abc/store.css'),
                 generation: Number(l.siteRow(SITE).generation) - before,
@@ -214,7 +214,7 @@ feature(
             home.html.includes('<h1>Shop Spec Store</h1>')
             home.html.includes('id="ShopEmpty"')
             home.html.includes(
-                'href="/shop/theme/' + published.manifestDigest + '/store.css"',
+                'href="/shop/theme/' + published.manifestHash + '/store.css"',
             )
             !home.html.includes('IronStone PASS')
             !home.html.includes('moquiSessionToken')

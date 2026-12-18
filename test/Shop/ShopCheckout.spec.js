@@ -98,7 +98,7 @@ spec({
             organizationPartyId: l.ids.org,
             paymentGatewayConfigId: ids.gateway,
             fromDate: 0,
-            isEnabled: 'Y',
+            disabled: 'N',
         })
         l.run('create#mantle.product.store.ProductStorePaymentGateway', {
             productStoreId: ids.store,
@@ -140,13 +140,13 @@ spec({
             productStoreId: ids.store,
             starter: 'mr-pass/starter',
         }).themeId
-        const { validationDigest } = l.run(T + 'validate#Theme', { themeId })
+        const { validationHash } = l.run(T + 'validate#Theme', { themeId })
         state.release = l.run(T + 'publish#Theme', {
             operationKey:
                 'SHOPCHK-' + Date.now() + '-' + Math.floor(Math.random() * 1e6),
             themeId,
             siteId: SITE,
-            validationDigest,
+            validationHash,
             expectedActiveRevision: 0,
         })
     },
@@ -210,7 +210,7 @@ feature(
             errors.length == 0
             html.includes(
                 'href="/shop/theme/' +
-                    state.release.manifestDigest +
+                    state.release.manifestHash +
                     '/store.css"',
             )
             html.includes('id="ShopCheckout"')
@@ -526,7 +526,7 @@ feature(
                     organizationPartyId: lib().ids.org,
                     paymentGatewayConfigId: ids.pending,
                     fromDate: 0,
-                    isEnabled: 'Y',
+                    disabled: 'N',
                 },
             )
             logout()
@@ -551,11 +551,11 @@ feature(
                 const access = ec.entity
                     .find('mantle.order.StoreCartAccess')
                     .condition({
-                        capabilityDigest: ec.resource
+                        capabilityHash: ec.resource
                             .script(
                                 'component://mr-mantle/service/mantle/party/ExternalAccess.js',
                             )
-                            .tokenDigest(token),
+                            .tokenHash(token),
                     })
                     .disableAuthz()
                     .one()

@@ -37,7 +37,7 @@ function publish(themeId) {
         operationKey: opKey(),
         themeId,
         siteId: SITE,
-        validationDigest: validated.validationDigest,
+        validationHash: validated.validationHash,
         expectedActiveRevision: revision(),
     })
     return { validated, published }
@@ -88,7 +88,7 @@ spec({
                     appMountId: app,
                     appCode: app,
                     pathPrefix: '/' + app,
-                    enabled: 'Y',
+                    disabled: 'N',
                     targetId,
                 })
         }
@@ -182,7 +182,7 @@ feature(
             home.html.includes('<h1>' + state.storeName + '</h1>')
             home.html.includes('id="ShopEmpty"')
             home.html.includes(
-                '/theme/' + published.manifestDigest + '/store.css',
+                '/theme/' + published.manifestHash + '/store.css',
             )
             !home.html.includes('IronStone PASS')
         },
@@ -237,7 +237,7 @@ feature(
                     operationKey: opKey(),
                     themeId,
                     siteId: SITE,
-                    validationDigest: validated.validationDigest,
+                    validationHash: validated.validationHash,
                     expectedActiveRevision: revision(),
                 })
             } catch (error) {
