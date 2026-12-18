@@ -75,7 +75,7 @@ const contract = () =>
 const grants = () =>
     list('mantle.public.PublicAccessGrant', { partyId: BUYER, siteId: SITE })
 const liveGrants = () =>
-    grants().filter((g) => g.sourceType == 'subscription' && !g.revokedDate)
+    grants().filter((g) => g.sourceKindCode == 'subscription' && !g.revokedDate)
 spec({
     stepwise: true,
     dependsOn: ['ShopFixtures'],

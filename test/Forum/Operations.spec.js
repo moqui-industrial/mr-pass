@@ -724,7 +724,7 @@ feature(
                 }),
                 audit: list('mantle.forum.ForumModerationAction', {
                     siteId,
-                    targetId: party.ana,
+                    targetPartyId: party.ana,
                     actionCode: 'erasure-approved',
                 }),
             }

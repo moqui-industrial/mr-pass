@@ -138,10 +138,10 @@ feature('a verified buyer subscribes with consent and gets the members\' categor
         view.checkout.recurring.consentRequired == true
         made.length == 1
         made[0].statusId == 'ScsActive' && made[0].consentDate != null && made[0].baseOrderId != null
-        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 1
+        grants.filter((g) => g.sourceKindCode == 'subscription' && !g.revokedDate).length == 1
         // the grant is the members' category's, which the buyer now reads (and could not before)
-        grants.find((g) => g.sourceType == 'subscription').targetType == 'category'
-        grants.find((g) => g.sourceType == 'subscription').targetId == category.contactListId
+        grants.find((g) => g.sourceKindCode == 'subscription').targetRecordEntityName == 'mantle.marketing.contact.ContactList'
+        grants.find((g) => g.sourceKindCode == 'subscription').targetRecordId == category.contactListId
         before.error != null
         after.category.contactListId == category.contactListId
         site.subscriptionUrl == 'https://digital.zizi.localhost/shop/Subscriptions'
@@ -167,7 +167,7 @@ feature('the renewal charges once under a retried job', {
         occurrences.length == 1
         occurrences[0].statusId == 'SrsActivated'
         payments.length == 1
-        grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 2
+        grants.filter((g) => g.sourceKindCode == 'subscription' && !g.revokedDate).length == 2
     },
 })
 feature('a declined renewal sends one notice, extends nothing and leaves nothing for Dunning', {
@@ -204,10 +204,9 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
             publicAccessGrantId: 'PASS_ACC_MANUAL_GRANT',
             partyId: BUYER,
             siteId: SITE,
-            targetType: 'category',
-            targetId: members().contactListId,
-            sourceType: 'manual',
-            sourceId: 'PASS_ACC_STAFF',
+            targetRecordEntityName: 'mantle.marketing.contact.ContactList',
+            targetRecordId: members().contactListId,
+            sourceKindCode: 'manual',
             fromDate: ec.user.nowTimestamp,
             createdDate: ec.user.nowTimestamp,
             revision: 1,
@@ -226,6 +225,6 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
         after.cancelAtDate != null
         grants.find((g) => g.publicAccessGrantId == 'PASS_ACC_MANUAL_GRANT').revokedDate == null
         grants.find((g) => g.sourceId == firstSub.subscriptionId).revokedDate != null
-        grants.some((g) => g.sourceType == 'subscription' && !g.revokedDate)
+        grants.some((g) => g.sourceKindCode == 'subscription' && !g.revokedDate)
     },
 })

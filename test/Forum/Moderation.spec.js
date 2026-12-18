@@ -221,7 +221,7 @@ feature('rules test safely and block, hold, flag or censor posts', {
         })
         const reviews = (postId) =>
             list('mantle.forum.ForumReviewItem', {
-                targetId: postId,
+                targetRecordId: postId,
                 reasonEnumId: 'FrrRule',
             }).length
         return {
@@ -303,7 +303,7 @@ feature(
             }).postList
             login('john.doe')
             const r = list('mantle.forum.ForumReviewItem', {
-                targetId: a1,
+                targetRecordId: a1,
                 reasonEnumId: 'FrrFlag',
             })[0]
             run(M + 'decide#Review', {
@@ -355,7 +355,7 @@ feature(
                 eventTypeCode: 'classify',
             })[0]
             const filed = list('mantle.forum.ForumReviewItem', {
-                targetId: suspicious,
+                targetRecordId: suspicious,
                 reasonEnumId: 'FrrClassifier',
             })[0]
             return {

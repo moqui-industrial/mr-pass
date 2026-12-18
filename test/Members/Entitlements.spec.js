@@ -33,8 +33,8 @@ function failure(name, input) {
 }
 const list = (name, fields) =>
     sys(() => Array.from(ec.entity.find(name).condition(fields).list()))
-const grants = (partyId, sourceType) =>
-    list('mantle.public.PublicAccessGrant', { siteId, partyId, sourceType })
+const grants = (partyId, sourceKindCode) =>
+    list('mantle.public.PublicAccessGrant', { siteId, partyId, sourceKindCode })
 /* Whether the signed-in member can read the paid category. */
 const readsPaid = () =>
     failure(F + 'get#Category', { siteId, contactListId: paidId }) === ''
@@ -382,7 +382,7 @@ feature(
             membership,
         }) {
             rows.length === 1
-            rows[0].targetId === paidId && !rows[0].revokedDate
+            rows[0].targetRecordId === paidId && !rows[0].revokedDate
             joinBefore.includes('invitation')
             joinAfter === ''
             !readBefore
@@ -498,7 +498,7 @@ feature(
             !manualEnded
             restored
             found.length === 3
-            found.every((g) => g.sourceId === undefined && g.handle === 'ben')
+            found.every((g) => g.subscriptionId === undefined && g.handle === 'ben')
         },
     },
 )
@@ -536,8 +536,8 @@ feature(
                     subscriptionId: secondSub,
                 })[0]
             const rows = grants(party.ben, 'subscription')
-            const firstGrant = rows.find((g) => g.sourceId === firstSub),
-                secondGrant = rows.find((g) => g.sourceId === secondSub)
+            const firstGrant = rows.find((g) => g.subscriptionId === firstSub),
+                secondGrant = rows.find((g) => g.subscriptionId === secondSub)
             // A second run finds nothing left to do.
             sys(() =>
                 call(
@@ -641,8 +641,8 @@ feature(
         then({ sub, rows }) {
             !!sub
             rows.length === 1
-            rows[0].sourceId === sub.subscriptionId
-            rows[0].targetType === 'category' && rows[0].targetId === paidId
+            rows[0].subscriptionId === sub.subscriptionId
+            rows[0].targetRecordEntityName === 'mantle.marketing.contact.ContactList' && rows[0].targetRecordId === paidId
         },
     },
 )

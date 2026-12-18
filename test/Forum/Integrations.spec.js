@@ -778,8 +778,8 @@ feature('a draft never overwrites a page; an article bound to a subscription gat
             call('create#mantle.public.PublicSubscriptionBinding', {
                 subscriptionResourceId: 'PASS_ARTICLE',
                 siteId,
-                targetType: 'article',
-                targetId: wikiPageId,
+                targetRecordEntityName: 'moqui.resource.wiki.WikiPage',
+                targetRecordId: wikiPageId,
                 createdDate: Date.now(),
                 revision: 1,
             })

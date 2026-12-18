@@ -391,7 +391,7 @@ feature(
     {
         when() {
             const r = list('mantle.forum.ForumReviewItem', {
-                targetId: emailTopic,
+                targetRecordId: emailTopic,
             })[0]
             capture.clear()
             run(M + 'decide#Review', {

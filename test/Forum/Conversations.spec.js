@@ -463,7 +463,7 @@ feature(
             })
             const audits = list('mantle.forum.ForumModerationAction', {
                 siteId,
-                targetId: flagged.reviewId,
+                targetRecordId: flagged.reviewId,
             }).map((a) => a.actionCode)
             return { narrow, selfApproved, approved, wide, audits }
         },
@@ -543,7 +543,7 @@ feature(
             }
             const reviewId = list('mantle.forum.ForumReviewItem', {
                 siteId,
-                targetId: secondReply,
+                targetRecordId: secondReply,
             })[0].forumReviewItemId
             const review = render('Forum/Moderation/ReviewDetail', { reviewId })
             login('pass.pm.ann', 'moqui1!!')

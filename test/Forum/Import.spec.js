@@ -267,7 +267,7 @@ feature('the import creates the community in order, names a bad upload and sends
             subParent: entity('mantle.forum.ForumCategory', { contactListId: sub }).parentContactListId,
             general,
             insidersVisibility: entity('mantle.forum.ForumCategory', { contactListId: insiders }).visibilityEnumId,
-            insidersGrant: count('mantle.public.PublicAccessGrant', { siteId, partyId: bob, targetId: insiders }),
+            insidersGrant: count('mantle.public.PublicAccessGrant', { siteId, partyId: bob, targetRecordId: insiders }),
             daveMapped: dave === party.existing,
             aliceRole: entity('mantle.public.PublicSiteParty', { siteId, partyId: alice }).roleEnumId,
             chatKind: entity('mantle.forum.ForumTopic', { rootCommEventId: chat }).kindCode,
@@ -360,7 +360,7 @@ feature('replaying the same snapshot duplicates nothing; a changed row is flagge
             ],
         })
         const insiders = target('categories', '2')
-        const bobGrant = list('mantle.public.PublicAccessGrant', { siteId, partyId: target('users', '2'), targetId: insiders })[0]
+        const bobGrant = list('mantle.public.PublicAccessGrant', { siteId, partyId: target('users', '2'), targetRecordId: insiders })[0]
         const post = target('posts', '12:1')
         const second = run(I + 'reconcile#Import', { siteId, importId: changedId })
         const remaining = run(I + 'get#Import', { siteId, importId: changedId }).reconciliation.blockers
