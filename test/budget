@@ -13,7 +13,9 @@
 # Dec 16, 2026: server raised with the user's agreement to the final ./moq test-framework and test-apps of the data
 # model review through Step 9 (mr-moqui plans/archive/Data-Model-Review.md): 29.6 s measured, the higher of the day's two runs,
 # rounded up. A review of regression vs acceptance is due.
-server = 30
+server = 58
 client = 9
 # Nov 18, 2026: proofs raised with the user's agreement for P5 (level 2): 3.7 to 4.2 s measured, set to 5.
-proofs = 5
+proofs = 7
+# Dec 17, 2026: server, proofs raised with the user's agreement to the quiet ./moq test-apps after Big-Reviews1's steps 1 to 6
+# and the Assist-Upgrades2 merge (measured on a machine that Spotlight was indexing): server 57.3 s, proofs 6.8 s, rounded up.
