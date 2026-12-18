@@ -42,10 +42,10 @@ feature("the records the drill restores: a db repository, an issue, a forum topi
         const ended = ec.user.timestampMillis(ec.user.nowTimestamp) - 2 * 3600000
         for (const [entity, fields] of [
             ["moqui.resource.GitPipelineRun", {pipelineRunId: "RESTORE_DRILL_RUN", repositoryId: made.repositoryId, runNum: 1, pipelineName: "check",
-                definitionSource: "file", event: "push", refName: "refs/heads/main", commitId: made.commitId, trusted: "Y", statusId: "success",
+                definitionSource: "file", event: "push", refName: "refs/heads/main", commitId: made.commitId, trusted: "Y", statusId: "GciSuccess",
                 createdDate: ended, startedDate: ended, finishedDate: ended}],
             ["moqui.resource.GitJobRun", {gitJobRunId: "RESTORE_DRILL_JOB", pipelineRunId: "RESTORE_DRILL_RUN", repositoryId: made.repositoryId, jobName: "unit",
-                attempt: 1, statusId: "success", nextChunkSeq: 2, startedDate: ended, finishedDate: ended}],
+                attempt: 1, statusId: "GciSuccess", nextChunkSeq: 2, startedDate: ended, finishedDate: ended}],
             ["moqui.resource.GitRunLogChunk", {gitJobRunId: "RESTORE_DRILL_JOB", chunkSeq: 1, byteOffset: 0, chunkText: "drill: the log of a run\n", createdDate: ended}]
         ])
             if (entity === "moqui.resource.GitRunLogChunk") agedChunk(fields)

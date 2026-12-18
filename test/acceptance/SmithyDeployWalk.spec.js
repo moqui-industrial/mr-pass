@@ -28,7 +28,7 @@ const as = (username, work) => {
 const row = deploymentId => ec.entity.find("moqui.resource.GitDeployment").condition("deploymentId", deploymentId).useCache(false).disableAuthz().one()
 /* The engine queues a deployment's run once the request commits, then moves it to waiting-pipeline: wait for that. */
 function settled(deploymentId) {
-    for (const started = Date.now(); row(deploymentId)?.statusId === "requested" && Date.now() - started < 5000; );
+    for (const started = Date.now(); row(deploymentId)?.statusId === "GdpRequested" && Date.now() - started < 5000; );
     return row(deploymentId)?.statusId
 }
 /* As the engine moves a deployment whose run passed, for an environment that requires approval. */
@@ -36,7 +36,7 @@ function passed(deploymentId) {
     settled(deploymentId)
     // the row as the engine writes it, past the status flow its update service keeps
     const value = row(deploymentId)
-    value.set("statusId", "waiting-approval")
+    value.set("statusId", "GdpWaitingApproval")
     const was = ec.artifactExecution.disableAuthz()
     try {
         value.update()
@@ -84,7 +84,7 @@ spec({
             f.run("org.moqui.git.GitCiServices.store#RunnerPool", {runnerPoolId: "PSDW_TRUSTED", instanceHostId: "PSDW_FAKE", enabled: false})
         if (!t.repo) return
         for (const run of Array.from(ec.entity.find("moqui.resource.GitPipelineRun").condition("repositoryId", t.repo).disableAuthz().list()))
-            if (["waiting", "queued", "running"].includes(run.statusId)) {
+            if (["GciWaiting", "GciQueued", "GciRunning"].includes(run.statusId)) {
                 ec.service.sync().name("org.moqui.git.GitCiServices.cancel#PipelineRun").parameters({pipelineRunId: run.pipelineRunId, includeHidden: true}).disableAuthz().call()
                 ec.message.clearErrors()
             }
@@ -138,7 +138,7 @@ feature("a Maintainer stores the environment; a Developer asks, the pipeline pas
         out.stored.status === 303
         !!out.environmentId
         out.asked.status === 303
-        out.queued === "waiting-pipeline"
+        out.queued === "GdpWaitingPipeline"
         out.waiting.includes('id="SmithyDeploymentState">Waiting for the pipeline</strong>')
         out.developerPage.includes('id="SmithyDeploymentState">Waiting for approval</strong>')
         !out.developerPage.includes("Smithy_decideDeploy_approve")

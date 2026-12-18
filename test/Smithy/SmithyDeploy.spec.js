@@ -169,7 +169,7 @@ feature("Deployments lists a repository's deployments with Request deploy, which
         const now = ec.user.nowTimestamp
         s.deploymentId = "PSMD_DEP1"
         committed(() => {
-            ec.service.sync().name("create#moqui.resource.GitPipelineRun").parameters({pipelineRunId: "PSMD_RUN5", repositoryId: s.repo, runNum: 5, pipelineName: "deploy", definitionSource: "file", event: "deploy", refName: "refs/heads/main", commitId: s.commit, trusted: "Y", statusId: "success", createdDate: now}).disableAuthz().call()
+            ec.service.sync().name("create#moqui.resource.GitPipelineRun").parameters({pipelineRunId: "PSMD_RUN5", repositoryId: s.repo, runNum: 5, pipelineName: "deploy", definitionSource: "file", event: "deploy", refName: "refs/heads/main", commitId: s.commit, trusted: "Y", statusId: "GciSuccess", createdDate: now}).disableAuthz().call()
             ec.service.sync().name("create#moqui.resource.GitDeployment").parameters({
                 deploymentId: s.deploymentId,
                 repositoryId: s.repo,
@@ -178,7 +178,7 @@ feature("Deployments lists a repository's deployments with Request deploy, which
                 commitId: s.commit,
                 refName: "refs/heads/main",
                 pipelineRunId: "PSMD_RUN5",
-                statusId: "waiting-approval",
+                statusId: "GdpWaitingApproval",
                 approvalRequired: "Y",
                 requestedByUserId: userIdOf(DEV),
                 errorText: "<script>alert(1)</script> waits",

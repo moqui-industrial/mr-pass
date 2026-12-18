@@ -154,11 +154,11 @@ feature("provision the pipeline walk's merge requests, checks and failed run on 
             const now = ec.user.timestampMillis(ec.user.nowTimestamp) - 2 * 3600000
             const rows = [
                 ["moqui.resource.GitPipelineRun", {pipelineRunId: run, repositoryId, runNum: 901, pipelineName: "check", definitionSource: "file", event: "merge-request",
-                    mergeRequestId: red.mergeRequestId, refName: "refs/heads/walk-red", commitId: red.headCommitId, trusted: "Y", statusId: "failure",
+                    mergeRequestId: red.mergeRequestId, refName: "refs/heads/walk-red", commitId: red.headCommitId, trusted: "Y", statusId: "GciFailure",
                     statusMessage: "1 test failed", createdDate: now, startedDate: now, finishedDate: now}],
-                ["moqui.resource.GitJobRun", {gitJobRunId: job, pipelineRunId: run, repositoryId, jobName: "unit", attempt: 1, statusId: "failure", image: "moqui-build",
+                ["moqui.resource.GitJobRun", {gitJobRunId: job, pipelineRunId: run, repositoryId, jobName: "unit", attempt: 1, statusId: "GciFailure", image: "moqui-build",
                     nextChunkSeq: 2, testCount: 3, testFailedCount: 1, startedDate: now, finishedDate: now}],
-                ["moqui.resource.GitJobStep", {gitJobRunId: job, stepSeq: 1, command: "./moq test walk", statusId: "failure", exitCode: 1}],
+                ["moqui.resource.GitJobStep", {gitJobRunId: job, stepSeq: 1, command: "./moq test walk", statusCode: "failure", exitCode: 1}],
                 ["moqui.resource.GitRunLogChunk", {gitJobRunId: job, chunkSeq: 1, stepSeq: 1, byteOffset: 0, chunkText: "walk: 3 tests\nFAIL greets the walker\n", createdDate: now}],
                 ["moqui.resource.GitRunTestFailure", {gitJobRunId: job, testSeq: 1, suiteName: "Walk", testName: "greets the walker", filePath: "src/hello.txt",
                     lineNumber: 1, message: "expected hello", durationMillis: 40}]
