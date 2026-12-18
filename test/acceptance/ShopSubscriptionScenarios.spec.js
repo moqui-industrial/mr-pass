@@ -93,12 +93,14 @@ spec({
             })
         }
         // the renewals here come minutes after the purchase, not a month later
-        sys('create#mantle.product.store.ProductStoreSetting', {
-            productStoreId: STORE,
-            settingTypeEnumId: 'PsstOrdApproveSimilar',
-            fromDate: ec.user.nowTimestamp,
-            settingValue: 'false',
-        })
+        // once: the other subscription spec may have set it in the same database
+        if (!list('mantle.product.store.ProductStoreSetting', { productStoreId: STORE, settingTypeEnumId: 'PsstOrdApproveSimilar' }).length)
+            sys('create#mantle.product.store.ProductStoreSetting', {
+                productStoreId: STORE,
+                settingTypeEnumId: 'PsstOrdApproveSimilar',
+                fromDate: ec.user.nowTimestamp,
+                settingValue: 'false',
+            })
         if (!one('mantle.account.method.PaymentGatewayConfig', { paymentGatewayConfigId: 'PASS_ACC_DECLINE' }))
             sys('create#mantle.account.method.PaymentGatewayConfig', {
                 paymentGatewayConfigId: 'PASS_ACC_DECLINE',
@@ -224,7 +226,7 @@ feature('cancelling keeps access to the paid term; refunding the first term leav
         cancelled.result.subscription.billingState == 'ScsCancelled'
         after.cancelAtDate != null
         grants.find((g) => g.publicAccessGrantId == 'PASS_ACC_MANUAL_GRANT').revokedDate == null
-        grants.find((g) => g.sourceId == firstSub.subscriptionId).revokedDate != null
+        grants.find((g) => g.subscriptionId == firstSub.subscriptionId).revokedDate != null
         grants.some((g) => g.sourceKindCode == 'subscription' && !g.revokedDate)
     },
 })

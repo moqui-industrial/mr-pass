@@ -148,7 +148,7 @@ feature("a Maintainer stores the environment; a Developer asks, the pipeline pas
         out.refusedPage.includes('id="SmithyDeploymentState">Refused</strong>')
         out.unasked.flash.error.message === "Confirm this change on its own page first."
         out.cancelled.flash.notice === "The deployment was cancelled."
-        out.ends == ["refused", "cancelled"]
+        out.ends == ["GdpRefused", "GdpCancelled"]
         out.listed.includes('<tr id="SmithyDeployment_' + out.first + '">')
         out.listed.includes('<tr id="SmithyDeployment_' + out.second + '">')
         out.listed.includes(">Refused</strong>")

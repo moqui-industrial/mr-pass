@@ -126,12 +126,14 @@ spec({
                 sys('create#moqui.security.UserGroupMember', { userId: OPERATOR, userGroupId, fromDate: 0 })
         }
         // the renewals here come minutes after the purchase, not a month later
-        sys('create#mantle.product.store.ProductStoreSetting', {
-            productStoreId: STORE,
-            settingTypeEnumId: 'PsstOrdApproveSimilar',
-            fromDate: ec.user.nowTimestamp,
-            settingValue: 'false',
-        })
+        // once: the other subscription spec may have set it in the same database
+        if (!list('mantle.product.store.ProductStoreSetting', { productStoreId: STORE, settingTypeEnumId: 'PsstOrdApproveSimilar' }).length)
+            sys('create#mantle.product.store.ProductStoreSetting', {
+                productStoreId: STORE,
+                settingTypeEnumId: 'PsstOrdApproveSimilar',
+                fromDate: ec.user.nowTimestamp,
+                settingValue: 'false',
+            })
         if (!one('mantle.account.method.PaymentGatewayConfig', { paymentGatewayConfigId: 'PASS_ACC_DECLINE' }))
             sys('create#mantle.account.method.PaymentGatewayConfig', {
                 paymentGatewayConfigId: 'PASS_ACC_DECLINE',
@@ -248,8 +250,8 @@ feature('a refund of one paid-access item revokes that source grant only', {
         return {
             before,
             after: contract(),
-            first: grants().find((g) => g.sourceId == firstSub.subscriptionId),
-            renewal: grants().find((g) => g.sourceId == renewalSub.subscriptionId),
+            first: grants().find((g) => g.subscriptionId == firstSub.subscriptionId),
+            renewal: grants().find((g) => g.subscriptionId == renewalSub.subscriptionId),
             detail: staff('get#StoreSubscription', { contractId: state.contractId }),
         }
     },
