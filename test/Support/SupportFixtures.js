@@ -130,7 +130,7 @@ function feedback(p) {
         repeatEnumId: 'FprOnce',
         fromDate: ec.user.nowTimestamp,
     }).formPublicationId
-    const invitation = (name, statusEnumId, expireMs) => {
+    const invitation = (name, statusId, expireMs) => {
         const invitationId = prefix + '_INV_' + name
         call('create#mantle.party.FormInvitation', {
             formInvitationId: invitationId,
@@ -145,7 +145,7 @@ function feedback(p) {
             recordEntityName: 'mantle.request.Request',
             recordId: requestId,
             invitationKey: 'case:' + requestId + ':' + name,
-            statusEnumId,
+            statusId,
             scheduledDate: ec.user.nowTimestamp,
             expireDate: new Date(Date.now() + expireMs),
             sentDate: ec.user.nowTimestamp,

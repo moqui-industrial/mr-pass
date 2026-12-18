@@ -333,7 +333,7 @@ feature(
         },
         then(r) {
             r.rows.length == 1
-            r.rows[0].stepEnumId == 'SifCompleted'
+            r.rows[0].statusId == 'SifCompleted'
             r.subjects.includes('Acceptance receipt')
             r.subjects.includes('Acceptance downloads')
             r.downloads.result.downloads.length == 1

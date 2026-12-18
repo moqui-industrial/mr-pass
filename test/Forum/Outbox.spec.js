@@ -59,7 +59,7 @@ function forumDeliveries(where) {
                     deliveryId: v.messageDeliveryId,
                     partyId: v.recipientPartyId,
                     channel: v.sourceEnumId === 'MdsrcForumDigest' ? 'digest' : 'email',
-                    state: MAIL_STATES[v.stateEnumId] || v.stateEnumId,
+                    state: MAIL_STATES[v.statusId] || v.statusId,
                     reason: JSON.parse(v.parametersJson || '{}').reason,
                 })),
             ),
@@ -308,12 +308,12 @@ feature(
                 const delivery = mailFind({ siteId, partyId: recipient }).list()[0]
                 deliveryId = delivery.messageDeliveryId
                 const key = 'outboxlost' + ec.user.randomString(8).replace(/[^A-Za-z0-9]/g, '')
-                call('update#mantle.party.MessageDelivery', {
-                    messageDeliveryId: deliveryId,
-                    stateEnumId: 'MdsSending',
+                // written directly: a worker that stopped, which no service makes of a sent delivery
+                delivery.setAll({
+                    statusId: 'MdsSending',
                     leaseOwner: key,
                     leaseExpireDate: new Date(ec.user.timestampMillis(ec.user.nowTimestamp) - 60000),
-                })
+                }).update()
                 call('update#mantle.party.MessageDeliveryAttempt', {
                     messageDeliveryId: deliveryId,
                     attemptSeqId: String(Number(delivery.attemptCount || 1)).padStart(3, '0'),
@@ -829,7 +829,7 @@ feature("a member's site stop is a consent of the site: it stops this site's for
                     consentOptOut: true,
                     bodyParameters: { title: 'Spec' },
                     sendNow: true,
-                }).stateEnumId
+                }).statusId
             call('mantle.party.ConsentServices.record#PartyConsent', {
                 partyId: member.first,
                 purposeEnumId: 'PcpMarketingEmail',
@@ -845,7 +845,7 @@ feature("a member's site stop is a consent of the site: it stops this site's for
                 marketingPurposeEnumId: 'PcpMarketingEmail',
                 bodyParameters: { title: 'Spec' },
                 sendNow: true,
-            }).stateEnumId
+            }).statusId
             const state = (site) =>
                 Array.from(
                     call('mantle.party.ConsentServices.get#PartyConsentState', {

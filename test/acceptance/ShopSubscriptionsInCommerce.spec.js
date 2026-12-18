@@ -205,10 +205,10 @@ feature("a declined renewal retried by the operator resumes the failed occurrenc
         }
     },
     then({ failed, retried, again, occurrences, payments, live }) {
-        failed.stateEnumId == 'SrsRetry'
+        failed.statusId == 'SrsRetry'
         retried.error == null && retried.occurrenceId == failed.storeRenewalOccurrenceId
         again.alreadyApplied == true
-        occurrences.length == 1 && occurrences[0].stateEnumId == 'SrsActivated'
+        occurrences.length == 1 && occurrences[0].statusId == 'SrsActivated'
         payments.length == 2
         payments.filter((p) => ['PmntAuthorized', 'PmntDelivered'].includes(p.statusId)).length == 1
         live.length == 2
@@ -258,7 +258,7 @@ feature('a refund of one paid-access item revokes that source grant only', {
         renewal.revokedDate == null
         // an earlier term refunded: the paid-through stands, the renewed term still to come
         Number(after.paidThroughDate) == Number(before.paidThroughDate)
-        after.stateEnumId == 'ScsCancelled'
+        after.statusId == 'ScsCancelled'
         detail.access.some((row) => row.stateText.startsWith('Revoked'))
         detail.access.some((row) => row.stateText == 'Starts later')
     },

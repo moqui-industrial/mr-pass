@@ -157,7 +157,7 @@ spec({
             priceAmount: '9.00',
             currencyUomId: 'USD',
             autoRenew: 'Y',
-            stateEnumId: 'ScsCancelled',
+            statusId: 'ScsCancelled',
             paidThroughDate: new Date(now + 20 * 86400000),
             cancelDate: ec.user.nowTimestamp,
             cancelAtDate: new Date(now + 20 * 86400000),

@@ -45,7 +45,7 @@ feature("provision the Marketing mount, a public, a draft, a closed and an invit
                 partyId: SITE_PREFIX + "_WALKER",
                 emailAddress: "walker.mk@example.test",
                 invitationKey: PREFIX + ":invited",
-                statusEnumId: "FinSent",
+                statusId: "FinSent",
                 expireDate: new Date(Date.now() + 30 * 86400000)
             })
             lib.make("mantle.party.ExternalAccessCapability", {

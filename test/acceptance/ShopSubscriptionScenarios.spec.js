@@ -137,7 +137,7 @@ feature('a verified buyer subscribes with consent and gets the members\' categor
     then({ before, view, made, site, grants, page, after, category }) {
         view.checkout.recurring.consentRequired == true
         made.length == 1
-        made[0].stateEnumId == 'ScsActive' && made[0].consentDate != null && made[0].baseOrderId != null
+        made[0].statusId == 'ScsActive' && made[0].consentDate != null && made[0].baseOrderId != null
         grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 1
         // the grant is the members' category's, which the buyer now reads (and could not before)
         grants.find((g) => g.sourceType == 'subscription').targetType == 'category'
@@ -165,7 +165,7 @@ feature('the renewal charges once under a retried job', {
     },
     then({ occurrences, payments, grants }) {
         occurrences.length == 1
-        occurrences[0].stateEnumId == 'SrsActivated'
+        occurrences[0].statusId == 'SrsActivated'
         payments.length == 1
         grants.filter((g) => g.sourceType == 'subscription' && !g.revokedDate).length == 2
     },
@@ -178,7 +178,7 @@ feature('a declined renewal sends one notice, extends nothing and leaves nothing
         dueNow()
         sys(R + 'dispatch#Renewal', { baseOrderId: before.baseOrderId })
         sys(R + 'run#Renewals', {})
-        const declined = list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId }).find((row) => row.stateEnumId !== 'SrsActivated')
+        const declined = list(SUB + 'StoreRenewalOccurrence', { storeRecurringContractId: state.contractId }).find((row) => row.statusId !== 'SrsActivated')
         const payment = list('mantle.account.payment.Payment', { orderId: declined.orderId })[0]
         sys('update#mantle.account.method.PaymentMethod', { paymentMethodId: before.paymentMethodId, paymentGatewayConfigId: state.methodGateway })
         return {
@@ -190,7 +190,7 @@ feature('a declined renewal sends one notice, extends nothing and leaves nothing
         }
     },
     then({ before, declined, after, notices, invoices }) {
-        declined.stateEnumId == 'SrsRetry'
+        declined.statusId == 'SrsRetry'
         notices.length == 1
         Number(after.paidThroughDate) == Number(before.paidThroughDate)
         invoices.length == 0

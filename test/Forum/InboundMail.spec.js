@@ -507,7 +507,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
                         channelEnumId: 'MdcEmail',
                         templateKey: 'spec',
                         siteId,
-                        stateEnumId: 'MdsSent',
+                        statusId: 'MdsSent',
                         receiptEnumId: 'MdrHardBounce',
                     })
             })
@@ -542,7 +542,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
         !!current
         again.result === 'bounce'
         blocksAfterOld === 0
-        other.stateEnumId === 'MdsSuppressed'
+        other.statusId === 'MdsSuppressed'
         other.lastError === 'The address is suppressed'
         one.result === 'bounce'
         one.reason.includes('Hard bounce')
