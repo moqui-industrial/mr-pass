@@ -6,7 +6,7 @@ Let a user discover, inspect, import, use and evaluate a versioned artifact from
 Let a reviewer trace a score back to the exact inputs and reproduce the run.
 Keep current code repositories, links and workflows working.
 
-This is a proposal. The [existing Smithy design](design-smithy.md) and [implementation record](implementation-smithy.md) describe the starting point.
+This is a proposal. The [existing Smithy design](../design-smithy.md) and [implementation record](../implementation-smithy.md) describe the starting point.
 
 ## Boundaries
 
