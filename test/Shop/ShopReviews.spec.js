@@ -160,33 +160,39 @@ feature(
                 const written = lib().facade('submitProductReview', review)
                 // the photo as the Review page's next call adds it: a FileItem keeps its methods only in process, so the
                 // authority's module takes it as the service would
-                submitted = {
-                    result: ec.resource
-                        .script(
-                            'component://mr-mantle/service/mantle/product/StoreReviews.js',
-                        )
-                        .execute(
-                            'submitReview',
-                            Object.assign({}, review, {
-                                productReviewId: written.result.review.id,
-                                expectedRevision:
-                                    written.result.review.revision,
-                                file: {
-                                    name: 'mug.png',
-                                    size: 68,
-                                    contentType: 'image/png',
-                                    write(location) {
-                                        ec.resource
-                                            .getLocationReference(location)
-                                            .putBytes(
-                                                StringUtilities.base64Decode(
-                                                    PNG,
-                                                ),
-                                            )
+                // Supply the service context only for this direct module call with the test FileItem.
+                const disabled = ec.artifactExecution.disableAuthz()
+                try {
+                    submitted = {
+                        result: ec.resource
+                            .script(
+                                'component://mr-mantle/service/mantle/product/StoreReviews.js',
+                            )
+                            .execute(
+                                'submitReview',
+                                Object.assign({}, review, {
+                                    productReviewId: written.result.review.id,
+                                    expectedRevision:
+                                        written.result.review.revision,
+                                    file: {
+                                        name: 'mug.png',
+                                        size: 68,
+                                        contentType: 'image/png',
+                                        write(location) {
+                                            ec.resource
+                                                .getLocationReference(location)
+                                                .putBytes(
+                                                    StringUtilities.base64Decode(
+                                                        PNG,
+                                                    ),
+                                                )
+                                        },
                                     },
-                                },
-                            }),
-                        ),
+                                }),
+                            ),
+                    }
+                } finally {
+                    if (!disabled) ec.artifactExecution.enableAuthz()
                 }
             } finally {
                 login('john.doe')

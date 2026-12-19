@@ -226,7 +226,7 @@ feature('a notice carries a scoped reply address and thread identity', {
             body: '<p>Say hello</p>',
             operationId: ec.user.randomString(32),
         }).rootCommEventId
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         const mail = capture
             .getMessages()
             .find((m) => m.toList.includes('ann@sender.test'))
@@ -401,8 +401,8 @@ feature(
                 reason: 'Fine',
                 expectedRevision: r.revision,
             })
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             const outbox = list('mantle.forum.ForumOutbox', {
                 communicationEventId: emailTopic,
                 eventTypeCode: 'post',

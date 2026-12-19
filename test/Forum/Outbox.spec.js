@@ -202,8 +202,8 @@ feature(
     {
         when() {
             capture.clear()
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             return {
                 sent: capture.count(),
                 deliveries: forumDeliveries({ siteId }),
@@ -261,7 +261,7 @@ feature(
                 operationId: 'outbox-post-002',
             })
             capture.clear()
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             const outbox = ec.entity
                 .find('mantle.forum.ForumOutbox')
                 .disableAuthz()
@@ -517,7 +517,7 @@ feature(
                 rootCommEventId: secondRoot,
                 body: '<p>Thanks @mention for the idea</p>',
             }).postId
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             setPreferences('pass.notice.mention', {
                 scopeType: 'topic',
                 scopeId: secondRoot,
@@ -527,7 +527,7 @@ feature(
                 rootCommEventId: secondRoot,
                 body: '<p>Again @mention</p>',
             }).postId
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             return {
                 root: deliveries(secondRoot),
                 reply: deliveries(reply),
@@ -561,7 +561,7 @@ feature(
                 rootCommEventId: rootId,
                 body: '<p>A reply for @mention</p>',
             }).postId
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             const list = deliveries(reply)
             const topicOverride = (() => {
                 try {
@@ -605,7 +605,7 @@ feature('a member whose address the ledger blocks gets no forum email', {
             rootCommEventId: rootId,
             body: '<p>A reply to a blocked address</p>',
         }).postId
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         const email = of(deliveries(reply), member.first, 'email')
         const sent = capture
             .getMessages()
@@ -627,10 +627,10 @@ feature('a member whose address the ledger blocks gets no forum email', {
 feature('a digest names accessible topics once per period', {
     when() {
         capture.clear()
-        call('mantle.forum.DeliveryWorkerServices.send#Digests', {})
-        call('mantle.forum.DeliveryWorkerServices.send#Digests', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.send#Digests', {}))
+        sys(() => call('mantle.forum.DeliveryWorkerServices.send#Digests', {}))
         const prepared = forumDeliveries({ siteId, partyId: member.mention }).filter((v) => v.channel === 'digest')
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         const digest = capture
             .getMessages()
             .filter((m) => m.toList.includes('mention.notice@example.test'))
@@ -649,7 +649,7 @@ feature('replies thread under the mail the member already received', {
             rootCommEventId: rootId,
             body: '<p>Threaded reply</p>',
         })
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         const first = capture
             .getMessages()
             .find((m) => m.toList.includes('thread.notice@example.test'))
@@ -659,7 +659,7 @@ feature('replies thread under the mail the member already received', {
             parentCommEventId: reply.postId,
             body: '<p>A reply to the reply</p>',
         })
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         const second = capture
             .getMessages()
             .find((m) => m.toList.includes('thread.notice@example.test'))
@@ -705,13 +705,13 @@ feature(
                 own = { error: String(e.message) }
             }
             login('john.doe')
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             const ownMail = own.postId
                 ? of(deliveries(own.postId), member.first, 'email')
                 : null
             capture.clear()
             post({ rootCommEventId: rootId, body: '<p>One more</p>' })
-            call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+            sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
             const mail = capture
                 .getMessages()
                 .find((m) => m.toList.includes('first.notice@example.test'))
@@ -786,7 +786,7 @@ feature('a site-wide stop wins over a narrower mailing-list mode', {
             rootCommEventId: rootId,
             body: '<p>After the site-wide stop</p>',
         })
-        call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {})
+        sys(() => call('mantle.forum.DeliveryWorkerServices.dispatch#Outbox', {}))
         return {
             mailed: capture
                 .getMessages()

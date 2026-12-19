@@ -244,14 +244,20 @@ feature('an optional section that fails is left out and the rest renders', {
             .condition({ publicThemeId: failing })
             .disableAuthz()
             .one()
-        themes.putDraftFiles(
-            row,
-            {
-                'sections/hero.html.fancy-locked':
-                    '<section class="store-hero">${section.settings.missing.deeper}</section>',
-            },
-            'spec',
-        )
+        // Inject the broken fixture directly, then publish as the editor.
+        const disabled = ec.artifactExecution.disableAuthz()
+        try {
+            themes.putDraftFiles(
+                row,
+                {
+                    'sections/hero.html.fancy-locked':
+                        '<section class="store-hero">${section.settings.missing.deeper}</section>',
+                },
+                'spec',
+            )
+        } finally {
+            if (!disabled) ec.artifactExecution.enableAuthz()
+        }
         const published = publish(failing)
         const page = theme().renderPage(context(), 'home')
         return { published, page }
