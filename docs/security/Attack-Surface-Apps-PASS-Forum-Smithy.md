@@ -40,6 +40,13 @@ The Forum is the PASS app `forum`: pages under `mr-pass/screen/Forum/`, operatio
 
 ## Smithy
 
+**Anonymous issue reports.** The [optional inbox](../anonymous-reports.md) accepts a sessionless POST at
+`/-/do/submitReport` under the Smithy mount. It runs locally with Mantle. This separate transition requires
+`X-App-Report: 1` and refuses cookies, authorization headers, browser origins and signed-in users. It verifies the
+configured project against the site and a private repository before filing a confidential issue. A repository lock
+serializes retries and rate checks. The permanent receipt holds a scoped operation ID and hash. Only administrators
+can review coded evidence, which expires after seven days. Standalone batches require separate opt-in.
+
 Smithy is the PASS app `smithy`: pages under `mr-pass/screen/Smithy/`, operations under `mr-mantle/service/mantle/smithy/`, in the pattern described under [Forum](#forum). The git server, its REST, webhooks, mirrors and the pipeline engine are the framework's ([Git](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface-Git.md)).
 
 **Who views a group or a repository.** A read starts with `SmithyCore.js` `repository(repositoryId, siteId)` or `group(groupId, siteId)`. Each answers Not Found when the site is not open to the caller or has no enabled Smithy mount, when the row is of another site, or when the caller may not view it. The effective visibility is the narrowest of the repository's, its groups' and, for a fork, its parents'. Public is anyone's. Members-only is an active, unsuspended member of the site. Private needs a role of Guest or higher. A hidden repository or group is viewed by its Owners and the site's owners and moderators only. A fork of a parent that is not public also needs view of the parent. A write then calls `requireRole`, and most writes first call `writer(siteId)`: a signed-in user with a confirmed address (an operator excepted) who is not suspended on the site. Each of the 145 operations of `SmithySchema.js` has a route in `script/PassRoutes.js` and runs through `Smithy.js` `execute`. Each other id given with a repository is matched to it (branch rule, webhook, mirror, CI secret and environment, run, job, artifact, deployment, release asset, merge request and thread, issue, label, milestone, import run), and a redirect id to the site.

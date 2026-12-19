@@ -24,7 +24,7 @@
             backend-insecure="false" notification-endpoint="/notws" media-root="" import-dir="" scanner-service=""
             classifier-service="" test-scanner="false" mbox-max-message-bytes="" import-max-bytes="2147483648"
             import-max-entries="200000" route-domains="" sender-addresses=""
-            mail-template-ids="" preview-frame-origins="" authority-name="local"/>
+            mail-template-ids="" preview-frame-origins="" authority-name="local" anonymous-reports=""/>
     <webapp-list>
         <webapp name="webroot">
             <!-- a tracking link: /trk/{siteId}/{publicCode}, with a send's personalized ?token= (redacted from the request log) -->

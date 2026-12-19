@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<entity-facade-xml type="seed-initial">
+    <artifactGroups artifactGroupId="PASS_REPORT_EVIDENCE" description="Local review and expiration of anonymous report evidence">
+        <artifacts artifactName="pass.ReportEvidenceServices.review#ReportEvidence" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="pass.ReportEvidenceServices.expire#ReportEvidence" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <authz artifactAuthzId="PASS_REPORT_EVIDENCE_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    </artifactGroups>
+    <moqui.service.job.ServiceJob jobName="expire_ReportEvidence_hourly" description="Delete expired coded report evidence"
+        serviceName="pass.ReportEvidenceServices.expire#ReportEvidence" cronExpression="0 19 * * * ?" paused="N" errorHistoryOnly="Y"/>
+</entity-facade-xml>

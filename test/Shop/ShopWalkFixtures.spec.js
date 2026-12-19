@@ -115,6 +115,7 @@ feature("provision PASS_HTTP's Shop with a guide and a hosted test gateway", {
                         { app: 'account', pathPrefix: '/account' },
                         { app: 'members', pathPrefix: '/members' },
                         { app: 'sites', pathPrefix: '/sites' },
+                        { app: 'smithy', pathPrefix: '/code' },
                         {
                             app: 'shop',
                             pathPrefix: '/shop',

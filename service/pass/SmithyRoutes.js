@@ -38,6 +38,7 @@ const REPOSITORY_TABS = [
  * form's path (-/do/<name>) is a transition of Smithy/Do, which has the ones that are built. */
 const BUILT = [
     "/Smithy/Home",
+    "/Smithy/submitReport",
     "/Smithy/Explore",
     "/Smithy/Usage",
     "/Smithy/GroupDetail/MergeRequests",
@@ -182,6 +183,7 @@ function fixed(parts) {
     // the Search page is under -/ (the user's call): the framework's /search proxy takes /search on every host
     if (second === "usage") return exact(2, "/Smithy/Usage")
     if (second === "search") return exact(2, "/Smithy/Search")
+    if (second === "do" && rest.length === 1 && rest[0] === "submitReport") return page("/Smithy/submitReport")
     if (second === "do") return page("/Smithy/Do/" + one(rest, DO_NAME))
     // DG6: the link of a held report's reply (design §12.4), a page of Do that writes nothing
     if (second === "held-report") return page("/Smithy/Do/heldReport", {token: one(rest, TOKEN)})

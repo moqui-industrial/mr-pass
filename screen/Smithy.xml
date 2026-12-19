@@ -28,6 +28,13 @@
   <always-actions>
     <set field="passApp" value="smithy"/>
   </always-actions>
+  <!-- A separate write-only inbox. It accepts no browser session or ambient authority. -->
+  <transition name="submitReport" method="post" require-session-token="false">
+    <actions>
+      <script>ec.resource.script('component://mr-pass/screen/Smithy/AnonymousReports.js').submit(resolvedSiteId)</script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
   <transition name="reportLogin" method="get" read-only="true">
     <parameter name="reportPath"/>
     <actions>
