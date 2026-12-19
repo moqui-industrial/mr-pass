@@ -386,6 +386,10 @@ feature(
             hub.html.includes('id="AccountCard_shop"')
             hub.html.includes('1 order')
             hub.html.includes('id="AccountCard_billing"')
+            hub.html.includes('href="/billing/Invoices"')
+            hub.html.includes('href="/account/Settings"')
+            hub.html.includes('href="/account/EmailPreferences"')
+            !hub.html.includes('href="https://' + HOST + '/account/')
             hub.html.includes('Email preferences')
             preferences.errors.length == 0
             preferences.html.includes(

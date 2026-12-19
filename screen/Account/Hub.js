@@ -61,6 +61,11 @@ function flash() {
     return '<p role="status" class="card">' + esc(text) + '</p>'
 }
 
+/* The hub's cards point to apps mounted on this site. Keep the path on the visitor's host and port,
+   including when the authority returned the site's canonical HTTPS URL. */
+const hubHref = (url) =>
+    esc(String(url ?? '').replace(/^https:\/\/[^/]+(?=\/[^/\\])/, ''))
+
 /* Home: the account's cards. */
 function home(siteId, publicPath) {
     const found = portal().attempt('getAccountHub', { siteId })
@@ -86,7 +91,7 @@ function home(siteId, publicPath) {
                 '">' +
                 (card.url
                     ? '<a href="' +
-                      esc(card.url) +
+                      hubHref(card.url) +
                       '">' +
                       esc(card.title) +
                       '</a>'
@@ -99,7 +104,7 @@ function home(siteId, publicPath) {
                     .map(
                         (link) =>
                             '<a href="' +
-                            esc(link.url) +
+                            hubHref(link.url) +
                             '">' +
                             esc(link.text) +
                             '</a>',
@@ -117,9 +122,9 @@ function home(siteId, publicPath) {
         '</p>' +
         (cards || '<p>Nothing here yet.</p>') +
         '<nav class="card" aria-label="Account settings"><a href="' +
-        esc(hub.links.settings) +
+        hubHref(hub.links.settings) +
         '">Profile and security</a> · <a href="' +
-        esc(hub.links.emailPreferences) +
+        hubHref(hub.links.emailPreferences) +
         '">Email preferences</a></nav>'
     )
 }
