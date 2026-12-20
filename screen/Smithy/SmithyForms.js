@@ -43,6 +43,8 @@ function contextOf(bases, siteInfo, self, flash) {
     return {
         base: bases.smithy || "",
         account: bases.account ?? "/account",
+        // a site with no Account app is read only
+        signsIn: !siteInfo?.mounts || siteInfo.mounts.some(m => m.app === "account"),
         self,
         signedIn: !!siteInfo?.authenticated,
         flash: flash || {}
@@ -50,8 +52,10 @@ function contextOf(bases, siteInfo, self, flash) {
 }
 /* The notice of the last post, for a page with no group or repository shell. */
 const banner = c => (c.flash.notice ? h`<p role="status" class="card" id="SmithyNotice">${c.flash.notice}</p>` : "")
-/* In place of a form: the sign-in link, or "Confirm your email address" (design §5.5); null when the caller may write. */
+/* In place of a form: the sign-in link ("read only" on a site with no sign-in), or "Confirm your email address" (design
+ * §5.5); null when the caller may write. */
 function gate(c, confirmed) {
+    if (!c.signedIn && !c.signsIn) return h`<p class="card" id="SmithyReadOnly">This site is read only.</p>`
     if (!c.signedIn)
         return h`<p class="card" id="SmithySignIn">Sign in to continue. <a href="${c.account}/Login?returnTo=${encodeURIComponent(c.self)}">Sign in</a></p>`
     if (confirmed === false)

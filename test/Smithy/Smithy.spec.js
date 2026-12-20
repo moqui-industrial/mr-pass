@@ -1961,3 +1961,30 @@ feature("every app's default base is refused as a group's path, so a group never
         taken.length === 0
     }
 })
+// a public demo serves a community this way: what is there is read, and nothing asks for an account nobody can sign in to
+feature("a site with no Account app is read only, with no link to a sign-in it does not have", {
+    when() {
+        const forms = ec.resource.script("component://mr-pass/screen/Smithy/SmithyForms.js")
+        const page = (passApp, mounts) => {
+            const siteInfo = {site: {name: "Reading room", registrationMode: "closed"}, authenticated: false, capabilities: {}, mounts}
+            const passBases = {smithy: "", forum: "/forum", account: "/account"}
+            const header = ec.resource.template("component://mr-pass/screen/Shared/Header.html.fancy", {
+                siteInfo, passBases, passApp, passPublicPage: false, publicPath: "/", canonicalUrl: null, view: null, shopThemed: false, smithyAccount: false, directoryPage: false
+            })
+            return String(header) + forms.gate(forms.contextOf(passBases, siteInfo, "/", null), null).html
+        }
+        const apps = [{app: "smithy", pathPrefix: "/"}, {app: "forum", pathPrefix: "/forum"}]
+        const withAccount = [...apps, {app: "account", pathPrefix: "/account"}]
+        return {
+            without: page("smithy", apps) + page("forum", apps),
+            code: page("smithy", withAccount),
+            forum: page("forum", withAccount)
+        }
+    },
+    then({without, code, forum}) {
+        !without.includes("/account/Login")
+        without.includes("This site is read only")
+        code.split("/account/Login").length === 3
+        forum.split("/account/Login").length === 3
+    }
+})

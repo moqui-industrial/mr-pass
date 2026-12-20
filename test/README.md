@@ -20,7 +20,8 @@ In `test/` the specs are in subdirectories named for the `screen/` directory of 
 `Account`, ...).
 
 `test/MoquiConf.xml` merges into the conf in test runs only. It has the test sites (`127.0.0.1` with every app
-mounted, `smithy.localhost`, the demo shops `shop.zizi.localhost` and `digital.zizi.localhost`, a preview host,
+mounted, `smithy.localhost`, the demo shops `shop.zizi.localhost` and `digital.zizi.localhost`, the demo community `community.zizi.localhost`, a
+preview host,
 the two `sites.localhost` hosts, and for the proofs `pass.sites.localhost`, their site on a host of its own, and
 `preview.pass-http.localhost`, its theme preview host), the test scanner and classifier, and mail kept in the capture.
 Test-only configuration, scanner, and captured email fixtures must not be used as production provider configuration.

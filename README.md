@@ -82,7 +82,8 @@ use, serve the test fixtures on a scratch database:
 ./moq test mr-pass --acceptance --spec ClientFixtures,ShopFixtures,SmithyWalkFixtures --db snapshot --serve 8091
 ```
 
-Then open `http://shop.zizi.localhost:8091/` for the demo shop, and `http://127.0.0.1:8091/forum` and
+Then open `http://shop.zizi.localhost:8091/` for the demo shop, `http://community.zizi.localhost:8091/` for the demo
+community (Smithy, with a Forum at `/forum`; sign in as `john.doe`), and `http://127.0.0.1:8091/forum` and
 `http://127.0.0.1:8091/code` for a forum and Smithy with test data. Ctrl-C stops the server and removes the scratch
 database. For a site of your own, start with [Deployment](docs/Deployment.md).
 
