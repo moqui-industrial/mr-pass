@@ -1,6 +1,6 @@
 // Commerce P12's "usable when" (mr-boss impl-commerce P12; design-commerce §12.2 scenarios 11 and 14), on ShopFixtures'
 // ZIZI_DIGITAL (BOSS_COM_DIGITAL, its demo monthly membership offer) through a page's calls and Commerce's staff services:
-// a verified buyer subscribes and a subscription operator of Ziziwork Services finds the contract in Subscriptions; a
+// a verified buyer subscribes and a subscription operator of Biziwork Services finds the contract in Subscriptions; a
 // declined renewal is retried by the operator, which resumes the failed occurrence and makes one charge (a double submit
 // answers the first result); the operator cancels the renewal, the paid term staying; and a refund of one paid-access
 // item revokes that term's source grant only. Subscriptions, SubscriptionDetail and Customer360 open for the operator. It
@@ -102,7 +102,7 @@ spec({
                 verifiedDate: ec.user.nowTimestamp,
             })
         }
-        // Ziziwork Services' subscription operator (the demo one works Ziziwork Retail)
+        // Biziwork Services' subscription operator (the demo one works Biziwork Retail)
         if (!one('mantle.party.Party', { partyId: OPERATOR })) {
             sys('create#mantle.party.Party', { partyId: OPERATOR, partyTypeEnumId: 'PtyPerson' })
             sys('create#mantle.party.Person', { partyId: OPERATOR, firstName: 'Sam', lastName: 'Subscriptions' })

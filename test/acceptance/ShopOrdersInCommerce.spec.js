@@ -270,7 +270,7 @@ feature(
         },
         then(r) {
             r.physical.orderId == walk.physical
-            r.physical.storeName == 'Ziziwork Retail Store'
+            r.physical.storeName == 'Biziwork Retail Store'
             paymentStates.includes(r.physical.paymentText)
             r.physical.fulfillmentText == 'Not shipped'
             r.digital.fulfillmentText == 'Downloads ready'

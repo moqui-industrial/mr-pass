@@ -90,7 +90,7 @@ feature(
             returns,
         }) {
             home.status === 200
-            homeView.text.includes('Ziziwork Retail Store')
+            homeView.text.includes('Biziwork Retail Store')
             homeView.text.includes('Demo Product One-One')
             !homeView.text.includes('Demo with Variants')
             homeView.overflow === false
@@ -154,7 +154,7 @@ feature(
             guideText,
             otherWay,
         }) {
-            home.includes('Ziziwork Digital Store')
+            home.includes('Biziwork Digital Store')
             home.includes('Digital field guide')
             !home.includes('Demo Product')
             !search.includes('Demo Product')

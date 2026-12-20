@@ -45,7 +45,7 @@ feature(
             otherWay,
         }) {
             home.status === 200
-            home.text.includes('Ziziwork Retail Store')
+            home.text.includes('Biziwork Retail Store')
             home.text.includes('Demo Product One-One')
             category.text.includes('Demo Product One-One')
             quote.text.includes('2 × $16.99 = $33.98')

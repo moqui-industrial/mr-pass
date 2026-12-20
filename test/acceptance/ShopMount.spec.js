@@ -41,7 +41,7 @@ spec({
         const l = lib()
         if (!l.siteRow(SITE)) {
             l.site(SITE, HOST, {
-                name: 'Ziziwork Retail Store',
+                name: 'Biziwork Retail Store',
                 registrationModeEnumId: 'PrmOpen',
                 approvalRequired: 'N',
                 timeZone: 'America/Chicago',
@@ -193,7 +193,7 @@ feature(
         },
         then({ home, account, local, far, localWrite, remoteWrite }) {
             home.errors.length === 0
-            home.html.includes('Ziziwork Retail Store')
+            home.html.includes('Biziwork Retail Store')
             home.html.includes('aria-label="Shop"')
             account === '/Account/Login'
             local.store.productStoreId === 'POPC_DEFAULT'

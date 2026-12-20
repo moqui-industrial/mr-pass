@@ -12,7 +12,7 @@ const T = 'mantle.public.ThemeServices.'
 const sites = [
     {
         siteId: 'ZIZI_SHOP',
-        name: 'Ziziwork Retail Store',
+        name: 'Biziwork Retail Store',
         hostname: 'shop.zizi.localhost',
         organizationPartyId: 'ORG_ZIZI_RETAIL',
         productStoreId: 'POPC_DEFAULT',
@@ -20,7 +20,7 @@ const sites = [
     },
     {
         siteId: 'ZIZI_DIGITAL',
-        name: 'Ziziwork Digital Store',
+        name: 'Biziwork Digital Store',
         hostname: 'digital.zizi.localhost',
         organizationPartyId: 'ORG_ZIZI_SERVICES',
         productStoreId: 'BOSS_COM_DIGITAL',
@@ -52,7 +52,7 @@ feature(
                 'mantle.product.store.ProductStore',
                 { productStoreId: 'BOSS_COM_DIGITAL' },
                 {
-                    storeName: 'Ziziwork Digital Store',
+                    storeName: 'Biziwork Digital Store',
                     organizationPartyId: 'ORG_ZIZI_SERVICES',
                     defaultCurrencyUomId: 'USD',
                     defaultLocale: 'en_US',

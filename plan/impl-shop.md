@@ -272,7 +272,7 @@ Design-shop §1, §4.1 and §4.3's readiness; SHOP-MOUNT.
     (32). Schema and Routes mirrors identical.
   - Acceptance: `test/acceptance/ShopMount.spec.js` (2 features: the operator mounts Shop at ZIZI_SHOP's root for POPC_DEFAULT,
     the reserved paths refused, `/account`, `/billing`, `/support` routed to their apps, readiness lists the store's
-    findings; the anonymous root shows Ziziwork Retail Store, the remote context equals the local one, a second Shop mount's
+    findings; the anonymous root shows Biziwork Retail Store, the remote context equals the local one, a second Shop mount's
     refusal reads `mountTaken` with the same text both ways). Without BOSS it makes ZIZI_SHOP as Commerce's demo does; it
     puts the site's state back. Run: 2 passed. No RemoteHttp feature: that walk needs the two-runtime setup; the transport
     is checked through the authority's answer.
@@ -1157,7 +1157,7 @@ Design-shop §6 Checkout, PaymentResult and OrderConfirmation, §7.2–§7.3, §
   - R6 (low; the worker's test-apps failure) MantleSearch's limited universal search: a full mr-mantle run on master
     passes (1825 features) and on this branch failed (1837 of 1838), so the branch's records cause it, not the run's
     volume in general: a one-sided finance reader's total is the authorized page (F439, F446), and the branch's added
-    Ziziwork Retail payments fill the page of 100, so the limited total equals the administrator's (both 100). The spec
+    Biziwork Retail payments fill the page of 100, so the limited total equals the administrator's (both 100). The spec
     now asks for a page of 500 (MantleSearch.spec.js); full mr-mantle run after it: MantleSearch passes, 1837 of 1838 (the one failure an assertion of
     this review's new ShopCheckout feature, fixed; ShopCheckout and MantleSearch then 14 passed).
   - For the lead: (1) Two hosted pages open at once (two tabs' relays before either payment is looked up) can each take a

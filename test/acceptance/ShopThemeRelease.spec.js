@@ -73,7 +73,7 @@ spec({
         const l = lib()
         if (!l.siteRow(SITE)) {
             l.site(SITE, HOST, {
-                name: 'Ziziwork Retail Store',
+                name: 'Biziwork Retail Store',
                 registrationModeEnumId: 'PrmOpen',
                 approvalRequired: 'N',
                 timeZone: 'America/Chicago',
