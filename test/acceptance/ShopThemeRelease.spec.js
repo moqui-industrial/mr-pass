@@ -54,7 +54,13 @@ function variant(releaseId, changes) {
         .condition({ publicThemeId: themeId })
         .disableAuthz()
         .one()
-    themes().putDraftFiles(row, changes, 'acceptance')
+    // write the changed files straight into the draft (a module call, outside any service), then publish as the editor
+    const disabled = ec.artifactExecution.disableAuthz()
+    try {
+        themes().putDraftFiles(row, changes, 'acceptance')
+    } finally {
+        if (!disabled) ec.artifactExecution.enableAuthz()
+    }
     return themeId
 }
 const context = () => lib().facade('getShopContext', { siteId: SITE }).result

@@ -286,14 +286,20 @@ feature(
                 orderToken: link,
                 orderId: state.other.orderId,
             })
-            // the physical part ships, invoiced on its own
+            // the physical part ships, invoiced on its own: as the system, as no store staff of a PASS-only run can (its
+            // receipt is attempted after the commit, a queued call the spec's disabled authorization does not reach)
             const part = list('mantle.order.OrderPart', {
                 orderId: state.mixed.orderId,
             })[0]
-            sys('mantle.shipment.ShipmentServices.ship#OrderPart', {
-                orderId: state.mixed.orderId,
-                orderPartSeqId: part.orderPartSeqId,
-            })
+            logout()
+            try {
+                sys('mantle.shipment.ShipmentServices.ship#OrderPart', {
+                    orderId: state.mixed.orderId,
+                    orderPartSeqId: part.orderPartSeqId,
+                })
+            } finally {
+                login('john.doe')
+            }
             const invoices = list('mantle.order.OrderItemBilling', {
                 orderId: state.mixed.orderId,
             }).map((row) => row.invoiceId)
