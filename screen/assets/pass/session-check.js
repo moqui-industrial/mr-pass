@@ -17,7 +17,7 @@
         try {
             const response = await fetch(location.href, {
                 credentials: 'same-origin', mode: 'same-origin', cache: 'no-store',
-                headers: {Accept: 'text/html'}, signal: window.AbortSignal?.timeout?.(15000)
+                headers: {Accept: 'text/html'}, signal: window.AbortSignal?.timeout?.(5000)
             })
             if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw Error()
             const html = new DOMParser().parseFromString(await response.text(), 'text/html')
@@ -42,7 +42,12 @@
             ready = true
             try { form.requestSubmit(event.submitter || undefined) } finally { ready = false }
         } catch {
-            note.textContent = 'Could not check your session. Check your connection and try again.'
+            // Never block a sign-in on this check: submit as is and let the server answer.
+            if (login) {
+                note.textContent = ''
+                ready = true
+                try { form.requestSubmit(event.submitter || undefined) } finally { ready = false }
+            } else note.textContent = 'Could not check your session. Check your connection and try again.'
         } finally {
             form.removeAttribute('aria-busy')
             checking = false
