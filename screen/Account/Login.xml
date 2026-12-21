@@ -7,9 +7,20 @@
         // Login providers come from siteInfo at render time, outside the static form list in View.save.
         const provider = smithyAccount && ec.web.parameters.formAction === 'startSso' &&
             siteInfo.ssoFlows?.some(flow => flow.flowId === ec.web.parameters.authFlowId)
-        const saved = provider
-            ? ec.resource.script('component://mr-pass/service/pass/Account.js').call('startSso', ec.web.parameters, resolvedSiteId)
-            : ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Login',resolvedSiteId,ec.web.parameters)
+        let saved
+        try {
+            // Its own transaction: a failed sign-in rolls back only this, so the redirect below can commit.
+            saved = ec.transaction.runRequireNew(null, 'Sign in', () => provider
+                ? ec.resource.script('component://mr-pass/service/pass/Account.js').call('startSso', ec.web.parameters, resolvedSiteId)
+                : ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Login',resolvedSiteId,ec.web.parameters))
+        } catch (error) {
+            // A browser sign-in that fails goes back to the form with a message, not a JSON error.
+            if (ec.web.parameters.formAction !== 'startSession' || ec.web.request.getHeader('accept')?.includes('application/json')) throw error
+            ec.message.clearErrors()
+            const returnTo = ec.web.parameters.returnTo
+            ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?failed=true' + (returnTo ? '&returnTo=' + encodeURIComponent(returnTo) : ''))
+            return
+        }
         if(saved.externalRedirect)return
         if(saved.redirectUrl){ec.web.response.sendRedirect(saved.redirectUrl);return}
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}

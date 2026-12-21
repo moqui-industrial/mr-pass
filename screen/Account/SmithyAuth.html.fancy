@@ -21,6 +21,8 @@
     <#else>
       <h1>${ec.l10n.localize('Sign in to')} ${siteInfo.site.name}</h1>
       <#if ec.web.parameters.saved><p role="status">${ec.l10n.localize('If the address matches an account, check your email for recovery instructions.')}</p></#if>
+      <p id="login-status" role="status"><#if ec.web.parameters.failed>${ec.l10n.localize('Sign-in failed. Check your email or username and password.')}</#if></p>
+      <script src="/assets/pass/session-check.js?v=2" defer></script>
       <form method="post" id="PassLoginStartSession" action="${publicPath}/save">
         <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
         <input type="hidden" name="formAction" value="startSession">
