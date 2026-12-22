@@ -9,15 +9,23 @@
 const ACCOUNT = (params.accountPath ?? "/account").replace(/\/+$/, "")
 // The site's id, for the authority's routes: the fixtures' PASS_HTTP, or a deployment's --param site=ID.
 const SITE = params.site ?? (profile == "fixtures" ? "PASS_HTTP" : null)
-// A try of the site's sign-in form in a session of its own: a redirect away from it when it signs in, else 401.
-const trySignIn = (username, password) => {
+// A try of the site's sign-in form in a session of its own: a redirect away from it when it signs in.
+const trySignIn = (username, password, json = false) => {
     const s = session()
     const page = s.get(`${ACCOUNT}/Login`)
     assert(page.status == 200, `GET ${ACCOUNT}/Login answered ${page.status}`)
-    const res = s.post(`${ACCOUNT}/Login/save`, { form: { formAction: "startSession", username, password } })
+    const res = s.post(`${ACCOUNT}/Login/save`, { form: { formAction: "startSession", username, password }, ...(json ? { accept: "json" } : {}) })
     return { res, session: s }
 }
 const signedIn = ({ res }) => res.status == 302 && !(res.location ?? "").includes("/Login")
+
+// A browser returns to Login with a failure message. The same attempt asking for JSON gets 401.
+const refusedSignIn = (username, password) => {
+    const browser = trySignIn(username, password)
+    const json = trySignIn(username, password, true)
+    return { redirect: browser.res.status, location: browser.res.location, status: json.res.status,
+        signedIn: settingsSignedIn(browser.session) || settingsSignedIn(json.session) }
+}
 
 // ClientFixtures' pass.pw.proof: its password is set again on every run.
 const PW_USER = "pass.pw.proof"
@@ -51,7 +59,7 @@ feature("v5.0.0-6.2.2: a PASS account changes its password on Settings; only the
             form: { formAction: "manageAccount", action: "password", oldPassword: PW, newPassword: fresh, newPasswordVerify: fresh },
             accept: "json",
         })
-        return { page, res, withNew: trySignIn(PW_USER, fresh), withOld: trySignIn(PW_USER, PW) }
+        return { page, res, withNew: trySignIn(PW_USER, fresh), withOld: refusedSignIn(PW_USER, PW) }
     },
     then({ page, res, withNew, withOld }) {
         // the control: the signed-in account is offered the form
@@ -59,7 +67,10 @@ feature("v5.0.0-6.2.2: a PASS account changes its password on Settings; only the
         res.status == 200
         res.json().updateSuccessful == true
         signedIn(withNew)
-        withOld.res.status == 401
+        withOld.redirect == 302
+        withOld.location.endsWith(ACCOUNT + "/Login?failed=true")
+        withOld.status == 401
+        !withOld.signedIn
     },
 })
 
@@ -145,7 +156,7 @@ feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and nev
         const noPassword = verify(REG_CODE, null)
         const first = verify(REG_CODE, chosen)
         const again = verify(REG_CODE, `${chosen}b`)
-        return { expired, noPassword, first, again, withChosen: trySignIn(REG_ADDRESS, chosen), withCode: trySignIn(REG_ADDRESS, REG_CODE) }
+        return { expired, noPassword, first, again, withChosen: trySignIn(REG_ADDRESS, chosen), withCode: refusedSignIn(REG_ADDRESS, REG_CODE) }
     },
     then({ expired, noPassword, first, again, withChosen, withCode }) {
         expired.status == 404
@@ -157,7 +168,10 @@ feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and nev
         first.json().verified == true
         signedIn(withChosen)
         again.status == 404
-        withCode.res.status == 401
+        withCode.redirect == 302
+        withCode.location.endsWith(ACCOUNT + "/Login?failed=true")
+        withCode.status == 401
+        !withCode.signedIn
     },
 })
 
