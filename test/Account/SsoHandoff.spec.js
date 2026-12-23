@@ -24,7 +24,7 @@ spec({
         const old = ec.artifactExecution.disableAuthz()
         try {
             call('create#moqui.security.sso.AuthFlow', {
-                authFlowId: 'PASS_TEST_SSO',
+                authFlowId: 'PASS_TEST_OIDC',
                 authFlowTypeEnumId: 'AftOidc',
                 disabled: 'N',
             })
@@ -42,7 +42,7 @@ feature(
         when() {
             const prepared = account('prepare#Sso', {
                 ...registered,
-                authFlowId: 'PASS_TEST_SSO',
+                authFlowId: 'PASS_TEST_OIDC',
                 state,
                 verifier,
             })
@@ -59,7 +59,7 @@ feature(
                     account('prepare#Sso', {
                         ...registered,
                         clientSecret: 'wrong',
-                        authFlowId: 'PASS_TEST_SSO',
+                        authFlowId: 'PASS_TEST_OIDC',
                         state,
                         verifier,
                     }),
