@@ -455,13 +455,14 @@ feature('an attachment that fails scanning is held and the text still posts', {
 // count for the new one
 feature('hard bounces for three of the forum notices to an address stop email to it; one, or an old address\'s, does not', {
     when() {
-        const report = () =>
+        const report = (from = 'MAILER-DAEMON@mx.sender.test', extra = {}) =>
             receive({
                 to: 'support@lists.example.test',
-                from: 'MAILER-DAEMON@mx.sender.test',
+                from,
                 subject: 'Undelivered Mail Returned to Sender',
                 extra: {
                     'content-type': 'multipart/report; report-type=delivery-status',
+                    ...extra,
                 },
                 parts: [
                     { contentType: 'text/plain', contentText: 'Delivery failed.' },
@@ -516,6 +517,8 @@ feature('hard bounces for three of the forum notices to an address stop email to
         const blocksAfterOld = blocks()
         bouncedTo('IM_BOUNCED_', current)
         const third = report()
+        // a mail system of any name is known by its empty envelope sender
+        const named = report('bounces@mx.sender.test', { 'return-path': '<>' })
         // the block the forum wrote is every sender's: a ledger delivery of another source to the address, even a transactional one
         const other = sys(() => {
             call('create#moqui.basic.Enumeration', {
@@ -536,9 +539,9 @@ feature('hard bounces for three of the forum notices to an address stop email to
                 }).deliveryId,
             })[0]
         })
-        return { one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, blocksAfterThird: blocks(), other }
+        return { one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, named, blocksAfterThird: blocks(), other }
     },
-    then({ one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, blocksAfterThird, other }) {
+    then({ one, afterOne, blocksAfterOne, current, again, blocksAfterOld, third, named, blocksAfterThird, other }) {
         !!current
         again.result === 'bounce'
         blocksAfterOld === 0
@@ -549,6 +552,7 @@ feature('hard bounces for three of the forum notices to an address stop email to
         afterOne === 1
         blocksAfterOne === 0
         third.result === 'bounce'
+        named.reason.includes('Hard bounce')
         blocksAfterThird === 1
     },
 })

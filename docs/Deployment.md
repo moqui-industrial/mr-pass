@@ -996,8 +996,8 @@ listener matches it exactly): mail counts as authenticated by the gateway only w
 `smtp-server@internet`) writes and is trusted under its hostname; behind a gateway, no mail counts, so nothing is posted
 or filed by mail. A sender must be one verified account
 address with DMARC, or aligned DKIM, passing there. Nothing creates accounts from mail, and unknown senders get no reply.
-Automatic replies and the forum's own mail are ignored, delivery reports mark hard bounces and
-stop that member's email, and a failed message can be retried from the Mail screen. A mailing list's address and a
+Automatic replies and the forum's own mail are ignored, delivery reports (from a `mailer-daemon` or `postmaster` address,
+or with an empty envelope sender, `Return-Path: <>`) mark hard bounces and stop that member's email, and a failed message can be retried from the Mail screen. A mailing list's address and a
 security report address answer an unknown sender once and hold the message (Mailing lists, below, and the Smithy
 app's "Security reports by mail").
 
@@ -1022,6 +1022,13 @@ the address, and the group's or the repository's Owner imports the archive and i
    (`<forum>/held-mail/<token>`, in the forum the list is read in: `/forum`, or for a list of a group or a repository
    `/<group>[/<repository>]/-/forum`) to sign in or register with that address and post it, and it is posted by itself when
    an account verifies that address. The list's moderators see it waiting in the review queue and may drop it.
+   **Send to the list itself.** A message is posted when its To or Cc names an address of the list, in any case, or when
+   it is a reply to a forum email's own reply address. A message sent to the list another way, a Bcc above all, is held
+   for the list's moderators whoever sent it, with the reason `mail-unaddressed` ("Mail that does not name the list in To
+   or Cc"), and its sender is told it waits for review. If the list has more than one address (an old one, an alias the
+   mail gateway forwards), save each as an address of the list, or its mail waits as a Bcc does. Where the gateway
+   rewrites To and Cc, an operator turns the rule off with `mantle@forum-inbound-addressed-only` `false`
+   (`moqui_conf__mantle__forum_inbound_addressed_only`).
 4. **Spam.** Mail the gateway marked as spam (the listener's Junk folder, or `X-Spam-Flag`, `X-Spam-Status` or `X-Spam`
    on the message) is never posted and its sender is not answered: from an account it is held in the review queue with
    the reason `mail-verdict`; from any other address only its receipt is kept (Mail settings, Inbound messages).
