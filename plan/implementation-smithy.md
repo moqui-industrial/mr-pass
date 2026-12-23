@@ -227,7 +227,8 @@ Differences from the design:
 - A ci/ status on CommitDetail and the checks links to its run on this site, not to the engine's address on the canonical
   host.
 - The Checks tab reads each run again for its jobs and failed tests: up to ten `getPipelineRun` and five `getJobRun` calls.
-- With pipelines off the pipeline pages are Not Found, runs from before included.
+- With pipelines off the pipeline pages are Not Found but to a Maintainer, who still sees the runs from before when there
+  are any.
 
 Findings for other lanes:
 

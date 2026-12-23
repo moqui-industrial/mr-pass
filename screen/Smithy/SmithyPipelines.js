@@ -72,9 +72,10 @@ function urlsOf(base, repositoryPath) {
             u.section("artifacts") + "/" + encodeURIComponent(artifactId) + "/" + encodeURIComponent(name || "file")
     }
 }
-/* A repository with pipelines turned off has none of their pages (design §1). */
+/* A repository with pipelines turned off has none of their pages (design §1), but for its Maintainers, who still read what
+ * has run (canViewPipelines). shell: the repository with the reader's capabilities, as getRepository answers. */
 function requirePipelines(shell) {
-    if (!shell.repository.features?.pipelines) fail()
+    if (!shell.repository.features?.pipelines && !shell.capabilities?.canViewPipelines) fail()
 }
 /* A whole number of a query parameter, or the fallback. */
 const whole = (name, fallback) => (/^[0-9]{1,12}$/.test(param(name) || "") ? Number(param(name)) : fallback)
@@ -154,7 +155,11 @@ function pipelines(shell, bases, siteInfo, self) {
         key => h`<option value="${key}"${attributes({selected: filters.state === key})}>${stateText(key)}</option>`
     )}</select></label> <button>Filter</button>${filtered ? h` <a href="${pu.list}">Clear</a>` : ""}</form>`
     return {
-        html: h`<h2>Pipelines</h2>${pipelineTabs(pu, "runs")}${runForm(c, shell, found)}${filterForm}<section id="SmithyRunList" aria-label="Pipeline runs">${
+        html: h`<h2>Pipelines</h2>${pipelineTabs(pu, "runs")}${
+            r.features?.pipelines
+                ? ""
+                : h`<p class="card" id="SmithyRunsOff">Pipelines are off in this repository. Only its Maintainers see what has run.</p>`
+        }${runForm(c, shell, found)}${filterForm}<section id="SmithyRunList" aria-label="Pipeline runs">${
             rows.length
                 ? rows
                 : h`<p class="card">${filtered ? ec.l10n.localize("No run matches these filters.") : "No pipeline has run in this repository yet. A push runs the pipelines of the ci.xml at its commit; a Moqui component with no ci.xml runs the built-in pipeline."}</p>`
@@ -501,7 +506,7 @@ function artifacts(pu, detail) {
 function artifact(siteId, repositoryId, artifactId) {
     if (!artifactId || !repositoryId) fail()
     // a repository with pipelines off has none of their files (the authority refuses them too)
-    requirePipelines({repository: need("getRepository", {siteId, repositoryId}).repository})
+    requirePipelines(need("getRepository", {siteId, repositoryId}))
     try {
         ec.resource
             .script("component://mr-pass/service/pass/Facade.js")
@@ -520,7 +525,7 @@ function artifact(siteId, repositoryId, artifactId) {
 function logJson(siteId, repositoryId, runNum, jobRunId) {
     if (!/^[1-9][0-9]{0,8}$/.test(runNum) || !jobRunId) fail()
     // a repository with pipelines off has no log to follow (the authority refuses it too)
-    requirePipelines({repository: need("getRepository", {siteId, repositoryId}).repository})
+    requirePipelines(need("getRepository", {siteId, repositoryId}))
     const at = logStart()
     const log = readLog({siteId, repositoryId, runNum: Number(runNum), jobRunId}, at, true)
     ec.web.response.setHeader("Cache-Control", "no-store")

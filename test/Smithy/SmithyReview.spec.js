@@ -666,7 +666,7 @@ feature("a running job's page: its log escaped, a failed test linked, an artifac
         shown.includes('<option value="check" selected>check</option>')
     }
 })
-feature("pipeline page rules: the log's JSON is no-store and Not Found with pipelines off, an upload too; Cancel asks again; a refused secret keeps no value; the runners form holds the group's own values; a test's path stays in the repository; control characters are taken out", {
+feature("pipeline page rules: the log's JSON is no-store and Not Found with pipelines off but to a Maintainer, an upload too; Cancel asks again; a refused secret keeps no value; the runners form holds the group's own values; a test's path stays in the repository; control characters are taken out", {
     when() {
         const f = fixtures()
         const {smithy, pipelines} = scripts()
@@ -699,8 +699,14 @@ feature("pipeline page rules: the log's JSON is no-store and Not Found with pipe
         })
         // with pipelines off, the log's JSON and an upload are Not Found
         f.run("update#mantle.smithy.SmithyRepository", {repositoryId: s.repo, pipelinesEnabled: "N"})
-        const off = log(job)
-        const fileOff = refusal(() => pipelines.artifact(SITE, s.repo, "PSMR_ART41"))
+        const [off, fileOff] = as(VIEWER, () => [log(job), refusal(() => pipelines.artifact(SITE, s.repo, "PSMR_ART41"))])
+        // but its Maintainers still have the page of what has run, with its tab
+        const offPage = R + "/-/pipelines"
+        const offShell = smithy.repositoryShell(SITE, s.repo, "/code", offPage)
+        const offHtml = pipelines.pipelines(offShell, BASES, INFO, offPage).html
+        const offTabs = [offShell, as(VIEWER, () => smithy.repositoryShell(SITE, s.repo, "/code", R))].map(
+            shell => shell.tabs.some(tab => tab.label === "Pipelines")
+        )
         f.run("update#mantle.smithy.SmithyRepository", {repositoryId: s.repo, pipelinesEnabled: "Y"})
         // the group's runners form holds its own values, each sent only when changed, with the value in effect as its hint
         const groupPage = "/code/pass-smr/-/settings/pipelines"
@@ -720,6 +726,8 @@ feature("pipeline page rules: the log's JSON is no-store and Not Found with pipe
             secret,
             off,
             fileOff,
+            offHtml,
+            offTabs,
             runners,
             // a failed test's file: a relative path of the repository only
             paths: ["/abs/a.js", "C:/a.js", "a/../b.js", "a//b.js", "a\\b.js", "a\u0001b.js", "", "./src/main.js", "src/a.js"]
@@ -729,7 +737,7 @@ feature("pipeline page rules: the log's JSON is no-store and Not Found with pipe
             shown: smithy.plain("a\u0000b\u0085c\u009bd\u202ee\u2067f\u007fg\u001b[31mh\u001b[0m\ti\nj")
         }
     },
-    then({on, lines, other, cancel, state, secret, off, fileOff, runners, paths, shown}) {
+    then({on, lines, other, cancel, state, secret, off, fileOff, offHtml, offTabs, runners, paths, shown}) {
         on.header("Cache-Control") === "no-store"
         Array.isArray(lines) && lines.length >= 2
         other === "NotFound"
@@ -741,6 +749,11 @@ feature("pipeline page rules: the log's JSON is no-store and Not Found with pipe
         !Object.hasOwn(secret.flash.values, "value")
         off === "NotFound"
         fileOff === "NotFound"
+        offHtml.includes('id="SmithyRunsOff"')
+        offHtml.includes("/-/pipelines/41")
+        !offHtml.includes('id="Smithy_runPipeline"')
+        offTabs[0] === true
+        offTabs[1] === false
         paths === "- - - - - - - src/main.js src/a.js"
         shown === "abcdefgh\ti\nj"
         runners.includes('<input type="hidden" name="was_runnerPoolId" value="">')
