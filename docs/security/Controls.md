@@ -1,7 +1,7 @@
 # Controls of the public applications
 
-What PASS adds to the framework's controls: the fields a caller may send, what its decisions look at, its data, its one
-secret and its records of events. The pages and operations are in the [attack surface](Attack-Surface-Apps-PASS.md);
+What PASS adds to the framework's controls: the fields a caller may send, what its decisions look at, its data
+and its records of events. The pages and operations are in the [attack surface](Attack-Surface-Apps-PASS.md);
 the data's classes and the input rules are mr-mantle's
 [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md) and
 [Input-Rules](https://github.com/moqui/mr-mantle/blob/master/docs/security/Input-Rules.md).
@@ -28,21 +28,17 @@ each only refuses.
 
 ## Data
 
+The classes are those of the documents named above; PASS has these of its own.
+
 | Class | What PASS keeps of it | Besides the class's protection |
 | --- | --- | --- |
 | Secret | Bearer links, registration and delegation tokens | Only a digest is stored |
-| Confidential | Public accounts (name, address), orders, cases and private conversations; mail held for a sender with no account | Answered to the account or the link it belongs to; registration and recovery say the same whether or not an address has an account |
+| Restricted | Private conversations, the messages of a case, and mail held for a sender with no account | Read by the people in it; staff read a private conversation only from a participant's report |
+| Confidential | Public accounts (name, address), orders and cases | Answered to the account or the link it belongs to; registration and recovery say the same whether or not an address has an account |
 | Public | Posts, repositories and pages that a site shows to anyone | - |
 
-Held mail that nobody claims is dropped after 30 days (`pass_expire_held_mail`). A forum's operational data is removed by
-its `ForumRetentionPolicy` when a site's owner starts retention. The rest has no period in the code.
-
-## Secrets
-
-`pass@client-secret`, on a frontend, is the only one PASS adds; the authority holds the same value or its SHA-256 as
-`pass-authority/client@secret`. It is replaced by hand at both ends, and the frontend's calls fail while they differ.
-How it is kept is in the framework's [Key-Policy](https://github.com/moqui/mr-moqui/blob/master/docs/security/Key-Policy.md#the-other-keys).
-How often it is replaced is the deployer's to decide: nothing warns of its age.
+How long each is kept is in mr-mantle's
+[Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md#how-long-it-is-kept).
 
 ## Records of events
 
