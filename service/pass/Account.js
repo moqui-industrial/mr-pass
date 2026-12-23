@@ -152,7 +152,8 @@ function call(op, parameters, siteId) {
             return {}
         } finally {
             clearRemoteSession()
-            ec.web.rotateSession()
+            // the browser starts over, as a local sign-out does: nothing the session held stays for the next person
+            ec.web.renewSession()
         }
     }
     const result = callAuthority(op, parameters, siteId)
@@ -175,6 +176,7 @@ function callAuthority(op, parameters, siteId) {
             'newPassword',
             'newPasswordVerify',
             'code',
+            'endCredentials',
             'visitId',
         ],
     }[op]

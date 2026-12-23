@@ -357,3 +357,31 @@ feature('v5.0.0-16.5.2: an authority that cannot be reached fails the call at on
         local === 'local'
     },
 })
+// A sign-out on a frontend whose authority is another server drops the visitor's delegation whatever the authority answers
+// (the stubbed one here answers nothing). It then starts the browser's session over (ec.web.renewSession), which a spec, with
+// no session of a browser, does not show: moqui-core's session tests have it.
+feature("signing out of a site served from another server drops the visitor's delegation", {
+    when() {
+        const saved = ec.service.passAuthority
+        ec.service.passAuthority = () => ({ names: () => true })
+        const attributes = ec.web.sessionAttributes
+        attributes.passDelegation = 'spec-delegation'
+        attributes.passSubject = '{}'
+        try {
+            withConf('instance@node-role', 'all-in-one', () =>
+                withConf('pass@backend-url', 'edge:', () =>
+                    ec.resource
+                        .script('component://mr-pass/service/pass/Account.js')
+                        .call('endSession', {}, 'PAIRED_SITE'),
+                ),
+            )
+        } finally {
+            ec.service.passAuthority = saved
+        }
+        const now = ec.web.sessionAttributes
+        return { left: ['passDelegation', 'passSubject'].filter((name) => now[name] != null) }
+    },
+    then({ left }) {
+        left.length == 0
+    },
+})
