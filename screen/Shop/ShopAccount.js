@@ -841,6 +841,23 @@ const addressForm = (context, address) =>
         address?.countryGeoId || 'USA',
         ' autocomplete="country"',
     ) +
+    field(
+        ec.l10n.localize('Door or gate code'),
+        'accessCode',
+        '',
+        ' autocomplete="off" maxlength="60"',
+    ) +
+    (address
+        ? '<p><small>' +
+          esc(
+              ec.l10n.localize(
+                  'Leave it empty to keep the one there is, which is not shown. A new street, city or postal code removes it.',
+              ),
+          ) +
+          '</small></p><label><input type="checkbox" name="clearAccessCode" value="true"> ' +
+          esc(ec.l10n.localize('Remove the door or gate code')) +
+          '</label>'
+        : '') +
     '<button type="submit">' +
     esc(ec.l10n.localize(address ? 'Save address' : 'Add address')) +
     '</button></form>'
@@ -903,6 +920,8 @@ function addressesPage(context) {
 function storeAddress(context) {
     const input = {}
     for (const name of ADDRESS_FIELDS.concat([
+        'accessCode',
+        'clearAccessCode',
         'contactMechId',
         'expectedRevision',
     ]))
