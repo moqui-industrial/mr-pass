@@ -559,8 +559,8 @@ function repositoryShell(siteId, repositoryId, base, path) {
                       }
                   ]
                 : []),
-            // DG5: the pipeline runs, where pipelines are on
-            ...(repository.features?.pipelines
+            // DG5: the pipeline runs, where pipelines are on; with them off, for its Maintainers
+            ...(repository.features?.pipelines || found.capabilities?.canViewPipelines
                 ? [{label: "Pipelines", href: u.section("pipelines"), current: word === "pipelines" || word === "artifacts"}]
                 : []),
             {label: "Branches", href: u.section("branches"), current: word === "branches"},
