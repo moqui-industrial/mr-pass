@@ -841,17 +841,22 @@ const addressForm = (context, address) =>
         address?.countryGeoId || 'USA',
         ' autocomplete="country"',
     ) +
+    // says that a code is on file, never which
     field(
-        ec.l10n.localize('Door or gate code'),
+        ec.l10n.localize(
+            address?.accessCodeIsSet
+                ? 'Door or gate code (one is on file)'
+                : 'Door or gate code',
+        ),
         'accessCode',
         '',
         ' autocomplete="off" maxlength="60"',
     ) +
-    (address
+    (address?.accessCodeIsSet
         ? '<p><small>' +
           esc(
               ec.l10n.localize(
-                  'Leave it empty to keep the one there is, which is not shown. A new street, city or postal code removes it.',
+                  'A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it.',
               ),
           ) +
           '</small></p><label><input type="checkbox" name="clearAccessCode" value="true"> ' +

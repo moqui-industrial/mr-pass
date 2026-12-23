@@ -458,7 +458,9 @@ feature(
             page.errors.length == 0
             page.html.includes('7 Buzzer Street')
             page.html.includes('name="accessCode" value=""')
-            page.html.includes('name="clearAccessCode"')
+            // it says that a code is on file, never which; the form that adds an address has neither line
+            page.html.split('(one is on file)').length == 2
+            page.html.split('name="clearAccessCode"').length == 2
             !page.html.includes('BUZZ-7')
         },
     },
