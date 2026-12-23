@@ -13,7 +13,7 @@ const ACCOUNT = (params.accountPath ?? "/account").replace(/\/+$/, "")
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 // A session signed in through the site's sign-in form, which answers a redirect away from it.
 const signIn = (username, password) => {
@@ -55,7 +55,7 @@ feature("v5.0.0-7.4.1: a session signed out on Settings does not sign in again",
 
 // Level 2 (P5). ClientFixtures' pass.session.proof: its password is set again on every run, and the 7.4.3 proof changes it.
 const SESSION_USER = "pass.session.proof"
-const SESSION_PASSWORD = "PassSessionProof1!!"
+const SESSION_PASSWORD = "Ember-ridge-55!"
 // In the fixtures profile a session names an address of its own in 127.0.0.0/8 (X-Moqui-Test-Peer, which only the
 // project's test server reads), so PASS's sign-in limit per client counts these proofs apart from the rest of the run.
 const peerHeaders = () =>
@@ -117,7 +117,7 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
         const username = fixtures ? SESSION_USER : params.user
         const password = fixtures ? SESSION_PASSWORD : params.password ?? ""
         const s = signInAs(username, password)
-        const wrong = changePassword(s, `${password}x`, "PassReauthProof7!!")
+        const wrong = changePassword(s, `${password}x`, "Harbour-ridge-77!")
         const short = changePassword(s, password, "a1!")
         return { wrong, short }
     },
@@ -127,7 +127,46 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
         String(wrong.json().messages).includes("Password could not be updated with the information provided")
         // the control: the current password passes, and the new password's rule refuses the change
         short.status == 422
-        short.text.includes("Found issues with password")
+        short.text.includes("Password shorter than")
+    },
+})
+
+// A sign-in at a provider that another site makes the browser start goes to no provider, where the visitor may be signed in
+// and be sent back with no question: the page that asks first answers, or the start is refused. Both modes: the site's own
+// sign-in form (a local site, startSso) and the authority's front channel, which a remote site's page sends the browser to.
+// The controls: from the site's own page and typed in, the same starts go to the provider. In a deployment it needs a
+// provider of its own.
+// Does not prove: what the provider asks, nor a browser that says nothing of the site it comes from (over https it does).
+feature("v5.0.0-7.6.2: a sign-in at a provider that another site starts goes to no provider", {
+    given() { needsFixtures("the provider PASS_TEST_SSO") },
+    when() {
+        const PROVIDER = "https://idp.example.test/authorize"
+        const outcome = (res) => (res.location ?? "").startsWith(PROVIDER) ? "provider"
+            : res.status == 200 && res.text.includes('action="/sso/login"') ? "asks" : res.status >= 400 ? "refused" : `HTTP ${res.status}`
+        const local = (site) => {
+            const s = session({ headers: peerHeaders() })
+            if (site == "same-origin") s.get(`${ACCOUNT}/Login`)
+            return outcome(s.post(`${ACCOUNT}/Login/save`,
+                { form: { formAction: "startSso", authFlowId: "PASS_TEST_SSO" }, headers: { "Sec-Fetch-Site": site } }))
+        }
+        const remote = (site) => {
+            const prepared = session({ headers: Object.assign(peerHeaders(), { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret }) })
+                .post(`${authority()}/account/sso-prepare`, { accept: "json",
+                    json: { authFlowId: "PASS_TEST_SSO", state: "s".repeat(32), verifier: "v".repeat(64) } })
+            assert(prepared.status == 200, `sso-prepare answered ${prepared.status} ${prepared.text.slice(0, 200)}`)
+            return outcome(session({ headers: peerHeaders() })
+                .get(`${authority()}/account/sso?handoffId=${prepared.json().handoffId}`, { headers: { "Sec-Fetch-Site": site } }))
+        }
+        return {
+            localOwn: local("same-origin"), localOther: ["cross-site", "same-site"].map(local),
+            remoteOwn: remote("none"), remoteOther: ["cross-site", "same-site"].map(remote),
+        }
+    },
+    then({ localOwn, localOther, remoteOwn, remoteOther }) {
+        localOwn == "provider"
+        remoteOwn == "provider"
+        localOther.every((what) => ["asks", "refused"].includes(what))
+        remoteOther.every((what) => what == "asks")
     },
 })
 
@@ -218,7 +257,7 @@ feature("v5.0.0-7.4.3: a new password ends the account's other sessions and its 
         const other = signInAs(SESSION_USER, SESSION_PASSWORD)
         const delegated = delegation(SESSION_USER, SESSION_PASSWORD)
         const before = { other: settingsSignedIn(other), delegation: delegated() }
-        const changed = changePassword(changer, SESSION_PASSWORD, `PassSession${Date.now() % 1000000}!a`)
+        const changed = changePassword(changer, SESSION_PASSWORD, `Harbour${Date.now() % 1000000}!a`)
         return { before, changed, after: { other: settingsSignedIn(other), delegation: delegated() } }
     },
     then({ before, changed, after }) {

@@ -57,7 +57,7 @@ function failure(name, input) {
     }
 }
 const as = (name, work) => {
-    login('pass.ops.' + name, 'moqui1!!')
+    login('pass.ops.' + name, 'Lantern-quartz-41!')
     try {
         return work()
     } finally {
@@ -114,8 +114,8 @@ feature('a site with members, topics and old operational data', {
                     partyId: party[name],
                     username: 'pass.ops.' + name,
                     emailAddress: name + '.ops@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,

@@ -13,7 +13,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/ShopAddressesCards#epk98 -->
-  <transition name="return">
+  <transition name="return" method="get">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopAccount.js').act(shopContext,'methodReturned')</script>
     </actions>

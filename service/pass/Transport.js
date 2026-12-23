@@ -314,6 +314,7 @@ const checkUpload = (file) => {
 function signedOut() {
     ec.web.sessionAttributes.remove('passDelegation')
     ec.web.sessionAttributes.remove('passSubject')
+    ec.web.sessionAttributes.remove('moquiSignedInAt')
 }
 
 /* ---- REST ---- */

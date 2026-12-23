@@ -173,8 +173,8 @@ feature('routes take registered domains and unique addresses', {
                     partyId: party[name],
                     username: 'pass.mail.' + name,
                     emailAddress: name + '@sender.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 const account = ec.entity
                     .find('moqui.security.UserAccount')

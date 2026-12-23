@@ -30,28 +30,28 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="enf8q" kind="button" label="Attach a file">
             <response>the file is scanned before the post can be published with it</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#upload:any"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#removeAttachment:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#upload:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#removeAttachment:post"/>
         </element>
     </section>
     <section id="sla0n" title="Finish">
         <element id="eyszb" kind="button" label="Preview">
             <response>the post as others will see it</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#preview:post"/>
         </element>
         <element id="er2v6" kind="button" label="Save draft">
             <response>the draft is also saved while the member writes; a copy in the browser helps if the connection
                 was lost</response>
             <link type="designs" ref="story/TakePartInForum#a3jq9"/>
             <link type="target" ref="outline/MemberLists"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#save:post"/>
         </element>
         <element id="elvtk" kind="button" label="Publish">
             <response>the post is there, or waits for a moderator, which the member is told</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#publish:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#publish:post"/>
         </element>
     </section>
 </screen-outline>

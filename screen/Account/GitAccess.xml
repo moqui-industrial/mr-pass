@@ -7,14 +7,30 @@
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Git access">
+  <!-- the button that has a code sent for the forms below -->
+  <transition name="save" method="post">
+    <actions>
+      <script><![CDATA[
+        if(ec.web.parameters.formAction!=='sendSessionCode' || !(siteInfo.mounts || []).some(mount => mount.app === 'smithy')){ec.web.sendError(404,'Not Found',null);return}
+        ec.resource.script('component://mr-pass/service/pass/Account.js').sendCode(resolvedSiteId,ec.web.parameters,passBases.account+'/GitAccess')
+    ]]></script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
   <actions>
     <script><![CDATA[
         view=ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').gitAccess(resolvedSiteId,passBases,siteInfo,String(publicPath || ''))
+        // only beside the forms that ask for a code
+        codeFactors=view.asksCode ? ec.resource.script('component://mr-pass/service/pass/Account.js').accountFactors(resolvedSiteId) : []
+        codeForForm=true
     ]]></script>
   </actions>
   <widgets>
     <render-mode>
       <text type="html"><![CDATA[${raw(view.html)}]]></text>
+    </render-mode>
+    <render-mode>
+      <text type="html" location="component://mr-pass/screen/Account/SendCode.html.fancy"/>
     </render-mode>
   </widgets>
 </screen>
