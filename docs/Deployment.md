@@ -254,7 +254,7 @@ host, from which every link Mantle mails is built.
   `form-action 'self'`: no form posts to the provider. The test gateway (`PaymentTestServices.hostedPending#...`) is for
   tests and demos only.
 - **Bills.** A supplier's file is staged under `pass@media-root/bills`, checked to be the PDF, PNG or JPEG it says by its
-  leading bytes, scanned by `pass@scanner-service` (at most 10 MiB) and becomes the incoming draft bill's file only when clean; a repeat of the request or of the
+  leading bytes, scanned by the server's scanner ("Mail, accounts, and media" below; at most 10 MiB) and becomes the incoming draft bill's file only when clean; a repeat of the request or of the
   supplier's bill number answers the first submission. AP reviews the bill in BOSS; nothing here approves it.
 - **Quotes and acknowledgements.** A supplier saves a private draft of its quote and sends it, or acknowledges an order's
   current revision with its promised dates; either may carry a file, staged and scanned as a bill is (under
@@ -574,7 +574,7 @@ subscribes with recorded off-session consent, and `/Subscriptions` lists the con
 the card, resolve a failed renewal). `store#RecurringOffer` keeps the site's `subscriptionUrl` on Shop's Subscriptions
 page. Automatic renewal needs a gateway that charges a kept card off-session (Authorize.Net's CIM profile; the stored
 credential indicators are untried against the sandbox, impl-shop F115). Review photos (PNG or JPEG) are staged under
-`pass@media-root/reviews` and scanned by `pass@scanner-service` as the Billing and Support files are; with no scanner the
+`pass@media-root/reviews` and scanned as the Billing and Support files are; with no scanner the
 review keeps its text and refuses the photo. Cart recovery mails a signed-in customer who turned on the store's cart
 reminders (`/account/EmailPreferences`) a link to `/Recover?recoveryToken=`, which the frontend keeps in its session; guests never get
 one. A published product feed is served at `{mount}/feeds/{key}.xml` (or `.csv`) from its active build.
@@ -596,7 +596,7 @@ one. A published product feed is served at `{mount}/feeds/{key}.xml` (or `.csv`)
 - **Email.** The store's emails (`ProductStoreEmail`): order placed and approved, `PsetInvoiceFinalized` (the receipt),
   `PsetDownloadReady`, `PsetSubscriptionRenewal`, `PsetPaymentRetry` and the cart reminder; an email server the
   authority reaches.
-- **Media.** `pass@media-root` on private storage and `pass@scanner-service` (below, "Mail, accounts, and media") for review
+- **Media.** `pass@media-root` on private storage and a scanner (below, "Mail, accounts, and media") for review
   photos; product images are read only from `dbresource://` and `component://` locations.
 - **Caches.** Anonymous catalog pages are `public, max-age=60` with an ETag under the site's generation; everything with a
   session or a user is `no-store`. A CDN may keep catalog pages for that minute; it must keep nothing marked `no-store` and
@@ -1058,8 +1058,12 @@ service taking `siteId`, `postId`, `revision`, and `text` and returning `decisio
 `ok`), `model`, `version`, and `reason`; owners then enable it on the Policies screen. Results only
 file review items. Keep provider credentials in that service's own configuration.
 
-Set `pass@media-root` to private backend storage and `pass@scanner-service` to an internal service
-accepting `location` and `mimeType`, returning Boolean `clean`. The scanner must inspect actual
+Set `pass@media-root` to private backend storage, and give the server a scanner: the server's own
+malware scan, a ClamAV `clamd` you run
+(`resource-facade/malware-scan@address`, [Run-Deploy](https://github.com/moqui/mr-moqui/blob/master/docs/Run-Deploy.md#malware-scan)),
+or another behind `pass@scanner-service`, an internal service
+accepting `location` and `mimeType`, returning Boolean `clean`. With the first, `pass@scanner-service` stays empty: each file is
+scanned as it is uploaded, and PASS's own step asks the same scanner. With neither no file is taken. A scanner must inspect actual
 bytes and reject unsafe/mismatched content. Missing/failed scanning quarantines content. Forum
 uploads accept at most 10 MiB and the S1 raster image, PDF, and plain-text types. HTML/SVG and
 programs are rejected. Uploaded files finalize only with the current actor's permitted post.

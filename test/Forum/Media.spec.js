@@ -122,6 +122,40 @@ feature('staging is actor-owned and scanner rejection is quarantined', {
         staged.includes('not found')
     },
 })
+/* With no scanner of PASS's own the server's malware scan is its scan step (PortalMedia.scannerService), with the same
+   quarantine: the EICAR test string, in two halves so that no scanner takes the repository for infected, and a scanner
+   that does not answer. */
+feature("with no pass@scanner-service the server's malware scan decides, by the same quarantine", {
+    when() {
+        const scanner = ec.factory.getTool('MalwareScanner')
+        const EICAR = [
+            'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR',
+            '-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*',
+        ].join('')
+        const old = ec.artifactExecution.disableAuthz()
+        try {
+            return withConf('pass@scanner-service', '', () => {
+                const none = failure(() => upload('no scanner'))
+                return withConf('resource-facade/malware-scan@address', scanner.start(), () => {
+                    const clean = upload('an ordinary note'),
+                        bad = upload('note ' + EICAR)
+                    scanner.stop()
+                    const down = upload('while the scanner is down')
+                    scanner.start()
+                    return { none, clean, bad, down }
+                })
+            })
+        } finally {
+            if (!old) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({ none, clean, bad, down }) {
+        none.includes('Media scanning and storage must be configured')
+        clean.scanState === 'clean'
+        bad.scanState === 'quarantined'
+        down.scanState === 'quarantined'
+    },
+})
 feature(
     'failed finalization rolls back post, revision, receipt and outbox together',
     {
