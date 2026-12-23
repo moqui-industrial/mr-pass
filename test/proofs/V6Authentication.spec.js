@@ -269,7 +269,7 @@ const enrolKey = (s) => (s.get(`${ACCOUNT}/FactorRecovery`).text.match(/id="Pass
 
 // Does not prove: that the code is mailed only after the wait, and to whom the notices go (a client reads no mailbox, nor
 // waits three days: the framework's FactorRecovery.spec.js), nor an administrator's way (mr-boss's proofs).
-feature("v5.0.0-6.4.4: a lost factor's recovery takes the password and the code, once, and signs in only with a new authenticator", {
+feature("v5.0.0-6.4.4: a lost factor's recovery takes the password and the code, for one new authenticator, and signs in only with it", {
     given() { needsFixtures(`the user ${LOST.username} with its recovery`) },
     when() {
         const nobody = session()
@@ -287,12 +287,18 @@ feature("v5.0.0-6.4.4: a lost factor's recovery takes the password and the code,
         const beforeApp = settingsSignedIn(s)
         const wrongApp = recover(s, "confirm", { code: "000000" })
         const afterWrongApp = settingsSignedIn(s)
-        const again = recover(passwordGiven(LOST.username), "use", { code: LOST.code })
-        const confirmed = recover(s, "confirm", { code: authenticatorCode(key) })
+        // the code given again in another session, as after a closed page: that one goes on, and this one's key is worth nothing
+        const last = passwordGiven(LOST.username)
+        const again = recover(last, "use", { code: LOST.code })
+        const lastKey = enrolKey(last)
+        const replaced = recover(s, "confirm", { code: authenticatorCode(key) })
+        const signedInBefore = settingsSignedIn(s)
+        const confirmed = recover(last, "confirm", { code: authenticatorCode(lastKey) })
+        const used = recover(passwordGiven(LOST.username), "use", { code: LOST.code })
         const old = passwordGiven(LOST.username)
         const oldFactor = old.post(`${ACCOUNT}/SecondFactor/save`, { form: { formAction: "completeSession", code: authenticatorCode(LOST.secret) } })
-        return { noPassword, noPasswordKey, otherAccount, otherKey: enrolKey(other), passwordAloneKey, wrong, right, key, beforeApp, wrongApp, afterWrongApp, again,
-            confirmed, signedIn: settingsSignedIn(s), oldFactor, oldSignedIn: settingsSignedIn(old) }
+        return { noPassword, noPasswordKey, otherAccount, otherKey: enrolKey(other), passwordAloneKey, wrong, right, key, beforeApp, wrongApp, afterWrongApp, again, lastKey, replaced, signedInBefore,
+            confirmed, used, signedIn: settingsSignedIn(last), oldFactor, oldSignedIn: settingsSignedIn(old) }
     },
     then(r) {
         r.noPassword.endsWith("?wrong=true")
@@ -308,8 +314,13 @@ feature("v5.0.0-6.4.4: a lost factor's recovery takes the password and the code,
         !r.beforeApp
         r.wrongApp.endsWith("?wrong=true")
         !r.afterWrongApp
-        r.again.endsWith("?wrong=true")
+        r.again.endsWith(`${ACCOUNT}/FactorRecovery`)
+        r.lastKey.length == 32
+        r.lastKey != r.key
+        r.replaced.endsWith("?late=true")
+        !r.signedInBefore
         !r.confirmed.includes("/FactorRecovery")
+        r.used.endsWith("?wrong=true")
         r.signedIn
         // the lost authenticator, found by somebody else, signs in no more
         r.oldFactor.status >= 400
@@ -340,7 +351,7 @@ feature("v5.0.0-6.4.4: during the wait no code is taken, and a notice's link can
     when() {
         const early = recover(passwordGiven(WAIT.username), "use", { code: LOST.code })
         const visitor = session()
-        const page = visitor.get(`${ACCOUNT}/FactorRecovery`, { params: { cancel: WAIT.cancel } })
+        const page = visitor.get(`${ACCOUNT}/FactorRecovery`, { params: { cancelToken: WAIT.cancel } })
         // opening the link changed nothing, or the button after it would find nothing to cancel
         const cancelled = recover(visitor, "cancel", { token: WAIT.cancel })
         return { early, page, cancelled, again: recover(visitor, "cancel", { token: WAIT.cancel }),

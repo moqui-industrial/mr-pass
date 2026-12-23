@@ -76,9 +76,11 @@ The sign-in page offers **I lost my second factor** once the password is right. 
 every address of the account for three days, each with a link that cancels it, and then a code is mailed that sets up a
 new authenticator app ([how it works and what stops an attacker](https://github.com/moqui/mr-moqui/blob/master/docs/security/Factor-Recovery.md)).
 It is on by default, by the authority's `user-facade/factor-recovery`: `customer-wait-hours` (72) and `customer-enabled`
-(`false` leaves it to an administrator). It needs the authority's mail server, the site's canonical host with an account
-app, and the job `factor_recoveries` running on the authority. An account that is in a user group is recovered by an
-administrator of the authority alone, after they verified the person.
+(`false` leaves it to an administrator). It needs a From address and a mail server on the authority's four
+`FACTOR_RECOVERY_*` email templates, the site's canonical host with an account app, and the job `factor_recoveries` running on
+the authority; until then the page says that the site does not do this by mail. An account that is in a user group (a
+project's client, for example), or was in the last month, is recovered by an administrator of the authority alone, after they
+verified the person; so is every account where a second factor is required of `ALL_USERS`.
 
 ### An edge node as the PASS server
 

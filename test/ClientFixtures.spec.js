@@ -188,6 +188,13 @@ feature("the security proofs' accounts are made or set again", {
             }
         }
         const day = 86400000
+        // a site offers the replacement of a lost factor where each of its mails can be sent: to a port here that takes none
+        once('moqui.basic.email.EmailServer', { emailServerId: 'PASS_PROOF_RELAY' }, { smtpHost: '127.0.0.1', smtpPort: '9' })
+        for (const kind of ['LINK', 'NOTICE', 'CODE', 'DONE']) {
+            const template = ec.entity.find('moqui.basic.email.EmailTemplate').condition('emailTemplateId', 'FACTOR_RECOVERY_' + kind).one()
+            template.setAll({ fromAddress: 'proof@example.test', emailServerId: 'PASS_PROOF_RELAY' })
+            template.update()
+        }
         for (const lost of LOST_USERS) {
             const ua = proofAccount(lost.username, LOST_PASSWORD, lost.firstName)
             for (const entity of ['moqui.security.UserAuthcFactor', 'moqui.security.FactorRecovery'])

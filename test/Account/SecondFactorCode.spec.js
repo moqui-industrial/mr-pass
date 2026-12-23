@@ -83,6 +83,14 @@ function mailFrom(address, emailTemplateId = "SINGLE_USE_CODE") {
     template.update()
     return was
 }
+// the mails of a lost factor's replacement, which a site offers where each can be sent
+function recoveryMail(fromAddress, emailServerId) {
+    for (const kind of ["LINK", "NOTICE", "CODE", "DONE"]) {
+        const template = ec.entity.find("moqui.basic.email.EmailTemplate").condition("emailTemplateId", "FACTOR_RECOVERY_" + kind).one()
+        template.setAll({fromAddress, emailServerId})
+        template.update()
+    }
+}
 // each form of the page closed before the next opens: a browser takes no form within a form, and its button would send the outer
 const formsApart = html => (html.match(/<\/?form\b/g) || []).join("").replaceAll("<form</form", "") === ""
 function person(name, kind, factorOption, needsValidation = "N") {
@@ -312,32 +320,42 @@ feature("a customer asks for the replacement of a lost factor: the mailed link o
         // the sign-in that the feature before left waiting for its code
         for (const name of ["moquiPreAuthc", "moquiPreAuthcUsername", "moquiAuthcFactorRequired", "passSendableFactors"])
             ec.web.sessionAttributes.remove(name)
-        const from = sys(() => mailFrom("sign-in@example.test", "FACTOR_RECOVERY_LINK"))
         try {
             const unsigned = page(SMITHY, "FactorRecovery").html
             signIn(SMITHY, "sfc.lost")
+            const noMail = page(SMITHY, "FactorRecovery").html
+            sys(() => {
+                call("store#moqui.basic.email.EmailServer", {emailServerId: "PASS_SFC_RELAY", smtpHost: "relay.example.test"})
+                recoveryMail("sign-in@example.test", "PASS_SFC_RELAY")
+            })
             const offered = page(SMITHY, "SecondFactor").html
             const asked = post(SMITHY, "FactorRecovery", "request", {})
             ec.factory.waitWorkerPoolEmpty(50)
             const mail = Array.from(capture.getMessages()).filter(row => Array.from(row.toList).includes("own.lost@example.test")).pop()
-            const [link, start] = String(mail?.bodyText || mail?.body).match(/https?:[^\s"<]*FactorRecovery\?start=([\w-]+)/) || []
+            const [link, start] = String(mail?.bodyText || mail?.body).match(/https?:[^\s"<]*FactorRecovery\?startToken=([\w-]+)/) || []
             logout()
-            const form = page(SMITHY, "FactorRecovery", {start}).html
+            const form = page(SMITHY, "FactorRecovery", {startToken: start}).html
             const row = () => sys(() => ec.entity.find("moqui.security.FactorRecovery").condition("userId", "PASS_SFC_LOST").one())
             const opened = row().startedDate
             const elsewhere = post(PLAIN, "FactorRecovery", "start", {token: start})
             const started = post(SMITHY, "FactorRecovery", "start", {token: start})
-            return {unsigned, offered, asked, link, form, opened, elsewhere, started, waits: row().startedDate}
+            // a session that sets up nothing (any more) is told so
+            const late = post(SMITHY, "FactorRecovery", "confirm", {code: "123456"})
+            return {unsigned, noMail, offered, asked, link, form, opened, elsewhere, started, waits: row().startedDate, late,
+                latePage: page(SMITHY, "FactorRecovery", {late: "true"}).html}
         } finally {
-            sys(() => mailFrom(from, "FACTOR_RECOVERY_LINK"))
+            sys(() => recoveryMail("", "SYSTEM"))
         }
     },
-    then({unsigned, offered, asked, link, form, opened, elsewhere, started, waits}) {
+    then({unsigned, noMail, offered, asked, link, form, opened, elsewhere, started, waits, late, latePage}) {
         unsigned.includes("Sign in with your password first")
         !unsigned.includes('id="PassFactorRecoveryRequest"')
+        // a code from the people who run the site is taken all the same
+        noMail.includes('id="PassFactorRecoveryNotOffered"') && noMail.includes('id="PassFactorRecoveryUse"')
+        !noMail.includes('id="PassFactorRecoveryRequest"')
         offered.includes('href="/account/FactorRecovery"')
         asked.location == "/account/FactorRecovery?requested=true"
-        link.startsWith("https://sfc-smithy.example.test/account/FactorRecovery?start=")
+        link.startsWith("https://sfc-smithy.example.test/account/FactorRecovery?startToken=")
         form.includes('class="smithy-auth"')
         form.includes('id="PassFactorRecoveryStart"')
         // opening the link, as a mail scanner does, starts nothing, and another site takes it for none of its own
@@ -345,6 +363,8 @@ feature("a customer asks for the replacement of a lost factor: the mailed link o
         elsewhere.location == "/account/FactorRecovery?ended=true"
         started.location == "/account/FactorRecovery?started=72"
         waits != null
+        late.location == "/account/FactorRecovery?late=true"
+        latePage.includes('id="PassFactorRecoveryLate"') && latePage.includes("the thirty minutes for it are over")
     },
     cleanup() {
         logout()
