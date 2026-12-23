@@ -4,6 +4,9 @@
    PASS's facade (Facade.js: in process, or Transport.js over REST or gRPC). Nothing here reads a destination from the request. CC0
    plus patent grant. */
 const COOKIE = 'mkt_vk'
+/* The key's cookie over https, which no other host of the domain and no plain-http page can set or shadow. The name before it is
+   still read there, so a key that a consent allowed is kept, and visitorKey sets it again under this one. */
+const SECURE_COOKIE = '__Host-mkt_vk'
 const sitePattern = /^[A-Za-z0-9_-]{1,40}$/
 const codePattern = /^[A-Za-z0-9]{8,24}$/
 const tokenPattern = /^[A-Za-z0-9_-]{24,64}$/
@@ -32,11 +35,15 @@ function automated(request) {
 }
 /* Whether the browser asks not to be tracked (Global Privacy Control or Do Not Track). */
 const doNotTrack = (request) => request.getHeader('sec-gpc') === '1' || request.getHeader('dnt') === '1'
+const cookieName = (request) => (request.secure ? SECURE_COOKIE : COOKIE)
+function cookieKey(request, name) {
+    for (const cookie of request.getCookies() || [])
+        if (cookie.name === name && keyPattern.test(String(cookie.value))) return String(cookie.value)
+    return null
+}
 /* The visitor key the browser holds, or null. */
 function heldKey(request) {
-    for (const cookie of request.getCookies() || [])
-        if (cookie.name === COOKIE && keyPattern.test(String(cookie.value))) return String(cookie.value)
-    return null
+    return cookieKey(request, cookieName(request)) || cookieKey(request, COOKIE)
 }
 /* The visitor key a checkout sends with its submit (Shop's submitCheckout, follow-up 4; Register's startRegistrationPayment,
    follow-up 5) so the authority may keep its digest with the order for attribution: the one this browser holds (set by a tracking
@@ -46,17 +53,19 @@ function checkoutKeyInput(request) {
     const key = request && !doNotTrack(request) ? heldKey(request) : null
     return key ? { visitorKey: key } : {}
 }
-/* The visitor key to send with an event: the one held, or a new one set by a Set-Cookie header, when the authority says a key may be
-   kept and the browser does not ask not to be tracked and the request is not automated; else null and no cookie. */
+/* The visitor key to send with an event: the one held (set again when it came over https under the name before SECURE_COOKIE), or a
+   new one set by a Set-Cookie header, when the authority says a key may be kept and the browser does not ask not to be tracked and
+   the request is not automated; else null and no cookie. */
 function visitorKey(request, response, allowed) {
     if (!allowed || doNotTrack(request) || automated(request)) return null
+    const name = cookieName(request)
     const held = heldKey(request)
-    if (held) return held
-    const key = ec.user.randomString(40).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)
+    if (held && cookieKey(request, name)) return held
+    const key = held || ec.user.randomString(40).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)
     if (!keyPattern.test(key)) return null
     response.addHeader(
         'Set-Cookie',
-        COOKIE + '=' + key + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax' + (request.secure ? '; Secure' : ''),
+        name + '=' + key + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax' + (request.secure ? '; Secure' : ''),
     )
     return key
 }

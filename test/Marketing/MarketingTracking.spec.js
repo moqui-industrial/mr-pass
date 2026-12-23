@@ -125,7 +125,7 @@ feature("a click through the redirect is recorded with a visitor key and no part
         const key = cookieOf(first)
         const second = hit(redirect(), "/" + ids.siteId + "/PmtLink0001", {
             headers: browser,
-            cookies: [{name: "mkt_vk", value: key}]
+            cookies: [{name: "__Host-mkt_vk", value: key}]
         })
         const asked = hit(redirect(), "/" + ids.siteId + "/PmtLink0001", {headers: Object.assign({"sec-gpc": "1"}, browser)})
         const scanner = hit(redirect(), "/" + ids.siteId + "/PmtLink0001", {headers: {"user-agent": "Mimecast URL scanner"}})
@@ -151,7 +151,7 @@ feature("a click through the redirect is recorded with a visitor key and no part
         r.first.status == 302 &&
             r.first.location == "https://" + host + "/marketing/Subscribe?utm_source=poster&utm_campaign=PMT_CAMPAIGN"
         r.first.headers["cache-control"] == "no-store" && r.first.headers["referrer-policy"] == "no-referrer"
-        r.keyShaped && r.first.added[0][1].includes("HttpOnly") && r.first.added[0][1].includes("Secure")
+        r.keyShaped && r.first.added[0][1].startsWith("__Host-mkt_vk=") && r.first.added[0][1].includes("HttpOnly") && r.first.added[0][1].includes("Secure")
         // the held key is sent again, no new cookie; a browser that asks not to be tracked gets none, nor does a scanner
         r.second.status == 302 && r.second.added.length == 0
         r.asked.status == 302 && r.asked.added.length == 0 && r.scanner.status == 302 && r.scanner.added.length == 0
@@ -165,6 +165,33 @@ feature("a click through the redirect is recorded with a visitor key and no part
         r.events.filter(event => event.automated == "Y").length == 1
         r.events.filter(event => event.eventKindEnumId == "MteVisit").length == 1
         r.pixelAnswer.status == 200 && r.pixelAnswer.headers["content-type"] == "image/gif" && r.pixelAnswer.added.length == 0
+    }
+})
+
+// The cookie's prefix alone; that a browser refuses a __Host- cookie of another host is the browser's.
+feature("v5.0.0-3.3.3: over https the visitor key's cookie is __Host-, and a key held under the plain name moves to it", {
+    when() {
+        const lib = ec.resource.script("component://mr-pass/script/TrackingLib.js")
+        const keep = (secure, cookies) => {
+            const added = []
+            const key = lib.visitorKey(
+                {method: "GET", secure, getHeader: name => browser[name], getCookies: () => cookies},
+                {addHeader: (name, value) => added.push(value)},
+                true
+            )
+            return {key, added}
+        }
+        const plain = {name: "mkt_vk", value: "p".repeat(32)}
+        const own = {name: "__Host-mkt_vk", value: "o".repeat(32)}
+        return {moved: keep(true, [plain]), both: keep(true, [plain, own]), http: keep(false, [plain]), fresh: keep(false, [])}
+    },
+    then({moved, both, http, fresh}) {
+        moved.key == "p".repeat(32) && moved.added.length == 1
+        moved.added[0].startsWith("__Host-mkt_vk=" + moved.key + "; Path=/;") && moved.added[0].endsWith("; Secure")
+        !/domain=/i.test(moved.added[0])
+        both.key == "o".repeat(32) && both.added.length == 0
+        http.key == "p".repeat(32) && http.added.length == 0
+        fresh.added.length == 1 && fresh.added[0].startsWith("mkt_vk=")
     }
 })
 
