@@ -1,5 +1,5 @@
-// OWASP ASVS 5.0.0, PASS's in-process proofs of rules that only a reading of its code shows (docs/ASVS-Matrix.md, V5 and
-// V15): the scripts of mr-pass (service/, screen/: its .js and .qvue files) and of the Mantle services PASS's operations
+// OWASP ASVS 5.0.0, PASS's in-process proofs of rules that only a reading of its code shows, and of its test services
+// (docs/ASVS-Matrix.md, V5 and V15): the scripts of mr-pass (service/, screen/: its .js and .qvue files) and of the Mantle services PASS's operations
 // reach (mr-mantle script/ and service/mantle/ forum, smithy, public, product, order, party, request, account and
 // marketing, the packages of every service service/pass/Schema.js and SmithySchema.js name). Each file is read once.
 const ROOTS = [
@@ -96,5 +96,35 @@ feature("v5.0.0-5.2.3: PASS unpacks no archive a visitor sends, only an operator
         !themeImportOperation
         // the control: the scan sees the operator import's operation in PASS's schema
         importOperation
+    },
+})
+
+// v5.0.0-15.2.3: the two services PASS ships for its own tests (service/pass/test/: the test scanner and the test
+// classifier) load with the component, and answer nothing unless pass@test-scanner is true, which only a test conf sets:
+// a deployment that named one by mistake gets an error, so no file counts as scanned and no post as classified.
+// Does not prove: Mantle's test payment gateways and test orders, refused on a production instance (mr-mantle
+// GatewayConnections and OrderBulk).
+feature("v5.0.0-15.2.3: PASS's test scanner and classifier refuse unless the test setting is on", {
+    when() {
+        const tried = (name, parameters) => {
+            try {
+                return ec.service.sync().throwOnError(true).name(name).parameters(parameters).call()
+            } catch (error) {
+                ec.message.clearErrors()
+                return { error: String(error.message) }
+            }
+        }
+        const both = () => ({
+            scan: tried('pass.test.MediaServices.scan#File', { location: 'runtime://tmp/none', mimeType: 'image/png' }),
+            classify: tried('pass.test.ClassifierServices.classify#Post', { siteId: 'x', postId: 'x', revision: 1, text: 'fine' }),
+        })
+        return { off: withConf('pass@test-scanner', 'false', both), on: both() }
+    },
+    then({ off, on }) {
+        off.scan.error.includes('Test scanner is disabled')
+        off.classify.error.includes('Test classifier is disabled')
+        // the control: with the setting, as this test conf has it, both answer
+        on.scan.clean === true
+        on.classify.decision === 'ok'
     },
 })
