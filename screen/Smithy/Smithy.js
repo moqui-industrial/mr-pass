@@ -1240,6 +1240,12 @@ function compareRedirect(base, namePath) {
     const formHead = param("to")
     return formHead ? (formBase ? u.compare(formBase, formHead) : u.section("compare", formHead)) : null
 }
+/* What a page says in place of a comparison the host does not make now (Tarpit: as many as it makes for visitors are
+ * running), or null for another error. */
+const compareBusy = error =>
+    error?.kind === "Tarpit"
+        ? ec.l10n.localize("This comparison cannot be shown just now: others are being made for visitors. Try again in a moment, or sign in.")
+        : null
 /* Compare (design §7): two refs, ahead and behind, the commits and the diff, and Open merge request when the head is
  * ahead. The head may be a fork's ref (<repositoryPath>:<ref>). */
 function compare(shell, base, head, headRepositoryPath) {
@@ -1280,7 +1286,7 @@ function compare(shell, base, head, headRepositoryPath) {
         view.failure =
             found.error.kind === "NotFound"
                 ? ec.l10n.localize("One of these branches, tags or commits was not found in this repository.")
-                : found.error.message
+                : compareBusy(found.error) || found.error.message
         return view
     }
     const r = found.result
@@ -1452,6 +1458,7 @@ function samePath(one, other) {
     refs,
     commit,
     compare,
+    compareBusy,
     redirect,
     redirectBefore,
     redirectRoute,

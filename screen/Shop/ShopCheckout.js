@@ -604,13 +604,15 @@ function page(context) {
                 '/OrderConfirmation?ref=' +
                 encodeURIComponent(view.checkout.reference),
         }
-    const options =
+    const delivery =
         view.checkout.delivery.needed && view.checkout.addresses.shipping
-            ? call(context, 'getDeliveryOptions', {}).result?.options || []
-            : []
+            ? call(context, 'getDeliveryOptions', {})
+            : {}
+    // options that could not be read now (too many asked, no answer from a carrier) are said to be so
+    const unread = delivery.error ? { kind: 'error', text: delivery.error.message } : null
     return themed(
         context,
-        checkoutHtml(context, view, options, notice),
+        checkoutHtml(context, view, delivery.result?.options || [], notice || unread),
         ec.l10n.localize('Checkout'),
     )
 }

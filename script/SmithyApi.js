@@ -426,6 +426,13 @@ function findPost(c, id) {
 
 /* ---- diffs ---- */
 
+/* A file's diff text after its first two lines and without its last line's end; cut, not split into lines: it may be
+ * megabytes. */
+function afterNames(text) {
+    const first = text.indexOf('\n')
+    const second = first < 0 ? -1 : text.indexOf('\n', first + 1)
+    return second < 0 ? '' : text.slice(second + 1, text.endsWith('\n') ? -1 : undefined)
+}
 function unifiedDiff(files) {
     const out = []
     for (const f of files) {
@@ -440,7 +447,7 @@ function unifiedDiff(files) {
             continue
         }
         // a commit's file has its diff as text, whose first two lines name the file
-        const text = hunks.length ? '' : String(f.unifiedDiff || '').split('\n').slice(2).join('\n').replace(/\n$/, '')
+        const text = hunks.length ? '' : afterNames(String(f.unifiedDiff || ''))
         if (!hunks.length && !text) continue
         out.push(f.status === 'added' ? '--- /dev/null' : '--- a/' + oldPath)
         out.push(f.status === 'deleted' ? '+++ /dev/null' : '+++ b/' + f.path)
@@ -495,7 +502,7 @@ function prGet(c, number) {
     const got = mergeRequest(c, c.repo, number)
     const mr = got.mergeRequest
     const changes = attempt('getMergeRequestChanges', { siteId: c.siteId, repositoryId: c.repo.repositoryId, mergeRequestNum: Number(number) })
-    const refs = attempt('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', query: mr.targetRef, limit: 20 })
+    const refs = attempt('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', namesOnly: true, query: mr.targetRef, limit: 20 })
     const target = list(refs?.refList).find((r) => r.name === mr.targetRef)
     const root = rootPost(c, mr.topic)
     return prJson(c, mr, {
@@ -723,23 +730,17 @@ function branch(c, name) {
     }
 }
 function gitCommit(c, sha, diff) {
-    const got = op('getCommit', { siteId: c.siteId, repositoryId: c.repo.repositoryId, commitId: sha })
+    // for a diff every file's comes with the commit, in one read of the change
+    const got = op('getCommit', { siteId: c.siteId, repositoryId: c.repo.repositoryId, commitId: sha, allDiffs: diff || undefined })
     if (!diff) {
         return {
             ...commitJson(c, c.repo.path, got.commit),
             stats: { total: Number(got.insertions || 0) + Number(got.deletions || 0), additions: Number(got.insertions || 0), deletions: Number(got.deletions || 0) },
         }
     }
-    // the first files' diffs came with the commit; one too large for that is asked for by its path
-    const files = list(got.fileList).slice(0, 300)
+    // a file whose diff the host left out for its size has its header alone
     const held = new Map(list(got.fileDiffList).map((d) => [d.path, d]))
-    const diffs = files.map((f) => {
-        if (held.has(f.path)) return { ...f, ...held.get(f.path) }
-        if (f.binary || f.tooLarge) return f
-        const one = attempt('getCommit', { siteId: c.siteId, repositoryId: c.repo.repositoryId, commitId: sha, path: f.path })
-        return { ...f, ...(list(one?.fileDiffList).find((d) => d.path === f.path) || {}) }
-    })
-    return unifiedDiff(diffs)
+    return unifiedDiff(list(got.fileList).slice(0, 300).map((f) => ({ ...f, ...held.get(f.path) })))
 }
 function contents(c, path) {
     const ref = c.query.ref || undefined
