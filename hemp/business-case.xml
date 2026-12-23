@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<business-case title="IronStone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Why an organization has public pages on its business records, from README.md and
+        docs/Deployment.md; a draft for the people who run such sites to correct.</description>
+    <narrative title="Mission">IronStone PASS is what customers, suppliers, members and the public see of an
+        organization that runs on Mantle: its shop, its community, its public code, and the pages where someone pays an
+        invoice, answers a quote or asks for help. They work on the same records as the people inside, and get to see
+        only their own and what was published.</narrative>
+    <objective id="od5c9" priority="high">
+        <text>People outside do at any hour what they would have to call for.</text>
+        <objective id="oc7vl" priority="high">
+            <text>A customer or supplier settles a quote, an order, an invoice or a bill without an account where a
+                link is enough.</text>
+            <link type="objective" ref="story/DealAsCustomer#ah5bp"/>
+            <link type="objective" ref="story/DealAsCustomer#a94l6"/>
+            <link type="objective" ref="story/DealAsSupplier#as0fs"/>
+        </objective>
+        <objective id="os4ou" priority="medium">
+            <text>Who needs help finds an answer or asks for one, and follows it.</text>
+            <link type="objective" ref="story/GetHelp#aezf5"/>
+            <link type="objective" ref="story/GetHelp#afyl0"/>
+        </objective>
+    </objective>
+    <objective id="oa5z6" priority="high">
+        <text>The shop sells to whoever comes, on whatever they come with.</text>
+        <objective id="ovros" priority="high">
+            <text>A customer can buy without an account and without giving more than the order needs.</text>
+            <link type="objective" ref="mr-mantle:story/ShopOnline#aqya0"/>
+        </objective>
+        <objective id="oearv" priority="medium">
+            <text>Products and pages are found in the shop and by search engines.</text>
+            <link type="objective" ref="story/FindInShop#ag6id"/>
+            <link type="objective" ref="story/FindInShop#awy8p"/>
+        </objective>
+    </objective>
+    <objective id="oavqc" priority="medium">
+        <text>People meet around what the organization makes.</text>
+        <objective id="o7bgx" priority="medium">
+            <text>Members help each other, and what they wrote is there for the next one to find.</text>
+            <link type="objective" ref="story/TakePartInForum#ara6s"/>
+        </objective>
+        <objective id="oe948" priority="medium">
+            <text>Anyone can read, report on and improve the code that is public.</text>
+            <link type="objective" ref="story/DevelopInPublic#a011k"/>
+            <link type="objective" ref="story/DevelopInPublic#a8mbe"/>
+        </objective>
+    </objective>
+    <objective id="oubcg" priority="high">
+        <text>Opening pages to the public opens nothing else.</text>
+        <objective id="onxz7" priority="high">
+            <text>Nothing is public until someone who may decide it publishes it.</text>
+            <link type="objective" ref="story/SetUpSites#ac8ou"/>
+        </objective>
+        <objective id="o6n9d" priority="high">
+            <text>The public pages can run on servers of their own, away from the records.</text>
+            <link type="objective" ref="story/SetUpSites#atz6d"/>
+        </objective>
+    </objective>
+</business-case>

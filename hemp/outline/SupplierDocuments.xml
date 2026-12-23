@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier documents and bills" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Supplier.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Supplier/SupplierHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Supplier/BillUpload.xml"/>
+    <section id="sr5cc" title="Documents">
+        <element id="e8zuj" kind="table" label="Requests and orders">
+            <shows>what waits for an answer and by when; from a mail only the one document it was about</shows>
+            <link type="designs" ref="story/DealAsSupplier#a08h0"/>
+            <link type="target" ref="outline/SupplierAnswers"/>
+        </element>
+        <element id="ebhbg" kind="table" label="Bills sent">
+            <shows>the bills, each with its order and the day it was received</shows>
+            <link type="designs" ref="story/DealAsSupplier#a08h0"/>
+        </element>
+        <element id="eypki" kind="label" label="Contact">
+            <shows>who buys, how to reach them, and until when the link from the mail works</shows>
+            <link type="designs" ref="story/DealAsSupplier#azbe3"/>
+        </element>
+    </section>
+    <section id="surp0" title="Bill">
+        <element id="exk05" kind="form" label="Send a bill for this order">
+            <interaction>the supplier's bill number, date, amount and the file</interaction>
+            <response>the file is scanned, and the organization has the bill to check; the same number again is not
+                taken twice</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#ak4ev"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Supplier/BillUpload.xml#SupplierSubmission"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Supplier/BillUpload.xml#submit:post"/>
+        </element>
+        <element id="edgzy" kind="label" label="Bill received">
+            <shows>the organization's reference, and the bill's state</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#ak4ev"/>
+            <link type="designs" ref="story/DealAsSupplier#a08h0"/>
+        </element>
+    </section>
+</screen-outline>

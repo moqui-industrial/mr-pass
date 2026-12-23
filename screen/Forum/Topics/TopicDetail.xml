@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumTopic -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="TopicDetail">
+  <!-- hemp: mr-pass:outline/ForumTopic#e51yz -->
   <transition name="download" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/service/pass/Facade.js').download(resolvedSiteId,ec.web.parameters.attachmentId,ec.web.parameters.variant)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ForumTopic#e9j0v -->
   <transition name="save">
     <actions>
       <script><![CDATA[
@@ -19,6 +22,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ForumTopic#e51yz -->
   <transition name="state" method="get" read-only="true">
     <actions>
       <script><![CDATA[
@@ -34,6 +38,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ForumTopic#e51yz -->
   <transition name="read" method="post">
     <actions>
       <script><![CDATA[
@@ -91,6 +96,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailSetPreferences" action="${publicPath}/save"><h2>${ec.l10n.localize("Topic notifications")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumTopic#e51t8 -->
         <form-single name="PassTopicDetailSetPreferences" transition="save" map="Object.assign({},view.formValues['setPreferences'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -177,6 +183,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumTopic#eqtmc -->
         <form-single name="PassTopicDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -249,6 +256,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumTopic#e51t8 -->
         <form-single name="PassTopicDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -326,6 +334,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailAcceptAnswer" action="${publicPath}/save"><h2>${ec.l10n.localize("Accept an answer")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumTopic#et8ar -->
         <form-single name="PassTopicDetailAcceptAnswer" transition="save" map="Object.assign({},view.formValues['acceptAnswer'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -398,6 +407,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumTopic#e28b1 -->
         <form-single name="PassTopicDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -475,6 +485,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailPreviewTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview a move, split or merge")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#epv6h -->
         <form-single name="PassTopicDetailPreviewTopicAction" transition="save" map="Object.assign({},view.formValues['previewTopicAction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -562,6 +573,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailApplyTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Moderate topic")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#eai92 -->
         <form-single name="PassTopicDetailApplyTopicAction" transition="save" map="Object.assign({},view.formValues['applyTopicAction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -722,6 +734,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailCreateCaseFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Escalate to a support case")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#ennjc -->
         <form-single name="PassTopicDetailCreateCaseFromTopic" transition="save" map="Object.assign({},view.formValues['createCaseFromTopic'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -799,6 +812,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailPreviewCaseReply" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview a public reply from a case")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#epo38 -->
         <form-single name="PassTopicDetailPreviewCaseReply" transition="save" map="Object.assign({},view.formValues['previewCaseReply'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -871,6 +885,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailLinkDiscussion" action="${publicPath}/save"><h2>${ec.l10n.localize("Link a product or article")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#ere8a -->
         <form-single name="PassTopicDetailLinkDiscussion" transition="save" map="Object.assign({},view.formValues['linkDiscussion'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -959,6 +974,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDetachDiscussion" action="${publicPath}/save"><h2>${ec.l10n.localize("Detach a linked discussion")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#ere8a -->
         <form-single name="PassTopicDetailDetachDiscussion" transition="save" map="Object.assign({},view.formValues['detachDiscussion'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -1038,6 +1054,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDraftArticleFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Draft an article from this topic")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/TopicStaffTools#eek7l -->
         <form-single name="PassTopicDetailDraftArticleFromTopic" transition="save" map="Object.assign({},view.formValues['draftArticleFromTopic'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

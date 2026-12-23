@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Change a file, fork a repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A change can be proposed without a copy of the code on one's own computer.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Edit.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Fork.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Islands.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Islands/Editor.xml"/>
+    <section id="s23kg" title="Change a file">
+        <element id="ez6dr" kind="field" label="Text of the file">
+            <shows>the text, in an editor where scripts run</shows>
+            <interaction>the text changed, a new file named, or one uploaded or deleted; Preview</interaction>
+            <response>if someone else changed the file since, both texts are shown</response>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#editFile:post"/>
+        </element>
+        <element id="ew947" kind="form" label="Save">
+            <interaction>a message, and where it goes: to the branch, to a new branch with a merge request, or as a
+                proposal, by what the member may do</interaction>
+            <response>the commit is made; a proposal is a merge request that needs no fork</response>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#commitFile:post"/>
+        </element>
+        <element id="ea28o" kind="label" label="Contributor agreement">
+            <shows>what to sign and how, where the repository asks for it</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#ad3j8"/>
+        </element>
+    </section>
+    <section id="smog9" title="Fork">
+        <element id="eu84c" kind="form" label="Fork">
+            <interaction>where the copy goes and its path</interaction>
+            <response>a copy with a link to where it came from</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
+            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#forkRepository:post"/>
+        </element>
+        <element id="e3op3" kind="table" label="Forks">
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+        </element>
+    </section>
+</screen-outline>

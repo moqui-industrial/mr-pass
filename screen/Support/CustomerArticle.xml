@@ -5,9 +5,11 @@
     reader a public source's only; a draft, an internal or unsourced page is not available whatever the address); Was this
     helpful? with an optional comment once per view (its nonce) and a limit per requester (rateArticle); Contact support citing
     the article. -->
+<!-- hemp: mr-pass:outline/HelpPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Article">
+  <!-- hemp: mr-pass:outline/HelpPages#eeifw -->
   <transition name="rate" method="post">
     <actions>
       <script><![CDATA[

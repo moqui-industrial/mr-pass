@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/WritePost -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Compose">
+  <!-- hemp: mr-pass:outline/WritePost#er2v6 -->
   <transition name="save">
     <actions>
       <script><![CDATA[
@@ -12,6 +14,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/WritePost#elvtk -->
   <transition name="publish">
     <actions>
       <script><![CDATA[
@@ -39,6 +42,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/WritePost#eyszb -->
   <transition name="preview">
     <actions>
       <script><![CDATA[
@@ -49,6 +53,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/WritePost#enf8q -->
   <transition name="removeAttachment">
     <actions>
       <script><![CDATA[
@@ -57,6 +62,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/WritePost#enf8q -->
   <transition name="upload">
     <actions>
       <script><![CDATA[

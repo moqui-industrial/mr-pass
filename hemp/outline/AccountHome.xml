@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="My account" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Home.xml"/>
+    <section id="scyoe" title="The account">
+        <element id="ew0xg" kind="label" label="Name and email">
+            <shows>whose account it is</shows>
+            <link type="designs" ref="story/JoinSite#a21cs"/>
+        </element>
+        <element id="eh94u" kind="link" label="Profile and security">
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a6o65"/>
+            <link type="target" ref="outline/AccountSettings"/>
+        </element>
+        <element id="e0mau" kind="link" label="Email preferences">
+            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt"/>
+            <link type="target" ref="outline/EmailPreferences"/>
+        </element>
+    </section>
+    <section id="sj82v" title="What the site holds for them">
+        <element id="e9rb6" kind="table" label="Purchases, invoices, requests, quotes, code">
+            <shows>a card for each application of the site, with the latest orders, invoices, requests and returns,
+                quotes, or keys and repositories</shows>
+            <interaction>a line, or the application itself, chosen</interaction>
+            <response>the record opens on its own page</response>
+            <link type="designs" ref="story/JoinSite#a21cs"/>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+            <link type="designs" ref="story/GetHelp#ak14t"/>
+            <link type="target" ref="outline/ShopOrders"/>
+        </element>
+    </section>
+</screen-outline>

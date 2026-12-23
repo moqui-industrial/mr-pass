@@ -7,9 +7,11 @@
     require rules), keeps once and throttles per requester; a repeat shows the first answer's receipt. The page loads the
     framework's /js/moqui-form-when.js itself (CSP script-src 'self') for the show and require rules in the browser. A
     forged, expired or withdrawn link shows only guidance. -->
+<!-- hemp: mr-pass:outline/CustomerCases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Feedback">
+  <!-- hemp: mr-pass:outline/CustomerCases#equcp -->
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[

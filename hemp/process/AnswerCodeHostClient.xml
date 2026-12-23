@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Answer a program made for another code host" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The part of Forgejo's interface that its clients use for repositories, issues and pull requests,
+        which are merge requests here. Only where the code is at the root of the site's host name.</description>
+    <link type="designs" ref="story/DevelopInPublic#ay9jv"/>
+    <link type="designs" ref="framework:story/GitHosting#apxkp"/>
+    <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+    <link type="implements" artifact="service:pass.Facade.call#Operation"/>
+    <link type="code" file="script/SmithyApi.js"/>
+    <trigger>A program calls the address where Forgejo's interface would be.</trigger>
+    <step id="t6phk"><text>If the host has no site with code at its root, leave the call to the framework's own
+        interface.</text></step>
+    <step id="tlciu"><text>Sign in by an access token of the member; without one answer what a visitor may read.
+        Take no session of a browser and no password.</text></step>
+    <step id="tvv74"><text>Call the same operations as the pages, so that the same rights hold.</text></step>
+    <step id="tnufi"><text>Give the answer in the form such a client expects, with its page sizes and
+        states.</text></step>
+    <step id="t4fxx"><text>Say what was refused; of an error of the server say only that the request could not be
+        answered.</text></step>
+</process-outline>

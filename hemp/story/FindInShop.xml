@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Visitor finds what the shop offers"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How a customer compares products and buys is told in Mantle's Shop online.</description>
+    <activity id="arq9a" actors="mr-mantle:Visitor">
+        <action>looks around the shop without an account, in any browser</action>
+    </activity>
+    <activity id="ag6id" actors="mr-mantle:Visitor">
+        <action>searches the shop's products and pages by words</action>
+    </activity>
+    <activity id="ahcvt" actors="mr-mantle:Visitor">
+        <condition>If a product comes in variants</condition>
+        <action>learns the price and availability of the one they chose</action>
+    </activity>
+    <break/>
+    <activity id="awy8p" actors="mr-mantle:Visitor">
+        <condition>If they looked elsewhere first</condition>
+        <action>comes to a product from a search engine</action>
+    </activity>
+    <activity id="alt04" actors="mr-mantle:Visitor">
+        <condition>If they kept an old address of a product or page</condition>
+        <action>comes to where it is now</action>
+    </activity>
+</process-story>

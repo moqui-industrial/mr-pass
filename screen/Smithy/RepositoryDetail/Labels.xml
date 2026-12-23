@@ -3,6 +3,7 @@
 <!-- Labels (design-smithy §8 Labels), at -/labels: the labels of the repository's project with their open issue counts
     (findLabels). A Maintainer makes and changes one (storeLabel) and deletes one after confirming on ?delete=
     (deleteLabel); the forms post to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/IssueLists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Labels">

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumMessages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Conversation">
   <transition name="download" method="get" read-only="true">
     <actions>
@@ -18,6 +19,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ForumMessages#ed11b -->
   <transition name="state" method="get" read-only="true">
     <actions>
       <script><![CDATA[
@@ -33,6 +35,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ForumMessages#ed11b -->
   <transition name="read" method="post">
     <actions>
       <script><![CDATA[
@@ -67,6 +70,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailUpdateParticipants" action="${publicPath}/save"><h2>${ec.l10n.localize("Change participants")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#emujr -->
         <form-single name="PassConversationDetailUpdateParticipants" transition="save" map="Object.assign({},view.formValues['updateParticipants'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -156,6 +160,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailSetConversationState" action="${publicPath}/save"><h2>${ec.l10n.localize("Archive or leave")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#emp6t -->
         <form-single name="PassConversationDetailSetConversationState" transition="save" map="Object.assign({},view.formValues['setConversationState'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -227,6 +232,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
         <form-single name="PassConversationDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -299,6 +305,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
         <form-single name="PassConversationDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -376,6 +383,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
         <form-single name="PassConversationDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

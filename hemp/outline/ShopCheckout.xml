@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Checkout and payment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Checkout.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/PaymentResult.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/PaymentRelay.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/OrderConfirmation.xml"/>
+    <section id="sgtkb" title="Steps">
+        <element id="eokow" kind="form" label="Contact">
+            <interaction>an email address, and the optional mails, none of them chosen beforehand</interaction>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#aqya0"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#contact:post"/>
+        </element>
+        <element id="eaxzg" kind="form" label="Delivery address">
+            <interaction>a new or a kept address, and another one for the bill</interaction>
+            <response>a carrier's corrected address is offered, and used only if the customer takes it</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#aqya0"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#addresses:post"/>
+        </element>
+        <element id="e64m3" kind="form" label="Delivery method">
+            <shows>the ways the store delivers there and what each costs</shows>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#aqya0"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#delivery:post"/>
+        </element>
+        <element id="exunl" kind="form" label="Payment">
+            <interaction>a way to pay, and whether to keep the card</interaction>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#aqya0"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#akzxh"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#payment:post"/>
+        </element>
+        <element id="esich" kind="form" label="Review your order">
+            <shows>all of the order with the total to pay</shows>
+            <interaction>the terms accepted, and for a subscription that renews the consent to be charged
+                again</interaction>
+            <response>the payment begins; if a price or stock changed the customer reviews it first</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a0dit"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a285y"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#anjsv"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#submit:post"/>
+        </element>
+    </section>
+    <section id="sskrx" title="Payment">
+        <element id="ekcfm" kind="link" label="Continue to the payment page">
+            <response>the customer pays on the provider's page, which the shop never sees, and comes back</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a0dit"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#return:get"/>
+        </element>
+        <element id="exuir" kind="label" label="We are confirming your payment">
+            <shows>what the provider says; coming back does not count as paid</shows>
+            <response>approved, the order is placed; not completed, the checkout opens again</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a0dit"/>
+            <link type="designs" ref="story/DealAsCustomer#a1sj7"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentResult.xml#state:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#resume:post"/>
+        </element>
+    </section>
+    <section id="suhnb" title="Confirmation">
+        <element id="e6l0h" kind="label" label="Thank you for your order">
+            <shows>what was ordered, the totals and where it goes</shows>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+            <link type="designs" ref="story/DealAsCustomer#aamib"/>
+            <link type="target" ref="outline/ShopOrders"/>
+        </element>
+        <element id="e2f7o" kind="link" label="Create an account">
+            <shows>for a guest, with the address of the order</shows>
+            <response>once that address is confirmed the order moves to the account</response>
+            <link type="designs" ref="story/DealAsCustomer#axaul"/>
+            <link type="target" ref="outline/SignInPage"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Members and their access" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Members.xml"/>
+    <section id="sr8v6" title="Members">
+        <element id="e2emw" kind="form" label="Change membership">
+            <shows>the members with their state and role</shows>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#atx15"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Members.xml#PassMembersSetMembership"/>
+        </element>
+        <element id="e7bid" kind="form" label="Create invitation">
+            <interaction>the address of who is invited</interaction>
+            <response>the invitation holds for that address only</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aobx6"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Members.xml#PassMembersCreateInvitation"/>
+        </element>
+    </section>
+    <section id="sg0wd" title="Access">
+        <element id="evhtb" kind="form" label="Change category membership or role">
+            <link type="designs" ref="mr-mantle:story/PublishSite#alf1v"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#afb3r"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Members.xml#PassMembersSetCategoryMember"/>
+        </element>
+        <element id="eynjo" kind="form" label="Grant access, End a manual grant">
+            <interaction>what the member gets access to, until when and why</interaction>
+            <response>access that came with a subscription is not touched here</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#alf1v"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Members.xml#PassMembersSetAccessGrant"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Members.xml#PassMembersEndAccessGrant"/>
+        </element>
+    </section>
+</screen-outline>

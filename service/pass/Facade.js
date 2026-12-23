@@ -2,6 +2,7 @@
    empty (and for an all-in-one node's own sites, Transport.js isLocal), else over REST or gRPC (Transport.js). */
 // Smithy's operations are in their own file, a copy of Mantle's SmithySchema.js (plan/design-smithy.md §4.1), as Schema.js is
 // of its ForumSchema.js; a name is in one of the two
+// hemp: mr-pass:process/CallAuthority
 const schema = {
     ...ec.resource.script('component://mr-pass/service/pass/Schema.js'),
     ...ec.resource.script('component://mr-pass/service/pass/SmithySchema.js'),

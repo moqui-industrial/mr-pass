@@ -7,6 +7,7 @@
    pass@backend-transport chooses: grpc or rest, or empty for automatic, which is gRPC where the host has it and a gRPC
    endpoint is configured, else REST (Lite and Dev have no gRPC, so REST stays their supported default). CC0 plus patent
    grant. */
+// hemp: mr-pass:process/CallAuthority mr-pass:process/SignInAtAuthority
 const fail = (kind, text) => {
     const e = new Error(text)
     e.moquiErrorKind = kind

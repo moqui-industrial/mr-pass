@@ -7,6 +7,7 @@
     issues and merge requests, a report of the group or the repository itself, and mail held from an address that is no
     account's. Report (a confirmed viewer reports the group or the repository) and Hide (asked again, for who may hide)
     are Smithy's own two pages under it; their forms post to Smithy/Do. Smithy has no moderation rows of its own. -->
+<!-- hemp: mr-pass:outline/CodeModeration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Moderation">

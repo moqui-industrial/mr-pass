@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Account settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Settings.xml"/>
+    <section id="sn54p" title="Profile">
+        <element id="egzqe" kind="form" label="Save profile">
+            <interaction>handle, display name, biography, who may see the profile, language and time zone; a
+                picture</interaction>
+            <response>others see it from now on; the picture once it has been scanned</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a6o65"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsStoreProfile"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/Settings.xml#avatar:post"/>
+        </element>
+        <element id="eg4xs" kind="form" label="Change password">
+            <interaction>the present password, the new one twice, and a code where the account asks for
+                one</interaction>
+            <link type="designs" ref="framework:story/SignIn#aqbd3"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsManageAccount"/>
+        </element>
+        <element id="ett2v" kind="button" label="Sign out">
+            <response>the session ends, and the cart stays with the account only</response>
+            <link type="designs" ref="story/JoinSite#ac9sc"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsEndSession"/>
+        </element>
+    </section>
+    <section id="suke4" title="What they hear of">
+        <element id="ek0sz" kind="form" label="Save delivery preferences">
+            <interaction>how much they are notified of, how it is mailed, how often a digest comes, and whether
+                their own posts are mailed to them too</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsSetPreferences"/>
+        </element>
+    </section>
+    <section id="sq52i" title="Membership and data">
+        <element id="et6lx" kind="table" label="Access and subscriptions">
+            <shows>what the member has access to and until when, with Manage your subscription where the site has a
+                page for it</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#av2yr"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9"/>
+            <link type="target" ref="outline/ShopSubscriptions"/>
+        </element>
+        <element id="er6a0" kind="form" label="Join this community, Leave this site">
+            <response>one who left reads what any visitor reads</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsJoinSite"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsLeaveSite"/>
+        </element>
+        <element id="edir1" kind="form" label="Export or erase my data">
+            <shows>earlier requests with their state, and the exports that can be downloaded</shows>
+            <response>an export is made ready for download; erasing waits for the decision of the site's
+                owner</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsRequestPersonalDataAction"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/Settings.xml#downloadExport:get"/>
+        </element>
+    </section>
+</screen-outline>

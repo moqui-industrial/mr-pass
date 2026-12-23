@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Returns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support/MyReturns.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support/RequestReturn.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support/CustomerReturn.xml"/>
+    <section id="skkmy" title="Ask">
+        <element id="efxz1" kind="form" label="Request a return">
+            <shows>the customer's orders, and of the chosen one the products the organization's policy lets them
+                return</shows>
+            <interaction>products and quantities, why, what they want for them, and a photo</interaction>
+            <response>the return waits for customer service to authorize it</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ad7h7"/>
+            <link type="designs" ref="story/GetHelp#afyl0"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/RequestReturn.xml#submit:post"/>
+        </element>
+        <element id="ehsif" kind="form" label="Email me a code">
+            <shows>for an order opened from its mail</shows>
+            <link type="designs" ref="story/GetHelp#allfq"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/RequestReturn.xml#sendCode:post"/>
+        </element>
+    </section>
+    <section id="s7raf" title="Follow">
+        <element id="e3egz" kind="table" label="My returns">
+            <link type="designs" ref="story/GetHelp#ak14t"/>
+        </element>
+        <element id="eif8q" kind="table" label="Return">
+            <shows>from the mail or the list: its state, what to do, until when to send it, what was received and
+                what was given for it</shows>
+            <link type="designs" ref="story/GetHelp#ak14t"/>
+        </element>
+        <element id="ezw2u" kind="link" label="Download your return label">
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#avp72"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#label:get"/>
+        </element>
+        <element id="egac8" kind="form" label="Add a photo or a message">
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ahw24"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#evidence:post"/>
+        </element>
+        <element id="ehzrl" kind="form" label="Withdraw this return">
+            <shows>until the products are received; later, how to reach customer service</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ag637"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#withdraw:post"/>
+        </element>
+    </section>
+</screen-outline>

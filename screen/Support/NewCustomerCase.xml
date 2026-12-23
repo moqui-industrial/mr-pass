@@ -9,9 +9,11 @@
     (requestOrderCancel), which says "Cancellation requested" unless the organization cancels at once. A guest's order link
     reads; its request and cancel need the code "Email me a code" mails to the order's address (sendOrderChangeCode,
     SEC-PSS-23). -->
+<!-- hemp: mr-pass:outline/CustomerCases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="New request">
+  <!-- hemp: mr-pass:outline/CustomerCases#erctn -->
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[
@@ -42,6 +44,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerCases#eegkj -->
   <transition name="cancelOrder" method="post">
     <actions>
       <script><![CDATA[
@@ -58,6 +61,7 @@
     <default-response type="none"/>
   </transition>
   <!-- SEC-PSS-23: a guest's order link asks for the code its request and cancel need, mailed to the order's address -->
+  <!-- hemp: mr-pass:outline/CustomerCases#e4pmc -->
   <transition name="sendCode" method="post">
     <actions>
       <script><![CDATA[

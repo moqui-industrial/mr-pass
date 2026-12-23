@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/EmailPreferences -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Unsubscribe">
+  <!-- hemp: mr-pass:outline/EmailPreferences#etyua -->
   <transition name="oneClick" method="post" require-session-token="false">
     <actions>
       <script><![CDATA[
@@ -36,6 +38,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassUnsubscribeApplyOptOut" action="${publicPath}/save"><h2>${ec.l10n.localize('Stop forum email')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/EmailPreferences#ekvz7 -->
         <form-single name="PassUnsubscribeApplyOptOut" transition="save" map="Object.assign({},view.formValues['applyOptOut'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Group settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For an owner of the group; anyone else is told there is no such page.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Settings.xml"/>
+    <section id="smjqj" title="General">
+        <element id="ep8rz" kind="form" label="General">
+            <interaction>name, description, picture, who may see it and its path</interaction>
+            <response>an old path leads to the new one; who may see more is asked again first; when fewer may see
+                it, so it is for everything in it, and that stays so</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#a5hku"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#awbld"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#updateGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#renameGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/GroupDetail.xml#avatar:get"/>
+        </element>
+        <element id="ewb3a" kind="form" label="Landing page">
+            <interaction>a file of a repository that everyone who sees the group may read, and a category whose
+                topics are its news</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a5hku"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setGroupLanding:post"/>
+        </element>
+    </section>
+    <section id="sg75w" title="Contribute">
+        <element id="el7bh" kind="form" label="Agreement">
+            <shows>for all repositories of the group, unless one has its own</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#aizfd"/>
+            <link type="target" ref="outline/RepositorySettings"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setAgreement:post"/>
+        </element>
+        <element id="ed8co" kind="form" label="Forum">
+            <interaction>the forum on or off; for the site's owner also whether it is a mailing list, and its
+                address</interaction>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
+            <link type="designs" ref="story/TakePartInForum#a8q67"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setScopeForum:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeCategory:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRoute:post"/>
+        </element>
+        <element id="esrss" kind="form" label="Import an archive, Invite the list's members">
+            <response>the old list's messages become topics, without a mail to anyone; each person invited joins
+                only by accepting</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#importMbox:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#inviteListMembers:post"/>
+        </element>
+        <element id="eagqb" kind="form" label="Security reports by mail">
+            <interaction>an address, which the site's owner turns on</interaction>
+            <response>mail to it from an account files a confidential issue; from anyone else it waits for its
+                sender</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="designs" ref="story/DevelopInPublic#af2sd"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeIssueMailRoute:post"/>
+        </element>
+    </section>
+    <section id="sz0se" title="Runners, room and end">
+        <element id="eeyku" kind="form" label="Pipelines">
+            <interaction>which runners the group uses, when a run from outside waits for a yes, and the environments
+                its repositories deploy to</interaction>
+            <link type="designs" ref="framework:story/GitHosting#aq58a"/>
+            <link type="designs" ref="framework:story/GitHosting#ag8ft"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storePipelineSettings:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeCiEnvironment:post"/>
+        </element>
+        <element id="ezsur" kind="table" label="Quota">
+            <shows>what the group uses and its limits</shows>
+            <interaction>a monthly amount of runner minutes at which to be warned</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a0sua"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#saveBudget:post"/>
+        </element>
+        <element id="e4bzy" kind="form" label="Delete">
+            <interaction>the group's path typed</interaction>
+            <response>the group is gone for good; one that still holds a repository or subgroup is not
+                deleted</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#awbld"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteGroup:post"/>
+        </element>
+    </section>
+</screen-outline>

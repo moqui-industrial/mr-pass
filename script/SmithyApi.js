@@ -7,6 +7,7 @@
    request is anonymous and reads what a visitor reads. A session cookie, Basic auth and an api_key header are never used here, so a
    page cannot call the API with a visitor's session. Every route calls the PASS operations the Smithy pages call (Facade.js), so
    the same view and edit rules hold; this file checks no permission of its own. CC0 plus patent grant. */
+// hemp: mr-pass:process/AnswerCodeHostClient
 const facade = () => ec.resource.script('component://mr-pass/service/pass/Facade.js')
 const VERSION = '11.0.0+smithy'
 const PAGE_DEFAULT = 50

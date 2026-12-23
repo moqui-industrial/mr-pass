@@ -5,6 +5,7 @@
     on a page of its own: the commit message and where the commit goes (getEditContext's destinations: the branch, a new
     branch with a merge request, a proposal). The steps post to Smithy/Do (editFile, previewPost, commitFile); a conflict
     shows both texts and asks. The agreement's file has the instructions for signing it. -->
+<!-- hemp: mr-pass:outline/EditAndFork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Edit">

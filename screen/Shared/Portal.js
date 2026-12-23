@@ -1,5 +1,6 @@
 /* The Billing, Supplier, Support and Shop apps' calls to the authority: one operation through the facade, answered as its
  * result or as a refusal a page can show without saying more than the kind allows. CC0 plus patent grant. */
+// hemp: mr-pass:process/OpenMailedLink
 const call = (operation, input, newTransaction) => {
     const caller = ec.service
         .sync()

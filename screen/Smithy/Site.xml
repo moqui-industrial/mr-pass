@@ -5,6 +5,7 @@
     getSmithySettings, storeSmithySettings), Requests (findGroupRequests, decideGroupRequest) and Quotas (getQuotaUsage,
     setQuota) and (DG7) Redirects, the table of old paths (findRedirects, storeRedirect, deleteRedirect, importRedirects;
     Smithy/SmithySite.js). The forms post to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/CodeSiteSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Site settings">

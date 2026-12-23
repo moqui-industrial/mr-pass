@@ -8,6 +8,7 @@
     running job's lines. A run the caller may not read (a held merge request's, a private repository's) is Not Found.
     Transitions: artifact (-/artifacts/<artifactId>/<name>, downloadArtifact, streamed) and log (-/pipelines/<n>/jobs/<id>/log,
     the log's lines as JSON for the island). Never kept by a cache. -->
+<!-- hemp: mr-pass:outline/Pipelines -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Pipeline">
@@ -15,6 +16,7 @@
   <parameter name="namePath"/>
   <parameter name="runNum"/>
   <parameter name="jobRunId"/>
+  <!-- hemp: mr-pass:outline/Pipelines#esh5f -->
   <transition name="artifact" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="artifactId"/>
@@ -23,6 +25,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#esh5f -->
   <transition name="log" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="runNum"/>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ReviewQueue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="ReviewDetail">
   <transition name="save">
     <actions>
@@ -37,6 +38,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailAddReviewNote" action="${publicPath}/save"><h2>${ec.l10n.localize("Add a private staff note")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#e72sm -->
         <form-single name="PassReviewDetailAddReviewNote" transition="save" map="Object.assign({},view.formValues['addReviewNote'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -104,6 +106,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailClaimReview" action="${publicPath}/save"><h2>${ec.l10n.localize("Claim review")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#e72sm -->
         <form-single name="PassReviewDetailClaimReview" transition="save" map="Object.assign({},view.formValues['claimReview'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -171,6 +174,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailEscalateReview" action="${publicPath}/save"><h2>${ec.l10n.localize("Private context escalation")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#eofqx -->
         <form-single name="PassReviewDetailEscalateReview" transition="save" map="Object.assign({},view.formValues['escalateReview'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -245,6 +249,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailDecideReview" action="${publicPath}/save"><h2>${ec.l10n.localize("Record decision")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#egg8i -->
         <form-single name="PassReviewDetailDecideReview" transition="save" map="Object.assign({},view.formValues['decideReview'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

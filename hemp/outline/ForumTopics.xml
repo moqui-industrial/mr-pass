@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Topics and search" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Topics.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Topics/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Search.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Tags.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Guidelines.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Post.xml"/>
+    <section id="sbmsz" title="Topics">
+        <element id="ecyvl" kind="table" label="Latest, New, Unread, Top, Solved, Unsolved">
+            <shows>the topics this reader may see, with category, tags, replies and the last post; New and Unread
+                only for a member</shows>
+            <interaction>a view chosen, for Top also the period</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="story/TakePartInForum#ara6s"/>
+            <link type="designs" ref="story/TakePartInForum#ae96z"/>
+            <link type="target" ref="outline/ForumTopic"/>
+        </element>
+        <element id="e7sir" kind="link" label="Tags">
+            <interaction>a tag found by its name</interaction>
+            <response>the topics with that tag</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+        </element>
+        <element id="edlsi" kind="link" label="RSS">
+            <response>the newest public topics as a feed</response>
+            <link type="designs" ref="story/TakePartInForum#aigbn"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum.xml#feed:get"/>
+        </element>
+    </section>
+    <section id="ss1mg" title="Find">
+        <element id="e5dm8" kind="form" label="Search">
+            <interaction>words; a member may search their private messages instead</interaction>
+            <response>posts that match and that the reader may see</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="story/TakePartInForum#ara6s"/>
+        </element>
+        <element id="eq780" kind="link" label="Community guidelines">
+            <shows>the page the site's owner published</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+        </element>
+    </section>
+    <section id="sqfvb" title="Addresses">
+        <element id="ezepc" kind="link" label="Link to this post">
+            <response>the topic or conversation opens at the post, for who may read it</response>
+            <link type="designs" ref="story/TakePartInForum#azlh4"/>
+            <link type="target" ref="outline/ForumTopic"/>
+        </element>
+        <element id="exeb5" kind="link" label="Old addresses">
+            <response>an address of the community the topics were imported from leads to the topic</response>
+            <link type="designs" ref="story/TakePartInForum#aszhj"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum.xml#legacy:get"/>
+        </element>
+    </section>
+</screen-outline>

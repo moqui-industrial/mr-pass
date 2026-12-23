@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Forum health and activity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Operations.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Reports/Activity.xml"/>
+    <section id="smde5" title="Health">
+        <element id="e37ku" kind="table" label="Forum health">
+            <shows>how much waits to be sent or scanned and for how long, mail that failed, and each piece of work
+                in the background with how far it came</shows>
+            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+        </element>
+        <element id="eon8p" kind="form" label="Recover a checkpointed job">
+            <interaction>resume, start again or stop, with a reason</interaction>
+            <response>resumed, it goes on where it stopped</response>
+            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsManageRun"/>
+        </element>
+        <element id="e1n0m" kind="form" label="Preview an operation, Start an operation">
+            <interaction>count again, send failed mail again, remove what was kept long enough, or export the
+                site</interaction>
+            <response>first what it would do, then the work begins; an export can be downloaded for seven
+                days</response>
+            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+            <link type="designs" ref="story/SetUpSites#a50yz"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aprxs"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsPreviewOperation"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsStartOperation"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Settings/Operations.xml#downloadExport:get"/>
+        </element>
+        <element id="eehhl" kind="form" label="Decide an erasure request">
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ajtir"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsDecideDataRequest"/>
+        </element>
+    </section>
+    <section id="sek0x" title="Activity">
+        <element id="ei904" kind="table" label="Activity">
+            <shows>topics, posts and how many wrote them, reviews opened and still waiting, and what moderators did,
+                by day or week</shows>
+            <link type="designs" ref="story/SetUpSites#a8cwq"/>
+        </element>
+        <element id="ed4wc" kind="form" label="Export a report as CSV">
+            <link type="designs" ref="story/SetUpSites#a8cwq"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Reports/Activity.xml#PassActivityExportReport"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Reports/Activity.xml#downloadExport:get"/>
+        </element>
+    </section>
+</screen-outline>

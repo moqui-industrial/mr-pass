@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Categories" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Categories.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Categories/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Categories/CategoryDetail.xml"/>
+    <section id="s8puk" title="All categories">
+        <element id="e6981" kind="table" label="Categories">
+            <shows>the categories this reader may see, with what each is for</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="story/TakePartInForum#ara6s"/>
+        </element>
+    </section>
+    <section id="sq14l" title="One category">
+        <element id="eqocr" kind="table" label="Category topics">
+            <shows>what the category is for, its rules and its topics</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="target" ref="outline/ForumTopic"/>
+        </element>
+        <element id="e3xer" kind="form" label="Join category, Leave category">
+            <shows>where the category has members of its own</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Categories/CategoryDetail.xml#PassCategoryDetailJoinCategory"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Categories/CategoryDetail.xml#PassCategoryDetailLeaveCategory"/>
+        </element>
+        <element id="eygk8" kind="form" label="Category notifications">
+            <interaction>how much they hear of the category, and how it is mailed; for a mailing list every
+                post</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Categories/CategoryDetail.xml#PassCategoryDetailSetPreferences"/>
+        </element>
+    </section>
+</screen-outline>

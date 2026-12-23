@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Visitor and Member read and write in the community"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What members write to each other, and how they follow it, is told in Mantle's Discuss in the
+        forum.</description>
+    <activity id="ara6s" actors="mr-mantle:Visitor">
+        <action>reads what is public without an account</action>
+    </activity>
+    <activity id="aigbn" actors="mr-mantle:Visitor">
+        <action>follows new topics in a feed reader</action>
+    </activity>
+    <activity id="azlh4" actors="mr-mantle:Visitor mr-mantle:Member">
+        <condition>If someone gave them the address of a post</condition>
+        <action>come to it at its place in the topic</action>
+    </activity>
+    <activity id="aszhj" actors="mr-mantle:Visitor">
+        <condition>If the community was elsewhere before</condition>
+        <action>comes from an old address to the topic it was for</action>
+    </activity>
+    <activity id="av171" actors="mr-mantle:Visitor mr-mantle:Member">
+        <action>read what a member says about themselves and which topics they started</action>
+    </activity>
+    <break/>
+    <activity id="ae96z" actors="mr-mantle:Member">
+        <action>goes on reading a topic where they stopped</action>
+    </activity>
+    <activity id="a3jq9" actors="mr-mantle:Member">
+        <condition>If what they write is not finished</condition>
+        <action>leaves it as a draft and finishes it later</action>
+    </activity>
+    <activity id="a8q67" actors="mr-mantle:Member">
+        <condition>If a group or repository has a forum of its own</condition>
+        <action>discusses beside the code</action>
+    </activity>
+</process-story>

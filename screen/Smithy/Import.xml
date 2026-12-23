@@ -5,6 +5,7 @@
     Resume with a token and Cancel asked again; refreshed by a link), and at import the site's imports for an operator
     (findGitHubImports). An import starts on the Import tab of a group's Settings. Not Found for anyone else
     (Smithy/SmithyImport.js). The forms post to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/NewGroupOrRepository -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Import">

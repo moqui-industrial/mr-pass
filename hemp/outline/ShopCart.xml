@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Cart" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Cart.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Recover.xml"/>
+    <section id="sjfdf" title="Cart">
+        <element id="exncv" kind="table" label="Items">
+            <interaction>a quantity changed, or a product removed</interaction>
+            <response>prices and totals are worked out anew; if the cart was changed in another window, the customer
+                sees it as it is now</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ansez"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Cart.xml#update:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Cart.xml#remove:post"/>
+        </element>
+        <element id="e3eue" kind="form" label="Promotion code">
+            <response>the discount is in the total, or why the code cannot be used</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a34mf"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Cart.xml#applyCode:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Cart.xml#removeCode:post"/>
+        </element>
+        <element id="ez2oi" kind="label" label="Estimated total">
+            <shows>items, discounts and total, with shipping and tax left to the checkout</shows>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ansez"/>
+        </element>
+        <element id="euexq" kind="button" label="Check out">
+            <shows>or that a checkout is in progress already, with the way back to it</shows>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#aqya0"/>
+            <link type="target" ref="outline/ShopCheckout"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Checkout.xml#begin:post"/>
+        </element>
+    </section>
+    <section id="sccsx" title="Back from a mail">
+        <element id="e3s6n" kind="form" label="Open my cart">
+            <shows>from the reminder that was mailed, once the customer is signed in</shows>
+            <response>the cart is there again at today's prices; what can no longer be had is named</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a1e8c"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Recover.xml#restore:post"/>
+        </element>
+    </section>
+</screen-outline>

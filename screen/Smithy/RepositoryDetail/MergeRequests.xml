@@ -4,6 +4,7 @@
     with their counts, filtered by author, reviewer, target branch, draft and text in a GET form, by cursor
     (findMergeRequests). One held for review is listed for its author alone. Not Found where merge requests are off. Never
     kept by a cache. -->
+<!-- hemp: mr-pass:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Merge requests">

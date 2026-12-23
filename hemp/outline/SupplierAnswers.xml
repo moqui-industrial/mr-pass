@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="A supplier's quote and answer to an order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>To decline, the supplier answers the mail.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Supplier/QuoteResponse.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Supplier/OrderAcknowledgement.xml"/>
+    <section id="sa3dn" title="Request for quotation">
+        <element id="eitbs" kind="table" label="Request">
+            <shows>what is asked for, how much, when it is needed and by when to answer</shows>
+            <link type="designs" ref="story/DealAsSupplier#azbe3"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#aipta"/>
+        </element>
+        <element id="ewh31" kind="form" label="Your quote">
+            <interaction>price, promised date and own code for each line, how long the quote holds, a note and a
+                file; Save draft or Send quote</interaction>
+            <response>a draft only the supplier sees; a quote that was sent gives a receipt, and the buyer has it to
+                review</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#aipta"/>
+            <link type="designs" ref="story/DealAsSupplier#aohem"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Supplier/QuoteResponse.xml#respond:post"/>
+        </element>
+    </section>
+    <section id="sjval" title="Purchase order">
+        <element id="el6n9" kind="table" label="Purchase order">
+            <shows>the order with its lines, dates, terms and where it goes</shows>
+            <link type="designs" ref="story/DealAsSupplier#as0fs"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a7mgt"/>
+        </element>
+        <element id="eyffo" kind="label" label="A newer version">
+            <shows>that the order was changed since the mail; that version cannot be answered any more, but a bill
+                can be sent</shows>
+            <link type="designs" ref="story/DealAsSupplier#a4837"/>
+        </element>
+        <element id="ezbnn" kind="form" label="Send acknowledgement">
+            <interaction>accepted as ordered, accepted with changes or rejected, with dates and quantities by line,
+                a reason and a file</interaction>
+            <response>a receipt; the buyer decides on any change</response>
+            <link type="designs" ref="story/DealAsSupplier#as0fs"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a7mgt"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Supplier/OrderAcknowledgement.xml#acknowledge:post"/>
+        </element>
+        <element id="etrlj" kind="table" label="Your work on our components">
+            <shows>the operation, when it is due, and which components are with the supplier</shows>
+            <link type="designs" ref="story/DealAsSupplier#ak0u6"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+        </element>
+        <element id="ef3i6" kind="form" label="Report a delivery to the customer">
+            <shows>for an order that goes straight to a customer</shows>
+            <interaction>how many of each line, the tracking number and the day</interaction>
+            <response>the buyer confirms it; nothing is recorded as shipped before</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#afke1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Supplier/OrderAcknowledgement.xml#deliver:post"/>
+        </element>
+    </section>
+</screen-outline>

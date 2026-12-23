@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/AccountSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Settings">
+  <!-- hemp: mr-pass:outline/AccountSettings#edir1 -->
   <transition name="downloadExport" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/service/pass/Facade.js').downloadExport(resolvedSiteId,ec.web.parameters.exportId)</script>
@@ -18,6 +20,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/AccountSettings#egzqe -->
   <transition name="avatar" method="post">
     <actions>
       <script><![CDATA[
@@ -52,6 +55,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsManageAccount" action="${publicPath}/save"><h2>Change password</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#eg4xs -->
         <form-single name="PassSettingsManageAccount" transition="save" map="Object.assign({},view.formValues['manageAccount'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -141,6 +145,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsEndSession" action="${publicPath}/save"><h2>Sign out</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#ett2v -->
         <form-single name="PassSettingsEndSession" transition="save" map="Object.assign({},view.formValues['endSession'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -203,6 +208,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsStoreProfile" action="${publicPath}/save"><h2>Save profile</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#egzqe -->
         <form-single name="PassSettingsStoreProfile" transition="save" map="Object.assign({},view.formValues['storeProfile'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -304,6 +310,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsSetPreferences" action="${publicPath}/save"><h2>${ec.l10n.localize('Save delivery preferences')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#ek0sz -->
         <form-single name="PassSettingsSetPreferences" transition="save" map="Object.assign({},view.formValues['setPreferences'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -407,6 +414,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsLeaveSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Leave this site')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#er6a0 -->
         <form-single name="PassSettingsLeaveSite" transition="save" map="Object.assign({},view.formValues['leaveSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -474,6 +482,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsJoinSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Join this community')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#er6a0 -->
         <form-single name="PassSettingsJoinSite" transition="save" map="Object.assign({},view.formValues['joinSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -536,6 +545,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsRequestPersonalDataAction" action="${publicPath}/save"><h2>${ec.l10n.localize('Export or erase my data')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/AccountSettings#edir1 -->
         <form-single name="PassSettingsRequestPersonalDataAction" transition="save" map="Object.assign({},view.formValues['requestPersonalDataAction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

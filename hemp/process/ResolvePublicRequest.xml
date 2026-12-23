@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Find the site, application and page of a request" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>docs/Deployment.md, Host and mount bindings.</description>
+    <link type="designs" ref="story/SetUpSites#a1kau"/>
+    <link type="designs" ref="story/SetUpSites#ac8ou"/>
+    <link type="designs" ref="story/FindInShop#arq9a"/>
+    <link type="designs" ref="story/FindInShop#alt04"/>
+    <link type="designs" ref="story/DevelopInPublic#a011k"/>
+    <link type="designs" ref="story/TakePartInForum#azlh4"/>
+    <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
+    <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+    <link type="implements" artifact="service:pass.RouteServices.resolve#Route"/>
+    <link type="code" file="service/pass/Apps.js"/>
+    <link type="code" file="service/pass/SmithyRoutes.js"/>
+    <link type="code" file="screen/Shared/Headers.js"/>
+    <trigger>A browser asks for a path at a host name that the server's configuration gives to a site.</trigger>
+    <step id="tu29r"><text>Take the site from the host name only; nothing in the request can name another
+        one.</text></step>
+    <step id="txfgc"><text>On a host name kept for previews, answer drafts of the shop's looks and nothing
+        else.</text></step>
+    <step id="tuoa2"><text>Ask Mantle for the site, its applications with their paths, and what this visitor may do
+        there.</text></step>
+    <step id="txu58"><text>Choose the application with the longest path that the request begins with.</text></step>
+    <step id="tqtmn"><text>Read the rest of the path as that application writes its addresses: a topic, a product
+        with its name, a page, or the names of a group and repository.</text></step>
+    <step id="t99ts"><text>If nothing is there, look the path up among the site's old addresses, and send the
+        visitor on to the new one for good.</text></step>
+    <step id="tgeq9"><text>Otherwise answer that the page is not found, in the same way for what does not exist and
+        for what the visitor may not see.</text></step>
+    <step id="tfdo7"><text>Before the page is made, forbid it to be kept by a cache or to load anything from
+        elsewhere. Let the public pages of shop and code be kept for a minute, for a visitor without a
+        session.</text></step>
+</process-outline>

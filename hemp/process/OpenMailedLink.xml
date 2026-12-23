@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Open one record by a mailed link" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For an invoice, a quote, an order, a request, a return, a registration or a subscription. Mantle
+        makes the link and keeps only a digest of its token.</description>
+    <link type="designs" ref="story/DealAsCustomer#a94l6"/>
+    <link type="designs" ref="story/DealAsCustomer#auhsa"/>
+    <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
+    <link type="designs" ref="story/DealAsCustomer#akv0p"/>
+    <link type="designs" ref="story/DealAsCustomer#aamib"/>
+    <link type="designs" ref="story/DealAsSupplier#azbe3"/>
+    <link type="designs" ref="story/DealAsSupplier#as0fs"/>
+    <link type="designs" ref="story/DealAsSupplier#a4837"/>
+    <link type="designs" ref="story/GetHelp#ak14t"/>
+    <link type="designs" ref="story/GetHelp#allfq"/>
+    <link type="designs" ref="story/AnswerInvitations#au545"/>
+    <link type="designs" ref="story/JoinSite#a1n9j"/>
+    <link type="implements" artifact="service:mantle.party.ExternalAccessServices.check#AccessCapability"/>
+    <link type="implements" artifact="service:mantle.party.ExternalAccessServices.create#AccessCapability"/>
+    <link type="implements" artifact="service:mantle.request.SupportCaseServices.send#OrderChangeCode"/>
+    <link type="code" file="screen/Shared/Portal.js"/>
+    <link type="code" file="screen/Shop/ShopAccount.js"/>
+    <link type="code" file="screen/Marketing/Registrations.js"/>
+    <trigger>Someone opens a link from a mail, signed in or not.</trigger>
+    <step id="toz56"><text>Count the attempt against the address it comes from, before looking anything
+        up.</text></step>
+    <step id="t5j4k"><text>Find the record by the token; it must be of the kind the page is for, belong to the
+        organization the page serves, and not have expired or been taken back.</text></step>
+    <step id="tt7cp"><text>Otherwise say only that the page is not available.</text></step>
+    <step id="twbeq"><text>For an order, a cart or a registration, keep the token in the session and open the page
+        at an address without it.</text></step>
+    <step id="tcvlt"><text>Show that one record and what its link allows, never a list.</text></step>
+    <step id="trgd3"><text>Let a change through only from the page's own form, so that a program which merely
+        follows links confirms and pays nothing. Only a subscription may also be ended by the mail program
+        itself.</text></step>
+    <step id="tsigd"><text>For a cancellation, a return or a question about an order, ask also for a code mailed to
+        the order's own address, which works once within fifteen minutes.</text></step>
+    <step id="teref"><text>For a quote over the amount the seller set, ask to sign in as the customer's contact
+        before it is accepted.</text></step>
+    <step id="tr0s3"><text>Once the buyer has an account with the order's address, open the order only after they
+        signed in.</text></step>
+    <step id="tq01j"><text>Give the first answer again when the same form arrives twice.</text></step>
+</process-outline>

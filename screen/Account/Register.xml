@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/SignInPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Register">
   <transition name="save">
     <actions>
@@ -38,6 +39,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassRegisterBeginRegistration" action="${publicPath}/save"><h2>${ec.l10n.localize('Send verification')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#e9q0h -->
         <form-single name="PassRegisterBeginRegistration" transition="save" map="Object.assign({},view.formValues['beginRegistration'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -110,6 +112,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassRegisterVerifyRegistration" action="${publicPath}/save"><h2>${ec.l10n.localize('Verify address')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#emosz -->
         <form-single name="PassRegisterVerifyRegistration" transition="save" map="Object.assign({},view.formValues['verifyRegistration'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -177,6 +180,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassRegisterJoinSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Join this site')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#eeoae -->
         <form-single name="PassRegisterJoinSite" transition="save" map="Object.assign({},view.formValues['joinSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

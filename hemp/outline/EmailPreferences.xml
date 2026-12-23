@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Email preferences" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Opened from a mail without signing in, or signed in for everything at once.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/EmailPreferences.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Unsubscribe.xml"/>
+    <section id="sggsz" title="Lists and offers">
+        <element id="et49i" kind="form" label="What we may send you">
+            <shows>from a mail, the list it came from and a part of the address; signed in, every list, cart
+                reminders and review requests of the shop, and what the organization writes about</shows>
+            <interaction>each turned on or off, or no more marketing mail at all, with why they leave if they want
+                to say it</interaction>
+            <response>what is turned off holds at once; a list turned on begins once it is confirmed from the mail;
+                a list ended from a mail can be taken back within a day</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
+            <link type="designs" ref="story/JoinSite#a1n9j"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#save:post"/>
+        </element>
+        <element id="ezb0d" kind="form" label="Confirm these emails">
+            <shows>from the receipt of an order, the optional mails chosen at the checkout</shows>
+            <response>only what is confirmed here is sent</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#save:post"/>
+        </element>
+        <element id="etyua" kind="button" label="Unsubscribe in the mail program">
+            <response>the mail program ends the subscription without a page</response>
+            <link type="designs" ref="story/JoinSite#a1n9j"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#oneClick:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/Unsubscribe.xml#oneClick:post"/>
+        </element>
+    </section>
+    <section id="s022e" title="Forum mail">
+        <element id="ekvz7" kind="form" label="Stop forum email">
+            <interaction>only what the mail was about, or all forum mail of the site</interaction>
+            <response>no mail comes any more; membership and notifications on the site stay</response>
+            <link type="designs" ref="story/JoinSite#a1n9j"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Unsubscribe.xml#PassUnsubscribeApplyOptOut"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Visitor and Member get an account and look after it"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How an account is registered and signed in to is told in the framework's Sign in, how a member
+        joins and leaves in Mantle's Discuss in the forum.</description>
+    <activity id="a3h82" actors="mr-mantle:Member">
+        <action>signs in at the site, and goes on where they were</action>
+    </activity>
+    <activity id="axuys" actors="mr-mantle:Customer mr-mantle:Supplier">
+        <condition>If the organization invited them</condition>
+        <action>accept the invitation, and see what the organization has with theirs</action>
+    </activity>
+    <activity id="a21cs" actors="mr-mantle:Customer">
+        <action>sees in one place their purchases, invoices, requests and returns</action>
+    </activity>
+    <activity id="a1n9j" actors="mr-mantle:Subscriber mr-mantle:Member">
+        <condition>If they no longer want a kind of mail</condition>
+        <action>end it from the mail itself, without signing in</action>
+    </activity>
+    <activity id="ac9sc" actors="mr-mantle:Member">
+        <condition>If others use the same device</condition>
+        <action>signs out, and leaves no cart behind</action>
+    </activity>
+</process-story>

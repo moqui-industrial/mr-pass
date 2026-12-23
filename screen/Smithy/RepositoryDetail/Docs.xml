@@ -4,6 +4,7 @@
     (getDocsPage, which splits refPath; empty: the directory's README.md at the default branch), with the ref picker (a GET
     form whose choice is redirected), the table of contents, the page's headings, Edit this page and the docs search box;
     its relative links made Docs, Blob and raw links (Smithy/SmithySite.js docs). Not Found where docs are off. -->
+<!-- hemp: mr-pass:outline/DocsAndReleases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Docs">

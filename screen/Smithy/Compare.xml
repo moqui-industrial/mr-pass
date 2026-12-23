@@ -4,6 +4,7 @@
     commits and the diff; the two refs are a GET form whose choice is redirected to -/compare/<base>...<head> (the pre-actions,
     before anything renders). The head may be a fork's ref (<path>:<ref>); when it is ahead the page links to the new merge
     request's form. -->
+<!-- hemp: mr-pass:outline/RepositoryHistory -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Compare">

@@ -5,9 +5,11 @@
     lines with their remedy and what was issued (never an amount), the RMA's expiry and instructions, tracking, the label
     (downloaded through the facade), the customer's evidence and a form to add more, and withdraw before any physical or
     financial effect; after it, ask an agent. -->
+<!-- hemp: mr-pass:outline/CustomerReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Return">
+  <!-- hemp: mr-pass:outline/CustomerReturns#egac8 -->
   <transition name="evidence" method="post">
     <actions>
       <script><![CDATA[
@@ -19,6 +21,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerReturns#ehzrl -->
   <transition name="withdraw" method="post">
     <actions>
       <script><![CDATA[
@@ -30,6 +33,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerReturns#ezw2u -->
   <transition name="label" method="get" read-only="true">
     <actions>
       <script><![CDATA[

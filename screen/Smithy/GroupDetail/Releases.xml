@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- GroupReleases (design-smithy §13.3, Dogfood DG12), at <group>/-/releases: the releases of the repositories of the group
     and its subgroups that the caller views, newest first, each with its repository (findReleases by groupId), by cursor. -->
+<!-- hemp: mr-pass:outline/CodeGroup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Releases">

@@ -5,6 +5,7 @@
    where they allow tracking); the visitor is redirected even when recording fails or is over its limit. No other parameter is read:
    a destination, a fallback or a return address in the request is never followed. Declines the session; sets only the visitor key.
    CC0 plus patent grant. */
+// hemp: mr-pass:outline/CampaignPages
 const lib = ec.resource.script('component://mr-pass/script/TrackingLib.js')
 function answer(request, response) {
     ec.web.declineSession()

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Policies.xml"/>
+    <section id="s79qn" title="Rules">
+        <element id="eglyh" kind="form" label="Save forum policy">
+            <interaction>how many first posts are held, how soon and how much a member may write by trust, when
+                reports hide a post</interaction>
+            <response>nothing looser than the built-in limits is taken</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#akxxz"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Policies.xml#PassPoliciesStorePolicy"/>
+        </element>
+        <element id="e1toe" kind="form" label="Save content rule, Test a rule">
+            <interaction>a word, pattern or link address, and whether a post with it is refused, held, reported or
+                has the word masked; tried on a sample text if wanted</interaction>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#akxxz"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Policies.xml#PassPoliciesStoreRule"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Policies.xml#PassPoliciesTestRule"/>
+        </element>
+    </section>
+    <section id="s85ai" title="Keeping">
+        <element id="e7htr" kind="form" label="Save retention periods">
+            <response>nothing is removed until a run is started in Forum health</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aprxs"/>
+            <link type="target" ref="outline/ForumHealth"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Policies.xml#PassPoliciesStoreRetentionPolicy"/>
+        </element>
+    </section>
+</screen-outline>

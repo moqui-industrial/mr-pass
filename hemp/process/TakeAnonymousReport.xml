@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Take a problem report from a program" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Off until an administrator names the repositories that take reports, and only beside Mantle.
+        docs/anonymous-reports.md.</description>
+    <link type="designs" ref="story/DevelopInPublic#a8mbe"/>
+    <link type="designs" ref="story/DevelopInPublic#a5b8z"/>
+    <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+    <link type="implements" artifact="service:pass.ReportEvidenceServices.review#ReportEvidence"/>
+    <link type="implements" artifact="service:pass.ReportEvidenceServices.expire#ReportEvidence"/>
+    <link type="code" file="screen/Smithy/AnonymousReports.js"/>
+    <link type="code" file="service/pass/ReportEvidence.js"/>
+    <trigger>A program sends a report for its user, or, where that was agreed to, a batch of coded events without
+        one.</trigger>
+    <step id="t6w6c"><text>Refuse a request that carries a session, a credential or a browser's origin; the inbox
+        takes from anyone and acts for no one.</text></step>
+    <step id="trw19"><text>Accept only a known format, a repository on the list, and codes for what was done, at
+        which step, how it ended and after how long; no free data beside the title and text.</text></step>
+    <step id="twoup"><text>Require the repository to be private, not archived, with issues on, and of this
+        site.</text></step>
+    <step id="tn1yt"><text>If the same report came before, answer that it was accepted and make nothing; if other
+        content came under its number, refuse it.</text></step>
+    <step id="tyhug"><text>Take at most ten new reports a minute for a repository, and 120 batches.</text></step>
+    <step id="tkwgs"><text>File the report as a confidential issue in the name of the repository's own reporter,
+        which stands for all who report.</text></step>
+    <step id="two8w"><text>Keep the coded events apart from the issue, with its number and without anything that
+        names a person or device. A batch of events makes no issue.</text></step>
+    <step id="tia4o"><text>Answer only whether it was accepted, never the number or a way to read it.</text></step>
+    <step id="t4etr"><text>Let an administrator compare what reports have in common, with two examples of each
+        group.</text></step>
+    <step id="tyt5k"><text>Delete the events after seven days; keep only what is needed to know a repeated report
+        again.</text></step>
+</process-outline>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Merge requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/MergeRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/MergeRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/NewMergeRequest.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/MergeRequestDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/MergeRequestDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/MergeRequestDetail/Commits.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/MergeRequestDetail/Changes.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/MergeRequestDetail/Checks.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Islands/DiffReview.xml"/>
+    <section id="supzu" title="Merge requests">
+        <element id="elm5k" kind="table" label="Merge requests, Reviews">
+            <shows>of a repository by state; in a group those of all its repositories</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+        </element>
+        <element id="ervua" kind="form" label="Open a merge request">
+            <interaction>from which branch of which repository to which, a title and a text, as a draft if it is not
+                ready</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createMergeRequest:post"/>
+        </element>
+    </section>
+    <section id="sy761" title="One merge request">
+        <element id="e6cpa" kind="form" label="Overview">
+            <shows>the text, the conversation, who reviews it, and how to fetch it</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#publishPost:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#updateMergeRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setMergeRequestReviewers:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setMergeRequestState:post"/>
+        </element>
+        <element id="er3tu" kind="table" label="Changes">
+            <shows>the commits and what they change, in one column or two</shows>
+            <interaction>a comment on a line; Resolve when it is settled</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createReviewComment:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#resolveReviewThread:post"/>
+        </element>
+        <element id="e98mw" kind="form" label="Review">
+            <interaction>a comment by anyone who may write; approve or ask for changes by a developer who is not its
+                author</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#submitReview:post"/>
+        </element>
+        <element id="eehga" kind="table" label="Checks">
+            <shows>the checks that must pass, and the runs with their failed tests; for a change from outside,
+                Approve and run</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a6ngs"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="designs" ref="framework:story/GitHosting#ag8ft"/>
+            <link type="target" ref="outline/Pipelines"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#approvePipelineRun:post"/>
+        </element>
+        <element id="eos1n" kind="label" label="Contributor agreement">
+            <shows>which of the authors have signed, how to sign, and who answers for the commits of a bot</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#ad3j8"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#recheckAgreement:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#declareBotOperator:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#confirmBotOperator:post"/>
+        </element>
+        <element id="eg90b" kind="form" label="Merge">
+            <shows>what is still missing: approvals, checks, signatures, or a conflict; a protected branch is merged
+                by a maintainer</shows>
+            <interaction>how it is merged, and once more yes</interaction>
+            <response>the change is in the branch, and an issue its commits say they settle is closed</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#af336"/>
+            <link type="designs" ref="framework:story/GitHosting#ae8yh"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#mergeMergeRequest:post"/>
+        </element>
+    </section>
+</screen-outline>

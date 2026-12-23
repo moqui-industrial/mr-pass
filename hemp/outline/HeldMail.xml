@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Mail that waits for its sender" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For someone who wrote to a mailing list or a security address without an account. The mail they got
+        leads here, and works once within 30 days.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/HeldMail.xml"/>
+    <section id="sdu82" title="To a mailing list">
+        <element id="emiur" kind="link" label="Sign in, Register">
+            <shows>that the message is kept, and that the address it came from is needed</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist"/>
+            <link type="target" ref="outline/SignInPage"/>
+        </element>
+        <element id="ejmo2" kind="button" label="Post my message">
+            <shows>once signed in with that address</shows>
+            <response>the message becomes a topic or reply, or waits for a moderator</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="target" ref="outline/ForumTopic"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/HeldMail.xml#claim:post"/>
+        </element>
+    </section>
+    <section id="se4ds" title="To a security address">
+        <element id="ewh6e" kind="button" label="File my report">
+            <response>the report becomes a confidential issue that only its sender and the owners read</response>
+            <link type="designs" ref="story/DevelopInPublic#af2sd"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="target" ref="outline/IssuePage"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#heldReport:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#claimHeldReport:post"/>
+        </element>
+    </section>
+</screen-outline>

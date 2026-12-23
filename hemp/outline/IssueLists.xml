@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Issues, labels and milestones" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Issues.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Issues.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Labels.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Milestones.xml"/>
+    <section id="sfguu" title="Issues">
+        <element id="e9hqj" kind="table" label="Open, Closed">
+            <shows>number, title, labels, who opened it, milestone, who it is assigned to and how many comments; for
+                a group those of all its repositories</shows>
+            <interaction>words, label, milestone, author or assignee; an owner also the confidential ones
+                only</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+            <link type="target" ref="outline/IssuePage"/>
+        </element>
+        <element id="ez0cz" kind="link" label="New issue">
+            <shows>in a group, the repository is chosen first</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="target" ref="outline/IssuePage"/>
+        </element>
+    </section>
+    <section id="sdpvx" title="Labels and milestones">
+        <element id="eoy30" kind="form" label="Labels">
+            <interaction>name, colour and description</interaction>
+            <response>a label that is deleted goes from every issue that has it</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeLabel:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteLabel:post"/>
+        </element>
+        <element id="emwgl" kind="form" label="Milestones">
+            <shows>each with its due date, how much of it is closed, and its issues</shows>
+            <interaction>name, description, due date; closed when it is reached</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeMilestone:post"/>
+        </element>
+    </section>
+</screen-outline>

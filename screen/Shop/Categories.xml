@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Categories (design-shop §5 Categories; impl-shop P3): the store's browse tree (List) and a category's page
     (CategoryDetail, routed from categories/{id}/{slug}). -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Categories">

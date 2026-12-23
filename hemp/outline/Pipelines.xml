@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pipelines and deployments" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Pipelines.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/PipelineDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Islands/JobLog.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Deployments.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/DeploymentDetail.xml"/>
+    <section id="s3641" title="Pipelines">
+        <element id="ew8p1" kind="table" label="Pipelines">
+            <shows>the runs, newest first</shows>
+            <interaction>a branch, event or state chosen</interaction>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+        </element>
+        <element id="ewr16" kind="form" label="Run pipeline">
+            <interaction>one of those that may be started by hand, and a branch or tag</interaction>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#runPipeline:post"/>
+        </element>
+        <element id="ezwhj" kind="form" label="Run">
+            <shows>its jobs by stage, with how long each took</shows>
+            <interaction>Approve and run, Cancel run, Run again, or Retry this job</interaction>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a6ngs"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#approvePipelineRun:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#cancelPipelineRun:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#rerunPipelineRun:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#retryJobRun:post"/>
+        </element>
+        <element id="esh5f" kind="table" label="Job">
+            <shows>the log, which goes on by itself where scripts run, the tests that failed with their place in the
+                code, and the files the job made</shows>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/PipelineDetail.xml#artifact:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/PipelineDetail.xml#log:get"/>
+        </element>
+    </section>
+    <section id="sxqff" title="Deployments">
+        <element id="e1kd3" kind="form" label="Request deploy">
+            <interaction>an environment and a branch</interaction>
+            <response>it goes on once the pipeline has passed and, where the environment asks for it, a maintainer
+                other than the one who asked approved it</response>
+            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#requestDeploy:post"/>
+        </element>
+        <element id="ephw4" kind="table" label="Deployments">
+            <shows>what was deployed where, by whom, and how it ended</shows>
+            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+        </element>
+        <element id="e71rj" kind="form" label="Approve and deploy, Refuse, Cancel">
+            <shows>the steps, and why it waits or failed; Approve and Refuse only for a maintainer who did not ask
+                for it</shows>
+            <response>where the access to the target is kept in a vault, one who may approve its use opens it for
+                this deployment only</response>
+            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+            <link type="designs" ref="framework:story/Secrets#avl8o"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#decideDeploy:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#cancelDeploy:post"/>
+        </element>
+    </section>
+</screen-outline>

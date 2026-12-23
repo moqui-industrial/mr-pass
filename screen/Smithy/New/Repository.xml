@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- NewRepository (design-smithy §6 NewRepository): a repository in the account's own namespace or in a group where it is a
     Maintainer (findGroups mine, createRepository), ?namespace=<groupPath> choosing the group. The form posts to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/NewGroupOrRepository -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="New repository">

@@ -6,9 +6,11 @@
     (requestCustomerReturn). The server picks the facility and keeps the policy and window; a requested remedy is not an approved
     refund; a line outside self-service says to ask us. A guest's order link reads; its request needs the code "Email me a code"
     mails to the order's address (sendOrderChangeCode, SEC-PSS-23). -->
+<!-- hemp: mr-pass:outline/CustomerReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Request a return">
+  <!-- hemp: mr-pass:outline/CustomerReturns#efxz1 -->
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[
@@ -34,6 +36,7 @@
     <default-response type="none"/>
   </transition>
   <!-- SEC-PSS-23: a guest's order link asks for the code its request needs, mailed to the order's address -->
+  <!-- hemp: mr-pass:outline/CustomerReturns#ehsif -->
   <transition name="sendCode" method="post">
     <actions>
       <script><![CDATA[

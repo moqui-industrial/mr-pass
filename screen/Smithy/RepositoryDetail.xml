@@ -7,6 +7,7 @@
     transition the tree at a ref as a zip or tar.gz at -/archive/<ref>.<format> (downloadArchive), to a signed-in account.
     DG6: Forum, when the repository has one (the forum's own screens, mounted here), and for its Owners Moderation. DG5:
     Pipelines (the runs), where pipelines are on; a run's and a job's page is Smithy/PipelineDetail. -->
+<!-- hemp: mr-pass:outline/RepositoryFiles -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Repository">
@@ -21,6 +22,7 @@
         forumScope=smithyRepository.section==='forum' ? smithyRepository.forumScope : null
     ]]></script>
   </always-actions>
+  <!-- hemp: mr-pass:outline/RepositoryFiles#el9s7 -->
   <transition name="raw" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="refPath"/>
@@ -31,6 +33,7 @@
   </transition>
   <!-- DG12: a file of a post in this repository's conversations, -/attachments/<id>/<name> (Forum's getAttachment: to who reads
       the post; Not Found otherwise) -->
+  <!-- hemp: mr-pass:outline/IssuePage#e65vj -->
   <transition name="attachment" method="get" read-only="true">
     <parameter name="attachmentId"/>
     <actions>
@@ -38,6 +41,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositoryFiles#eyb90 -->
   <transition name="archive" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="ref"/>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Customer settles quotes, orders and invoices with the organization"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>From the mail the organization sent, or signed in. What accepting and paying lead to is told in
+        Mantle's Quote prices, Shop online and Collect payments.</description>
+    <activity id="a94l6" actors="mr-mantle:Customer">
+        <action>reads the quote that was mailed to them, and answers it without an account</action>
+    </activity>
+    <activity id="auhsa" actors="mr-mantle:Customer">
+        <condition>If the quote is over the amount set for answers without an account</condition>
+        <action>signs in before accepting it</action>
+    </activity>
+    <activity id="ah5bp" actors="mr-mantle:Customer">
+        <action>reads the invoice that was mailed to them, and pays it without an account</action>
+    </activity>
+    <activity id="akv0p" actors="mr-mantle:Customer">
+        <condition>If a colleague is to pay</condition>
+        <action>gives them access to that one invoice</action>
+    </activity>
+    <activity id="a1sj7" actors="mr-mantle:Customer">
+        <condition>After paying</condition>
+        <action>learns whether the payment went through</action>
+    </activity>
+    <break/>
+    <activity id="aamib" actors="mr-mantle:Customer">
+        <condition>If they bought without an account</condition>
+        <action>follows the order from the mail that confirmed it</action>
+    </activity>
+    <activity id="axaul" actors="mr-mantle:Customer">
+        <condition>If they want their earlier order with their account</condition>
+        <action>registers with the address they ordered with</action>
+    </activity>
+    <activity id="atzx9" actors="mr-mantle:Customer">
+        <action>goes through the quotes, orders and invoices of their own or of the company they act for</action>
+    </activity>
+</process-story>

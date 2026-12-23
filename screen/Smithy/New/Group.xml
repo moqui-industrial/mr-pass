@@ -3,6 +3,7 @@
 <!-- NewGroup (design-smithy §6 NewGroup): create or request a top-level group by the site's policy (getSmithySettings,
     requestGroup), or with ?parent=<groupPath> a subgroup by its Owner (createSubgroup); the page says which policy applies
     and what happens next. The form posts to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/NewGroupOrRepository -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="New group">

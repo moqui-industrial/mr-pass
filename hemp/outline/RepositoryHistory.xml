@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="History of a repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Commits.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/CommitDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Compare.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Branches.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Tags.xml"/>
+    <section id="sr2ej" title="Commits">
+        <element id="eofj6" kind="table" label="Commits">
+            <shows>by day, of a branch or of one file</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+        </element>
+        <element id="e88aq" kind="table" label="Commit">
+            <shows>message, author, what changed, the checks that ran, and the issues and merge requests that name
+                it</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="target" ref="outline/IssuePage"/>
+        </element>
+        <element id="e64su" kind="table" label="Compare">
+            <shows>what one branch has that another has not, and whether they merge without a conflict</shows>
+            <interaction>Open a merge request</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
+            <link type="target" ref="outline/MergeRequests"/>
+        </element>
+    </section>
+    <section id="sojut" title="Branches and tags">
+        <element id="ecczh" kind="form" label="New branch">
+            <shows>the branches, each with how far it is from the default one</shows>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createRef:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteRef:post"/>
+        </element>
+        <element id="ebh58" kind="form" label="New tag">
+            <interaction>a name, what it is made from, and a message if wanted; one deleted by a
+                maintainer</interaction>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aymlw"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createRef:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteRef:post"/>
+        </element>
+    </section>
+</screen-outline>

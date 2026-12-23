@@ -8,6 +8,7 @@
     shopThemed); without one Home keeps the PASS shell. Account, Billing and Support keep the PASS shell with the
     site's brand. The release's assets are under the mount at theme/{manifest digest}/{path} (resolve#Route). P3's catalog
     pages (Home, Categories, CategoryDetail, Search, ProductDetail, Page) render through Shop/Catalog.js. -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Shop" allow-extra-path="true">
@@ -30,12 +31,14 @@
     <default-response type="none"/>
   </transition>
   <!-- P3: the Shop mount's robots.txt and sitemap.xml (resolve#Route; design-shop §11: only current public pages) -->
+  <!-- hemp: mr-pass:outline/ShopCatalog#eq4el -->
   <transition name="robots" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/Catalog.js').robots(shopContext)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCatalog#eq4el -->
   <transition name="sitemap" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/Catalog.js').sitemap(shopContext)</script>
@@ -44,6 +47,7 @@
   </transition>
   <!-- Commerce P14: a store feed's active build at the reserved feed path (resolve#Route), checked by the authority against
       the site's current generation (getShopFeed); Shop/ShopFeeds.js -->
+  <!-- hemp: mr-pass:outline/ShopCatalog#eq4el -->
   <transition name="feed" method="get" read-only="true">
     <parameter name="feedKey"/>
     <parameter name="feedExtension"/>

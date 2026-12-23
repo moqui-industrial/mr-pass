@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/SiteSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="SiteDetail">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailStoreMounts" action="${publicPath}/save"><h2>${ec.l10n.localize('Save registered hosts and mounts')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#e3jy0 -->
         <form-single name="PassSiteDetailStoreMounts" transition="save" map="Object.assign({},view.formValues['storeMounts'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -119,6 +121,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailSetSiteRole" action="${publicPath}/save"><h2>${ec.l10n.localize('Delegate a site role')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#emcvn -->
         <form-single name="PassSiteDetailSetSiteRole" transition="save" map="Object.assign({},view.formValues['setSiteRole'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -205,6 +208,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailPublishSitePage" action="${publicPath}/save"><h2>${ec.l10n.localize('Publish a site page')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#e0ut8 -->
         <form-single name="PassSiteDetailPublishSitePage" transition="save" map="Object.assign({},view.formValues['publishSitePage'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -290,6 +294,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailUpdateSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Save site identity')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#eji3j -->
         <form-single name="PassSiteDetailUpdateSite" transition="save" map="Object.assign({},view.formValues['updateSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -390,6 +395,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailUpdateMembershipPolicy" action="${publicPath}/save"><h2>${ec.l10n.localize('Save registration policy')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#es8u5 -->
         <form-single name="PassSiteDetailUpdateMembershipPolicy" transition="save" map="Object.assign({},view.formValues['updateMembershipPolicy'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -466,6 +472,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSiteDetailStoreSubscriptionBinding" action="${publicPath}/save"><h2>${ec.l10n.localize('Bind a subscription resource (operator only)')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#e9hd0 -->
         <form-single name="PassSiteDetailStoreSubscriptionBinding" transition="save" map="Object.assign({},view.formValues['storeSubscriptionBinding'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

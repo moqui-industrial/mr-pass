@@ -4,6 +4,7 @@
     target branch and the source (a fork's branch as <path>:<branch>), the commits and the file count the source adds
     (getCompare), then title, text (a Markdown textarea with a server preview; the composer's island where JavaScript
     runs), draft and, for a Developer, reviewers. The form posts to Smithy/Do (createMergeRequest, previewPost). -->
+<!-- hemp: mr-pass:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="New merge request">

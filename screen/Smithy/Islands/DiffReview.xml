@@ -4,6 +4,7 @@
     (DiffReview.qvue): a line's comment form opened in place, and a file shown side by side in m-diff-view from its raw
     texts at the merge base and the head. The forms are posted as the plain page posts them. The screen shows nothing of
     its own. -->
+<!-- hemp: mr-pass:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="DiffReview">

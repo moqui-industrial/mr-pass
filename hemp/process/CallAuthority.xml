@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Call Mantle, beside PASS or on another server" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>PASS keeps no business records of its own. The server that does is the authority.
+        docs/Deployment.md, Components and authority.</description>
+    <link type="designs" ref="story/SetUpSites#atz6d"/>
+    <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
+    <link type="designs" ref="story/DealAsSupplier#as0fs"/>
+    <link type="designs" ref="story/GetHelp#afyl0"/>
+    <link type="designs" ref="story/FindInShop#arq9a"/>
+    <link type="designs" ref="framework:story/ClientsAndEdge#a9jqc"/>
+    <link type="designs" ref="framework:story/SignIn#a8udi"/>
+    <link type="implements" artifact="service:pass.Facade.call#Operation"/>
+    <link type="code" file="service/pass/Facade.js"/>
+    <link type="code" file="service/pass/Transport.js"/>
+    <trigger>A page reads or changes something.</trigger>
+    <step id="t550v"><text>Refuse an operation that is not on the list, or a field the operation does not
+        have.</text></step>
+    <step id="tdzlj"><text>With no other server configured, call Mantle's service in the same process. On a server
+        that has sites of its own and also serves those of a paired one, decide by the site.</text></step>
+    <step id="t1zw9"><text>In the same process, let someone who came with a program's key use only the operations
+        meant for that kind of program.</text></step>
+    <step id="t5s4o"><text>Otherwise call over REST, over gRPC, or down the link an edge node has to its paired
+        server, as configured. Refuse to send the secret in clear text to another host, unless the configuration allows
+        it.</text></step>
+    <step id="txikh"><text>Name the calling server with its secret, or by its link, and pass on the visitor's
+        address and the credential of one who is signed in.</text></step>
+    <step id="tzmdt"><text>For a visitor who is not signed in, send a change only if it is on a short list: with the
+        token of a mailed link, a cart or an order, or one anybody may make, such as a first product in a cart or a
+        subscription.</text></step>
+    <step id="t11h7"><text>Keep the shop's public answers for a minute at most, and only while the site's published
+        state is the same; ask for that state again after two seconds.</text></step>
+    <step id="tbh0b"><text>If the credential has ended, sign the visitor out here; read a public page again as a
+        visitor.</text></step>
+    <step id="tovsh"><text>Give a refusal the same kind, field and text whichever way the call went.</text></step>
+    <step id="tboum"><text>Stream a file through with the checks of the authority; give a type a browser could run
+        as a plain download.</text></step>
+</process-outline>

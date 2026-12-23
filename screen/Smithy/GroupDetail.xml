@@ -5,6 +5,7 @@
     Forum (DG6: the forum's own screens, mounted here, with the group's scope and link base), Members and, for an Owner,
     Moderation (Smithy/Moderation) and Settings. DG7: the Overview has the group's landing text, latest release, news and
     activity; the addons transition serves the group's addons.xml. -->
+<!-- hemp: mr-pass:outline/CodeGroup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Group">
@@ -20,6 +21,7 @@
     ]]></script>
   </always-actions>
   <!-- DG7 (design-smithy §13.4): the group's addons.xml, -/addons.xml, for ./moq component-get (getAddons' text, text/xml) -->
+  <!-- hemp: mr-pass:outline/CodeGroup#ex92i -->
   <transition name="addons" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithySite.js').addons(smithyGroup)</script>
@@ -27,6 +29,7 @@
     <default-response type="none"/>
   </transition>
   <!-- DG12: the group's avatar, -/avatar, as a thumbnail (Forum's getAttachment: to who views the group; Not Found without one) -->
+  <!-- hemp: mr-pass:outline/GroupSettings#ep8rz -->
   <transition name="avatar" method="get" read-only="true">
     <actions>
       <script><![CDATA[

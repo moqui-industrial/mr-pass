@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- PaymentRelay (impl-shop P5, F37): for a pending Authorize.Net Accept Hosted payment, a fresh form token asked of the authority on each visit (getCheckoutPaymentForm) and posted at once to the provider's page; reached by a link, no-store, the token in this page alone. Only this route's CSP allows the provider's form-action (Shared/Headers.js). -->
+<!-- hemp: mr-pass:outline/ShopCheckout -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Payment">

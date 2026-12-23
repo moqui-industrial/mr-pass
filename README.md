@@ -96,6 +96,9 @@ Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS
   space *Plans: mr-pass*. The Forum design also defines the shared foundation
   and [how an app registers](plan/design-forum.md#131-shared-foundation-and-independent-app-use). The customer pages of Support, Sales and
   Marketing are designed with their BOSS apps, in mr-boss's `plan/`.
+- `hemp/` has what the public pages do for visitors, members, customers and suppliers as a [HEMP set](https://github.com/moqui/mr-moqui/blob/master/docs/tools/Dev-AIDE.md),
+  linked to the business stories in mr-mantle's `hemp/`; check it with
+  `moqui check --hemp runtime/components/addon/mr-pass`.
 - `screen/<App>/` and `service/pass/` are the apps, `theme/starter/` the starter shop theme, and `script/` the
   tracking redirect and pixel and the Smithy API filter (`SmithyApi.js`).
 - [docs/Deployment.md](docs/Deployment.md) has each app's setup and jobs, and [adding an app](docs/Deployment.md#adding-an-app).

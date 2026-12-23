@@ -3,6 +3,7 @@
 <!-- Composer (design-smithy §8 NewIssue): the island over the text of an issue page's plain form (Composer.qvue): a Markdown
     and rich text toggle and a preview in the page (Smithy/Do previewPost, answered as JSON). The form itself is posted as
     the plain page posts it. The screen shows nothing of its own. -->
+<!-- hemp: mr-pass:outline/IssuePage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Composer">

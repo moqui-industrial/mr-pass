@@ -3,6 +3,7 @@
 <!-- Page (design-shop §5 Page; impl-shop P3): the site's page of the Shop mount live at pages/{route}, its exact published wiki
     version (Commerce P4's get#SitePage by mount, route and locale, through getShopPage's page kind); a route with no live
     page is redirected when the site redirects it, else the not-found page (Shop/Catalog.js). -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Page">

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Quotes and orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a sales representative agreed with the customer. Orders of the online store are in Your
+        purchases.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales/CustomerQuotes.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales/CustomerQuote.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales/QuoteResponse.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales/CustomerOrders.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sales/CustomerOrder.xml"/>
+    <section id="s3fn0" title="Quotes">
+        <element id="eovjv" kind="table" label="My quotes">
+            <interaction>all, or only those still open</interaction>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+        </element>
+        <element id="es2vp" kind="table" label="Quote">
+            <shows>from the mail or the list: lines, prices, total, terms and how long it holds, with the quote as a
+                PDF</shows>
+            <link type="designs" ref="story/DealAsCustomer#a94l6"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ai78n"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Sales/CustomerQuote.xml#document:get"/>
+        </element>
+        <element id="ektv1" kind="form" label="Accept this quote">
+            <interaction>their purchase order number, name and title, and that they accept the terms</interaction>
+            <response>the whole quote is accepted as it is and becomes an order, and a receipt says so</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ai78n"/>
+            <link type="designs" ref="story/DealAsCustomer#a94l6"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Sales/CustomerQuote.xml#respond:post"/>
+        </element>
+        <element id="eadlq" kind="link" label="Sign in to accept">
+            <shows>for an amount the seller takes no answer for without signing in; it can still be declined</shows>
+            <link type="designs" ref="story/DealAsCustomer#auhsa"/>
+            <link type="target" ref="outline/SignInPage"/>
+        </element>
+        <element id="e3nc6" kind="form" label="Decline this quote">
+            <interaction>why</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#abz9s"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Sales/CustomerQuote.xml#respond:post"/>
+        </element>
+        <element id="eux65" kind="label" label="Receipt">
+            <shows>what was answered, by whom and when</shows>
+            <link type="designs" ref="story/DealAsCustomer#a94l6"/>
+        </element>
+    </section>
+    <section id="s9wfz" title="Orders">
+        <element id="eqxg9" kind="table" label="My orders">
+            <interaction>the open ones or all, or one by its number or the customer's own</interaction>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+        </element>
+        <element id="e668q" kind="table" label="Order">
+            <shows>from the confirmation or the list: lines, delivery with tracking, invoices and where to ask for
+                help; nothing can be changed here</shows>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apcmp"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Sales/CustomerOrder.xml#document:get"/>
+        </element>
+    </section>
+</screen-outline>

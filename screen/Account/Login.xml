@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/SignInPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Login">
   <transition name="save">
     <actions>
@@ -56,6 +57,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassLoginStartSession" action="${publicPath}/save"><h2>Sign in</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#e3eth -->
         <form-single name="PassLoginStartSession" transition="save" map="Object.assign({},view.formValues['startSession'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -128,6 +130,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassLoginRequestRecovery" action="${publicPath}/save"><h2>${ec.l10n.localize('Send recovery instructions')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#e6cw0 -->
         <form-single name="PassLoginRequestRecovery" transition="save" map="Object.assign({},view.formValues['requestRecovery'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -195,6 +198,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassLoginStartSso" action="${publicPath}/save"><h2>${ec.l10n.localize('Sign in with your provider')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SignInPage#eh3uv -->
         <form-single name="PassLoginStartSso" transition="save" map="Object.assign({},view.formValues['startSso'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

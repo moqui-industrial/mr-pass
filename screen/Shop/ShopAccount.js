@@ -12,6 +12,7 @@
  * - A download is a GET of Downloads/file?grant=: a capability of ten minutes is issued for that grant and the file streamed
  *   at once with the browser's range (pass.Facade downloadRanged), so a resumed download is checked again.
  * CC0 plus patent grant. */
+// hemp: mr-pass:process/OpenMailedLink
 const portal = () =>
     ec.resource.script('component://mr-pass/screen/Shared/Portal.js')
 const checkout = () =>

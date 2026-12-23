@@ -13,6 +13,7 @@
     capture's own operation (recordTrackingEvent: the authority checks the code is a link of this site, keeps the visitor key the browser
     already holds only where its policy allows and the browser does not ask not to be tracked, and limits it), once the page is read;
     the page sets no cookie and shows the same whatever is recorded. -->
+<!-- hemp: mr-pass:outline/CampaignPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Page">

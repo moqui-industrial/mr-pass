@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Repositories.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Members.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/GroupDetail/Releases.xml"/>
+    <section id="sfas9" title="The group">
+        <element id="erxx6" kind="label" label="Overview">
+            <shows>the group's own page or description, its pinned repositories and subgroups, the latest release,
+                news and what happened lately</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/TakePartInForum#a8q67"/>
+        </element>
+        <element id="e0ht6" kind="table" label="Repositories">
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+            <link type="target" ref="outline/RepositoryFiles"/>
+        </element>
+        <element id="eh3zk" kind="table" label="Releases">
+            <shows>those of all its repositories</shows>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="target" ref="outline/DocsAndReleases"/>
+        </element>
+        <element id="e1x32" kind="link" label="Forum">
+            <shows>where the group has one; the forum's pages open inside the group</shows>
+            <link type="designs" ref="story/TakePartInForum#a8q67"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="target" ref="outline/ForumTopics"/>
+        </element>
+        <element id="ex92i" kind="link" label="addons.xml">
+            <shows>the group's components, as a program reads them that installs them</shows>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/GroupDetail.xml#addons:get"/>
+        </element>
+    </section>
+    <section id="sntpl" title="Members">
+        <element id="eqjie" kind="form" label="Add a member">
+            <shows>the members, each with the role and the group it comes from</shows>
+            <interaction>a handle, a role and until when it holds; a role changed or taken away</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#a2y1k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setGroupMember:post"/>
+        </element>
+        <element id="eecun" kind="form" label="Leave this group">
+            <shows>for a member, but not the last owner</shows>
+            <response>they give up their role in the group and everything in it</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#a5hku"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#leaveGroup:post"/>
+        </element>
+        <element id="er6td" kind="link" label="Report this group">
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="target" ref="outline/CodeModeration"/>
+        </element>
+    </section>
+</screen-outline>

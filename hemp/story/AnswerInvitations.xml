@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Subscriber, Prospect and Attendee answer what the organization asks or invites them to"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Signing up for lists, answering questions and registering are told in Mantle's Keep lists, Gather
+        responses and Hold events.</description>
+    <activity id="a6ppi" actors="mr-mantle:Prospect">
+        <action>reads the page a message led them to, and signs up or answers on it</action>
+    </activity>
+    <activity id="akdyg" actors="mr-mantle:Prospect mr-mantle:Customer">
+        <condition>If they come back to a form they answered</condition>
+        <action>learn that their answer was received</action>
+    </activity>
+    <break/>
+    <activity id="acyuf" actors="mr-mantle:Attendee">
+        <condition>While they give names and pay</condition>
+        <action>has the places kept for them</action>
+    </activity>
+    <activity id="au545" actors="mr-mantle:Attendee">
+        <condition>Before the event</condition>
+        <action>brings up the entry code for each place</action>
+    </activity>
+    <activity id="abvp1" actors="mr-mantle:Attendee">
+        <condition>If the event is online</condition>
+        <action>joins it from their registration</action>
+    </activity>
+</process-story>

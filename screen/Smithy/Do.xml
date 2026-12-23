@@ -6,177 +6,207 @@
     back to the form's returnTo, a path under this mount, with the refusal's text. previewPost writes nothing: it answers a
     form's text as the authority renders it, to the form's next page or as JSON to the composer's island. Nothing here is
     kept by a cache. heldReport alone is a GET: the page of the link a held report's sender got, which writes nothing. -->
+<!-- hemp: mr-pass:outline/CodeSiteSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Do">
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#e33li -->
   <transition name="requestGroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('requestGroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#e33li -->
   <transition name="createSubgroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createSubgroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#ep8rz -->
   <transition name="updateGroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('updateGroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#ep8rz -->
   <transition name="renameGroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('renameGroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#e4bzy -->
   <transition name="deleteGroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteGroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeGroup#eqjie -->
   <transition name="setGroupMember" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setGroupMember',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeGroup#eecun -->
   <transition name="leaveGroup" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('leaveGroup',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#egzee -->
   <transition name="createRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e5vkc -->
   <transition name="updateRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('updateRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e6bma -->
   <transition name="setRepositoryVisibility" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setRepositoryVisibility',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e6bma -->
   <transition name="renameRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('renameRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e6bma -->
   <transition name="transferRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('transferRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e6bma -->
   <transition name="setRepositoryArchived" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setRepositoryArchived',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e6bma -->
   <transition name="deleteRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#erjly -->
   <transition name="setRepositoryMember" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setRepositoryMember',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#em1tz -->
   <transition name="storeBranchRule" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeBranchRule',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#em1tz -->
   <transition name="deleteBranchRule" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteBranchRule',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#eif73 -->
   <transition name="storeWebhook" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeWebhook',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#eif73 -->
   <transition name="deleteWebhook" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteWebhook',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#eif73 -->
   <transition name="testWebhook" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('testWebhook',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositoryHistory#ebh58 mr-pass:outline/RepositoryHistory#ecczh -->
   <transition name="createRef" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createRef',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositoryHistory#ebh58 mr-pass:outline/RepositoryHistory#ecczh -->
   <transition name="deleteRef" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteRef',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GitAccess#ep92j -->
   <transition name="addSshKey" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('addSshKey',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GitAccess#ep92j -->
   <transition name="removeSshKey" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('removeSshKey',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GitAccess#ehhy7 -->
   <transition name="createAccessToken" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createAccessToken',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GitAccess#ehhy7 -->
   <transition name="revokeAccessToken" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('revokeAccessToken',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#excij -->
   <transition name="storeSmithySettings" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeSmithySettings',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#ei28a -->
   <transition name="decideGroupRequest" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('decideGroupRequest',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#essul -->
   <transition name="setQuota" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setQuota',resolvedSiteId,passBases)</script>
@@ -185,90 +215,105 @@
   </transition>
   <!-- DG3 (design-smithy §8): issues, labels and milestones, and the conversation's posts (the forum's operations on an
       issue's record topic); previewPost stores nothing -->
+  <!-- hemp: mr-pass:outline/IssuePage#ecv2o mr-pass:outline/IssuePage#epf3n -->
   <transition name="createIssue" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createIssue',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e97dz -->
   <transition name="updateIssue" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('updateIssue',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e9oy5 -->
   <transition name="setIssueState" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setIssueState',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e97dz -->
   <transition name="setIssueLabels" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setIssueLabels',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e97dz -->
   <transition name="setIssueAssignees" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setIssueAssignees',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e97dz -->
   <transition name="setIssueMilestone" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setIssueMilestone',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#ekw5c -->
   <transition name="setIssueConfidential" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setIssueConfidential',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssueLists#eoy30 -->
   <transition name="storeLabel" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeLabel',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssueLists#eoy30 -->
   <transition name="deleteLabel" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteLabel',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssueLists#emwgl -->
   <transition name="storeMilestone" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeMilestone',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#eluih mr-pass:outline/MergeRequests#e6cpa -->
   <transition name="publishPost" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('publishPost',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e65vj -->
   <transition name="updatePost" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('updatePost',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e65vj -->
   <transition name="setReaction" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setReaction',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#e65vj -->
   <transition name="flagPost" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('flagPost',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#ephzm -->
   <transition name="setPreferences" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setPreferences',resolvedSiteId,passBases)</script>
@@ -276,150 +321,175 @@
     <default-response type="none"/>
   </transition>
   <!-- DG4: merge requests, forks, a file's edit (editFile is a step of it, not an operation) and the agreement -->
+  <!-- hemp: mr-pass:outline/MergeRequests#ervua -->
   <transition name="createMergeRequest" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createMergeRequest',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#e6cpa -->
   <transition name="updateMergeRequest" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('updateMergeRequest',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#e6cpa -->
   <transition name="setMergeRequestReviewers" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setMergeRequestReviewers',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#e98mw -->
   <transition name="submitReview" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('submitReview',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#er3tu -->
   <transition name="createReviewComment" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('createReviewComment',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#er3tu -->
   <transition name="resolveReviewThread" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('resolveReviewThread',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#e6cpa -->
   <transition name="setMergeRequestState" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setMergeRequestState',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#eg90b -->
   <transition name="mergeMergeRequest" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('mergeMergeRequest',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/EditAndFork#eu84c -->
   <transition name="forkRepository" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('forkRepository',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/EditAndFork#ez6dr -->
   <transition name="editFile" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('editFile',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/EditAndFork#ew947 -->
   <transition name="commitFile" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('commitFile',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#el7bh mr-pass:outline/RepositorySettings#et7yy -->
   <transition name="setAgreement" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setAgreement',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#eos1n -->
   <transition name="recheckAgreement" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('recheckAgreement',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#eos1n -->
   <transition name="declareBotOperator" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('declareBotOperator',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#eos1n -->
   <transition name="confirmBotOperator" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('confirmBotOperator',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#ed8co mr-pass:outline/RepositorySettings#eazma -->
   <transition name="setScopeForum" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setScopeForum',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeModeration#ecul6 -->
   <transition name="reportSmithyTarget" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('reportSmithyTarget',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeModeration#ebukg -->
   <transition name="hideSmithyTarget" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('hideSmithyTarget',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/TopicStaffTools#ejn5l -->
   <transition name="convertTopicToIssue" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('convertTopicToIssue',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#eagqb -->
   <transition name="storeIssueMailRoute" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeIssueMailRoute',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/HeldMail#ewh6e -->
   <transition name="claimHeldReport" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('claimHeldReport',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#ed8co -->
   <transition name="storeCategory" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeCategory',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#ed8co -->
   <transition name="storeRoute" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeRoute',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#esrss -->
   <transition name="importMbox" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('importMbox',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#esrss -->
   <transition name="inviteListMembers" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('inviteListMembers',resolvedSiteId,passBases)</script>
@@ -427,60 +497,70 @@
     <default-response type="none"/>
   </transition>
   <!-- DG5 (design-smithy §10, §11, §15.6): pipeline runs, a repository's secrets and environments, a group's runners -->
+  <!-- hemp: mr-pass:outline/Pipelines#ewr16 -->
   <transition name="runPipeline" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('runPipeline',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#ezwhj -->
   <transition name="rerunPipelineRun" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('rerunPipelineRun',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#ezwhj -->
   <transition name="cancelPipelineRun" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('cancelPipelineRun',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#ezwhj -->
   <transition name="retryJobRun" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('retryJobRun',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/MergeRequests#eehga mr-pass:outline/Pipelines#ezwhj -->
   <transition name="approvePipelineRun" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('approvePipelineRun',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e4gyo -->
   <transition name="storeCiSecret" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeCiSecret',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e4gyo -->
   <transition name="deleteCiSecret" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteCiSecret',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#eeyku mr-pass:outline/RepositorySettings#e4gyo -->
   <transition name="storeCiEnvironment" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeCiEnvironment',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e4gyo -->
   <transition name="deleteCiEnvironment" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteCiEnvironment',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/GroupSettings#eeyku -->
   <transition name="storePipelineSettings" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storePipelineSettings',resolvedSiteId,passBases)</script>
@@ -488,18 +568,21 @@
     <default-response type="none"/>
   </transition>
   <!-- DG10 (design-smithy §10 Deploy environments): a deployment asked for, decided and cancelled -->
+  <!-- hemp: mr-pass:outline/Pipelines#e1kd3 -->
   <transition name="requestDeploy" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('requestDeploy',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#e71rj -->
   <transition name="decideDeploy" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('decideDeploy',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/Pipelines#e71rj -->
   <transition name="cancelDeploy" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('cancelDeploy',resolvedSiteId,passBases)</script>
@@ -507,48 +590,56 @@
     <default-response type="none"/>
   </transition>
   <!-- DG7 (design-smithy §13, §15.8): a group's landing page, a release and its files, the site's table of old paths -->
+  <!-- hemp: mr-pass:outline/GroupSettings#ewb3a -->
   <transition name="setGroupLanding" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('setGroupLanding',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/DocsAndReleases#es649 mr-pass:outline/DocsAndReleases#ewqs2 -->
   <transition name="storeRelease" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeRelease',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/DocsAndReleases#ewqs2 -->
   <transition name="deleteRelease" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteRelease',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/DocsAndReleases#ewqs2 -->
   <transition name="addReleaseAsset" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('addReleaseAsset',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/DocsAndReleases#ewqs2 -->
   <transition name="removeReleaseAsset" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('removeReleaseAsset',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#eg81a -->
   <transition name="storeRedirect" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeRedirect',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#eg81a -->
   <transition name="deleteRedirect" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteRedirect',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CodeSiteSettings#eg81a -->
   <transition name="importRedirects" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('importRedirects',resolvedSiteId,passBases)</script>
@@ -557,6 +648,7 @@
   </transition>
   <!-- DG6 (design-smithy §4.4, §12.4): the page of a held report's link, -/held-report/<token>. It reads and writes
       nothing: a visitor is asked to sign in, an account gets the form that posts claimHeldReport -->
+  <!-- hemp: mr-pass:outline/HeldMail#ewh6e -->
   <transition name="heldReport" method="get" read-only="true">
     <parameter name="token"/>
     <actions>
@@ -565,54 +657,63 @@
     <default-response type="none"/>
   </transition>
   <!-- DG8: the GitHub import and push mirrors (Smithy/SmithyImport.js) -->
+  <!-- hemp: mr-pass:outline/CodeExplore#eljrt mr-pass:outline/GroupSettings#ezsur -->
   <transition name="saveBudget" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyBudget.js').save(resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#ew18p -->
   <transition name="setGitHubSync" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/GitHubSync.js').change(resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#ew3ld -->
   <transition name="startGitHubImport" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('startGitHubImport',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#e7lw3 -->
   <transition name="resumeGitHubImport" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('resumeGitHubImport',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/NewGroupOrRepository#e7lw3 -->
   <transition name="cancelGitHubImport" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('cancelGitHubImport',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e9ri8 -->
   <transition name="storeMirror" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('storeMirror',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e9ri8 -->
   <transition name="deleteMirror" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('deleteMirror',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/RepositorySettings#e9ri8 -->
   <transition name="pushMirror" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('pushMirror',resolvedSiteId,passBases)</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/IssuePage#eluih -->
   <transition name="previewPost" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Smithy/SmithyForms.js').run('previewPost',resolvedSiteId,passBases)</script>

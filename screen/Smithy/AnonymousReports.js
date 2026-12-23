@@ -1,5 +1,6 @@
 // CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md.
 // An anonymous sender can submit a report or a consented batch, never read data or request a repair.
+// hemp: mr-pass:process/TakeAnonymousReport
 const RECEIPT = "pass.smithy.ReportReceipt"
 const ENTITY = "pass.smithy.ReportEvidence"
 const ACTIONS = new Set([

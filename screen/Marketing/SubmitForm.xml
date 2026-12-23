@@ -10,9 +10,11 @@
     expired link, show the same "not available". Inputs are named f_<field>, so no question meets a page parameter. P13: a lead form
     shows its lead rule's notice of the follow-up above Send; its answer, once kept, is handed to the organization's Sales queue on the
     server (MarketingLeads.js), never from the page. -->
+<!-- hemp: mr-pass:outline/CampaignPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Form">
+  <!-- hemp: mr-pass:outline/CampaignPages#eksxy -->
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[

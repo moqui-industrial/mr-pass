@@ -5,12 +5,14 @@
     notes, Publish or Make it a draft, Announce, attach a file, Remove, Withdraw), which post to Smithy/Do. A draft is Not
     Found but to a Maintainer. The asset transition serves a release's file at -/release-assets/<assetId>/<name>
     (downloadReleaseAsset), streamed as an attachment and never kept by a cache. -->
+<!-- hemp: mr-pass:outline/DocsAndReleases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Release">
   <parameter name="repositoryId"/>
   <parameter name="namePath"/>
   <parameter name="tag"/>
+  <!-- hemp: mr-pass:outline/DocsAndReleases#etc20 -->
   <transition name="asset" method="get" read-only="true">
     <parameter name="repositoryId"/>
     <parameter name="assetId"/>

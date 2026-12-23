@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- MethodRelay (impl-shop P6, F40): the hosted profile page's form token posted at once to the provider; only this route's CSP (and PaymentRelay's) allows the provider's form-action (Shared/Headers.js). -->
+<!-- hemp: mr-pass:outline/ShopAddressesCards -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Add a card">

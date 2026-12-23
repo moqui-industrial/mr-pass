@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Supplier answers the organization's requests and orders, and bills them"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the buyers do with the answers is told in Mantle's Qualify suppliers, Buy products and Pay
+        bills.</description>
+    <activity id="a08h0" actors="mr-mantle:Supplier">
+        <action>sees which requests and orders wait for an answer, and which bills they sent</action>
+    </activity>
+    <activity id="azbe3" actors="mr-mantle:Supplier">
+        <action>reads the request that was mailed to them, without an account</action>
+    </activity>
+    <activity id="aohem" actors="mr-mantle:Supplier">
+        <condition>If the quote is not ready</condition>
+        <action>keeps it as a draft and goes on later</action>
+    </activity>
+    <activity id="as0fs" actors="mr-mantle:Supplier">
+        <action>answers the order that was mailed to them, without an account</action>
+    </activity>
+    <activity id="a4837" actors="mr-mantle:Supplier">
+        <condition>If the order was changed since</condition>
+        <action>learns that a newer version is the one to answer</action>
+    </activity>
+    <activity id="ak0u6" actors="mr-mantle:Supplier">
+        <condition>If they work on the organization's materials</condition>
+        <action>sees how much of them they have</action>
+    </activity>
+</process-story>

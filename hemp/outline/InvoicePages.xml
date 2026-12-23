@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Invoices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Billing.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Billing/Invoices.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Billing/InvoicePay.xml"/>
+    <section id="sdouw" title="Invoices">
+        <element id="ekvkm" kind="table" label="Invoices">
+            <shows>for a contact of the customer who is signed in, each invoice with dates, total and what is
+                due</shows>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr"/>
+        </element>
+    </section>
+    <section id="srl6m" title="One invoice">
+        <element id="eeqvf" kind="table" label="Invoice">
+            <shows>from the mail or the list: who it is from, its lines, tax, total and what is left to pay</shows>
+            <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr"/>
+        </element>
+        <element id="e1aql" kind="form" label="Pay this invoice">
+            <shows>where the organization takes payments online</shows>
+            <interaction>the authorization of the amount</interaction>
+            <response>the payment provider's page opens, and brings the customer back</response>
+            <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#acagh"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Billing/InvoicePay.xml#PayInvoice"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#pay:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#return:get"/>
+        </element>
+        <element id="ewp5o" kind="label" label="Payment">
+            <shows>paid, still waiting or declined, as the provider says; Check the payment again while it waits</shows>
+            <response>after a decline the invoice can be paid again</response>
+            <link type="designs" ref="story/DealAsCustomer#a1sj7"/>
+        </element>
+        <element id="ewqhn" kind="form" label="Share a pay link">
+            <shows>only for a contact who is signed in</shows>
+            <response>a link to this invoice alone, shown once; the ones shared before it end, the one the
+                organization mailed does not</response>
+            <link type="designs" ref="story/DealAsCustomer#akv0p"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#share:post"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-outline title="Sign in at a site whose records are elsewhere" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Beside Mantle, the framework's own session is used and none of this is needed.</description>
+    <link type="designs" ref="story/JoinSite#a3h82"/>
+    <link type="designs" ref="story/JoinSite#ac9sc"/>
+    <link type="designs" ref="story/SetUpSites#atz6d"/>
+    <link type="designs" ref="framework:story/SignIn#avwwp"/>
+    <link type="designs" ref="framework:story/SignIn#alcwy"/>
+    <link type="designs" ref="framework:story/SignIn#a8udi"/>
+    <link type="code" file="service/pass/Account.js"/>
+    <link type="code" file="service/pass/Transport.js"/>
+    <trigger>A member signs in on a server that keeps no accounts.</trigger>
+    <step id="t4dfo"><text>Send the name and password on to the authority and keep neither.</text></step>
+    <step id="t8b67"><text>If it asks for a second factor, keep its session on this server while the member gives
+        the code.</text></step>
+    <step id="tt1r5"><text>For an identity provider, send the browser to the authority with a state only this
+        session knows, and exchange the code it brings back once.</text></step>
+    <step id="tsflo"><text>Give the browser a new session, and keep the credential in it on the server; the browser
+        never gets it.</text></step>
+    <step id="t2o33"><text>The credential ends after fifteen minutes without use, and twelve hours after the sign-in
+        at the latest.</text></step>
+    <step id="tz81k"><text>Join the cart of the session with the member's own, and let the sign-in stand if that
+        fails.</text></step>
+    <step id="tax10"><text>Send the member back to where they were, only to a path on the same site.</text></step>
+    <step id="t4mvk"><text>At the sign-out end the credential, the session and the hold on the cart; if the
+        authority cannot be reached, end the session here all the same.</text></step>
+</process-outline>
