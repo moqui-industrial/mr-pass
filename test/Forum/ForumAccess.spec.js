@@ -663,13 +663,13 @@ feature("in local mode a device's key calls no PASS operation but an app's, an a
         const tokenSignedIn = ec.user.loginUserKey(made.accessToken)
         ec.message.clearErrors()
         logout()
-        // the row made a device's, as /sso/appToken's issue_device_key leaves one (deviceName, no description or scope)
+        // the row made a device's, as /sso/appToken's issue_device_key leaves one (deviceName, scope account, no description)
         sys(() => {
             const row = ec.entity
                 .find('moqui.security.UserLoginKey')
                 .condition('loginKey', made.loginKey)
                 .one()
-            row.setFields({ deviceName: 'Laptop', description: null, scope: null }, true, null, null)
+            row.setFields({ deviceName: 'Laptop', description: null, scope: 'account' }, true, null, null)
             row.update()
         })
         ec.user.loginUserKey(made.accessToken)
