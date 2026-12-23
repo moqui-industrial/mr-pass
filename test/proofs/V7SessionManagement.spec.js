@@ -85,15 +85,17 @@ const CLIENT = params.clientId
       ? { id: "test", secret: "test-deployment-secret" }
       : null
 const authority = () => `${(params.authorityUrl ?? "").replace(/\/+$/, "")}/rest/s1/pass/v1/sites/${encodeURIComponent(SITE)}`
-// The account signed in at the authority as a registered frontend does it: a request with its delegation, by its status.
+// The account signed in at the authority as a registered frontend does it: a request with its delegation, by its status, and
+// web, the session that sign-in made on the authority, whose cookie the frontend keeps.
 const delegation = (username, password) => {
     const api = authority()
     const frontend = { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret, "x-pass-client-ip": "198.51.100.74" }
-    const issued = session({ headers: Object.assign(peerHeaders(), frontend) })
-        .post(`${api}/account/session`, { json: { username, password }, accept: "json" })
+    const web = session({ headers: Object.assign(peerHeaders(), frontend) })
+    const issued = web.post(`${api}/account/session`, { json: { username, password }, accept: "json" })
     assert(issued.status == 200 && issued.json().credential, `no delegation was issued: HTTP ${issued.status} ${issued.text.slice(0, 200)}`)
-    return () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
+    const request = () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
         .get(`${api}/me/drafts`, { accept: "json" })
+    return Object.assign(request, { web })
 }
 
 // PASS changes no recovery or factor data but the password (Settings' Change password, manage#Account), and that only
@@ -146,41 +148,48 @@ feature("v5.0.0-7.4.4: a signed-in visitor's pages have Sign out in the header, 
     },
 })
 
-// Where the account is signed in (Account/Sessions): the page lists its other sessions, one of them ended there is refused
-// at its next request, and the others stay. The sessions ended here are sign-ins at a registered frontend, listed at once.
-// Does not prove: the recent sign-in it asks first (mr-mantle PassAuthority, the same requirement's feature), nor another
-// browser's session here, which is listed once the server has written it.
-feature("v5.0.0-7.5.2: a customer sees where the account is signed in and signs one session out", {
+// Where the account is signed in (Account/Sessions): the page lists its other sessions, each once; one ended there is refused
+// at its next request, and "Sign out everywhere else" leaves the caller's own only. A sign-in at a registered frontend is both
+// a credential and a web session here, whose cookie the frontend holds: both end, and neither is listed again.
+// Does not prove: the recent sign-in it asks first (mr-mantle PassAuthority, the same requirement's feature).
+feature("v5.0.0-7.5.2: a customer sees where the account is signed in and signs one session out, then all the others", {
     given() { needsFixtures(`the user ${SESSION_USER}`) },
     when() {
         const s = signInAs(SESSION_USER, SESSION_PASSWORD)
+        const other = signInAs(SESSION_USER, SESSION_PASSWORD)
         const kept = delegation(SESSION_USER, SESSION_PASSWORD)
         const ended = delegation(SESSION_USER, SESSION_PASSWORD)
-        const keys = (html) => Array.from(html.matchAll(/name="sessionKey" value="(delegation:[^"]+)"/g)).map((m) => m[1])
+        const list = () => Array.from(s.get(`${ACCOUNT}/Sessions`).text.matchAll(/name="sessionKey" value="([^"]+)"/g)).map((m) => m[1])
+        const state = (from) => ({ credential: from().status, web: settingsSignedIn(from.web) })
+        // a web session is listed once the server has written it, in the background
+        const rows = waitUntil(() => { const found = list(); return found.length >= 3 ? found : null }, { timeout: 10 })
+        const before = { kept: state(kept), ended: state(ended), other: settingsSignedIn(other) }
+        // the latest sign-in at a frontend is the first of them
+        const out = s.post(`${ACCOUNT}/Sessions/end`, { form: { sessionKey: rows.find((key) => key.startsWith("delegation:")) } })
         const page = s.get(`${ACCOUNT}/Sessions`)
-        const before = { kept: kept().status, ended: ended().status }
-        // the latest is first
-        const out = s.post(`${ACCOUNT}/Sessions/end`, { form: { sessionKey: keys(page.text)[0] } })
-        const after = s.get(`${ACCOUNT}/Sessions`)
-        return {
-            page,
-            before,
-            out,
-            after,
-            left: keys(page.text).length - keys(after.text).length,
-            statuses: { kept: kept().status, ended: ended().status },
-        }
+        const one = { rows: list(), kept: state(kept), ended: state(ended) }
+        s.post(`${ACCOUNT}/Sessions/end`, { form: { allOthers: "true" } })
+        const all = { rows: list(), kept: state(kept), other: settingsSignedIn(other), own: settingsSignedIn(s) }
+        return { rows, before, out, page, one, all }
     },
-    then({ page, before, out, after, left, statuses }) {
+    then({ rows, before, out, page, one, all }) {
         page.text.includes("This session")
-        before.kept == 200
-        before.ended == 200
+        before.kept.credential == 200 && before.kept.web
+        before.ended.credential == 200 && before.ended.web
+        before.other
         out.status == 302
-        after.text.includes("Signed out there.")
-        left == 1
-        statuses.ended == 401
+        page.text.includes("Signed out there.")
+        one.ended.credential == 401
+        // its cookie opens nothing either, and it does not come back as another row
+        !one.ended.web
+        one.rows.length == rows.length - 1
         // the control: the session not named goes on
-        statuses.kept == 200
+        one.kept.credential == 200 && one.kept.web
+        all.rows.length == 0
+        all.kept.credential == 401 && !all.kept.web
+        !all.other
+        // the control: the caller's own goes on
+        all.own
     },
 })
 

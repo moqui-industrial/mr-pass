@@ -187,6 +187,9 @@ function sessions(siteId, publicPath) {
         '<ul class="pass-sessions">' +
         rows.join('') +
         '</ul>' +
+        (found.result.more
+            ? '<p>' + esc(ec.resource.expand('And ${count} more, which “Sign out everywhere else” ends too.', '', { count: found.result.more })) + '</p>'
+            : '') +
         (found.result.sessions.some((row) => !row.current)
             ? end('allOthers', 'true', ec.l10n.localize('Sign out everywhere else'))
             : '')
