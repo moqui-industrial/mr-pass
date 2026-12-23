@@ -421,7 +421,7 @@ published confirmation template, and the site has a canonical host.
   and redirects (302) or answers the image whatever was recorded; nothing of the request names a destination, and a disabled or
   ended link goes to its safe destination or a neutral "not available" page (404). The authority keeps its own limits: 30 events of
   a link from a client in ten minutes and 20,000 an hour on a site; over them the visitor is still redirected and nothing is kept.
-  A visitor key (the `mkt_vk` cookie, HttpOnly, a year; its digest alone is kept) is set only when the organization's Campaign
+  A visitor key (the `mkt_vk` cookie, over https `__Host-mkt_vk`, HttpOnly, a year; its digest alone is kept) is set only when the organization's Campaign
   defaults count unique visitors ("Visitor keys", off by default) or the link is a consenting recipient's, and never for a browser
   that sends `Sec-GPC: 1` or `DNT: 1` or for a known scanner, crawler or prefetch, which is recorded apart and is never a conversion.
   A landing page's address with a link's code (`/marketing/pages/{route}?tc={code}`) records a page visit with the key the browser
@@ -472,7 +472,7 @@ published confirmation template, and the site has a canonical host.
   the authority's limits), `completeRegistration`, `startRegistrationPayment`, `getRegistrationPaymentForm`, `getRegistration` and
   `cancelRegistration` carrying the reservation's capability, all six `TOKEN_WRITES`. The tracking web scripts reach the authority
   through the same transport, so a remote frontend records there with no Mantle of its own.
-- **Visitor key through a remote frontend.** A remote frontend forwards the consented visitor key (its `mkt_vk` cookie) with a Shop
+- **Visitor key through a remote frontend.** A remote frontend forwards the consented visitor key (its `mkt_vk` or `__Host-mkt_vk` cookie) with a Shop
   checkout (`submitCheckout`'s `visitorKey`) and with Register's payment start (`startRegistrationPayment`'s `visitorKey`), so an order
   placed through it is attributed as a local one; the authority keeps only the key's digest, and only where a visit would keep the
   key. Both fields are new in the facade's schema: upgrade the authority before the PASS frontends, since an older authority refuses

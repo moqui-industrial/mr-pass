@@ -243,6 +243,41 @@ feature("v5.0.0-3.7.1: PASS pages load only their own scripts, current Vue and Q
     },
 })
 
+// PASS's own page policy (screen/Shared/Headers.js) in a browser: the sign-in page and an island page break none of it, and
+// a script of another site put in the page is refused. The script's address answers nothing: the policy refuses it first.
+// Does not prove: the payment relay's page, whose policy adds the gateway it posts to.
+feature("v5.0.0-3.4.3: PASS pages break none of their policy, which refuses another site's script", {
+    when() {
+        const topic = (session().get(FORUM).text.match(/href="(\/[^"]*\/t\/[^"]+)"/) ?? [])[1]
+        const page = browser.newPage()
+        // a post body's frame is sandboxed with no scripts, and Chromium reports each script it blocks there
+        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        const opened = [`${ACCOUNT}/Login`, topic ?? FORUM].map((path) => page.goto(path))
+        const own = page.problems().map(String).filter((problem) => /Content Security Policy/i.test(problem))
+        page.allowProblems(/evil\.invalid|Content Security Policy/i)
+        const planted = page.evaluate(() => new Promise((resolve) => {
+            const seen = []
+            document.addEventListener("securitypolicyviolation", (event) => seen.push(`${event.effectiveDirective} ${event.blockedURI}`))
+            const script = document.createElement("script")
+            script.onload = () => resolve({ tried: "ran", seen })
+            script.onerror = () => setTimeout(() => resolve({ tried: "refused", seen }), 0)
+            script.src = "https://evil.invalid/x.js"
+            document.head.appendChild(script)
+        }))
+        return { opened, own, planted }
+    },
+    then({ opened, own, planted }) {
+        opened.every((res) => res.status == 200)
+        opened.every((res) => {
+            const policy = res.headers["content-security-policy"] ?? ""
+            return policy.includes("script-src 'self';") && policy.includes("object-src 'none'") && policy.includes("base-uri 'none'")
+        })
+        own == []
+        planted.tried == "refused"
+        planted.seen.some((line) => line.startsWith("script-src") && line.includes("evil.invalid"))
+    },
+})
+
 // The site's sign-in form keeps a returnTo only when it is a local path (service/pass/Account.js safeReturnPath: one
 // leading slash, not two, no backslash, white space or control character) and sends a visitor there after signing in;
 // anything else (here a host-relative //host, the form a browser reads as another site) lands on the site's own page.
