@@ -95,7 +95,13 @@ const delegation = (username, password) => {
     assert(issued.status == 200 && issued.json().credential, `no delegation was issued: HTTP ${issued.status} ${issued.text.slice(0, 200)}`)
     const request = () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
         .get(`${api}/me/drafts`, { accept: "json" })
-    return Object.assign(request, { web })
+    // a write with the credential, as a remote store sends it: its status, and the cookies its answer sets
+    const write = (path, json) => {
+        const s = session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
+        const { status } = s.post(`${api}/${path}`, { json, accept: "json" })
+        return { status, cookie: s.cookies().map((c) => `${c.name}=${c.value}`).join("; ") }
+    }
+    return Object.assign(request, { web, write })
 }
 
 // PASS changes no recovery or factor data but the password (Settings' Change password, manage#Account), and that only
@@ -150,7 +156,9 @@ feature("v5.0.0-7.4.4: a signed-in visitor's pages have Sign out in the header, 
 
 // Where the account is signed in (Account/Sessions): the page lists its other sessions, each once; one ended there is refused
 // at its next request, and "Sign out everywhere else" leaves the caller's own only. A sign-in at a registered frontend is both
-// a credential and a web session here, whose cookie the frontend holds: both end, and neither is listed again.
+// a credential and a web session here, whose cookie the frontend holds: both end, and neither is listed again. A call with
+// that credential is no sign-in: a write that makes a cart, whose order names the request's visit, is not listed, and the cookie
+// its answer sets opens nothing.
 // Does not prove: the recent sign-in it asks first (mr-mantle PassAuthority, the same requirement's feature).
 feature("v5.0.0-7.5.2: a customer sees where the account is signed in and signs one session out, then all the others", {
     given() { needsFixtures(`the user ${SESSION_USER}`) },
@@ -164,19 +172,24 @@ feature("v5.0.0-7.5.2: a customer sees where the account is signed in and signs 
         // a web session is listed once the server has written it, in the background
         const rows = waitUntil(() => { const found = list(); return found.length >= 3 ? found : null }, { timeout: 10 })
         const before = { kept: state(kept), ended: state(ended), other: settingsSignedIn(other) }
+        const write = kept.write("shop/cart/items", { productId: "PASS_WALK_GUIDE", quantity: "1" })
+        const written = { status: write.status, rows: list(), opens: settingsSignedIn(session({ headers: { Cookie: write.cookie } })) }
         // the latest sign-in at a frontend is the first of them
         const out = s.post(`${ACCOUNT}/Sessions/end`, { form: { sessionKey: rows.find((key) => key.startsWith("delegation:")) } })
         const page = s.get(`${ACCOUNT}/Sessions`)
         const one = { rows: list(), kept: state(kept), ended: state(ended) }
         s.post(`${ACCOUNT}/Sessions/end`, { form: { allOthers: "true" } })
         const all = { rows: list(), kept: state(kept), other: settingsSignedIn(other), own: settingsSignedIn(s) }
-        return { rows, before, out, page, one, all }
+        return { rows, before, written, out, page, one, all }
     },
-    then({ rows, before, out, page, one, all }) {
+    then({ rows, before, written, out, page, one, all }) {
         page.text.includes("This session")
         before.kept.credential == 200 && before.kept.web
         before.ended.credential == 200 && before.ended.web
         before.other
+        written.status == 200
+        written.rows.length == rows.length
+        !written.opens
         out.status == 302
         page.text.includes("Signed out there.")
         one.ended.credential == 401
