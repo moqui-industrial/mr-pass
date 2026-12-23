@@ -397,7 +397,7 @@ function heldReport(siteId, token, bases, siteInfo, self) {
         view: {title: "Your report"}
     }
     const response = ec.web.response
-    response.setContentType("text/html")
+    response.setContentType("text/html;charset=UTF-8")
     response.write(
         String(ec.resource.template("component://mr-pass/screen/Shared/Header.html.fancy", context)) +
             heldReportBody(token, bases, siteInfo, self, smithy.takeFlash()) +

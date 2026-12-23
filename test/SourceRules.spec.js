@@ -27,6 +27,45 @@ const read = () => {
 }
 const lineOf = (text, index) => text.slice(0, index).split('\n').length
 
+// v5.0.0-4.1.1: an answer PASS writes itself as text, XML or a script names its charset where the type is written. JSON has none
+// to name (it is UTF-8). A rendered page, an error and a file are the framework's.
+// The control: the reader finds each way such a type is written.
+// Does not prove: a member's own file, sent with the type it was uploaded as; nor a type put together from parts.
+const WRITTEN = /(?:setContentType\(|contentType:)\s*(["'])((?:text\/|application\/(?:[\w.-]+\+)?xml|application\/(?:x-)?javascript)[^"']*)\1/g
+const bare = (text) =>
+    Array.from(text.matchAll(WRITTEN)).filter(([all, , type]) => !/charset=/i.test(type) && (all.startsWith('set') || /xml/.test(type)))
+feature('v5.0.0-4.1.1: a text or XML answer that PASS writes itself names its charset', {
+    when() {
+        const found = []
+        let written = 0
+        const look = (path, text) => {
+            written += Array.from(text.matchAll(WRITTEN)).length
+            for (const match of bare(text)) found.push(path + ':' + lineOf(text, match.index) + ' ' + match[2])
+        }
+        for (const { path, text } of read()) look(path, text)
+        const screens = (ref) => {
+            for (const entry of Array.from(ref.getDirectoryEntries()))
+                if (entry.isDirectory()) screens(entry)
+                else if (entry.getFileName().endsWith('.xml')) look(entry.getFileName(), entry.getText())
+        }
+        screens(ec.resource.getLocationReference('component://mr-pass/screen'))
+        return {
+            found,
+            written,
+            control: ["response.setContentType('text/html')", 'r.setContentType("application/rss+xml")', "{contentType: 'application/xml', body}"].map(
+                (text) => bare(text).length,
+            ),
+            named: bare("response.setContentType('text/html; charset=UTF-8')").length,
+        }
+    },
+    then({ found, written, control, named }) {
+        found.join('\n') == ''
+        written > 40
+        control == [1, 1, 1]
+        named == 0
+    },
+})
+
 // v5.0.0-15.3.5: JavaScript's == and != convert their operands' types before comparing ('0' == 0, [x] == 'x'); PASS's
 // scripts compare with === and !== only, but against null, where == null is the one comparison that also takes
 // undefined, by intent. An occurrence is named by its file and line. The scope is the matrix row's: mr-pass's scripts and
