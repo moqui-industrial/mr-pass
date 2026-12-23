@@ -17,6 +17,7 @@
     <script><![CDATA[
         screenName='CategorySettings'
         view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,ec.web.parameters,passBases,siteInfo)
+        publicPath=ec.resource.script('component://mr-pass/screen/Shared/View.js').ownPath(publicPath,passBases.forum+'/Settings','Categories')
     ]]></script>
   </actions>
   <widgets>
