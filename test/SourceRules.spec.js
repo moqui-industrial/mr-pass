@@ -1,10 +1,11 @@
 // OWASP ASVS 5.0.0, PASS's in-process proofs of rules that only a reading of its code shows, and of its test services
-// (docs/ASVS-Matrix.md, V5 and V15): the scripts of mr-pass (service/, screen/: its .js and .qvue files) and of the Mantle services PASS's operations
+// (docs/ASVS-Matrix.md, V1, V5 and V15): the scripts of mr-pass (service/, screen/, script/: its .js and .qvue files) and of the Mantle services PASS's operations
 // reach (mr-mantle script/ and service/mantle/ forum, smithy, public, product, order, party, request, account and
 // marketing, the packages of every service service/pass/Schema.js and SmithySchema.js name). Each file is read once.
 const ROOTS = [
     'component://mr-pass/service',
     'component://mr-pass/screen',
+    'component://mr-pass/script',
     'component://mr-mantle/script',
     ...['forum', 'smithy', 'public', 'product', 'order', 'party', 'request', 'account', 'marketing'].map(
         (dir) => 'component://mr-mantle/service/mantle/' + dir,
@@ -126,5 +127,47 @@ feature("v5.0.0-15.2.3: PASS's test scanner and classifier refuse unless the tes
         // the control: with the setting, as this test conf has it, both answer
         on.scan.clean === true
         on.classify.decision === 'ok'
+    },
+})
+
+// v5.0.0-1.3.12: a pattern made of a visitor's or a repository's text runs in the framework's linear matcher
+// (StringUtilities.regexTest), never as a RegExp, which goes back over the text for each way to match it: the branch
+// rules of the GitHub-style API (mr-pass script/SmithyApi.js glob), a repository's .gitattributes (mr-mantle SmithyReviews.js
+// lfsTracked), a forum's content rules (ForumModeration.js). Each RegExp a script still builds is named below with what it
+// is built of; and no written pattern repeats a group that is itself one repetition, (a+)+, which has no bound.
+// The control: the reader finds such a group, and a glob made to go back over its text answers at once.
+// Does not prove: a written pattern whose time grows with the square of its text; texts have length limits.
+const BUILT = [
+    // fixed words, or one word escaped
+    'smithy/SmithySite.js', 'party/MessageDeliveries.js', 'forum/ForumModeration.js', 'forum/ForumCore.js', 'public/ThemeAuthoring.js',
+    'request/Knowledge.js', 'Shop/ShopCheckout.js', 'Sales/Sales.js', 'Support/Support.js', 'Marketing/Marketing.js',
+    // an import format's grouping and decimal marks, escaped
+    'product/CatalogImport.js',
+]
+const REPEATED = /\((?:\?:)?(?:\\.|\[[^\]\n]{1,60}\]|[\w.])[*+]\)[*+]/
+feature("v5.0.0-1.3.12: no pattern of a visitor's or a repository's text backtracks", {
+    when() {
+        const built = read().filter(({ text }) => text.includes('new RegExp(')).map(({ path }) => path)
+        const repeated = read().filter(({ text }) => REPEATED.test(text)).map(({ path }) => path)
+        const { glob } = ec.resource.script('component://mr-pass/script/SmithyApi.js')
+        const from = Date.now()
+        const slow = glob('*a'.repeat(40) + 'b', 'a'.repeat(250))
+        return {
+            built: built.filter((path) => !BUILT.some((end) => path.endsWith(end))),
+            repeated,
+            found: REPEATED.test('/^(\\w+)+$/'),
+            slow,
+            millis: Date.now() - from,
+            globs: [glob('release/*', 'release/1.2'), glob('main', 'main'), glob('v?', 'v1'), glob('*'.repeat(2000), 'main')],
+        }
+    },
+    then({ built, repeated, found, slow, millis, globs }) {
+        built.join('\n') == ''
+        repeated.join('\n') == ''
+        slow === false
+        millis < 1000
+        // the control
+        found
+        globs == [true, true, false, false]
     },
 })
