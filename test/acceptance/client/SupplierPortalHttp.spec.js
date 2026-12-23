@@ -146,7 +146,7 @@ feature(
             page.getByLabel('Email or username', { exact: true }).fill(
                 'pass.portal.supplier',
             )
-            page.getByLabel('Password', { exact: true }).fill('moqui1!!')
+            page.getByLabel('Password', { exact: true }).fill('Lantern-quartz-41!')
             page.getByRole('button', { name: 'Sign in', exact: true }).click()
             page.waitFor(
                 () => !location.pathname.startsWith('/account/Login'),

@@ -115,7 +115,7 @@ feature('a bad link says unavailable, and a signed-in contact sees its invoices 
         const page = browser.newPage({ viewport: { width: 1200, height: 900 } })
         page.goto('/account/Login')
         page.getByLabel('Email or username', { exact: true }).fill('pass.portal.payer')
-        page.getByLabel('Password', { exact: true }).fill('moqui1!!')
+        page.getByLabel('Password', { exact: true }).fill('Lantern-quartz-41!')
         page.getByRole('button', { name: 'Sign in', exact: true }).click()
         page.waitFor(() => !location.pathname.startsWith('/account/Login'), { timeout: 15 })
         page.goto('/billing/Invoices')

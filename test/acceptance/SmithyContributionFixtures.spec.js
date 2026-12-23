@@ -48,7 +48,7 @@ feature("provision the contribution walk: a repository that requires the agreeme
             })
             // the second account's merge request, as a push to refs/for/main would open it
             ec.artifactExecution.enableAuthz()
-            login("pass.smithy.pusher", "moqui1!!")
+            login("pass.smithy.pusher", "Lantern-quartz-41!")
             try {
                 const context = f.operation("getEditContext", {siteId: SITE, repositoryId: made.repositoryId, refPath: "main/README.md", editAction: "update"})
                 f.operation("commitFile", {

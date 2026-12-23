@@ -29,7 +29,7 @@ const refusedSignIn = (username, password) => {
 
 // ClientFixtures' pass.pw.proof: its password is set again on every run.
 const PW_USER = "pass.pw.proof"
-const PW = "PassPwProof1!!"
+const PW = "Dahlia-ridge-54!"
 // ClientFixtures' registration waiting for its address check, with the two codes it wrote, as the mailbox holds them.
 const REG_ADDRESS = "pass.reg.proof@example.test"
 const REG_CODE = "PassRegProofLiveCode".padEnd(64, "0")
@@ -50,7 +50,7 @@ const verify = (token, newPassword) => {
 feature("v5.0.0-6.2.2: a PASS account changes its password on Settings; only the new one signs in", {
     given() { needsFixtures(`the user ${PW_USER}`) },
     when() {
-        const fresh = `PassPw${Date.now() % 1000000}!a`
+        const fresh = `Harbour${Date.now() % 1000000}!a`
         const first = trySignIn(PW_USER, PW)
         assert(signedIn(first), `${PW_USER} did not sign in: HTTP ${first.res.status}; run ClientFixtures on the server's database`)
         const s = first.session
@@ -151,7 +151,7 @@ feature("v5.0.0-6.3.1: one client's sign-ins at PASS's route are limited after t
 feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and never as a password", {
     given() { needsFixtures(`the registration of ${REG_ADDRESS} waiting for its address check`) },
     when() {
-        const chosen = `PassReg${Date.now() % 1000000}!a`
+        const chosen = `Harbour${Date.now() % 1000000}!a`
         const expired = verify(REG_EXPIRED_CODE, chosen)
         const noPassword = verify(REG_CODE, null)
         const first = verify(REG_CODE, chosen)
@@ -178,7 +178,7 @@ feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and nev
 // Level 2 (P5). ClientFixtures' pass.mfa.proof: a member of a group that requires a second factor
 // (moqui.security.UserGroup.requireAuthcFactor), with no factor of its own, so its code goes to its email address.
 const MFA_USER = "pass.mfa.proof"
-const MFA_PASSWORD = "PassMfaProof1!!"
+const MFA_PASSWORD = "Cobalt-ridge-53!"
 // Settings as a signed-in visitor sees it: with its Change password form.
 const settingsSignedIn = (s) => s.get(`${ACCOUNT}/Settings`).text.includes('id="PassSettingsManageAccount"')
 

@@ -532,6 +532,9 @@ const definitions = {
             form('completeSession', 'Verify', [
                 text('code', 'Authentication code'),
             ]),
+            form('sendSessionCode', ec.l10n.localize('Send me a code'), [
+                text('factorId', 'Send it to'),
+            ]),
         ],
     },
     Register: {
@@ -1981,6 +1984,7 @@ function save(name, siteId, parameters) {
         [
             'startSession',
             'completeSession',
+            'sendSessionCode',
             'beginRegistration',
             'verifyRegistration',
             'requestRecovery',
