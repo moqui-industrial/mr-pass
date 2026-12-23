@@ -1,0 +1,204 @@
+// The second factor of a sign-in on PASS's own pages (screen/Account/SecondFactor.xml): the page offers to send a code to the
+// addresses and phones the account has, shown in part, and each kind of factor in date finishes the sign-in. The same over
+// the authority, with sessions of their own and a text provider that answers, is mr-moqui's
+// crates/moqui-host/tests/it/edge_pass.rs; Mantle's PassAuthority spec has the authority's action.
+// In-process proof of OWASP ASVS 5.0.0 v5.0.0-6.3.3 (docs/ASVS-Matrix.md).
+// Run: ./moq test mr-pass --spec SecondFactorCode
+const PLAIN = {siteId: "PASS_SFC", host: "sfc.example.test", app: "forum"}
+const SMITHY = {siteId: "PASS_SFC_SMITHY", host: "sfc-smithy.example.test", app: "smithy"}
+const PASSWORD = "Harbour-quartz-62!"
+const FACTOR = "moqui.security.UserAuthcFactor"
+const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+const capture = ec.factory.getTool("MailCapture")
+let templateFrom = null
+
+function sys(work) {
+    const was = ec.artifactExecution.disableAuthz()
+    try {
+        return work()
+    } finally {
+        if (!was) ec.artifactExecution.enableAuthz()
+    }
+}
+function page(site, screenPath, parameters, method) {
+    const rendered = ec.screen.makeTest().rootScreen("component://mr-pass/screen/Pass.xml").render(
+        "Account/" + screenPath,
+        {resolvedSiteId: site.siteId, publicHost: site.host, publicPath: "/account/" + screenPath, ...parameters},
+        method || null
+    )
+    const errors = Array.from(rendered.errorMessages || [])
+    ec.message.clearErrors()
+    return {html: String(rendered.output || ""), status: rendered.status, location: rendered.header("Location"), errors}
+}
+const post = (site, screenName, formAction, fields) =>
+    page(site, screenName + "/save", {moquiSessionToken: ec.web.sessionToken, formAction, ...fields}, "post")
+const signIn = (site, username, password = PASSWORD) => post(site, "Login", "startSession", {username, password})
+const send = (site, factorId) => post(site, "SecondFactor", "sendSessionCode", {factorId})
+const sentRows = userId =>
+    sys(() => Array.from(ec.entity.find(FACTOR).condition({userId, factorTypeEnumId: "UafSingleUse"}).list()))
+// the newest mailed code, as its reader has it (a code to a second address also mails the account's own a notice)
+const mailedCode = () => {
+    ec.factory.waitWorkerPoolEmpty(50)
+    return Array.from(capture.getMessages()).map(mail => mail.body.match(/code is: (\d{6})/)?.[1]).filter(Boolean).pop()
+}
+
+// RFC 6238 with SHA-1, as an authenticator app: the code of SECRET now
+function authenticatorCode() {
+    const rotate = (word, by) => ((word << by) | (word >>> (32 - by))) >>> 0
+    const sha1 = bytes => {
+        const state = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]
+        const padded = bytes.concat(0x80, Array((119 - (bytes.length % 64)) % 64).fill(0), 0, 0, 0, 0)
+        for (const by of [24, 16, 8, 0]) padded.push(((bytes.length * 8) >>> by) & 255)
+        for (let at = 0; at < padded.length; at += 64) {
+            const words = []
+            for (let i = 0; i < 80; i++)
+                words.push(i < 16
+                    ? [0, 1, 2, 3].reduce((word, b) => ((word << 8) | padded[at + i * 4 + b]) >>> 0, 0)
+                    : rotate(words[i - 3] ^ words[i - 8] ^ words[i - 14] ^ words[i - 16], 1))
+            let [a, b, c, d, e] = state
+            for (let i = 0; i < 80; i++) {
+                const [mix, constant] = i < 20 ? [(b & c) | (~b & d), 0x5a827999] : i < 40 ? [b ^ c ^ d, 0x6ed9eba1]
+                    : i < 60 ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc] : [b ^ c ^ d, 0xca62c1d6]
+                const next = (rotate(a, 5) + (mix >>> 0) + e + constant + words[i]) % 4294967296
+                ;[a, b, c, d, e] = [next, a, rotate(b, 30), c, d]
+            }
+            ;[a, b, c, d, e].forEach((word, i) => { state[i] = (state[i] + word) % 4294967296 })
+        }
+        return state.flatMap(word => [24, 16, 8, 0].map(by => (word >>> by) & 255))
+    }
+    const bits = Array.from(SECRET, letter => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(letter).toString(2).padStart(5, "0")).join("")
+    const key = bits.match(/.{8}/g).map(byte => parseInt(byte, 2))
+    const pad = by => Array.from({length: 64}, (_, i) => (key[i] || 0) ^ by)
+    const step = Math.floor(Date.now() / 30000)
+    const mac = sha1(pad(0x5c).concat(sha1(pad(0x36).concat([0, 0, 0, 0], [24, 16, 8, 0].map(by => (step >>> by) & 255)))))
+    const offset = mac[19] & 15
+    const number = [0, 1, 2, 3].reduce((word, i) => word * 256 + (i ? mac[offset + i] : mac[offset] & 127), 0)
+    return String(number % 1000000).padStart(6, "0")
+}
+
+function mailFrom(address) {
+    const template = ec.entity.find("moqui.basic.email.EmailTemplate").condition("emailTemplateId", "SINGLE_USE_CODE").one()
+    const was = template.fromAddress
+    template.set("fromAddress", address)
+    template.update()
+    return was
+}
+function person(name, kind, factorOption, needsValidation = "N") {
+    const userId = "PASS_SFC_" + name.toUpperCase()
+    call("create#moqui.security.UserAccount", {
+        userId, username: "sfc." + name, emailAddress: "own." + name + "@example.test", disabled: "N",
+        currentPassword: ec.user.hashPassword(PASSWORD), passwordHashType: "argon2", passwordBase64: "N"
+    })
+    if (kind)
+        call("create#" + FACTOR, {factorId: userId + "_1", userId, factorTypeEnumId: kind, factorOption, needsValidation,
+            fromDate: Date.now() - 86400000})
+}
+
+spec({
+    setupSpec() {
+        login("john.doe")
+        capture.enable()
+        sys(() => {
+            templateFrom = mailFrom("sign-in@example.test")
+            for (const site of [PLAIN, SMITHY]) {
+                call("create#mantle.public.PublicSite", {siteId: site.siteId, name: site.siteId, statusId: "PsiPublished",
+                    registrationModeEnumId: "PrmClosed", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
+                call("create#mantle.public.PublicSiteParty", {siteId: site.siteId, partyId: ec.user.userAccount.partyId,
+                    statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1})
+                call("mantle.public.SiteServices.store#Mounts", {input: {siteId: site.siteId, expectedRevision: 1,
+                    mounts: [{app: site.app, pathPrefix: "/" + site.app}, {app: "account", pathPrefix: "/account"}],
+                    hosts: [{hostname: site.host, canonical: true}]}})
+            }
+            person("totp", "UafTotp", SECRET)
+            person("email", "UafEmail", "second@example.test")
+            person("phone", "UafSms", "+15555550142")
+            person("unverified", "UafSms", "+15555550143", "Y")
+            person("limited", "UafEmail", "limited@example.test")
+        })
+        logout()
+    },
+    cleanupSpec() {
+        capture.reset()
+        login("john.doe")
+        sys(() => mailFrom(templateFrom))
+    }
+})
+
+feature("each kind of second factor in date signs in on PASS's pages (#name)", {
+    where: [
+        {name: "totp", shown: null, from: null},
+        {name: "email", shown: "s•••@example.test", from: "PASS_SFC_EMAIL_1"},
+        // no provider takes the text here, so its code is made as the sending does, in the sign-in under way
+        {name: "phone", shown: "•••42", from: "PASS_SFC_PHONE_1"},
+        // a phone never verified gets none: the account's own address does
+        {name: "unverified", shown: "o•••@example.test", from: "UserAccountEmail"}
+    ],
+    when({name, shown, from}) {
+        const userId = "PASS_SFC_" + name.toUpperCase()
+        logout()
+        const started = signIn(PLAIN, "sfc." + name)
+        // one render of the page for each kind that differs on it
+        const form = ["totp", "email"].includes(name) ? page(PLAIN, "SecondFactor").html : null
+        const offered = JSON.parse(ec.web.sessionAttributes.passSendableFactors || "[]")
+        const sent = from && send(PLAIN, from)
+        const code = name === "totp" ? authenticatorCode()
+            : name === "phone" ? sys(() => call("org.moqui.impl.UserServices.create#SingleUseAuthcFactor", {userId, fromFactorId: from})).code
+            : mailedCode()
+        const before = ec.user.userId
+        const done = post(PLAIN, "SecondFactor", "completeSession", {code})
+        return {started, form, offered, sent, before, done, after: ec.user.userId, userId,
+            left: ec.web.sessionAttributes.passSendableFactors ?? null}
+    },
+    then({name, shown, from, started, form, offered, sent, before, done, after, userId, left}) {
+        started.location == "/account/SecondFactor"
+        offered.map(factor => factor.factorId) == (from ? [from] : [])
+        offered.every(factor => factor.address === shown)
+        name != "totp" || !form.includes("PassSecondFactorSendSessionCode")
+        name != "email" || (form.includes('id="PassSecondFactorSendSessionCode"') && form.includes('value="PASS_SFC_EMAIL_1">Send me a code: s•••@example.test<') && !form.includes("second@example.test"))
+        sent == null || sent.location == "/account/SecondFactor?sent=true"
+        !before
+        done.errors == []
+        after == userId
+        left == null
+    },
+    cleanup() {
+        logout()
+    }
+})
+
+feature("a code is sent only after the right password, the answer never says whether it was, and a limit is told", {
+    when() {
+        logout()
+        const unknown = send(PLAIN, "PASS_SFC_LIMITED_1")
+        const wrong = signIn(PLAIN, "sfc.limited", "not the password")
+        const afterWrong = send(PLAIN, "PASS_SFC_LIMITED_1")
+        const none = sentRows("PASS_SFC_LIMITED").length
+        const started = signIn(SMITHY, "sfc.limited")
+        const other = send(SMITHY, "PASS_SFC_EMAIL_1")
+        const sent = send(SMITHY, "PASS_SFC_LIMITED_1")
+        const one = sentRows("PASS_SFC_LIMITED").length
+        const again = send(SMITHY, "PASS_SFC_LIMITED_1")
+        const smithy = page(SMITHY, "SecondFactor", {limited: "true"}).html
+        return {unknown, wrong, afterWrong, none, started, other, sent, one, again, smithy, count: sentRows("PASS_SFC_LIMITED").length}
+    },
+    then({unknown, wrong, afterWrong, none, started, other, sent, one, again, smithy, count}) {
+        unknown.location == "/account/SecondFactor?sent=true"
+        wrong.location == "/account/Login?failed=true"
+        afterWrong.location == unknown.location
+        none == 0
+        started.location == "/account/SecondFactor"
+        // another account's factor is not sent to, and that is not said
+        other.location == unknown.location
+        sent.location == unknown.location
+        one == 1
+        again.location == "/account/SecondFactor?limited=true"
+        count == 1
+        // the code pages of a site with code have the same form in their own look
+        smithy.includes('class="smithy-auth"')
+        smithy.includes("Send me a code: l•••@example.test")
+        smithy.includes('id="PassSecondFactorLimited" role="alert"')
+    },
+    cleanup() {
+        logout()
+    }
+})

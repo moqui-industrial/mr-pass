@@ -48,7 +48,10 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e48gr" kind="form" label="Verify sign-in">
             <shows>shown when the account asks for a second factor</shows>
-            <interaction>the authentication code</interaction>
+            <interaction>the authentication code, or have one sent to an address or phone of the account, shown in
+                part</interaction>
+            <response>a code that is sent is good for this sign-in only, for a few minutes; asking again and again
+                is refused with a message</response>
             <link type="designs" ref="framework:story/SignIn#alcwy"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/SecondFactor.xml#PassSecondFactorCompleteSession"/>
         </element>

@@ -3,6 +3,7 @@
 const verbs = {
     startSession: ['start', 'Session', 'session'],
     completeSession: ['complete', 'Session', 'challenge'],
+    sendSessionCode: ['send', 'SessionCode', 'code'],
     beginRegistration: ['begin', 'Registration', 'registration'],
     verifyRegistration: ['verify', 'Registration', 'verification'],
     requestRecovery: ['request', 'Recovery', 'recovery'],
@@ -132,6 +133,12 @@ function call(op, parameters, siteId) {
         const token = siteId ? shopCart().tokenOf(siteId) : null
         const result = callAuthority(op, parameters, siteId)
         rememberReturn(parameters)
+        // what the second factor's page offers to send a code to (sendableFactors below), until the sign-in is done
+        if (result?.secondFactorRequired)
+            ec.web.sessionAttributes.passSendableFactors = JSON.stringify(
+                result.sendableFactors || [],
+            )
+        else ec.web.sessionAttributes.remove('passSendableFactors')
         if (result?.authenticated && signedIn())
             shopCart().signedIn(siteId, token, ec.context.get('siteInfo'))
         return result
@@ -166,6 +173,7 @@ function callAuthority(op, parameters, siteId) {
     const allowed = {
         startSession: ['username', 'password'],
         completeSession: ['code'],
+        sendSessionCode: ['factorId'],
         beginRegistration: ['emailAddress', 'invitationToken'],
         verifyRegistration: ['token', 'newPassword'],
         requestRecovery: ['emailAddress'],
@@ -239,6 +247,11 @@ function callAuthority(op, parameters, siteId) {
     if (op === 'endSession') clearRemoteSession()
     return result
 }
+/* The addresses and phones the sign-in under way can have a code sent to, as the authority answered them to the right
+   password: [{factorId, factorTypeEnumId, address}], the address masked. */
+function sendableFactors() {
+    return JSON.parse(ec.web.sessionAttributes.passSendableFactors || '[]')
+}
 /* Where a sign-in lands with no return path (Shop P5, F71): the site's root app (Forum or Shop at '/'), else its Forum
    mount, else the site's root. */
 function landing(siteInfo) {
@@ -247,4 +260,4 @@ function landing(siteInfo) {
     const forum = mounts.find((m) => m.app === 'forum')
     return forum ? forum.pathPrefix : '/'
 }
-;({ call, finishSso, safeReturnPath, landing })
+;({ call, finishSso, safeReturnPath, landing, sendableFactors })

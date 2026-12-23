@@ -167,8 +167,8 @@ feature('rules test safely and block, hold, flag or censor posts', {
                     partyId: party[name],
                     username: 'pass.mod.' + name,
                     emailAddress: name + '.mod@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
@@ -187,7 +187,7 @@ feature('rules test safely and block, hold, flag or censor posts', {
                     })
             }
         })
-        login('pass.mod.ann', 'moqui1!!')
+        login('pass.mod.ann', 'Lantern-quartz-41!')
         ready(party.ann)
         rootId = publish({
             siteId,
@@ -279,17 +279,17 @@ feature(
                 postId: a1,
                 reason: 'Mine',
             })
-            login('pass.mod.dee', 'moqui1!!')
+            login('pass.mod.dee', 'Lantern-quartz-41!')
             ready(party.dee, 'new')
             run(M + 'flag#Post', { siteId, postId: a1, reason: 'Rude' })
-            login('pass.mod.bea', 'moqui1!!')
+            login('pass.mod.bea', 'Lantern-quartz-41!')
             ready(party.bea)
             const first = run(M + 'flag#Post', {
                 siteId,
                 postId: a1,
                 reason: 'Rude',
             })
-            login('pass.mod.cal', 'moqui1!!')
+            login('pass.mod.cal', 'Lantern-quartz-41!')
             ready(party.cal)
             const second = run(M + 'flag#Post', {
                 siteId,
@@ -336,7 +336,7 @@ feature(
     'the classifier only files reviews, and an outage leaves posting working',
     {
         when() {
-            login('pass.mod.bea', 'moqui1!!')
+            login('pass.mod.bea', 'Lantern-quartz-41!')
             ready(party.bea)
             const suspicious = publish({
                 siteId,
@@ -393,13 +393,13 @@ feature(
                 decision: 'rejected',
                 reason: 'Rule matches',
             })
-            login('pass.mod.ann', 'moqui1!!')
+            login('pass.mod.ann', 'Lantern-quartz-41!')
             const appeal = run(M + 'appeal#Review', {
                 siteId,
                 reviewId: pending[0].forumReviewItemId,
                 reason: 'Context matters',
             })
-            login('pass.mod.bea', 'moqui1!!')
+            login('pass.mod.bea', 'Lantern-quartz-41!')
             const stranger = failure(M + 'appeal#Review', {
                 siteId,
                 reviewId: pending[0].forumReviewItemId,
@@ -436,7 +436,7 @@ feature(
                 m.set('lastVisitDay', '2000-01-01')
                 m.update()
             })
-            login('pass.mod.dee', 'moqui1!!')
+            login('pass.mod.dee', 'Lantern-quartz-41!')
             const window = run(F + 'get#Posts', {
                 siteId,
                 rootCommEventId: rootId,
@@ -506,7 +506,7 @@ feature(
                 reason: 'Important',
                 expectedRevision: topicRevision(rootId),
             })
-            login('pass.mod.cal', 'moqui1!!')
+            login('pass.mod.cal', 'Lantern-quartz-41!')
             ready(party.cal)
             b1 = publish({
                 siteId,
@@ -615,7 +615,7 @@ feature(
                 reason: 'Continue',
                 expectedRevision: topicRevision(rootId),
             })
-            login('pass.mod.bea', 'moqui1!!')
+            login('pass.mod.bea', 'Lantern-quartz-41!')
             ready(party.bea)
             a2 = publish({
                 siteId,
@@ -758,7 +758,7 @@ feature(
                     requestedTopicSlug: slug,
                 }),
             }
-            login('pass.mod.ann', 'moqui1!!')
+            login('pass.mod.ann', 'Lantern-quartz-41!')
             return { ...staff, notices: render('Account/Notifications', {}) }
         },
         then({ policies, queue, member, topic, notices }) {
@@ -779,7 +779,7 @@ feature(
 )
 feature('a Comms post into a bound category meets the same rules as the web', {
     when() {
-        login('pass.mod.bea', 'moqui1!!')
+        login('pass.mod.bea', 'Lantern-quartz-41!')
         ready(party.bea)
         let blocked = ''
         try {
