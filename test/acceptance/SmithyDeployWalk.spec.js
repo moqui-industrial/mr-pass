@@ -18,7 +18,7 @@ const R = "/code/pass-sdw/app"
 const CI_XML = '<ci><pipeline name="deploy" on="deploy"><job name="check" image="moqui-build"><step run="true"/></job></pipeline></ci>\n'
 const t = {}
 const as = (username, work) => {
-    login(username, "moqui1!!")
+    login(username, "Lantern-quartz-41!")
     try {
         return work()
     } finally {

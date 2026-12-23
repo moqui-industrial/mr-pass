@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the files that were bought, with version, size and order, or why one cannot be downloaded</shows>
             <response>the file comes; a download that was broken off goes on where it stopped</response>
             <link type="designs" ref="mr-mantle:story/ShopOnline#a7axm"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Downloads.xml#file:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Downloads.xml#file:get"/>
         </element>
     </section>
 </screen-outline>

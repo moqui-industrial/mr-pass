@@ -51,8 +51,8 @@ function account(siteId, username, options) {
         partyId,
         username,
         emailAddress: username + "@example.test",
-        newPassword: "moqui1!!",
-        newPasswordVerify: "moqui1!!"
+        newPassword: "Lantern-quartz-41!",
+        newPasswordVerify: "Lantern-quartz-41!"
     })
     run("create#mantle.public.PublicSiteParty", {
         siteId,

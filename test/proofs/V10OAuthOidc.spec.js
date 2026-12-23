@@ -19,7 +19,7 @@ const CLIENT = params.clientId
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 // In the fixtures profile a session names an address of its own in 127.0.0.0/8 (X-Moqui-Test-Peer, which only the
 // project's test server reads).

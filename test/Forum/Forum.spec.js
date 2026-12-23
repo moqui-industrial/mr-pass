@@ -231,8 +231,8 @@ feature(
                     partyId,
                     username: 'pass.public',
                     emailAddress: 'pass.public@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
@@ -250,7 +250,7 @@ feature(
             } finally {
                 if (!was) ec.artifactExecution.enableAuthz()
             }
-            login('pass.public', 'moqui1!!')
+            login('pass.public', 'Lantern-quartz-41!')
             const published = run(F + 'publish#Post', {
                 siteId,
                 contactListId: categoryId,
@@ -333,7 +333,7 @@ feature(
                 around: rootId,
                 cursor: first.nextCursor,
             })
-            login('pass.public', 'moqui1!!')
+            login('pass.public', 'Lantern-quartz-41!')
             const actor = errors(F + 'get#Posts', {
                 siteId,
                 rootCommEventId: rootId,

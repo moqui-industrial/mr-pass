@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e9j0v" kind="button" label="Like, Thanks, Insightful, Agree, Laugh, Vote">
             <link type="designs" ref="mr-mantle:story/DiscussInForum#a04pc"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#save:post"/>
         </element>
         <element id="et8ar" kind="form" label="Accept an answer">
             <shows>in a category for questions, for who asked and for moderators</shows>

@@ -81,8 +81,8 @@ feature('provision a published HTTP test community', {
             partyId: reader,
             username: 'pass.http.reader',
             emailAddress: 'reader@example.test',
-            newPassword: 'moqui1!!',
-            newPasswordVerify: 'moqui1!!',
+            newPassword: 'Lantern-quartz-41!',
+            newPasswordVerify: 'Lantern-quartz-41!',
         })
         call('create#mantle.public.PublicSiteParty', {
             siteId,
@@ -117,11 +117,11 @@ feature('provision a published HTTP test community', {
 // goes to its email address, as a public account's does. PASS_HTTP also answers on pass.sites.localhost, a host whose
 // framework routes test/MoquiConf.xml refuses (V3WebFrontend, 3.5.4).
 const PROOF_USER = 'pass.pw.proof',
-    PROOF_PASSWORD = 'PassPwProof1!!'
+    PROOF_PASSWORD = 'Dahlia-ridge-54!'
 const SESSION_USER = 'pass.session.proof',
-    SESSION_PASSWORD = 'PassSessionProof1!!'
+    SESSION_PASSWORD = 'Ember-ridge-55!'
 const MFA_USER = 'pass.mfa.proof',
-    MFA_PASSWORD = 'PassMfaProof1!!'
+    MFA_PASSWORD = 'Cobalt-ridge-53!'
 const REG_ADDRESS = 'pass.reg.proof@example.test',
     REG_CODE = 'PassRegProofLiveCode'.padEnd(64, '0'),
     REG_EXPIRED_CODE = 'PassRegProofExpiredCode'.padEnd(64, '0')
@@ -189,6 +189,22 @@ feature("the security proofs' accounts are made or set again", {
                 canonical: 'N',
                 hostKindEnumId: 'PshkLive',
             })
+
+        // a sign-in at a provider starts with no request to it (V7SessionManagement, v5.0.0-7.6.2)
+        once('moqui.security.sso.AuthFlow', { authFlowId: 'PASS_TEST_SSO' }, {
+            authFlowTypeEnumId: 'AftOauth',
+            description: 'Proof provider',
+            disabled: 'N',
+        })
+        once('moqui.security.sso.OauthFlow', { authFlowId: 'PASS_TEST_SSO' }, {
+            clientTypeEnumId: 'OctOauth20',
+            clientId: 'pass-proof',
+            secret: 'pass-proof-secret',
+            authorizeUrl: 'https://idp.example.test/authorize',
+            tokenUrl: 'https://idp.example.test/token',
+            userInfoUrl: 'https://idp.example.test/user',
+            scope: 'email',
+        })
 
         // as begin#Registration makes the account: its address as the user name, disabled, a password nobody knows
         const rules = ec.user.passwordRules

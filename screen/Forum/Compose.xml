@@ -3,7 +3,7 @@
 <!-- hemp: mr-pass:outline/WritePost -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Compose">
   <!-- hemp: mr-pass:outline/WritePost#er2v6 -->
-  <transition name="save">
+  <transition name="save" method="post">
     <actions>
       <script><![CDATA[
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Compose',resolvedSiteId,ec.web.parameters)
@@ -15,7 +15,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/WritePost#elvtk -->
-  <transition name="publish">
+  <transition name="publish" method="post">
     <actions>
       <script><![CDATA[
         const helper=ec.resource.script('component://mr-pass/screen/Shared/View.js')
@@ -43,7 +43,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/WritePost#eyszb -->
-  <transition name="preview">
+  <transition name="preview" method="post">
     <actions>
       <script><![CDATA[
         // the text as the authority renders it, from rich text or from Markdown (sourceFormat)
@@ -54,7 +54,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/WritePost#enf8q -->
-  <transition name="removeAttachment">
+  <transition name="removeAttachment" method="post">
     <actions>
       <script><![CDATA[
         ec.web.sendJsonResponse(ec.service.sync().throwOnError(true).name('pass.Facade.call#Operation').parameters({operation:'removeStagedAttachment',input:{siteId:resolvedSiteId,attachmentId:ec.web.parameters.attachmentId}}).call().result)
@@ -63,7 +63,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/WritePost#enf8q -->
-  <transition name="upload">
+  <transition name="upload" method="post">
     <actions>
       <script><![CDATA[
         const input={siteId:resolvedSiteId,file:ec.web.multiPartParameters.file,...(ec.web.parameters.rootCommEventId?{rootCommEventId:ec.web.parameters.rootCommEventId}:{contactListId:ec.web.parameters.contactListId}),draftId:ec.web.parameters.draftId || null}

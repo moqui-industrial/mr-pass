@@ -14,7 +14,7 @@ const TOKEN_ERROR = "Session token is missing or is not valid"
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 // A session signed in through the site's sign-in form, which answers a redirect away from it.
 const signIn = (username, password) => {
@@ -130,6 +130,52 @@ feature("v5.0.0-3.5.1: a PASS settings form saves only with the session's anti-f
         refused.text.includes(TOKEN_ERROR)
         unchanged == was
         // the control: the same post with the token saves
+        allowed.status == 200
+        changed == target
+    },
+})
+
+// A PASS page's write is a transition that takes a POST alone, so a link, an image or a typed address with the same
+// parameters runs nothing (test/SourceRules.spec.js reads the declaration of every transition). The delivery preferences
+// stand for the forms of a signed-in member; the anonymous sign-in form is asked too.
+// Does not prove: the few GETs that write by their nature, named in docs/ASVS-Matrix.md (3.5.3): a payment provider's or a
+// sign-in provider's return, a download that counts itself, a tracked link's visit.
+feature("v5.0.0-3.5.3: a PASS form's action refuses a GET and changes nothing", {
+    when() {
+        const { username, password } = account()
+        const s = signIn(username, password)
+        const read = () => formOf(s.get(`${ACCOUNT}/Settings`).text, "PassSettingsSetPreferences")
+        const form = read()
+        if (!form) skip(`${username} is not a member of the site: Settings offers no delivery preferences`)
+        const was = selected(form, "emailMode")
+        const target = was == "Digest" ? "None" : "Digest"
+        const fields = (emailMode, expectedRevision) => Object.assign(
+            {
+                formAction: "setPreferences", emailMode, expectedRevision,
+                watchLevel: selected(form, "watchLevel") ?? "Normal",
+                digestPeriod: selected(form, "digestPeriod") ?? "daily",
+            },
+            /<input[^>]*name="includeOwn"[^>]*checked/.test(form) ? { includeOwn: "true" } : {},
+        )
+        const asked = fields(target, inputValue(form, "expectedRevision"))
+        const query = Object.entries(asked).map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join("&")
+        const refused = [
+            s.get(`${ACCOUNT}/Settings/save?${query}`),
+            s.get(`${ACCOUNT}/Settings/save`),
+            s.head(`${ACCOUNT}/Settings/save`),
+            http.get(`${ACCOUNT}/Login/save?formAction=startSession&username=nobody`),
+        ].map((res) => ({ status: res.status, allow: res.header("allow") }))
+        const unchanged = selected(read(), "emailMode")
+        const allowed = s.post(`${ACCOUNT}/Settings/save`, { form: asked, accept: "json" })
+        const after = read()
+        if (allowed.status == 200)
+            s.post(`${ACCOUNT}/Settings/save`, { form: fields(was, inputValue(after, "expectedRevision")), accept: "json" })
+        return { was, target, refused, unchanged, allowed, changed: selected(after, "emailMode") }
+    },
+    then({ was, target, refused, unchanged, allowed, changed }) {
+        refused.every((res) => res.status == 405 && res.allow == "POST")
+        unchanged == was
+        // the control: the same fields posted save
         allowed.status == 200
         changed == target
     },

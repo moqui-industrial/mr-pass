@@ -14,7 +14,7 @@ const peerHeaders = () => (profile == "fixtures" ? { "X-Moqui-Test-Peer": peer()
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 const recover = (s, emailAddress, headers) =>
     s.post(`${authority()}/account/recovery`, { json: { emailAddress }, accept: "json", headers })

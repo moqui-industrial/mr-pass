@@ -97,8 +97,8 @@ feature('a basic member starts a conversation; a new member cannot', {
                     partyId: party[name],
                     username: 'pass.pm.' + name,
                     emailAddress: name + '.pm@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
@@ -118,7 +118,7 @@ feature('a basic member starts a conversation; a new member cannot', {
                 })
             }
         })
-        login('pass.pm.dee', 'moqui1!!')
+        login('pass.pm.dee', 'Lantern-quartz-41!')
         ready(party.dee, 'new')
         const newMember = failure(F + 'create#Conversation', {
             siteId,
@@ -126,7 +126,7 @@ feature('a basic member starts a conversation; a new member cannot', {
             title: 'Hello',
             body: '<p>Hi</p>',
         })
-        login('pass.pm.ann', 'moqui1!!')
+        login('pass.pm.ann', 'Lantern-quartz-41!')
         ready(party.ann)
         const unknown = failure(F + 'create#Conversation', {
             siteId,
@@ -166,7 +166,7 @@ feature(
     'only current participants read it: not visitors, other members or site staff',
     {
         when() {
-            login('pass.pm.ben', 'moqui1!!')
+            login('pass.pm.ben', 'Lantern-quartz-41!')
             ready(party.ben)
             firstReply = publish({
                 siteId,
@@ -177,7 +177,7 @@ feature(
                 siteId,
                 rootCommEventId: rootId,
             }).postList.length
-            login('pass.pm.cy', 'moqui1!!')
+            login('pass.pm.cy', 'Lantern-quartz-41!')
             const member = failure(F + 'get#Posts', {
                 siteId,
                 rootCommEventId: rootId,
@@ -208,7 +208,7 @@ feature(
     'adding a participant requires history confirmation; internal ones get receipts, public ones do not',
     {
         when() {
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             const unconfirmed = failure(F + 'update#Participants', {
                 siteId,
                 rootCommEventId: rootId,
@@ -227,7 +227,7 @@ feature(
                 siteId,
                 rootCommEventId: rootId,
             }).postList.length
-            login('pass.pm.ben', 'moqui1!!')
+            login('pass.pm.ben', 'Lantern-quartz-41!')
             ready(party.ben)
             secondReply = publish({
                 siteId,
@@ -251,13 +251,13 @@ feature(
 )
 feature('blocks stop new contact, and the last owner cannot simply leave', {
     when() {
-        login('pass.pm.cy', 'moqui1!!')
+        login('pass.pm.cy', 'Lantern-quartz-41!')
         run(F + 'set#MemberPreference', {
             siteId,
             targetHandle: 'ann',
             preference: 'block',
         })
-        login('pass.pm.ann', 'moqui1!!')
+        login('pass.pm.ann', 'Lantern-quartz-41!')
         ready(party.ann)
         const blocked = failure(F + 'create#Conversation', {
             siteId,
@@ -289,7 +289,7 @@ feature(
     'a removed participant loses access, archive is personal, search is opt-in',
     {
         when() {
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             run(F + 'update#Participants', {
                 siteId,
                 rootCommEventId: rootId,
@@ -317,7 +317,7 @@ feature(
                 siteId,
                 query: 'secret',
             }).topicList
-            login('pass.pm.ben', 'moqui1!!')
+            login('pass.pm.ben', 'Lantern-quartz-41!')
             const removed = failure(F + 'get#Posts', {
                 siteId,
                 rootCommEventId: rootId,
@@ -356,7 +356,7 @@ feature(
                 expectedRevision: policyRevision,
                 config: { privateEnabled: false },
             }).revision
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             ready(party.ann)
             const start = failure(F + 'create#Conversation', {
                 siteId,
@@ -375,7 +375,7 @@ feature(
                 expectedRevision: policyRevision,
                 config: { privateExistingReplies: false },
             }).revision
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             ready(party.ann)
             const stopped = failure(F + 'publish#Post', {
                 siteId,
@@ -437,8 +437,8 @@ feature(
                     partyId: party.owner2,
                     username: 'pass.pm.owner2',
                     emailAddress: 'owner2.pm@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
@@ -449,7 +449,7 @@ feature(
                     revision: 1,
                 })
             })
-            login('pass.pm.owner2', 'moqui1!!')
+            login('pass.pm.owner2', 'Lantern-quartz-41!')
             const approved = run(M + 'escalate#Review', {
                 siteId,
                 reviewId: flagged.reviewId,
@@ -546,7 +546,7 @@ feature(
                 targetRecordId: secondReply,
             })[0].forumReviewItemId
             const review = render('Forum/Moderation/ReviewDetail', { reviewId })
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             return {
                 review,
                 messages: render('Forum/Messages/List', { view: 'archived' }),
@@ -581,7 +581,7 @@ feature(
                 }),
             )
             ec.message.clearErrors()
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             run(F + 'update#Participants', {
                 siteId,
                 rootCommEventId: rootId,
@@ -645,7 +645,7 @@ feature(
                 m.set('statusId', 'PspSuspended')
                 m.update()
             })
-            login('pass.pm.ann', 'moqui1!!')
+            login('pass.pm.ann', 'Lantern-quartz-41!')
             const listed = run(F + 'find#Conversations', {
                 siteId,
                 view: 'archived',

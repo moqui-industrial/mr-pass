@@ -64,7 +64,7 @@ feature("at a phone's width the group's Owner opens the settings and the scope's
         const page = browser.newPage({viewport: {width: 390, height: 844}})
         page.goto("/account/Login")
         page.getByLabel("Email or username", {exact: true}).fill("pass.smithy.owner")
-        page.getByLabel("Password", {exact: true}).fill("moqui1!!")
+        page.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
         page.getByRole("button", {name: "Sign in", exact: true}).click()
         page.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
         const pages = {}
