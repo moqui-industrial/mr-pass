@@ -85,6 +85,16 @@ const CLIENT = params.clientId
       ? { id: "test", secret: "test-deployment-secret" }
       : null
 const authority = () => `${(params.authorityUrl ?? "").replace(/\/+$/, "")}/rest/s1/pass/v1/sites/${encodeURIComponent(SITE)}`
+// The account signed in at the authority as a registered frontend does it: a request with its delegation, by its status.
+const delegation = (username, password) => {
+    const api = authority()
+    const frontend = { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret, "x-pass-client-ip": "198.51.100.74" }
+    const issued = session({ headers: Object.assign(peerHeaders(), frontend) })
+        .post(`${api}/account/session`, { json: { username, password }, accept: "json" })
+    assert(issued.status == 200 && issued.json().credential, `no delegation was issued: HTTP ${issued.status} ${issued.text.slice(0, 200)}`)
+    return () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
+        .get(`${api}/me/drafts`, { accept: "json" })
+}
 
 // PASS changes no recovery or factor data but the password (Settings' Change password, manage#Account), and that only
 // with the current password: a wrong one is refused and the password stays. The control: the right current password is
@@ -113,6 +123,67 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
     },
 })
 
+// Sign out on every page of a signed-in visitor, whichever app's: the shell's header has it (screen/Shared/Header.html.fancy),
+// and a themed store's account pages have it on the page (Shop/ShopAccount.js page; mr-pass ShopAccount). It posts the form the
+// 7.4.1 proof posts.
+// Does not prove: a page a shared cache may keep, which shows no signed-in state (a store's catalog), nor a theme's own header.
+feature("v5.0.0-7.4.4: a signed-in visitor's pages have Sign out in the header, in each app", {
+    given() { needsFixtures(`the user ${SESSION_USER} and the apps of the PASS_HTTP site`) },
+    when() {
+        const s = signInAs(SESSION_USER, SESSION_PASSWORD)
+        const offers = (from, path) => {
+            const res = from.get(path)
+            return res.status == 200 && res.text.split("</header>")[0].includes(`action="${ACCOUNT}/Settings/save"`)
+                && res.text.split("</header>")[0].includes('name="formAction" value="endSession"')
+        }
+        const pages = ["/forum", `${ACCOUNT}/Home`, "/billing/Invoices", "/shop/Account", "/members"]
+        return { missing: pages.filter((path) => !offers(s, path)), visitor: offers(session(), "/forum") }
+    },
+    then({ missing, visitor }) {
+        missing.length == 0
+        // the control: a visitor not signed in is not offered it
+        !visitor
+    },
+})
+
+// Where the account is signed in (Account/Sessions): the page lists its other sessions, one of them ended there is refused
+// at its next request, and the others stay. The sessions ended here are sign-ins at a registered frontend, listed at once.
+// Does not prove: the recent sign-in it asks first (mr-mantle PassAuthority, the same requirement's feature), nor another
+// browser's session here, which is listed once the server has written it.
+feature("v5.0.0-7.5.2: a customer sees where the account is signed in and signs one session out", {
+    given() { needsFixtures(`the user ${SESSION_USER}`) },
+    when() {
+        const s = signInAs(SESSION_USER, SESSION_PASSWORD)
+        const kept = delegation(SESSION_USER, SESSION_PASSWORD)
+        const ended = delegation(SESSION_USER, SESSION_PASSWORD)
+        const keys = (html) => Array.from(html.matchAll(/name="sessionKey" value="(delegation:[^"]+)"/g)).map((m) => m[1])
+        const page = s.get(`${ACCOUNT}/Sessions`)
+        const before = { kept: kept().status, ended: ended().status }
+        // the latest is first
+        const out = s.post(`${ACCOUNT}/Sessions/end`, { form: { sessionKey: keys(page.text)[0] } })
+        const after = s.get(`${ACCOUNT}/Sessions`)
+        return {
+            page,
+            before,
+            out,
+            after,
+            left: keys(page.text).length - keys(after.text).length,
+            statuses: { kept: kept().status, ended: ended().status },
+        }
+    },
+    then({ page, before, out, after, left, statuses }) {
+        page.text.includes("This session")
+        before.kept == 200
+        before.ended == 200
+        out.status == 302
+        after.text.includes("Signed out there.")
+        left == 1
+        statuses.ended == 401
+        // the control: the session not named goes on
+        statuses.kept == 200
+    },
+})
+
 // A new password on Settings ends the account's other sessions on the site (the framework's password change) and every
 // delegation the authority issued to a remote PASS frontend for it (framework service/org/moqui/public/Account.js
 // authenticateDelegation: the account's password stamp no longer matches). The delegation here is the one a registered
@@ -123,13 +194,7 @@ feature("v5.0.0-7.4.3: a new password ends the account's other sessions and its 
     when() {
         const changer = signInAs(SESSION_USER, SESSION_PASSWORD)
         const other = signInAs(SESSION_USER, SESSION_PASSWORD)
-        const api = authority()
-        const frontend = { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret, "x-pass-client-ip": "198.51.100.74" }
-        const issued = session({ headers: Object.assign(peerHeaders(), frontend) })
-            .post(`${api}/account/session`, { json: { username: SESSION_USER, password: SESSION_PASSWORD }, accept: "json" })
-        assert(issued.status == 200 && issued.json().credential, `no delegation was issued: HTTP ${issued.status} ${issued.text.slice(0, 200)}`)
-        const delegated = () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
-            .get(`${api}/me/drafts`, { accept: "json" })
+        const delegated = delegation(SESSION_USER, SESSION_PASSWORD)
         const before = { other: settingsSignedIn(other), delegation: delegated() }
         const changed = changePassword(changer, SESSION_PASSWORD, `PassSession${Date.now() % 1000000}!a`)
         return { before, changed, after: { other: settingsSignedIn(other), delegation: delegated() } }

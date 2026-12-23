@@ -80,13 +80,27 @@ const attempt = (context, operation, input) =>
         { siteId: context.site.siteId, ...(input || {}) },
         { newTransaction: true },
     )
-const page = (context, title, html) =>
-    checkout().themed(
-        context,
-        '<div class="shop-account">' + html + '</div>',
-        title,
-    )
 const accountBase = () => ec.context.get('passBases')?.account ?? '/account'
+/* Sign out, for a signed-in customer's page in a store's theme: the PASS shell has it in its header, a theme's is the merchant's. */
+function signOutForm() {
+    const siteInfo = ec.context.get('siteInfo')
+    if (!siteInfo?.authenticated || !(siteInfo.mounts || []).some((m) => m.app === 'account')) return ''
+    return (
+        '<form method="post" class="shop-account-signout" action="' +
+        esc(accountBase() + '/Settings/save') +
+        '">' +
+        formToken() +
+        hidden('formAction', 'endSession') +
+        '<button>' +
+        esc(ec.l10n.localize('Sign out')) +
+        '</button></form>'
+    )
+}
+function page(context, title, html) {
+    const body = (inner) => '<div class="shop-account">' + inner + '</div>'
+    const themed = checkout().themed(context, body(signOutForm() + html), title)
+    return themed.html ? themed : { ...themed, bodyHtml: body(html) }
+}
 const signIn = (context, path, lead) =>
     '<p>' +
     ec.resource.expand(

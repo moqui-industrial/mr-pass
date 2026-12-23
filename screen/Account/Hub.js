@@ -1,6 +1,7 @@
 /* The PASS Account hub and email preferences pages (impl-shop P6, F6; design-shop §9 Shared account screens, design-forum §8,
  * X6, X15), the PASS Account foundation's: Home shows one card per app the site mounts that registers one (getAccountHub:
- * Shop's AccountOverview summary, Billing's invoices, Support's cases and returns); EmailPreferences combines a list link's
+ * Shop's AccountOverview summary, Billing's invoices, Support's cases and returns); Sessions lists where the account is
+ * signed in and ends one (findAccountSessions, endAccountSessions); EmailPreferences combines a list link's
  * unsubscribe (its token from ConsentServices' link, /EmailPreferences?token=, with RFC 8058's one-click POST), the
  * signed-in account's lists and each store's topics, cart reminders and review requests (getEmailPreferences,
  * storeEmailPreferences), and the Forum opt-out's page. A receipt's confirmation link (?confirmToken=, Commerce P9 follow-up)
@@ -124,9 +125,85 @@ function home(siteId, publicPath) {
         '<nav class="card" aria-label="Account settings"><a href="' +
         hubHref(hub.links.settings) +
         '">Profile and security</a> · <a href="' +
+        hubHref(hub.links.sessions) +
+        '">' +
+        esc(ec.l10n.localize('Where you are signed in')) +
+        '</a> · <a href="' +
         hubHref(hub.links.emailPreferences) +
         '">Email preferences</a></nav>'
     )
+}
+
+/* Sessions: where the account is signed in (findAccountSessions), each other session with its Sign out and one for them all.
+   Ending one asks a sign-in in the last five minutes; the refusal's notice comes with the way to sign in again. */
+const timeText = (millis) =>
+    millis ? String(ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd HH:mm')) : ''
+function sessions(siteId, publicPath) {
+    const title = '<h1>' + esc(ec.l10n.localize('Where you are signed in')) + '</h1>'
+    const again = ec.web?.sessionAttributes?.passAccountReauth
+    if (again) ec.web.sessionAttributes.remove('passAccountReauth')
+    const notice = flash() + (again ? loginLink(publicPath) : '')
+    const found = portal().attempt('findAccountSessions', { siteId })
+    if (found.error)
+        return (
+            title +
+            '<p role="alert">' +
+            esc(found.error.message) +
+            '</p>' +
+            (found.error.kind === 'AuthenticationRequired' ? loginLink(publicPath) : '')
+        )
+    const end = (name, value, label) =>
+        '<form method="post" action="' +
+        esc(publicPath) +
+        '/end">' +
+        formToken() +
+        hidden(name, value) +
+        '<button>' +
+        esc(label) +
+        '</button></form>'
+    const rows = found.result.sessions.map(
+        (row) =>
+            '<li class="card"><h2>' +
+            esc(row.client || ec.l10n.localize('Unknown browser')) +
+            '</h2><p>' +
+            [
+                row.current ? ec.l10n.localize('This session') : '',
+                row.place,
+                ec.resource.expand('Signed in ${when}', '', { when: timeText(row.startedDate) }),
+                row.lastSeenDate && !row.current
+                    ? ec.resource.expand('last seen ${when}', '', { when: timeText(row.lastSeenDate) })
+                    : '',
+            ]
+                .filter(Boolean)
+                .map(esc)
+                .join(' · ') +
+            '</p>' +
+            (row.current ? '' : end('sessionKey', row.sessionKey, ec.l10n.localize('Sign out'))) +
+            '</li>',
+    )
+    return (
+        title +
+        notice +
+        '<ul class="pass-sessions">' +
+        rows.join('') +
+        '</ul>' +
+        (found.result.sessions.some((row) => !row.current)
+            ? end('allOthers', 'true', ec.l10n.localize('Sign out everywhere else'))
+            : '')
+    )
+}
+function endSessions(siteId, publicPath) {
+    const found = portal().attempt(
+        'endAccountSessions',
+        param('allOthers') === 'true'
+            ? { siteId, allOthers: 'true' }
+            : { siteId, sessionKey: String(param('sessionKey') || '').slice(0, 80) },
+        { newTransaction: true },
+    )
+    const attributes = ec.web.sessionAttributes
+    attributes.passAccountNotice = found.error ? found.error.message : ec.l10n.localize('Signed out there.')
+    if (found.error?.reason === 'reauthRequired') attributes.passAccountReauth = 'true'
+    ec.web.response.sendRedirect(publicPath.replace(/\/end$/, ''))
 }
 
 /* EmailPreferences: the lists and topics, each a checkbox, saved together. */
@@ -399,4 +476,4 @@ function oneClick(siteId) {
         JSON.stringify(found.error ? { ok: false } : { ok: true }),
     )
 }
-;({ home, preferences, save, oneClick })
+;({ home, sessions, endSessions, preferences, save, oneClick })

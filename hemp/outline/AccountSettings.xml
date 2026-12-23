@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Account settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Sessions.xml"/>
     <section id="sn54p" title="Profile">
         <element id="egzqe" kind="form" label="Save profile">
             <interaction>handle, display name, biography, who may see the profile, language and time zone; a
@@ -34,6 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the session ends, and the cart stays with the account only</response>
             <link type="designs" ref="story/JoinSite#ac9sc"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsEndSession"/>
+        </element>
+        <element id="ewh3r" kind="table" label="Where you are signed in">
+            <shows>each browser and site the account is signed in at, when it signed in there and which is this one</shows>
+            <interaction>sign out of one of them, or of all but this one</interaction>
+            <response>that session ends at once; one who signed in more than five minutes ago signs in again
+                first</response>
+            <link type="designs" ref="framework:story/SignIn#anb06"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Account/Sessions.xml#end:post"/>
         </element>
     </section>
     <section id="suke4" title="What they hear of">
