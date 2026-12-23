@@ -408,6 +408,63 @@ feature(
         },
     },
 )
+// Which change of an address removes its code is mr-mantle's test/party/RestrictedNumbers.
+feature(
+    'the address form takes a door code, never shows the one there is, and removes it',
+    {
+        when() {
+            login(ids.buyer)
+            try {
+                const store = (fields) =>
+                    lib().facade('storeAddress', {
+                        siteId: SITE,
+                        address1: '7 Buzzer Street',
+                        city: 'Springfield',
+                        postalCode: '62701',
+                        countryGeoId: 'USA',
+                        ...fields,
+                    }).result
+                const codeOf = (contactMechId) =>
+                    ec.entity
+                        .find('mantle.party.contact.PostalAddress')
+                        .condition({ contactMechId })
+                        .disableAuthz()
+                        .one().accessCode
+                const made = store({ accessCode: 'BUZZ-7' })
+                const page = lib().render(
+                    SITE,
+                    HOST,
+                    '/shop/Addresses',
+                    'Shop/Addresses',
+                )
+                const cleared = store({
+                    contactMechId: made.contactMechId,
+                    expectedRevision: made.addresses[0].revision,
+                    clearAccessCode: 'true',
+                })
+                return {
+                    page,
+                    codes: [
+                        codeOf(made.contactMechId),
+                        codeOf(cleared.contactMechId),
+                    ],
+                }
+            } finally {
+                login('john.doe')
+            }
+        },
+        then({ page, codes }) {
+            codes == ['BUZZ-7', null]
+            page.errors.length == 0
+            page.html.includes('7 Buzzer Street')
+            page.html.includes('name="accessCode" value=""')
+            // it says that a code is on file, never which; the form that adds an address has neither line
+            page.html.split('(one is on file)').length == 2
+            page.html.split('name="clearAccessCode"').length == 2
+            !page.html.includes('BUZZ-7')
+        },
+    },
+)
 feature(
     "P6's capability reads are POSTs in the three token lists, Support's too; only the relays allow the provider",
     {
