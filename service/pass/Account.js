@@ -47,6 +47,7 @@ function startSso(parameters, siteId) {
             .parameters({
                 authFlowId: parameters.authFlowId,
                 returnTo: base,
+                askFirst: true,
                 ...(ec.user.userId ? { reauth: true } : {}),
             })
             .call()

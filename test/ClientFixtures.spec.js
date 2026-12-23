@@ -190,6 +190,22 @@ feature("the security proofs' accounts are made or set again", {
                 hostKindEnumId: 'PshkLive',
             })
 
+        // a sign-in at a provider starts with no request to it (V7SessionManagement, v5.0.0-7.6.2)
+        once('moqui.security.sso.AuthFlow', { authFlowId: 'PASS_TEST_SSO' }, {
+            authFlowTypeEnumId: 'AftOauth',
+            description: 'Proof provider',
+            disabled: 'N',
+        })
+        once('moqui.security.sso.OauthFlow', { authFlowId: 'PASS_TEST_SSO' }, {
+            clientTypeEnumId: 'OctOauth20',
+            clientId: 'pass-proof',
+            secret: 'pass-proof-secret',
+            authorizeUrl: 'https://idp.example.test/authorize',
+            tokenUrl: 'https://idp.example.test/token',
+            userInfoUrl: 'https://idp.example.test/user',
+            scope: 'email',
+        })
+
         // as begin#Registration makes the account: its address as the user name, disabled, a password nobody knows
         const rules = ec.user.passwordRules
         const placeholder =
