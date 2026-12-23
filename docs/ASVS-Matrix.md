@@ -20,7 +20,7 @@ and not copied).
 | Gap | Not met today. |
 | N/A | Does not apply to PASS, with the reason. |
 
-Counts: 154 inherited, 88 met by PASS, 8 configuration, 44 gaps, 51 not applicable, of 345. An inherited row whose framework status is a Gap is a gap for PASS too.
+Counts: 154 inherited, 89 met by PASS, 8 configuration, 43 gaps, 51 not applicable, of 345. An inherited row whose framework status is a Gap is a gap for PASS too.
 
 ## V1 Encoding and Sanitization
 
@@ -374,7 +374,7 @@ Counts: 154 inherited, 88 met by PASS, 8 configuration, 44 gaps, 51 not applicab
 | Requirement | L | Topic | Status | Evidence | Proof |
 | --- | --- | --- | --- | --- | --- |
 | v5.0.0-14.1.1 | 2 | Sensitive data inventoried and given protection levels | PASS | mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md): the secret, restricted and confidential data of the shared model, by field (cards and accounts, pay and garnishments, health and personnel cases, identity, location, message content, credentials), with the ones that are not encrypted; PASS's own in [Controls](security/Controls.md) | the document (a documentation requirement); mr-mantle `SecurityDocuments` (every encrypted field is named; not that every sensitive one is) |
-| v5.0.0-14.1.2 | 2 | Each protection level has written handling rules | Gap | met: the framework's [Data-Classes](https://github.com/moqui/mr-moqui/blob/master/docs/security/Data-Classes.md) says what each class gets today (at rest, on the network, who reads it, logs, how long, backups), and mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md) what these fields get besides; not met: no rule says which encryption, integrity, retention, logging, access and privacy a class must have (the owner's to set) | - |
+| v5.0.0-14.1.2 | 2 | Each protection level has written handling rules | PASS | the framework's [Data-Classes](https://github.com/moqui/mr-moqui/blob/master/docs/security/Data-Classes.md#goals) sets the goals of each class (encryption, integrity, access, privacy, logging, retention) and says where the code does less, which 14.2.4 counts; mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md) puts the fields in the classes | the document (a documentation requirement) |
 | v5.0.0-14.2.1 | 1 | Secrets never in URLs or query strings | Gap | bearer tokens in query and path by design (`token`, `orderToken`, `returnToken`, `/held-mail/{token}`), redacted (`identity.rs`), `Referrer-Policy: same-origin`, which a theme's link cannot change (SEC-PSF-83 fixed) | - |
 | v5.0.0-14.2.2 | 2 | Server-side caches keep no sensitive data | Gap | inherits; own: `Transport.js` `CACHED_READS` anonymous only (map), `Headers.js` `no-store` | - |
 | v5.0.0-14.2.3 | 2 | No sensitive data to third-party trackers | PASS | no page loads anything from another host; a theme's link cannot loosen the referrer policy (SEC-PSF-83 fixed); a post's outside image is a link, in mail too (SEC-PSF-81 fixed) | mr-mantle SourceRules "v5.0.0-14.2.3: a BOSS or PASS page loads nothing from another host, but the CAPTCHA a request form asks for", ForumStaffRules "SEC-PSF-81: a member's HTML keeps an image only of the site's attachment downloads under its forum mount, in mail none"; Rust `a_theme_link_cannot_set_its_referrer_policy` |
