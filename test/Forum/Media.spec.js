@@ -123,8 +123,8 @@ feature('staging is actor-owned and scanner rejection is quarantined', {
     },
 })
 /* With no scanner of PASS's own the server's malware scan is its scan step (PortalMedia.scannerService), with the same
-   quarantine: the EICAR test string, in two halves so that no scanner takes the repository for infected, and a scanner
-   that does not answer. */
+   quarantine: the EICAR test string, in two halves so that no scanner takes the repository for infected, a scanner that
+   does not answer, and a file too large to scan, which over-size="allow" lets by elsewhere and nobody looked at. */
 feature("with no pass@scanner-service the server's malware scan decides, by the same quarantine", {
     when() {
         const scanner = ec.factory.getTool('MalwareScanner')
@@ -142,18 +142,22 @@ feature("with no pass@scanner-service the server's malware scan decides, by the 
                     scanner.stop()
                     const down = upload('while the scanner is down')
                     scanner.start()
-                    return { none, clean, bad, down }
+                    const large = withConf('resource-facade/malware-scan@over-size', 'allow', () =>
+                        withConf('resource-facade/malware-scan@max-bytes', '10', () => upload('a note over the size')),
+                    )
+                    return { none, clean, bad, down, large }
                 })
             })
         } finally {
             if (!old) ec.artifactExecution.enableAuthz()
         }
     },
-    then({ none, clean, bad, down }) {
+    then({ none, clean, bad, down, large }) {
         none.includes('Media scanning and storage must be configured')
         clean.scanState === 'clean'
         bad.scanState === 'quarantined'
         down.scanState === 'quarantined'
+        large.scanState === 'quarantined'
     },
 })
 feature(
