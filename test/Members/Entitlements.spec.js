@@ -39,7 +39,7 @@ const grants = (partyId, sourceKindCode) =>
 const readsPaid = () =>
     failure(F + 'get#Category', { siteId, contactListId: paidId }) === ''
 const as = (name, work) => {
-    login('pass.ent.' + name, 'moqui1!!')
+    login('pass.ent.' + name, 'Lantern-quartz-41!')
     try {
         return work()
     } finally {
@@ -140,8 +140,8 @@ feature(
                         partyId: party[name],
                         username: 'pass.ent.' + name,
                         emailAddress: name + '.ent@example.test',
-                        newPassword: 'moqui1!!',
-                        newPasswordVerify: 'moqui1!!',
+                        newPassword: 'Lantern-quartz-41!',
+                        newPasswordVerify: 'Lantern-quartz-41!',
                     })
                     const userId = ec.entity
                         .find('moqui.security.UserAccount')

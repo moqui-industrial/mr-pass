@@ -137,8 +137,8 @@ feature('prepare a registered sender and independent recipients', {
                     partyId: recipient,
                     username: 'pass.notice',
                     emailAddress: 'notice@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 },
             )
             const account = ec.entity
@@ -421,7 +421,7 @@ function deliveries(postId) {
 const of = (list, partyId, channel) =>
     list.find((v) => v.partyId === partyId && v.channel === channel)
 const setPreferences = (user, input) => {
-    login(user, 'moqui1!!')
+    login(user, 'Lantern-quartz-41!')
     const current = run(D + 'get#Preferences', {
         siteId,
         scopeType: input.scopeType,
@@ -449,8 +449,8 @@ feature('members with verified addresses and handles for preference checks', {
                     partyId,
                     username: 'pass.notice.' + name,
                     emailAddress: name + '.notice@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 const account = ec.entity
                     .find('moqui.security.UserAccount')
@@ -681,7 +681,7 @@ feature(
                 scopeId: categoryId,
                 includeOwn: true,
             })
-            login('pass.notice.first', 'moqui1!!')
+            login('pass.notice.first', 'Lantern-quartz-41!')
             // Past first-post review, so the post is delivered at once.
             sys(() =>
                 call('create#mantle.forum.ForumMemberState', {
@@ -721,7 +721,7 @@ feature(
             const token = String(header).match(/token=([A-Za-z0-9_-]+)/)[1]
             const choices = run(D + 'inspect#OptOut', { siteId, token })
             run(D + 'apply#OptOut', { siteId, token, scopeType: 'site' })
-            login('pass.notice.first', 'moqui1!!')
+            login('pass.notice.first', 'Lantern-quartz-41!')
             const site = run(D + 'get#Preferences', {
                 siteId,
                 scopeType: 'site',
@@ -758,7 +758,7 @@ feature(
                     )
                 return { html: out.output, errors: out.errorMessages }
             }
-            login('pass.notice.thread', 'moqui1!!')
+            login('pass.notice.thread', 'Lantern-quartz-41!')
             const settings = render('Account/Settings', {}),
                 category = render('Forum/Categories/CategoryDetail', {
                     contactListId: categoryId,

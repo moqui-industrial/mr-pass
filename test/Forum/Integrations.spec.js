@@ -58,7 +58,7 @@ function failure(name, input) {
 const list = (name, fields) =>
     sys(() => Array.from(ec.entity.find(name).condition(fields).list()))
 const as = (name, work) => {
-    login('pass.int.' + name, 'moqui1!!')
+    login('pass.int.' + name, 'Lantern-quartz-41!')
     try {
         return work()
     } finally {
@@ -132,8 +132,8 @@ feature(
                         partyId: party[name],
                         username: 'pass.int.' + name,
                         emailAddress: name + '.int@example.test',
-                        newPassword: 'moqui1!!',
-                        newPasswordVerify: 'moqui1!!',
+                        newPassword: 'Lantern-quartz-41!',
+                        newPasswordVerify: 'Lantern-quartz-41!',
                     })
                     call('create#mantle.public.PublicSiteParty', {
                         siteId,

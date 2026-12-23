@@ -172,7 +172,7 @@ const TABLE = {
 }
 const t = {}
 const as = (username, work) => {
-    if (username) login(username, "moqui1!!")
+    if (username) login(username, "Lantern-quartz-41!")
     else logout()
     try {
         return work()

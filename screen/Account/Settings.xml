@@ -9,9 +9,13 @@
     </actions>
     <default-response type="none"/>
   </transition>
-  <transition name="save">
+  <transition name="save" method="post">
     <actions>
       <script><![CDATA[
+        if(ec.web.parameters.formAction==='sendSessionCode'){
+            ec.resource.script('component://mr-pass/service/pass/Account.js').sendCode(resolvedSiteId,ec.web.parameters,passBases.account+'/Settings')
+            return
+        }
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Settings',resolvedSiteId,ec.web.parameters)
         // for the page the sign-out lands on, once, in the session that follows it
         if(ec.web.parameters.formAction === 'endSession')ec.web.sessionAttributes.passSignedOut='true'
@@ -44,6 +48,9 @@
         signedOut=!siteInfo.authenticated && !!ec.web?.sessionAttributes?.passSignedOut
         if(ec.web?.sessionAttributes?.passSignedOut)ec.web.sessionAttributes.remove('passSignedOut')
         view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,ec.web.parameters,passBases,siteInfo)
+        // where the password change can have its code sent
+        codeFactors=ec.resource.script('component://mr-pass/service/pass/Account.js').accountFactors(resolvedSiteId)
+        codeForForm=true
     ]]></script>
   </actions>
   <widgets>
@@ -152,6 +159,9 @@
         </form-single>
         <render-mode>
           <text type="html"><![CDATA[</form>]]></text>
+        </render-mode>
+        <render-mode>
+          <text type="html" location="component://mr-pass/screen/Account/SendCode.html.fancy"/>
         </render-mode>
       </widgets>
     </section>

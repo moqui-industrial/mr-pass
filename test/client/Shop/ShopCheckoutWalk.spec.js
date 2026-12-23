@@ -99,3 +99,24 @@ feature(
         },
     },
 )
+
+// Both are links whose parameters are in the address: the buyer's own download, and the card provider's way back. With no
+// method declared the server refused each with a 400 (parameters on the URL of a transition that acts). An unknown grant
+// and a visitor with no account go back to the page, which says why.
+feature("a download link and the card provider's return are answered with their parameters on the address", {
+    when() {
+        const s = session()
+        s.get('/shop')
+        const ask = (path) => {
+            const res = s.get(path, { headers: { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate' } })
+            return { status: res.status, location: String(res.location), text: res.text.slice(0, 300) }
+        }
+        return { download: ask('/shop/Downloads/file?grant=NONE'), card: ask('/shop/PaymentMethods/return?setup=NONE') }
+    },
+    then({ download, card }) {
+        download.status === 302
+        download.location.includes('/shop/Downloads')
+        card.status === 302
+        !card.location.includes('/return')
+    },
+})

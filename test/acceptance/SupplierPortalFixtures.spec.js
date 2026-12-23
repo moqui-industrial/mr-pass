@@ -48,8 +48,8 @@ feature(
                 partyId: contact,
                 username: 'pass.portal.supplier',
                 emailAddress: 'sales@portal-supplier.example.test',
-                newPassword: 'moqui1!!',
-                newPasswordVerify: 'moqui1!!',
+                newPassword: 'Lantern-quartz-41!',
+                newPasswordVerify: 'Lantern-quartz-41!',
             })
             const userId = ec.entity
                 .find('moqui.security.UserAccount')

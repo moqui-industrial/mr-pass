@@ -1,0 +1,13 @@
+<#-- A code sent to an address or a phone of the account: codeFactors from Account.js (waitingFactors for the sign-in under
+    way, accountFactors for a signed-in visitor, with codeForForm), posted to the page's own save -->
+<#if ec.web.parameters.sent><p id="PassSecondFactorSent" role="status"><#if codeForForm>${ec.l10n.localize('A code was asked for. It is good for a few minutes: enter it in the form, with your password.')}<#else>${ec.l10n.localize('If a sign-in waits for a code, it was sent. It is good for a few minutes, in this sign-in only.')}</#if></p></#if>
+<#if ec.web.parameters.limited><p id="PassSecondFactorLimited" role="alert">${ec.l10n.localize('No code was sent: too many were asked for. Wait half a minute, or up to an hour after several, before asking for another.')}</p></#if>
+<#if codeFactors.length>
+<form method="post" id="PassSecondFactorSendSessionCode" action="${publicPath}/save">
+  <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+  <input type="hidden" name="formAction" value="sendSessionCode">
+  <input type="hidden" name="operationId" value="${ec.user.randomString(32)}">
+  <p>${ec.l10n.localize('No code at hand? Have one sent.')}</p>
+  <#list codeFactors as factor><button type="submit" name="factorId" value="${factor.factorId}">${ec.l10n.localize('Send me a code')}: ${factor.address}</button></#list>
+</form>
+</#if>
