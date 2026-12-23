@@ -283,7 +283,8 @@ function requestShell(shell, mergeRequestNum, bases, siteInfo, self) {
 }
 
 /* The review form (design §9: a review is a decision with a summary): Comment for anyone who may, Approve and Request
- * changes for who may approve (a Developer who is not the author). */
+ * changes for who may approve (a Developer who is not the author). It carries the head the page shows: an approval is of that
+ * commit, and refused when the head is another by then. */
 function reviewForm(c, shell, request, returnTo) {
     const caps = request.found.capabilities || {}
     if (!caps.canReview || !["open", "draft"].includes(request.found.mergeRequest.state)) return ""
@@ -292,7 +293,7 @@ function reviewForm(c, shell, request, returnTo) {
     return h`<details class="card" id="SmithyReview"${attributes({open: !!f.error})}><summary><strong>Review</strong></summary>${open(c, f, {plain: true, returnTo: returnTo || c.self})}${hidden("repositoryId", shell.repository.repositoryId)}${hidden(
         "mergeRequestNum",
         request.number
-    )}${hidden("operationId", portal.operationId())}${hidden("sourceFormat", "markdown")}<fieldset><legend>Decision</legend>${decisions.map(
+    )}${hidden("expectedHeadCommitId", request.found.mergeRequest.headCommitId || "")}${hidden("operationId", portal.operationId())}${hidden("sourceFormat", "markdown")}<fieldset><legend>Decision</legend>${decisions.map(
         ([value, text], i) => h`<label><input type="radio" name="decision" value="${value}"${attributes({checked: f.value("decision", "comment") === value || (!i && !f.value("decision", ""))})}> ${text}</label>`
     )}</fieldset>${textarea(f, "body", "Summary", {rows: 4, maxlength: 100000, hint: "Markdown."})}${submit("Submit review")}</details>`
 }

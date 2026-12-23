@@ -1580,7 +1580,7 @@ const DO = {
     },
     submitReview: {
         fields: ["repositoryId", "decision", "body", "operationId"],
-        optional: ["sourceFormat"],
+        optional: ["sourceFormat", "expectedHeadCommitId"],
         numbers: ["mergeRequestNum"],
         notice: result =>
             result.state === "pending"

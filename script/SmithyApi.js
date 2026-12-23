@@ -677,6 +677,7 @@ function reviewCreate(c, number) {
         repositoryId: c.repo.repositoryId,
         mergeRequestNum: Number(number),
         decision,
+        expectedHeadCommitId: b.commit_id ? String(b.commit_id) : undefined,
         body: b.body == null ? undefined : String(b.body),
         sourceFormat: 'markdown',
         commentList: commentList.length ? commentList : undefined,
