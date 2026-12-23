@@ -6,7 +6,7 @@
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Your downloads">
   <!-- hemp: mr-pass:outline/ShopOrders#es45y -->
-  <transition name="file">
+  <transition name="file" method="get">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopAccount.js').act(shopContext,'downloadFile')</script>
     </actions>
