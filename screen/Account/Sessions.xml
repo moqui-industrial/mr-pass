@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- Sessions, where the signed-in account is signed in: its browsers here and the sign-ins remote frontends hold, each ended
+    from this page after a recent sign-in (mantle.public.AccountHubServices find# and end#AccountSessions, in either mode). -->
+<!-- hemp: mr-pass:outline/AccountSettings -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Where you are signed in">
+  <!-- hemp: mr-pass:outline/AccountSettings#ewh3r -->
+  <transition name="end" method="post">
+    <actions>
+      <script>ec.resource.script('component://mr-pass/screen/Account/Hub.js').endSessions(resolvedSiteId,publicPath)</script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
+  <actions>
+    <script><![CDATA[sessionsHtml=ec.resource.script('component://mr-pass/screen/Account/Hub.js').sessions(resolvedSiteId,publicPath)]]></script>
+  </actions>
+  <widgets>
+    <render-mode>
+      <text type="html"><![CDATA[<section class="pass-account-sessions" id="AccountSessions">${raw(sessionsHtml)}</section>]]></text>
+    </render-mode>
+  </widgets>
+</screen>

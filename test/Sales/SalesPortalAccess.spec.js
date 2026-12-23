@@ -230,6 +230,8 @@ feature("a cancelled order's link shows it marked Cancelled, with no cancellatio
         page.html.includes("this order was cancelled and can no longer be changed")
         page.html.includes("Ask about this order") && !page.html.includes("Ask about or change this order")
         !page.html.includes("Request cancellation") && !page.html.includes("Request a return")
-        !page.html.includes("Open in Billing") && !page.html.includes("<form")
+        !page.html.includes("Open in Billing")
+        // the page itself: the shell's header has the signed-in visitor's Sign out form
+        page.html.includes("<main") && !page.html.slice(page.html.indexOf("<main")).includes("<form")
     }
 })

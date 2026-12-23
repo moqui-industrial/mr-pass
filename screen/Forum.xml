@@ -19,7 +19,7 @@
       <script><![CDATA[
         const url=ec.resource.script('component://mr-pass/screen/Shared/View.js').legacyUrl(resolvedSiteId,String(ec.web.parameters.path || ''),passBases,forumScope)
         if(url) ec.web.response.sendRedirect(url)
-        else {ec.web.response.setStatus(404);ec.web.response.setContentType('text/plain');ec.web.response.write(ec.l10n.localize('Not found'))}
+        else {ec.web.response.setStatus(404);ec.web.response.setContentType('text/plain;charset=UTF-8');ec.web.response.write(ec.l10n.localize('Not found'))}
     ]]></script>
     </actions>
     <default-response type="none"/>

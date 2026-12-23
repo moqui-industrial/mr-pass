@@ -1961,6 +1961,36 @@ feature("every app's default base is refused as a group's path, so a group never
         taken.length === 0
     }
 })
+// Sign out is in the header a signed-in visitor is shown whatever the site mounts: the header is written once for each shell (a
+// site's own and Smithy's, which the account pages of a site with Smithy take) and each navigation of it.
+// Does not prove: a themed store's pages, which have it on the page (ShopAccount), nor that it signs out (V7SessionManagement).
+feature("v5.0.0-7.4.4: the header has Sign out for a signed-in visitor in every app, whatever else the site mounts", {
+    when() {
+        const page = (passApp, apps, authenticated, passPublicPage = false) => {
+            const mounts = Array.from(new Set([passApp, "account", ...apps])).map(app => ({app, pathPrefix: "/" + app}))
+            const siteInfo = {site: {name: "Header", registrationMode: "closed"}, authenticated, capabilities: {}, mounts}
+            const passBases = Object.fromEntries(mounts.map(mount => [mount.app, mount.pathPrefix]))
+            return String(ec.resource.template("component://mr-pass/screen/Shared/Header.html.fancy", {
+                siteInfo, passBases, passApp, passPublicPage, publicPath: "/", canonicalUrl: null, view: null, shopThemed: false,
+                smithyAccount: passApp === "account" && apps.includes("smithy"), directoryPage: false
+            }))
+        }
+        const signsOut = html => html.split('action="/account/Settings/save"').length === 2 && html.includes('name="formAction" value="endSession"')
+        const missing = []
+        const offered = []
+        for (const passApp of ["forum", "smithy", "account", "members", "sites", "billing", "supplier", "support", "sales", "marketing", "shop"])
+            for (const apps of [[], ["forum"], ["smithy"], ["forum", "smithy"]]) {
+                if (!signsOut(page(passApp, apps, true))) missing.push(passApp + " with " + apps.join(" and "))
+                // the control: a visitor not signed in, and a page a shared cache may keep, are not offered it
+                if (signsOut(page(passApp, apps, false)) || signsOut(page(passApp, apps, true, true))) offered.push(passApp + " with " + apps.join(" and "))
+            }
+        return {missing, offered}
+    },
+    then({missing, offered}) {
+        missing.join(", ") == ""
+        offered.join(", ") == ""
+    }
+})
 // a public demo serves a community this way: what is there is read, and nothing asks for an account nobody can sign in to
 feature("a site with no Account app is read only, with no link to a sign-in it does not have", {
     when() {

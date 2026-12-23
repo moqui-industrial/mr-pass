@@ -95,6 +95,9 @@ body > header nav a { padding-block: .35rem; }
   border-radius: .3rem;
   box-shadow: 2px 2px;
 }
+body > header form.pass-signout { display: inline; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pass-signout button { min-height: 0; padding: .35rem 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.pass-signout button:hover { background: none; text-decoration: underline; }
 body > footer { border-top: 2px solid var(--ink); background: var(--sheet); }
 body > footer small { font-size: inherit; }
 body > footer::before {

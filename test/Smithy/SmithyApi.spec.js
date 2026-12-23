@@ -222,6 +222,31 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
     }
 })
 
+feature("Smithy API .diff: a change too large for one is refused with its limits, not cut short", {
+    when() {
+        // a file over the size that is diffed (1 MiB), beside one that is not
+        const big = fixtures().run("org.moqui.git.GitServices.commit#GitFiles", {
+            repositoryId: s.repo,
+            branch: "fix/two",
+            message: "Add a table",
+            fileMap: {"data/table.csv": "a,b,c,d,e,f,g\n".repeat(80000), "src/three.js": "export const x = 3\n"}
+        })
+        const pulls = call("GET", "repos/maria/project/pulls?state=all&head=" + encodeURIComponent("fix/two")).json
+        return {
+            commit: call("GET", "repos/maria/project/git/commits/" + big.commitId + ".diff"),
+            json: call("GET", "repos/maria/project/git/commits/" + big.commitId),
+            pull: call("GET", "repos/maria/project/pulls/" + pulls[0].number + ".diff")
+        }
+    },
+    then({commit, json, pull}) {
+        commit.status === 422
+        commit.json.message.includes("4 MiB")
+        pull.status === 422
+        pull.json.message.includes("100 files")
+        json.status === 200
+    }
+})
+
 feature("Smithy API links: https by default and behind a proxy that ends TLS, and http with its port on a plain development host", {
     when() {
         const base = request => api().baseOf(request, HOST)

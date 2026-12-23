@@ -1222,6 +1222,9 @@ export interface OperationInputs {
     getShopDownload: { siteId: string; downloadGrantId: string; downloadToken: string; range?: string }
     /** Shop P6 (F6): the PASS Account hub and email preferences; token a list link's (ConsentServices) */
     getAccountHub: { siteId: string }
+    /** where the signed-in account is signed in; one of them ended (sessionKey), or with allOthers 'true' all but this one */
+    findAccountSessions: { siteId: string }
+    endAccountSessions: { siteId: string; sessionKey?: string; allOthers?: string }
     getEmailPreferences: { siteId: string; token?: string; confirm?: string }
     storeEmailPreferences: { siteId: string; token?: string; confirm?: string; choices: string }
     applyOneClickUnsubscribe: { siteId: string; token: string }

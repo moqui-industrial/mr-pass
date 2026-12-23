@@ -155,6 +155,7 @@ main { width: min(90%, 76rem); margin: 0 auto; padding-block: clamp(2rem, 4vw, 4
 .order-panel .description { margin-top: .5rem; }
 .reviews, .review, .order-panel .component { padding-top: 1.5rem; border-top: var(--rule); }
 .component { margin: 1.5rem 0; }
+.shop-account-signout { float: right; margin: 0 0 .5rem 1rem; }
 .shop-search, .shop-purchase, .shop-cart-item form, .shop-cart-codes form {
   display: flex;
   flex-wrap: wrap;

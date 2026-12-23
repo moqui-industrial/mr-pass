@@ -513,12 +513,12 @@ feature('a newer authority draft requires an explicit recovery choice', {
             timeout: 20,
         })
         const draftId = page.evaluate(async () => {
-            const key = Object.keys(localStorage).find(
+            const key = Object.keys(sessionStorage).find(
                     (key) =>
                         key.startsWith('pass-compose-current:') &&
                         key.endsWith(':new'),
                 ),
-                draftId = localStorage.getItem(key),
+                draftId = sessionStorage.getItem(key),
                 state = await (
                     await fetch('/forum/Compose/state?draftId=' + draftId)
                 ).json()
@@ -600,10 +600,10 @@ feature('a failed save retains browser text and the operation ID for retry', {
             { timeout: 20 },
         )
         const retained = page.evaluate(() =>
-            Object.keys(localStorage)
+            Object.keys(sessionStorage)
                 .filter((key) => key.startsWith('pass-compose:'))
                 .some((key) => {
-                    const value = JSON.parse(localStorage.getItem(key))
+                    const value = JSON.parse(sessionStorage.getItem(key))
                     return (
                         value.draft.body.includes('Retained after timeout') &&
                         /^[A-Za-z0-9_-]{32}$/.test(value.operationId)

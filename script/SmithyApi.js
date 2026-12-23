@@ -462,6 +462,12 @@ function unifiedDiff(files) {
     }
     return out.length ? out.join('\n') + '\n' : ''
 }
+/* A change as one text, refused when the answer leaves some file's diff out: a diff that is applied in part is a wrong one. */
+function wholeDiff(got, files, limits) {
+    if (got.truncated || list(got.fileList).some((f) => f.tooLarge))
+        refuse(422, 'This change is larger than a .diff may be (' + limits + '): fetch it with git')
+    return unifiedDiff(files)
+}
 function withBinary(diffs, files) {
     const byPath = new Map(list(files).map((f) => [f.path, f]))
     return list(diffs).map((d) => ({ ...byPath.get(d.path), ...d }))
@@ -596,7 +602,7 @@ function prCommits(c, number) {
 }
 function prDiff(c, number) {
     const changes = op('getMergeRequestChanges', { siteId: c.siteId, repositoryId: c.repo.repositoryId, mergeRequestNum: Number(number), withDiffs: true })
-    return ok(unifiedDiff(withBinary(changes.fileDiffList, changes.fileList)))
+    return ok(wholeDiff(changes, withBinary(changes.fileDiffList, changes.fileList), '100 files, 20,000 changed lines, 3,000 in one file, 1 MiB a file'))
 }
 function reviews(c, number) {
     const got = mergeRequest(c, c.repo, number)
@@ -709,9 +715,10 @@ function statuses(c, sha) {
     }))
     return paged(c, rows)
 }
+// The pattern is a branch rule's: matched in linear time, and one too long for that (1000 characters) names no branch.
 function glob(pattern, name) {
     const re = '^' + String(pattern).split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'
-    return new RegExp(re).test(name)
+    return re.length <= 1000 && StringUtilities.regexTest(re, name)
 }
 function branch(c, name) {
     const refs = op('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', query: name, limit: 50 })
@@ -737,9 +744,8 @@ function gitCommit(c, sha, diff) {
             stats: { total: Number(got.insertions || 0) + Number(got.deletions || 0), additions: Number(got.insertions || 0), deletions: Number(got.deletions || 0) },
         }
     }
-    // a file whose diff the host left out for its size has its header alone
     const held = new Map(list(got.fileDiffList).map((d) => [d.path, d]))
-    return unifiedDiff(list(got.fileList).slice(0, 300).map((f) => ({ ...f, ...held.get(f.path) })))
+    return wholeDiff(got, list(got.fileList).map((f) => ({ ...f, ...held.get(f.path) })), '300 files, 4 MiB of text, 1 MiB a file')
 }
 function contents(c, path) {
     const ref = c.query.ref || undefined
@@ -1120,4 +1126,4 @@ function doFilter(request, response, chain) {
     if (!atRoot) return chain.doFilter()
     handle(request, response, siteId, host)
 }
-;({ doFilter, handle, siteOf, baseOf, smithyAtRoot, commentRecord, unifiedDiff })
+;({ doFilter, handle, siteOf, baseOf, smithyAtRoot, commentRecord, unifiedDiff, glob })

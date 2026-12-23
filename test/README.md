@@ -7,7 +7,7 @@ regression suite is `test/` and `test/client/`, within the budget in `test/budge
 `test/acceptance/` and `test/acceptance/client/`, run only when asked or after adding or changing one of its tests.
 `test/proofs/` holds PASS's security proofs: black-box client specs filed by OWASP ASVS 5.0.0 requirement, one file a
 chapter (`V2Validation`, `V3WebFrontend`, `V4ApiWebService`, `V5FileHandling`, `V6Authentication`, `V10OAuthOidc`,
-`V13Configuration`, `V15SecureCoding`, `V7SessionManagement` last), which `--proofs` runs and joins to
+`V13Configuration`, `V14DataProtection`, `V15SecureCoding`, `V7SessionManagement` last), which `--proofs` runs and joins to
 [ASVS-Matrix](../docs/ASVS-Matrix.md); they need the accounts the last feature of `ClientFixtures` and the theme preview
 the last feature of `Shop/ShopWalkFixtures` set again on each run, or in the deployment profile `--param user=NAME` (and
 `site`, `clientId`, `authorityUrl`, `siteHost`, `mfa=required`), with `--param bruteForce=yes`, one spec alone, for those
