@@ -2240,7 +2240,7 @@ Projections named in the tables:
 | --- | --- |
 | `group` | `groupId`, `groupPath`, `pathSegment`, `name`, `description`, `avatarUrl`, `visibility`, `parentGroupId`, `status`, `hidden`, `repositoryCount`, `subgroupCount`, `revision` |
 | `repository` | `repositoryId`, `repositoryPath`, `slug`, `name`, `description`, `visibility`, `effectiveVisibility`, `groupId`, `ownerHandle`, `defaultBranch`, `archived`, `mirror`, `hidden`, `forkOf` (`repositoryPath`, `name`; when the caller may view it), `forkCount`, `features` (`issues`, `mergeRequests`, `pipelines`, `forum`, `docs`), `component` (`name`, `version`), `lastPushAt`, `revision` |
-| `repositoryCapabilities` | `signedIn`, `confirmed`, `role`, `canFileIssue`, `canComment`, `canFork`, `canPropose`, `canPush`, `canReview`, `canTriage`, `canMerge`, `canAdminister`, `canViewPipelines` (with pipelines off, a Maintainer), `canOwn`, `canModerate` |
+| `repositoryCapabilities` | `signedIn`, `confirmed`, `role`, `canFileIssue`, `canComment`, `canFork`, `canPropose`, `canPush`, `canReview`, `canTriage`, `canMerge`, `canAdminister`, `canViewPipelines` (with pipelines off, a Maintainer of a repository with past runs), `canOwn`, `canModerate` |
 | `member` | `handle`, `displayName`, `avatarUrl`, `role`, `fromPath` (the group or repository the role is on), `fromDate`, `thruDate`, `revision` |
 | `ref` | `kind` (`branch`, `tag`, `commit`), `name`, `fullName`, `commitId` |
 | `commit` | `commitId`, `summary`, `message`, `authorName`, `authorHandle`, `authorDate`, `committerName`, `commitDate`, `parentIds`, `checkState`, `issueNumbers` |
