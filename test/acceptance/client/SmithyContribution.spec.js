@@ -13,7 +13,7 @@ function signedIn(username) {
     const page = browser.newPage({viewport: {width: 1200, height: 900}})
     page.goto("/account/Login")
     page.getByLabel("Email or username", {exact: true}).fill(username)
-    page.getByLabel("Password", {exact: true}).fill("moqui1!!")
+    page.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
     page.getByRole("button", {name: "Sign in", exact: true}).click()
     page.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
     return page

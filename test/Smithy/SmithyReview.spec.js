@@ -19,7 +19,7 @@ const s = {}
 const AUTHORS =
     "# Authors\n\n## Contributing\n\n- Written in YEAR by NAME - LOGIN\n\n## Copyright Waiver\n\n- Written in 2026 by Someone Else - someone\n\n## Grant of Patent License\n\n- Written in 2026 by Someone Else - someone\n"
 const as = (username, work) => {
-    login(username, "moqui1!!")
+    login(username, "Lantern-quartz-41!")
     try {
         return work()
     } finally {

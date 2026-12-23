@@ -167,8 +167,8 @@ feature('an operator registers a checksummed archive from the import directory o
                     partyId: party[name],
                     username: 'pass.imp.' + name,
                     emailAddress: email,
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 const userId = ec.entity.find('moqui.security.UserAccount').condition('username', 'pass.imp.' + name).one().userId
                 call('create#moqui.security.public.VerifiedAddress', { userId, emailAddress: email, verifiedDate: at })
@@ -178,7 +178,7 @@ feature('an operator registers a checksummed archive from the import directory o
         const first = archive('community-2024-01-01-000000-v3.2.0-20240101000000.tar.gz', 'Sub topic body')
         const traversal = failure(I + 'register#Import', { siteId, archiveName: '../etc/passwd', checksum: first.checksum })
         const wrongSum = failure(I + 'register#Import', { siteId, archiveName: first.name, checksum: 'a'.repeat(64) })
-        login('pass.imp.member', 'moqui1!!')
+        login('pass.imp.member', 'Lantern-quartz-41!')
         const notOperator = failure(I + 'register#Import', { siteId, archiveName: first.name, checksum: first.checksum })
         login('john.doe')
         const registered = run(I + 'register#Import', { siteId, archiveName: first.name, checksum: first.checksum, sourceName: 'Old community' })
@@ -399,7 +399,7 @@ feature('activation needs both approvals of this reconciliation, a frozen source
         const operatorOnly = failure(I + 'activate#Import', { siteId, importId: changedId, sourceFrozen: true, backupReference: 'snap-1', confirm: true })
         // The operator is also an owner of this site, but cannot give the owner's approval too.
         const samePerson = failure(I + 'approve#Import', { siteId, importId: changedId, role: 'owner', expectedRevision: Number(rev) })
-        login('pass.imp.member', 'moqui1!!')
+        login('pass.imp.member', 'Lantern-quartz-41!')
         const memberAsOperator = failure(I + 'approve#Import', { siteId, importId: changedId, role: 'operator', expectedRevision: Number(rev) })
         run(I + 'approve#Import', { siteId, importId: changedId, role: 'owner', expectedRevision: Number(rev) })
         login('john.doe')

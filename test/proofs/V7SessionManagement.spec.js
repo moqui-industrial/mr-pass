@@ -13,7 +13,7 @@ const ACCOUNT = (params.accountPath ?? "/account").replace(/\/+$/, "")
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 // A session signed in through the site's sign-in form, which answers a redirect away from it.
 const signIn = (username, password) => {
@@ -55,7 +55,7 @@ feature("v5.0.0-7.4.1: a session signed out on Settings does not sign in again",
 
 // Level 2 (P5). ClientFixtures' pass.session.proof: its password is set again on every run, and the 7.4.3 proof changes it.
 const SESSION_USER = "pass.session.proof"
-const SESSION_PASSWORD = "PassSessionProof1!!"
+const SESSION_PASSWORD = "Ember-ridge-55!"
 // In the fixtures profile a session names an address of its own in 127.0.0.0/8 (X-Moqui-Test-Peer, which only the
 // project's test server reads), so PASS's sign-in limit per client counts these proofs apart from the rest of the run.
 const peerHeaders = () =>

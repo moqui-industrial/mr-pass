@@ -43,7 +43,7 @@ feature("a visitor browses a group, a repository, a file and a commit; a Maintai
         page.getByLabel("Email", {exact: true}).fill("reader@example.invalid")
         page.getByRole("link", {name: "Back to sign in"}).click()
         page.getByLabel("Email or username", {exact: true}).fill("pass.smithy.walker")
-        page.getByLabel("Password", {exact: true}).fill("moqui1!!")
+        page.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
         page.getByRole("button", {name: "Sign in", exact: true}).click()
         page.waitForURL("/code/walk/guide/-/blob/main/src/hello.txt")
         page.goto("/code/walk/-/repositories")
@@ -231,7 +231,7 @@ feature("the forum inside a group's shell at a phone's width: a scoped topic, th
             page.goto("/account/Login")
         }
         page.getByLabel("Email or username", {exact: true}).fill("pass.smithy.reader")
-        page.getByLabel("Password", {exact: true}).fill("moqui1!!")
+        page.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
         page.getByRole("button", {name: "Sign in", exact: true}).click()
         page.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
         page.goto("/code/walk/-/forum/Compose")

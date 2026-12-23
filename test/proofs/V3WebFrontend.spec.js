@@ -14,7 +14,7 @@ const TOKEN_ERROR = "Session token is missing or is not valid"
 const account = () => {
     if (params.user) return { username: params.user, password: params.password ?? "" }
     needsFixtures("an account to sign in with (or --param user=NAME and MOQUI_TEST_PASSWORD)")
-    return { username: "pass.http.reader", password: "moqui1!!" }
+    return { username: "pass.http.reader", password: "Lantern-quartz-41!" }
 }
 // A session signed in through the site's sign-in form, which answers a redirect away from it.
 const signIn = (username, password) => {

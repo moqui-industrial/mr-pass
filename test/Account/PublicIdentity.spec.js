@@ -104,12 +104,12 @@ feature('verification is single use and registration adds no internal groups', {
         )
         const result = callAccount('verify#Registration', {
             token: verificationToken,
-            newPassword: 'moqui1!!',
+            newPassword: 'Lantern-quartz-41!',
         })
         const replay = fails(() =>
             callAccount('verify#Registration', {
                 token: verificationToken,
-                newPassword: 'moqui1!!',
+                newPassword: 'Lantern-quartz-41!',
             }),
         )
         const groups = ec.entity
@@ -144,7 +144,7 @@ feature('a required second factor cannot be bypassed to issue a delegation', {
         logout()
         const result = callAccount('start#Session', {
             username: 'pass.identity@example.test',
-            password: 'moqui1!!',
+            password: 'Lantern-quartz-41!',
         })
         const refusal = fails(() =>
             callAccount('issue#Delegation', {
@@ -305,7 +305,7 @@ feature('an unclaimed account stored with capitals verifies by its own link (SEC
         ec.factory.waitWorkerPoolEmpty(50)
         const token = capture.last().body.match(/[A-Za-z0-9_-]{64}/)[0]
         const verified = fails(() =>
-            callAccount('verify#Registration', { token, newPassword: 'moqui1!!' }),
+            callAccount('verify#Registration', { token, newPassword: 'Lantern-quartz-41!' }),
         )
         const account = sys(() =>
             ec.entity.find('moqui.security.UserAccount').condition('userId', 'PASS_ID_CAPS').one(),

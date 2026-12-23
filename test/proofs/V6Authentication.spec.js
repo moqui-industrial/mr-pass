@@ -29,7 +29,7 @@ const refusedSignIn = (username, password) => {
 
 // ClientFixtures' pass.pw.proof: its password is set again on every run.
 const PW_USER = "pass.pw.proof"
-const PW = "PassPwProof1!!"
+const PW = "Dahlia-ridge-54!"
 // ClientFixtures' registration waiting for its address check, with the two codes it wrote, as the mailbox holds them.
 const REG_ADDRESS = "pass.reg.proof@example.test"
 const REG_CODE = "PassRegProofLiveCode".padEnd(64, "0")
@@ -178,7 +178,7 @@ feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and nev
 // Level 2 (P5). ClientFixtures' pass.mfa.proof: a member of a group that requires a second factor
 // (moqui.security.UserGroup.requireAuthcFactor), with no factor of its own, so its code goes to its email address.
 const MFA_USER = "pass.mfa.proof"
-const MFA_PASSWORD = "PassMfaProof1!!"
+const MFA_PASSWORD = "Cobalt-ridge-53!"
 // Settings as a signed-in visitor sees it: with its Change password form.
 const settingsSignedIn = (s) => s.get(`${ACCOUNT}/Settings`).text.includes('id="PassSettingsManageAccount"')
 

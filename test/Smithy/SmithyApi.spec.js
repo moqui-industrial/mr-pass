@@ -25,9 +25,9 @@ function mounts(prefix) {
 }
 /* A token of an account, made by its Git access operation. */
 function token(username, name) {
-    login(username, "moqui1!!")
+    login(username, "Lantern-quartz-41!")
     try {
-        const made = fixtures().operation("createAccessToken", {siteId: SITE, name, password: "moqui1!!", operationId: "api-spec-" + name})
+        const made = fixtures().operation("createAccessToken", {siteId: SITE, name, password: "Lantern-quartz-41!", operationId: "api-spec-" + name})
         if (!made.token) throw new Error("no token: " + JSON.stringify(made))
         return made.token
     } finally {

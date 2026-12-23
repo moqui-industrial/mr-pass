@@ -112,8 +112,8 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
             partyId: payer,
             username: 'pass.portal.payer',
             emailAddress: 'payer@portal.example.test',
-            newPassword: 'moqui1!!',
-            newPasswordVerify: 'moqui1!!',
+            newPassword: 'Lantern-quartz-41!',
+            newPasswordVerify: 'Lantern-quartz-41!',
         })
         const userId = ec.entity.find('moqui.security.UserAccount').condition('username', 'pass.portal.payer').one().userId
         c('create#moqui.security.public.VerifiedAddress', {
@@ -121,7 +121,7 @@ feature('provision the Billing and Supplier apps with link tokens and an invited
             emailAddress: 'payer@portal.example.test',
             verifiedDate: ec.user.nowTimestamp,
         })
-        login('pass.portal.payer', 'moqui1!!')
+        login('pass.portal.payer', 'Lantern-quartz-41!')
         const redeemed = c('mantle.public.SiteServices.redeem#Invitation', { input: { siteId, token: invited.token } })
         login('john.doe')
         return { invoiceId, redeemed: redeemed.result, org: f.org }

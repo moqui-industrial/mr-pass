@@ -455,7 +455,7 @@ feature(
                 .click()
             sender.waitForURL(/saved=true/, { timeout: 20 })
             const reader = browser.newPage()
-            login(reader, 'pass.http.reader', 'moqui1!!')
+            login(reader, 'pass.http.reader', 'Lantern-quartz-41!')
             reader.goto('/forum/Messages')
             reader
                 .getByRole('link', { name: 'A private hello', exact: true })

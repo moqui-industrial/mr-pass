@@ -945,14 +945,14 @@ feature("Git access: a public account makes a token through its form, sees it on
     when() {
         const f = fixtures()
         const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
-        login(KEYS, "moqui1!!")
+        login(KEYS, "Lantern-quartz-41!")
         try {
             // the form's post: createAccessToken through Smithy/Do, the password given again; the flash stays for the page
             const made = f.post(
                 SITE,
                 HOST,
                 "createAccessToken",
-                {name: "spec ci", password: "moqui1!!", operationId: "pass-smg-token-1"},
+                {name: "spec ci", password: "Lantern-quartz-41!", operationId: "pass-smg-token-1"},
                 true,
                 true
             )
@@ -1224,7 +1224,7 @@ feature("IssueDetail shows the conversation's Markdown rendered and cleaned, and
     when() {
         const f = fixtures()
         const path = "/code/pass-smg/web/-/issues/" + state.issue.issueNumber
-        login(KEYS, "moqui1!!")
+        login(KEYS, "Lantern-quartz-41!")
         try {
             const page = f.render(SITE, HOST, path, "Smithy/IssueDetail", {
                 repositoryId: state.repo,
@@ -1272,7 +1272,7 @@ feature("IssueDetail shows the conversation's Markdown rendered and cleaned, and
 feature("NewIssue has the title, a Markdown text with a preview, and the Confidential mark with who will read it", {
     when() {
         const f = fixtures()
-        login(KEYS, "moqui1!!")
+        login(KEYS, "Lantern-quartz-41!")
         try {
             const page = f.render(SITE, HOST, "/code/pass-smg/web/-/issues/new", "Smithy/NewIssue", {
                 repositoryId: state.repo,
@@ -1306,7 +1306,7 @@ feature("an issue filed through Smithy/Do goes to its new number; a refusal and 
         const f = fixtures()
         const form = "/code/pass-smg/web/-/issues/new"
         const file = (username, fields) => {
-            login(username, "moqui1!!")
+            login(username, "Lantern-quartz-41!")
             try {
                 return f.post(SITE, HOST, fields.previewOf ? "previewPost" : "createIssue", {
                     repositoryId: state.repo,
@@ -1541,7 +1541,7 @@ feature(
                 createdDate: Date.now(),
                 expireDate: Date.now() + 86400000
             })
-            login(SENDER, "moqui1!!")
+            login(SENDER, "Lantern-quartz-41!")
             const filed = f.post(SITE, HOST, "claimHeldReport", {
                 token: sent,
                 operationId: "pass-smg-held-2",
@@ -1606,7 +1606,7 @@ feature(
                     moderationPath: name,
                     ...parameters
                 })
-            login(REPORTS, "moqui1!!")
+            login(REPORTS, "Lantern-quartz-41!")
             const reportPage = moderation("Report", root + "/-/moderation/report", {repositoryId: spare.repositoryId, moderationPath: "report"})
             // a confirmed account that has no role reports the repository
             const reported = f.post(SITE, HOST, "reportSmithyTarget", {
@@ -1648,7 +1648,7 @@ feature(
             const unasked = hide(false)
             const hidden = hide(true)
             const shell = smithy.repositoryShell(SITE, spare.repositoryId, "/code", root)
-            login(REPORTS, "moqui1!!")
+            login(REPORTS, "Lantern-quartz-41!")
             const other = f.operation("getRepository", {siteId: SITE, repositoryId: spare.repositoryId})
             login("john.doe")
             return {
@@ -1863,7 +1863,7 @@ feature("a release's page shows its notes and its files with size and SHA-256; a
             tag: "v1.0"
         })
         // an account with no role reads the same release through the page's function
-        login(KEYS, "moqui1!!")
+        login(KEYS, "Lantern-quartz-41!")
         let viewer
         try {
             const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
