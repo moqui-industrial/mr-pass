@@ -309,21 +309,27 @@ feature('v5.0.0-5.2.2: an attachment named as another type than its bytes is kep
             // one upload (a new member has ten a day); the other names by the function that names it
             page: stagePng(png, null, 'image/png', 'invoice.html').filename,
             bare: attachmentName('invoice', 'image/png'),
-            text: ['page.html', 'page.XHTML', 'run.js', 'run.mjs', 'drawing.svg', 'scan.pdf', 'photo.jpg', 'saved.mht'].map((name) =>
-                attachmentName(name, 'text/plain'),
-            ),
+            // text under a name that is run, or opened by another program than an editor
+            text: ['run.js', 'page.html', 'page.XHTML', 'run.mjs', 'drawing.svg', 'data.xml', 'style.xsl', 'scan.pdf', 'photo.jpg',
+                'saved.mht', 'setup.exe', 'go.bat', 'go.CMD', 'go.ps1', 'go.vbs', 'letter.docx', 'files.zip', 'odd.unknown', '.profile'
+            ].filter((name) => attachmentName(name, 'text/plain') !== name + '.txt'),
+            // Windows drops trailing dots and spaces: they do not hide the extension
+            trailing: ['go.bat.', 'go.bat . ', 'notes.txt..', '...'].map((name) => attachmentName(name, 'text/plain')),
+            trailingPicture: attachmentName('photo.png. ', 'image/png'),
             // text of its own kind
-            sources: ['q.sql', 'a.json', 'a.xml', 'lib.rs', 'fix.patch', 'fix.diff', 'README.md', 'rows.csv', 'app.ts', 'site.css',
-                'run.sh', 'a.yaml', 'Dockerfile', 'notes', 'server.log'].filter((name) => attachmentName(name, 'text/plain') !== name),
+            sources: ['a.txt', 'README.md', 'rows.csv', 'rows.tsv', 'server.log', 'q.sql', 'a.json', 'a.yaml', 'a.yml', 'a.toml', 'a.ini',
+                'a.conf', 'fix.patch', 'fix.diff', 'site.css', 'run.sh', 'lib.rs', 'app.ts', 'App.java', 'a.py', 'a.rb', 'a.go', 'a.c',
+                'a.h', 'a.cpp', 'a.cs', 'a.kt', 'a.swift', 'Dockerfile', 'notes'].filter((name) => attachmentName(name, 'text/plain') !== name),
             // the control: a name that already says its type is kept
             own: attachmentName('Photo 1.PNG', 'image/png'),
         }
     },
-    then({ page, bare, text, sources, own }) {
+    then({ page, bare, text, trailing, trailingPicture, sources, own }) {
         page == 'invoice.html.png'
         bare == 'invoice.png'
-        text.every((name) => name.endsWith('.txt'))
-        text[2] == 'run.js.txt'
+        text.join(', ') == ''
+        trailing == ['go.bat.txt', 'go.bat.txt', 'notes.txt', 'attachment']
+        trailingPicture == 'photo.png'
         own == 'Photo 1.PNG'
         // the control: a text file keeps the name of its kind of text
         sources.join(', ') == ''
