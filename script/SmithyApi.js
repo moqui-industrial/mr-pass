@@ -696,8 +696,8 @@ function statuses(c, sha) {
         status: String(s.state || 'pending').toLowerCase(),
         description: s.description || null,
         target_url: s.targetUrl || null,
-        created_at: iso(s.createdAt || s.updatedAt || commit.commit?.commitDate),
-        updated_at: iso(s.updatedAt || s.createdAt || commit.commit?.commitDate),
+        created_at: iso(s.createdDate || commit.commit?.commitDate),
+        updated_at: iso(s.createdDate || commit.commit?.commitDate),
     }))
     return paged(c, rows)
 }
