@@ -9,7 +9,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
-  <transition name="save">
+  <transition name="save" method="post">
     <actions>
       <script><![CDATA[
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Activity',resolvedSiteId,ec.web.parameters)

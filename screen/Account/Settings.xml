@@ -9,7 +9,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
-  <transition name="save">
+  <transition name="save" method="post">
     <actions>
       <script><![CDATA[
         if(ec.web.parameters.formAction==='sendSessionCode'){

@@ -113,11 +113,12 @@ feature('a bad link says unavailable, and a signed-in contact sees its invoices 
     when() {
         const bad = session().get('/billing/InvoicePay', { params: { token: 'x'.repeat(48) } })
         const page = browser.newPage({ viewport: { width: 1200, height: 900 } })
-        page.goto('/account/Login')
+        // the account app's own address shows the sign-in page, whose form posts to that page's path (it was a 404)
+        page.goto('/account')
         page.getByLabel('Email or username', { exact: true }).fill('pass.portal.payer')
         page.getByLabel('Password', { exact: true }).fill('Lantern-quartz-41!')
         page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        page.waitFor(() => !location.pathname.startsWith('/account/Login'), { timeout: 15 })
+        page.waitFor(() => !location.pathname.startsWith('/account'), { timeout: 15 })
         page.goto('/billing/Invoices')
         return { bad, text: page.text() }
     },
