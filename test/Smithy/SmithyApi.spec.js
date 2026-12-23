@@ -203,8 +203,8 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
         diff.status === 200
         diff.text.startsWith("diff --git a/src/one.js b/src/one.js\n")
         diff.text.includes("+export const x = 1\n")
-        // its one commit has the same diff
-        commitDiff.text === diff.text
+        // its one commit has the same diff, a hunk of one line written in git's short form (+1 for +1,1)
+        commitDiff.text === diff.text.replace(/^@@.*@@$/gm, (header) => header.replace(/,1(?= )/g, ''))
         comment.status === 201
         comment.json.body.includes("Looks good.")
         comment.json.user.login === "stranger"
