@@ -726,13 +726,17 @@ function changes(shell, request, bases, siteInfo, self, asked) {
     // lines: a whole file of 37,500 lines, made into values in each script that passed it on, could take the script's
     // memory past its limit for a page of 10,000 (SmithyDiffScale)
     const part = onePath ? Math.max(1, Number(ask("part")) || 1) : 1
-    const found = need("getMergeRequestChanges", {
+    const read = portal.attempt("getMergeRequestChanges", {
         siteId: shell.siteId,
         repositoryId,
         mergeRequestNum: number,
         withDiffs: true,
         ...(onePath ? {path: onePath, ...partAsk(part)} : {})
     })
+    const unavailable = smithy.compareBusy(read.error)
+    if (unavailable) return {html: h`<section id="SmithyChanges"><p role="alert" class="error">${unavailable}</p></section>`.html}
+    if (read.error) fail(read.error.kind, read.error.kind === "NotFound" ? null : read.error.message)
+    const found = read.result
     const u = smithy.urls(c.base, shell.repository.repositoryPath)
     const diffs = new Map((found.fileDiffList || []).map(d => [d.path, d]))
     // each file's hunks are let go once its rows are made
