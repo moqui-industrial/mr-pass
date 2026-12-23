@@ -260,6 +260,89 @@ feature(
         },
     },
 )
+feature('a member finds their own help topics in search, page by page', {
+    when() {
+        const listId = run(F + 'store#Category', {
+            siteId,
+            name: 'Help search',
+        }).contactListId
+        run(F + 'set#CategoryAccess', {
+            siteId,
+            contactListId: listId,
+            visibility: 'help',
+            publicationState: 'published',
+            expectedRevision: 1,
+            confirm: true,
+        })
+        sys(() => {
+            const list = ec.entity
+                .find('mantle.marketing.contact.ContactList')
+                .condition('contactListId', listId)
+                .one()
+            list.set('postingEnumId', 'ClpAnyUser')
+            list.update()
+        })
+        login('pass.access.bob', 'moqui1!!')
+        for (const number of [1, 2]) {
+            // past the time between two posts
+            sys(() =>
+                ec.entity
+                    .find('mantle.forum.ForumMemberState')
+                    .condition({ siteId, partyId: party.bob })
+                    .updateAll({ lastPostedDate: null }),
+            )
+            run(F + 'publish#Post', {
+                siteId,
+                contactListId: listId,
+                title: 'Printer question ' + number,
+                body: 'The zanzibar printer is stuck',
+                operationId: 'access-help-search-' + number,
+            })
+        }
+        login('john.doe')
+        for (const review of run(M + 'find#Reviews', {
+            siteId,
+            contactListId: listId,
+        }).reviewList) {
+            const claim = run(M + 'claim#Review', {
+                siteId,
+                reviewId: review.reviewId,
+                expectedRevision: review.revision,
+            })
+            run(M + 'decide#Review', {
+                siteId,
+                reviewId: review.reviewId,
+                expectedRevision: claim.revision,
+                decision: 'approved',
+                reason: 'A help question',
+            })
+        }
+        const search = (more) =>
+            run(F + 'search#Forum', {
+                siteId,
+                query: 'zanzibar',
+                contactListId: listId,
+                ...more,
+            })
+        const staff = search({})
+        login('pass.access.bob', 'moqui1!!')
+        const first = search({ limit: 1 }),
+            second = search({ limit: 1, cursor: first.nextCursor }),
+            all = search({})
+        login('john.doe')
+        return { staff, first, second, all }
+    },
+    then({ staff, first, second, all }) {
+        staff.topicList.length === 2
+        all.topicList.length === 2
+        all.nextCursor == null
+        first.topicList.length === 1
+        second.topicList.length === 1
+        second.nextCursor == null
+        first.topicList[0].rootCommEventId !==
+            second.topicList[0].rootCommEventId
+    },
+})
 feature('the last owner cannot leave or be ended', {
     when() {
         const mine = ec.user.userAccount.partyId
