@@ -13,6 +13,8 @@
     <actions>
       <script><![CDATA[
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Settings',resolvedSiteId,ec.web.parameters)
+        // for the page the sign-out lands on, once, in the session that follows it
+        if(ec.web.parameters.formAction === 'endSession')ec.web.sessionAttributes.passSignedOut='true'
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
         if (ec.web.request.getHeader('accept')?.includes('application/json')) ec.web.sendJsonResponse(saved)
         else ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?saved=true')
@@ -39,6 +41,8 @@
   <actions>
     <script><![CDATA[
         screenName='Settings'
+        signedOut=!siteInfo.authenticated && !!ec.web?.sessionAttributes?.passSignedOut
+        if(ec.web?.sessionAttributes?.passSignedOut)ec.web.sessionAttributes.remove('passSignedOut')
         view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,ec.web.parameters,passBases,siteInfo)
     ]]></script>
   </actions>
@@ -46,9 +50,9 @@
     <render-mode>
       <text type="html" location="component://mr-pass/screen/Shared/Page.html.fancy"/>
     </render-mode>
-    <!-- a sign-out lands here: the unsent posts this tab keeps go with the session -->
+    <!-- a sign-out lands here: the unsent posts this tab keeps go with the session; a visitor whose session timed out keeps them -->
     <render-mode>
-      <text type="html"><![CDATA[<#if !siteInfo.authenticated><script src="/assets/pass/signed-out.js?v=1" defer></script></#if>]]></text>
+      <text type="html"><![CDATA[<#if signedOut><script src="/assets/pass/signed-out.js?v=1" defer></script></#if>]]></text>
     </render-mode>
     <!-- Customer Service P15: the account hub's links to the Support app's cases and returns, where the site mounts it -->
     <render-mode>

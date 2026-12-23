@@ -6,8 +6,9 @@ const ACCOUNT = (params.accountPath ?? "/account").replace(/\/+$/, "")
 // The one thing PASS keeps in a browser is the composer's unsent post (Forum/Compose.qvue), which a reload or a timeout
 // would lose. It is in the tab's own storage, not the browser's, and the page a sign-out lands on removes it
 // (assets/pass/signed-out.js), with whatever an earlier version kept in localStorage.
-// Does not prove: a session that ends by itself, whose copy waits in its tab for the same account and goes when the tab
-// closes or another account opens the composer there; nor a sign-out in another tab.
+// A session that ends by itself leaves the copy in its tab for the same account.
+// Does not prove: that another account's copy goes when the composer is opened, but for the one an older version left; nor a
+// sign-out in another tab.
 feature("v5.0.0-14.3.3: an unsent post is kept in its tab only, and signing out removes it", {
     given() { needsFixtures("ClientFixtures' site PASS_HTTP and its owner john.doe") },
     when() {
@@ -38,14 +39,21 @@ feature("v5.0.0-14.3.3: an unsent post is kept in its tab only, and signing out 
         page.getByRole("button", { name: "Sign out", exact: true }).click()
         page.waitFor(() => document.body.innerText.includes("Sign in to continue"), { timeout: 20 })
         page.waitFor(() => document.readyState == "complete")
-        return { writing, after: page.evaluate(kept) }
+        const after = page.evaluate(kept)
+        // a session that ended by itself: the account page opened by a visitor who did not just sign out
+        page.evaluate(() => sessionStorage.setItem("pass-compose:mine:draft", '{"draft":{"body":"still mine"}}'))
+        page.goto(`${ACCOUNT}/Settings`)
+        page.waitFor(() => document.readyState == "complete")
+        return { writing, after, timedOut: page.evaluate(kept) }
     },
-    then({ writing, after }) {
+    then({ writing, after, timedOut }) {
         // the control: the words are kept while they are being written
         writing.tab.length == 1
         writing.tab[0].includes("Unsent words")
         writing.browser.length == 0
         after.tab.length == 0
         after.browser.length == 0
+        // only a sign-out removes it: a visitor whose session timed out finds the post again after signing in
+        timedOut.tab.length == 1
     },
 })
