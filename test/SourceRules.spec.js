@@ -210,3 +210,84 @@ feature("v5.0.0-1.3.12: no pattern of a visitor's or a repository's text backtra
         globs == [true, true, false, false]
     },
 })
+
+// v5.0.0-3.5.3 and v5.0.0-4.1.4: every transition of PASS's screens names the one HTTP method it takes, and one that a GET
+// reaches calls no operation of a writing verb, itself or in the function of a screen script it calls. The few that write
+// on a GET by their nature are named here, each with why (docs/ASVS-Matrix.md, 3.5.3).
+// The controls: the reader finds an undeclared transition and a GET that writes in a screen made for it, and each name
+// below is still such a transition.
+// Does not prove: what a page's own actions do as it is rendered (Account/Sso and Marketing/Page?tc= are in the matrix), nor
+// a write two functions deep; V3WebFrontend's and V4ApiWebService's proofs ask the server.
+const WRITES_ON_GET = {
+    // the card provider sends the payer's browser back; the authority asks the provider for the signed-in account's own cards
+    'Shop/PaymentMethods.xml#return': ['finishPaymentMethodSetup'],
+    // a link that saves a file: a capability of ten minutes for a grant the buyer holds, and the download counted
+    'Shop/Downloads.xml#file': ['issueDownload'],
+}
+const READING = /^(?:find|get|search|preview|quote|count|resolve|list|check|download|validate|compare)$/
+const declarations = (path, xml) =>
+    Array.from(
+        xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<transition\s((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>([\s\S]*?)<\/transition>)/g),
+    ).map(([, attributes, body]) => ({
+        key: path + '#' + /\bname="([^"]*)"/.exec(attributes)?.[1],
+        method: /\bmethod="([^"]*)"/.exec(attributes)?.[1] ?? null,
+        body: body || '',
+    }))
+// the body of a top level function of a screen script, by its name
+const functionOf = (location, name) => {
+    const text = sources.find(({ path }) => path === location.replace('component://', ''))?.text || ''
+    const at = text.search(new RegExp('^(?:async )?function ' + name + '\\(', 'm'))
+    return at < 0 ? '' : text.slice(at).split(/\n(?=(?:async )?function |const |\/\*|;?\(\{)/)[0]
+}
+feature('v5.0.0-3.5.3 and v5.0.0-4.1.4: each PASS transition declares its method and a GET writes nothing', {
+    when() {
+        read()
+        const operations = Object.assign(
+            {},
+            ec.resource.script('component://mr-pass/service/pass/Schema.js'),
+            ec.resource.script('component://mr-pass/service/pass/SmithySchema.js'),
+        )
+        const verbOf = (service) => String(service).split('.').pop().split('#')[0]
+        const writesOf = ({ body }) => {
+            const texts = [body]
+            for (const [, location, rest] of body.matchAll(/ec\.resource\.script\(\s*'(component:\/\/[^']+)'\s*\)\s*\.([^;\n]*)/g)) {
+                const called = /^(\w+)\(/.exec(rest)?.[1]
+                // act(context, 'name') runs the action of that name
+                texts.push(functionOf(location, called === 'act' ? /'(\w+)'\s*\)/.exec(rest)?.[1] : called))
+            }
+            const found = new Set()
+            for (const text of texts) {
+                for (const [, name] of text.matchAll(/["'](\w+)["']/g))
+                    if (Object.hasOwn(operations, name) && operations[name]?.service && !READING.test(verbOf(operations[name].service)))
+                        found.add(name)
+                for (const [, service] of text.matchAll(/["']([\w.]+#[\w.]+)["']/g))
+                    if (service !== 'pass.Facade.call#Operation' && !READING.test(verbOf(service))) found.add(service)
+            }
+            return Array.from(found).sort()
+        }
+        const all = []
+        const walk = (ref, path) => {
+            for (const entry of Array.from(ref.getDirectoryEntries())) {
+                const name = path + entry.getFileName()
+                if (entry.isDirectory()) walk(entry, name + '/')
+                else if (name.endsWith('.xml')) all.push(...declarations(name, entry.getText()))
+            }
+        }
+        walk(ec.resource.getLocationReference('component://mr-pass/screen'), '')
+        const gets = all.filter(({ method }) => method === 'get' || method === 'any')
+        const writing = Object.fromEntries(gets.map((one) => [one.key, writesOf(one)]).filter(([, writes]) => writes.length))
+        const [bare, bad] = declarations(
+            'x',
+            `<transition name="a"><default-response type="none"/></transition><transition name="b" method="get"><actions><script>
+            call('createSite')</script></actions><default-response type="none"/></transition>`,
+        )
+        return { count: all.length, undeclared: all.filter(({ method }) => !method).map(({ key }) => key), writing, bare, bad: writesOf(bad) }
+    },
+    then({ count, undeclared, writing, bare, bad }) {
+        count > 200
+        undeclared.length === 0
+        JSON.stringify(Object.entries(writing).sort()) === JSON.stringify(Object.entries(WRITES_ON_GET).sort())
+        bare.method === null
+        bad.join() === 'createSite'
+    },
+})

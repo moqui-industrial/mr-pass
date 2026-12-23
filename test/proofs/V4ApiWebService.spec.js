@@ -12,6 +12,9 @@ const CLIENT = params.clientId
     : profile == "fixtures"
       ? { id: "test", secret: "test-deployment-secret" }
       : null
+// Where the site mounts its Account and Forum apps (--param accountPath=/path, forumPath=/path)
+const ACCOUNT = (params.accountPath ?? "/account").replace(/\/+$/, "")
+const FORUM = (params.forumPath ?? "/forum").replace(/\/+$/, "")
 // In the fixtures profile the session names an address of its own in 127.0.0.0/8 (X-Moqui-Test-Peer, which only the
 // project's test server reads, as the client's TCP address).
 const peerHeaders = () =>
@@ -61,5 +64,36 @@ feature("v5.0.0-4.1.3: a visitor address header counts only from the registered 
         statuses.slice(0, 10).every((status) => status == 200)
         statuses[10] == 429
         registered == null || registered == 200
+    },
+})
+
+// Every PASS transition declares the one method it takes (test/SourceRules.spec.js reads them all); any other is a 405 that
+// names it, before the page's script runs. The sign-in form stands for those that act, the site's feed for those a reader
+// fetches: they need no account.
+// Does not prove: PASS's pages, which the framework renders for GET, HEAD, POST and OPTIONS (its own row, as its
+// answer to an OPTIONS is), nor the authority's REST routes, which script/PassApi.js and script/SmithyApi.js answer by method.
+feature("v5.0.0-4.1.4: a PASS transition answers the method it declares and refuses the others", {
+    when() {
+        const s = session()
+        const token = s.get(`${ACCOUNT}/Login`).status
+        const ask = (path, methods) => methods.map((method) => {
+            const res = s.request(method, path)
+            return `${method} ${res.status} ${res.header("allow")}`
+        })
+        return {
+            token,
+            acts: ask(`${ACCOUNT}/Login/save`, ["GET", "PUT", "PATCH", "DELETE"]),
+            reads: ask(`${FORUM}/feed`, ["POST", "PUT", "PATCH", "DELETE"]),
+            // the controls: the declared method reaches the transition
+            posted: s.post(`${ACCOUNT}/Login/save`, { form: { formAction: "startSession", username: "nobody.at.all", password: "x" } }).status,
+            fetched: s.get(`${FORUM}/feed`).status,
+        }
+    },
+    then({ token, acts, reads, posted, fetched }) {
+        token == 200
+        acts.every((line) => line.endsWith(" 405 POST"))
+        reads.every((line) => line.endsWith(" 405 GET"))
+        posted == 302
+        fetched == 200
     },
 })
