@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the card is given on the provider's page; the shop keeps only what tells it from others</response>
             <link type="designs" ref="mr-mantle:story/ShopOnline#akzxh"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#add:post"/>
-            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#return:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#return:get"/>
         </element>
         <element id="efi2b" kind="button" label="Remove this card">
             <shows>which subscriptions the card pays for</shows>

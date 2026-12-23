@@ -10,7 +10,7 @@
     <default-response type="none"/>
   </transition>
   <!-- hemp: mr-pass:outline/ForumTopic#e9j0v -->
-  <transition name="save">
+  <transition name="save" method="post">
     <actions>
       <script><![CDATA[
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('TopicDetail',resolvedSiteId,ec.web.parameters)

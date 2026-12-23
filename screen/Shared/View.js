@@ -1201,6 +1201,13 @@ function inputFor(op, siteId, parameters) {
         if (typeof input[key] === 'string') input[key] = JSON.parse(input[key])
     return input
 }
+/* The path a page's forms post under: an area's own address (/account, /forum/Messages) shows its default page, whose
+ * transitions are under that page's name. */
+function ownPath(path, area, page) {
+    return String(path || '').replace(/\/+$/, '') === area
+        ? area + '/' + page
+        : path
+}
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
@@ -2172,4 +2179,5 @@ function invitationResult(result, bases, origin) {
     caseReplyPreview,
     operationPreview,
     invitationResult,
+    ownPath,
 })
