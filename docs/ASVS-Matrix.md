@@ -391,7 +391,7 @@ Counts: 154 inherited, 89 met by PASS, 8 configuration, 43 gaps, 51 not applicab
 
 | Requirement | L | Topic | Status | Evidence | Proof |
 | --- | --- | --- | --- | --- | --- |
-| v5.0.0-15.1.1 | 1 | Documented deadlines for patching vulnerable dependencies | PASS | the framework's [SECURITY.md](https://github.com/moqui/mr-moqui/blob/master/SECURITY.md#vulnerable-dependencies) sets the times for a vulnerable dependency and for the others, and PASS adds no third-party component of its own | the document (a documentation requirement) |
+| v5.0.0-15.1.1 | 1 | Documented deadlines for patching vulnerable dependencies | PASS | the framework's [SECURITY.md](https://github.com/moqui/mr-moqui/blob/master/SECURITY.md#vulnerable-dependencies) sets the times, as goals with no SLA, for a vulnerable dependency and for the others, and PASS adds no third-party component of its own | the document (a documentation requirement) |
 | v5.0.0-15.1.2 | 2 | Inventory of third-party components from trusted sources | Gap | mr-pass and Mantle add no third-party library (no `Cargo.toml`, `package.json` or vendored lib); framework gap carries | - |
 | v5.0.0-15.1.3 | 2 | Resource-heavy features documented with availability defenses | PASS | `Attack-Surface-Apps-PASS*.md` limits: `record#Attempt` windows, upload caps, 60 s read cache, transport timeouts (map) | - (documentation) |
 | v5.0.0-15.1.4 | 3 | Documented list of risky third-party components | Inherited | framework: Framework ([V15](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V15-Secure-Coding-and-Architecture.md)) | - |
