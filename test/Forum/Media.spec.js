@@ -33,7 +33,7 @@ const PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQMgn7DwAClAGcHVtGXwAAAABJRU5ErkJggg=='
 /* A file given as image/png (or contentType) with these bytes, staged for a post (or with purpose), authorization off as a
    page's call. */
-function stagePng(bytes, purpose, contentType = 'image/png') {
+function stagePng(bytes, purpose, contentType = 'image/png', name = null) {
     const old = ec.artifactExecution.disableAuthz()
     try {
         return ec.resource
@@ -45,11 +45,12 @@ function stagePng(bytes, purpose, contentType = 'image/png') {
                         siteId,
                         file: {
                             name:
-                                contentType === 'text/plain'
+                                name ??
+                                (contentType === 'text/plain'
                                     ? 'notes.txt'
                                     : purpose === 'avatar'
                                       ? 'avatar.png'
-                                      : 'image.png',
+                                      : 'image.png'),
                             size: bytes.length,
                             contentType,
                             write(location) {
@@ -259,6 +260,32 @@ feature(
     },
 )
 // the text rule (PortalMedia.matches): no NUL byte and valid UTF-8 throughout
+// The name an attachment is saved by says its type. Does not prove: a repository's file, committed under its own name.
+feature('v5.0.0-5.2.2: an attachment named as another type than its bytes is kept with its own extension', {
+    when() {
+        const { attachmentName } = ec.resource.script(
+            'component://mr-mantle/service/mantle/forum/ForumCore.js',
+        )
+        const png = StringUtilities.base64Decode(PNG)
+        return {
+            // one upload (a new member has ten a day); the other names by the function that names it
+            page: stagePng(png, null, 'image/png', 'invoice.html').filename,
+            bare: attachmentName('invoice', 'image/png'),
+            script: attachmentName('run.js', 'text/plain'),
+            // the control: a name that already says its type is kept
+            own: attachmentName('Photo 1.PNG', 'image/png'),
+            log: attachmentName('server.log', 'text/plain'),
+        }
+    },
+    then({ page, bare, script, own, log }) {
+        page == 'invoice.html.png'
+        bare == 'invoice.png'
+        script == 'run.js.txt'
+        own == 'Photo 1.PNG'
+        log == 'server.log'
+    },
+})
+
 feature(
     'a file given as text/plain with a NUL byte or bytes that are not UTF-8 is refused; UTF-8 text is staged',
     {
