@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
-  <!-- Test-only classifier, used only when the test conf names it in pass@classifier-service. It sends text that
-       mentions "suspicious" to review and fails on "classifier outage", so specs can check failure tolerance. -->
+  <!-- Test-only classifier, used only when the test conf names it in pass@classifier-service, and refused as the test
+       scanner is unless pass@test-scanner is true. It sends text that mentions "suspicious" to review and fails on
+       "classifier outage", so specs can check failure tolerance. -->
   <service verb="classify" noun="Post" authenticate="false" allow-remote="false">
     <in-parameters>
       <parameter name="siteId"/>
@@ -17,6 +18,7 @@
     </out-parameters>
     <actions>
       <script><![CDATA[
+        if (ec.factory.getConfValue('pass@test-scanner') !== 'true') throw new Error('Test classifier is disabled')
         if (String(text).includes('classifier outage')) throw new Error('Test classifier unavailable')
         model = 'test-classifier'
         version = '1'

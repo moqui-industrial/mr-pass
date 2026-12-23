@@ -709,9 +709,10 @@ function statuses(c, sha) {
     }))
     return paged(c, rows)
 }
+// The pattern is a branch rule's: matched in linear time, and one too long for that (1000 characters) names no branch.
 function glob(pattern, name) {
     const re = '^' + String(pattern).split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'
-    return new RegExp(re).test(name)
+    return re.length <= 1000 && StringUtilities.regexTest(re, name)
 }
 function branch(c, name) {
     const refs = op('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', query: name, limit: 50 })
@@ -1120,4 +1121,4 @@ function doFilter(request, response, chain) {
     if (!atRoot) return chain.doFilter()
     handle(request, response, siteId, host)
 }
-;({ doFilter, handle, siteOf, baseOf, smithyAtRoot, commentRecord, unifiedDiff })
+;({ doFilter, handle, siteOf, baseOf, smithyAtRoot, commentRecord, unifiedDiff, glob })

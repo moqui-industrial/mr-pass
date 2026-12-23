@@ -7,7 +7,7 @@
 // is the matrix the run's summary (proofs.json, proofs.md) joins its results to, relative to this component's directory.
 // V7SessionManagement signs accounts out and changes a password, so it runs last.
 suite(['V2Validation', 'V3WebFrontend', 'V4ApiWebService', 'V5FileHandling', 'V6Authentication', 'V10OAuthOidc',
-    'V13Configuration', 'V15SecureCoding', 'V7SessionManagement'], {
+    'V13Configuration', 'V14DataProtection', 'V15SecureCoding', 'V7SessionManagement'], {
     server: {
         components: ['mr-pass'],
         specs: ['ClientFixtures', 'PortalFixtures', 'ShopWalkFixtures'],

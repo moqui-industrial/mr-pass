@@ -33,7 +33,7 @@ const PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQMgn7DwAClAGcHVtGXwAAAABJRU5ErkJggg=='
 /* A file given as image/png (or contentType) with these bytes, staged for a post (or with purpose), authorization off as a
    page's call. */
-function stagePng(bytes, purpose, contentType = 'image/png') {
+function stagePng(bytes, purpose, contentType = 'image/png', name = null) {
     const old = ec.artifactExecution.disableAuthz()
     try {
         return ec.resource
@@ -45,11 +45,12 @@ function stagePng(bytes, purpose, contentType = 'image/png') {
                         siteId,
                         file: {
                             name:
-                                contentType === 'text/plain'
+                                name ??
+                                (contentType === 'text/plain'
                                     ? 'notes.txt'
                                     : purpose === 'avatar'
                                       ? 'avatar.png'
-                                      : 'image.png',
+                                      : 'image.png'),
                             size: bytes.length,
                             contentType,
                             write(location) {
@@ -259,6 +260,82 @@ feature(
     },
 )
 // the text rule (PortalMedia.matches): no NUL byte and valid UTF-8 throughout
+// An upload over the limit is refused by its size, before it is written or counted: a forum attachment (the site's limit, at
+// most 10 MiB) and a portal's file (10 MiB). Does not prove: the bound on the request's body, the framework's.
+feature('v5.0.0-5.2.1: an attachment or a portal file over its limit is refused before it is written', {
+    when() {
+        const written = []
+        const file = (size) => ({
+            name: 'big.png',
+            size,
+            contentType: 'image/png',
+            write(location) {
+                written.push(location)
+                throw new Error('written')
+            },
+        })
+        const forum = (size) => failure(() =>
+            ec.resource
+                .script('component://mr-mantle/service/mantle/forum/Forum.js')
+                .execute('stageAttachment', { siteId, contactListId: categoryId, file: file(size) }))
+        const { stage } = ec.resource.script('component://mr-mantle/service/mantle/party/PortalMedia.js')
+        const old = ec.artifactExecution.disableAuthz()
+        try {
+            const over = [forum(10485761), failure(() => stage(file(10485761)))]
+            const before = written.length
+            // the control: the same portal file at the limit goes on to be written
+            return { over, before, at: failure(() => stage(file(10485760))), after: written.length }
+        } finally {
+            if (!old) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({ over, before, at, after }) {
+        over[0].includes('Upload must contain 1 byte to')
+        over[1].includes('at most 10 MB')
+        before === 0
+        at === 'written'
+        after === 1
+    },
+})
+
+// The name an attachment is saved by says its type. Does not prove: a repository's file, committed under its own name.
+feature('v5.0.0-5.2.2: an attachment named as another type than its bytes is kept with its own extension', {
+    when() {
+        const { attachmentName } = ec.resource.script(
+            'component://mr-mantle/service/mantle/forum/ForumCore.js',
+        )
+        const png = StringUtilities.base64Decode(PNG)
+        return {
+            // one upload (a new member has ten a day); the other names by the function that names it
+            page: stagePng(png, null, 'image/png', 'invoice.html').filename,
+            bare: attachmentName('invoice', 'image/png'),
+            // text under a name that is run, or opened by another program than an editor
+            text: ['run.js', 'page.html', 'page.XHTML', 'run.mjs', 'drawing.svg', 'data.xml', 'style.xsl', 'scan.pdf', 'photo.jpg',
+                'saved.mht', 'setup.exe', 'go.bat', 'go.CMD', 'go.ps1', 'go.vbs', 'letter.docx', 'files.zip', 'odd.unknown', '.profile'
+            ].filter((name) => attachmentName(name, 'text/plain') !== name + '.txt'),
+            // Windows drops trailing dots and spaces: they do not hide the extension
+            trailing: ['go.bat.', 'go.bat . ', 'notes.txt..', '...'].map((name) => attachmentName(name, 'text/plain')),
+            trailingPicture: attachmentName('photo.png. ', 'image/png'),
+            // text of its own kind
+            sources: ['a.txt', 'README.md', 'rows.csv', 'rows.tsv', 'server.log', 'q.sql', 'a.json', 'a.yaml', 'a.yml', 'a.toml', 'a.ini',
+                'a.conf', 'fix.patch', 'fix.diff', 'site.css', 'run.sh', 'lib.rs', 'app.ts', 'App.java', 'a.py', 'a.rb', 'a.go', 'a.c',
+                'a.h', 'a.cpp', 'a.cs', 'a.kt', 'a.swift', 'Dockerfile', 'notes'].filter((name) => attachmentName(name, 'text/plain') !== name),
+            // the control: a name that already says its type is kept
+            own: attachmentName('Photo 1.PNG', 'image/png'),
+        }
+    },
+    then({ page, bare, text, trailing, trailingPicture, sources, own }) {
+        page == 'invoice.html.png'
+        bare == 'invoice.png'
+        text.join(', ') == ''
+        trailing == ['go.bat.txt', 'go.bat.txt', 'notes.txt', 'attachment']
+        trailingPicture == 'photo.png'
+        own == 'Photo 1.PNG'
+        // the control: a text file keeps the name of its kind of text
+        sources.join(', ') == ''
+    },
+})
+
 feature(
     'a file given as text/plain with a NUL byte or bytes that are not UTF-8 is refused; UTF-8 text is staged',
     {
