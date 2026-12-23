@@ -99,7 +99,7 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
         const username = fixtures ? SESSION_USER : params.user
         const password = fixtures ? SESSION_PASSWORD : params.password ?? ""
         const s = signInAs(username, password)
-        const wrong = changePassword(s, `${password}x`, "PassReauthProof7!!")
+        const wrong = changePassword(s, `${password}x`, "Harbour-ridge-77!")
         const short = changePassword(s, password, "a1!")
         return { wrong, short }
     },
@@ -109,7 +109,7 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
         String(wrong.json().messages).includes("Password could not be updated with the information provided")
         // the control: the current password passes, and the new password's rule refuses the change
         short.status == 422
-        short.text.includes("Found issues with password")
+        short.text.includes("Password shorter than")
     },
 })
 
@@ -131,7 +131,7 @@ feature("v5.0.0-7.4.3: a new password ends the account's other sessions and its 
         const delegated = () => session({ headers: Object.assign(peerHeaders(), frontend, { Authorization: `Bearer ${issued.json().credential}` }) })
             .get(`${api}/me/drafts`, { accept: "json" })
         const before = { other: settingsSignedIn(other), delegation: delegated() }
-        const changed = changePassword(changer, SESSION_PASSWORD, `PassSession${Date.now() % 1000000}!a`)
+        const changed = changePassword(changer, SESSION_PASSWORD, `Harbour${Date.now() % 1000000}!a`)
         return { before, changed, after: { other: settingsSignedIn(other), delegation: delegated() } }
     },
     then({ before, changed, after }) {

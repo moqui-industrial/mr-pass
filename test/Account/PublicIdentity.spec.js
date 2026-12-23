@@ -122,7 +122,7 @@ feature('verification is single use and registration adds no internal groups', {
     },
     then({ asked, weak, result, replay, groups }) {
         asked.passwordRequired === true
-        weak.includes('policy')
+        weak.includes('shorter')
         result.verified === true
         replay.includes('expired')
         groups === 0

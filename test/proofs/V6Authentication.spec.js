@@ -50,7 +50,7 @@ const verify = (token, newPassword) => {
 feature("v5.0.0-6.2.2: a PASS account changes its password on Settings; only the new one signs in", {
     given() { needsFixtures(`the user ${PW_USER}`) },
     when() {
-        const fresh = `PassPw${Date.now() % 1000000}!a`
+        const fresh = `Harbour${Date.now() % 1000000}!a`
         const first = trySignIn(PW_USER, PW)
         assert(signedIn(first), `${PW_USER} did not sign in: HTTP ${first.res.status}; run ClientFixtures on the server's database`)
         const s = first.session
@@ -151,7 +151,7 @@ feature("v5.0.0-6.3.1: one client's sign-ins at PASS's route are limited after t
 feature("v5.0.0-6.4.1: a registration code works once, not after expiry, and never as a password", {
     given() { needsFixtures(`the registration of ${REG_ADDRESS} waiting for its address check`) },
     when() {
-        const chosen = `PassReg${Date.now() % 1000000}!a`
+        const chosen = `Harbour${Date.now() % 1000000}!a`
         const expired = verify(REG_EXPIRED_CODE, chosen)
         const noPassword = verify(REG_CODE, null)
         const first = verify(REG_CODE, chosen)
