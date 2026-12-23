@@ -19,24 +19,32 @@ feature("v5.0.0-14.3.3: an unsent post is kept in its tab only, and signing out 
         const page = browser.newPage()
         page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
         page.goto(`${ACCOUNT}/Login?returnTo=%2Fforum%2FCompose`)
-        // another account's copy, as an earlier version left it
-        page.evaluate(() => localStorage.setItem("pass-compose:someone-else:draft", '{"draft":{"body":"not theirs"}}'))
-        page.locator('#PassLoginStartSession [name="username"]').fill("john.doe")
-        page.locator('#PassLoginStartSession [name="password"]').fill("moqui")
-        page.locator('#PassLoginStartSession [type="submit"]').click()
+        // the forms are filled in the page itself: a typed field or a click by the driver takes a fifth of a second each
+        page.evaluate(() => {
+            // another account's copy, as an earlier version left it
+            localStorage.setItem("pass-compose:someone-else:draft", '{"draft":{"body":"not theirs"}}')
+            const form = document.querySelector("#PassLoginStartSession")
+            form.querySelector('[name="username"]').value = "john.doe"
+            form.querySelector('[name="password"]').value = "moqui"
+            form.querySelector('[type="submit"]').click()
+        })
         page.waitFor(() => !!document.querySelector('[contenteditable="true"]'), { timeout: 20 })
         page.evaluate(() => {
             const category = document.querySelector("select")
             category.value = category.querySelector("option:nth-child(2)").value
             category.dispatchEvent(new Event("change", { bubbles: true }))
+            const title = Array.from(document.querySelectorAll("label")).find((label) => label.textContent.trim().startsWith("Title")).querySelector("input")
+            title.value = "Unsent words"
+            title.dispatchEvent(new Event("input", { bubbles: true }))
+            document.querySelector('[contenteditable="true"]').focus()
+            document.execCommand("insertText", false, "Written in this tab")
         })
-        page.getByLabel("Title", { exact: true }).fill("Unsent words")
-        page.locator('[contenteditable="true"]').fill("Written in this tab")
+        page.waitFor(() => Object.keys(sessionStorage).some((key) => (sessionStorage.getItem(key) || "").includes("Unsent words")))
         // saved as a draft too, so the page is left without the browser asking about words not saved
-        page.getByRole("button", { name: "Save draft", exact: true }).click()
+        page.evaluate(() => Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "Save draft").click())
         page.waitFor(() => document.body.innerText.includes("Draft saved."), { timeout: 20 })
         const writing = page.evaluate(kept)
-        page.getByRole("button", { name: "Sign out", exact: true }).click()
+        page.evaluate(() => Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "Sign out").click())
         page.waitFor(() => document.body.innerText.includes("Sign in to continue"), { timeout: 20 })
         page.waitFor(() => document.readyState == "complete")
         const after = page.evaluate(kept)
