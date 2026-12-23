@@ -1212,6 +1212,7 @@ function gitAccess(siteId, bases, siteInfo, self) {
     const used = value => (value ? "last used " + dateText(value) : "never used")
     const closed = gate(c, found.confirmed)
     return {
+        asksCode: !closed,
         html: h`${head}<p>${found.sshAddress ? h`Git over SSH is at <code>${found.sshAddress}</code>. ` : ""}Reading a public repository needs no key or token. A push needs a role in the repository and a confirmed email address.</p><section id="SmithySshKeys" aria-label="SSH keys"><h2>SSH keys</h2>${
             (found.sshKeyList || []).length ? "" : h`<p class="card">You have no SSH key here.</p>`
         }${(found.sshKeyList || []).map(

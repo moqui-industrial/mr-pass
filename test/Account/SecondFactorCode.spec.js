@@ -33,7 +33,7 @@ function page(site, screenPath, parameters, method) {
 const post = (site, screenName, formAction, fields) =>
     page(site, screenName + "/save", {moquiSessionToken: ec.web.sessionToken, formAction, ...fields}, "post")
 const signIn = (site, username, password = PASSWORD) => post(site, "Login", "startSession", {username, password})
-const send = (site, factorId) => post(site, "SecondFactor", "sendSessionCode", {factorId})
+const send = (site, factorId, screenName = "SecondFactor") => post(site, screenName, "sendSessionCode", {factorId})
 const sentRows = userId =>
     sys(() => Array.from(ec.entity.find(FACTOR).condition({userId, factorTypeEnumId: "UafSingleUse"}).list()))
 // the newest mailed code, as its reader has it (a code to a second address also mails the account's own a notice)
@@ -83,6 +83,8 @@ function mailFrom(address) {
     template.update()
     return was
 }
+// each form of the page closed before the next opens: a browser takes no form within a form, and its button would send the outer
+const formsApart = html => (html.match(/<\/?form\b/g) || []).join("").replaceAll("<form</form", "") === ""
 function person(name, kind, factorOption, needsValidation = "N") {
     const userId = "PASS_SFC_" + name.toUpperCase()
     call("create#moqui.security.UserAccount", {
@@ -114,6 +116,14 @@ spec({
             person("phone", "UafSms", "+15555550142")
             person("unverified", "UafSms", "+15555550143", "Y")
             person("limited", "UafEmail", "limited@example.test")
+            person("change", "UafEmail", "change@example.test")
+            person("git", "UafEmail", "git@example.test")
+            // git access is a member's with a confirmed address
+            call("create#mantle.party.Party", {partyId: "PASS_SFC_GIT", partyTypeEnumId: "PtyPerson"})
+            call("create#mantle.party.Person", {partyId: "PASS_SFC_GIT", firstName: "Git", lastName: "Visitor"})
+            call("update#moqui.security.UserAccount", {userId: "PASS_SFC_GIT", partyId: "PASS_SFC_GIT"})
+            call("create#moqui.security.public.VerifiedAddress", {userId: "PASS_SFC_GIT", emailAddress: "own.git@example.test",
+                verifiedDate: ec.user.nowTimestamp})
         })
         logout()
     },
@@ -154,12 +164,101 @@ feature("each kind of second factor in date signs in on PASS's pages (#name)", {
         offered.map(factor => factor.factorId) == (from ? [from] : [])
         offered.every(factor => factor.address === shown)
         name != "totp" || !form.includes("PassSecondFactorSendSessionCode")
+        !form || formsApart(form)
         name != "email" || (form.includes('id="PassSecondFactorSendSessionCode"') && form.includes('value="PASS_SFC_EMAIL_1">Send me a code: s•••@example.test<') && !form.includes("second@example.test"))
         sent == null || sent.location == "/account/SecondFactor?sent=true"
         !before
         done.errors == []
         after == userId
         left == null
+    },
+    cleanup() {
+        logout()
+    }
+})
+
+feature("a signed-in visitor has a code sent for the password change, good beside the password and in that session alone", {
+    when() {
+        const userId = "PASS_SFC_CHANGE", fresh = "Granite-willow-73!"
+        const change = code => post(PLAIN, "Settings", "manageAccount",
+            {action: "password", oldPassword: PASSWORD, newPassword: fresh, newPasswordVerify: fresh, code})
+        const account = () => sys(() => ec.entity.find("moqui.security.UserAccount").condition("userId", userId).useCache(false).one())
+        const stored = () => account().currentPassword
+        logout()
+        ec.user.internalLoginUser("sfc.change")
+        const before = stored()
+        const form = page(PLAIN, "Settings").html
+        // the form sent with no code, twice: the code is asked for, and nothing counts as a wrong one
+        const asked = [change(null), change(null)].map(answer => answer.errors.join(" "))
+        const failures = Number(account().successiveFailedLogins || 0)
+        const sent = send(PLAIN, "PASS_SFC_CHANGE_1", "Settings")
+        const code = mailedCode()
+        // the same account signed in elsewhere: the code is not good there
+        logout()
+        ec.web.renewSession()
+        ec.user.internalLoginUser("sfc.change")
+        change(code)
+        const elsewhere = stored()
+        // one asked for here (the half minute between two is over)
+        sys(() => sentRows(userId).forEach(row => { row.set("fromDate", Date.now() - 60000); row.update() }))
+        const again = send(PLAIN, "PASS_SFC_CHANGE_1", "Settings")
+        const own = mailedCode()
+        change("000000")
+        const wrong = stored()
+        const done = change(own)
+        // an account whose factor is an authenticator app has nothing to send
+        logout()
+        ec.user.internalLoginUser("sfc.totp")
+        const none = ec.resource.script("component://mr-pass/service/pass/Account.js").accountFactors(PLAIN.siteId)
+        return {before, form, asked, failures, sent, elsewhere, again, wrong, done, after: stored(), none}
+    },
+    then({before, form, asked, failures, sent, elsewhere, again, wrong, done, after, none}) {
+        formsApart(form)
+        asked.every(text => text.includes("Authentication code required"))
+        failures == 0
+        form.includes('id="PassSecondFactorSendSessionCode"')
+        form.includes('value="PASS_SFC_CHANGE_1">Send me a code: c•••@example.test<')
+        sent.location == "/account/Settings?sent=true"
+        elsewhere == before
+        again.location == "/account/Settings?sent=true"
+        wrong == before
+        done.errors == []
+        after != before
+        none == []
+    },
+    cleanup() {
+        logout()
+    }
+})
+
+feature("a signed-in visitor has a code sent for Git access, taken beside the password", {
+    when() {
+        logout()
+        ec.user.internalLoginUser("sfc.git")
+        const create = code => {
+            try {
+                return ec.service.sync().throwOnError(true).name("pass.Facade.call#Operation").parameters({operation: "createAccessToken",
+                    input: {siteId: SMITHY.siteId, name: "CI", password: PASSWORD, code, operationId: ec.user.randomString(32)}}).call().result
+            } catch (error) {
+                ec.message.clearErrors()
+                return {refused: error.moquiErrorKind || String(error.message)}
+            }
+        }
+        const form = page(SMITHY, "GitAccess").html
+        const sent = send(SMITHY, "PASS_SFC_GIT_1", "GitAccess")
+        const code = mailedCode()
+        const other = post(SMITHY, "GitAccess", "manageAccount", {action: "password"})
+        return {form, sent, other, without: create(null), done: create(code)}
+    },
+    then({form, sent, other, without, done}) {
+        form.includes('value="PASS_SFC_GIT_1">Send me a code: g•••@example.test<')
+        form.includes('id="SmithyTokens"')
+        formsApart(form)
+        sent.location == "/account/GitAccess?sent=true"
+        // the page's save is the code's alone
+        other.status == 404
+        without.refused == "AuthenticationRequired"
+        !!done.token
     },
     cleanup() {
         logout()

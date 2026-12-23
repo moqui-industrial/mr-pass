@@ -131,6 +131,45 @@ feature("v5.0.0-7.5.1: a password change on Settings needs the current password"
     },
 })
 
+// A sign-in at a provider that another site makes the browser start goes to no provider, where the visitor may be signed in
+// and be sent back with no question: the page that asks first answers, or the start is refused. Both modes: the site's own
+// sign-in form (a local site, startSso) and the authority's front channel, which a remote site's page sends the browser to.
+// The controls: from the site's own page and typed in, the same starts go to the provider. In a deployment it needs a
+// provider of its own.
+// Does not prove: what the provider asks, nor a browser that says nothing of the site it comes from (over https it does).
+feature("v5.0.0-7.6.2: a sign-in at a provider that another site starts goes to no provider", {
+    given() { needsFixtures("the provider PASS_TEST_SSO") },
+    when() {
+        const PROVIDER = "https://idp.example.test/authorize"
+        const outcome = (res) => (res.location ?? "").startsWith(PROVIDER) ? "provider"
+            : res.status == 200 && res.text.includes('action="/sso/login"') ? "asks" : res.status >= 400 ? "refused" : `HTTP ${res.status}`
+        const local = (site) => {
+            const s = session({ headers: peerHeaders() })
+            if (site == "same-origin") s.get(`${ACCOUNT}/Login`)
+            return outcome(s.post(`${ACCOUNT}/Login/save`,
+                { form: { formAction: "startSso", authFlowId: "PASS_TEST_SSO" }, headers: { "Sec-Fetch-Site": site } }))
+        }
+        const remote = (site) => {
+            const prepared = session({ headers: Object.assign(peerHeaders(), { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret }) })
+                .post(`${authority()}/account/sso-prepare`, { accept: "json",
+                    json: { authFlowId: "PASS_TEST_SSO", state: "s".repeat(32), verifier: "v".repeat(64) } })
+            assert(prepared.status == 200, `sso-prepare answered ${prepared.status} ${prepared.text.slice(0, 200)}`)
+            return outcome(session({ headers: peerHeaders() })
+                .get(`${authority()}/account/sso?handoffId=${prepared.json().handoffId}`, { headers: { "Sec-Fetch-Site": site } }))
+        }
+        return {
+            localOwn: local("same-origin"), localOther: ["cross-site", "same-site"].map(local),
+            remoteOwn: remote("none"), remoteOther: ["cross-site", "same-site"].map(remote),
+        }
+    },
+    then({ localOwn, localOther, remoteOwn, remoteOther }) {
+        localOwn == "provider"
+        remoteOwn == "provider"
+        localOther.every((what) => ["asks", "refused"].includes(what))
+        remoteOther.every((what) => what == "asks")
+    },
+})
+
 // Sign out on every page of a signed-in visitor, whichever app's: the shell's header has it (screen/Shared/Header.html.fancy),
 // and a themed store's account pages have it on the page (Shop/ShopAccount.js page; mr-pass ShopAccount). It posts the form the
 // 7.4.1 proof posts.

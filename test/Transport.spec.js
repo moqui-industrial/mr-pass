@@ -385,3 +385,43 @@ feature("signing out of a site served from another server drops the visitor's de
         left.length == 0
     },
 })
+// The browser's session on a frontend whose authority is another server has no user of its own: its absolute limit
+// (session-config absolute-hours) counts from the visitor's sign-in at the authority, which the session keeps, and a
+// sign-out takes away. That a session with an old one ends is moqui-core's session tests'.
+feature('a sign-in at a site served from another server is when its session here was signed in', {
+    when() {
+        const saved = ec.service.passAuthority
+        ec.service.passAuthority = () => ({
+            names: () => true,
+            call: () => ({
+                result: { authenticated: true, credential: 'spec-delegation', subject: { handle: 'spec' } },
+            }),
+        })
+        const account = () => ec.resource.script('component://mr-pass/service/pass/Account.js')
+        const at = () => Number(ec.web.sessionAttributes.moquiSignedInAt || 0)
+        const from = Date.now()
+        try {
+            return withConf('instance@node-role', 'all-in-one', () =>
+                withConf('pass@backend-url', 'edge:', () => {
+                    const before = at()
+                    const answer = account().call(
+                        'startSession',
+                        { username: 'spec', password: 'spec' },
+                        'PAIRED_SITE',
+                    )
+                    const signedIn = at()
+                    account().call('endSession', {}, 'PAIRED_SITE')
+                    return { before, answer, signedIn, from, after: at() }
+                }),
+            )
+        } finally {
+            ec.service.passAuthority = saved
+        }
+    },
+    then({ before, answer, signedIn, from, after }) {
+        before == 0
+        answer.credential == null
+        signedIn >= from && signedIn <= Date.now()
+        after == 0
+    },
+})
