@@ -90,8 +90,7 @@ function finishSso(parameters, siteId) {
         siteId,
     )
     ec.web.rotateSession()
-    attrs.passDelegation = result.credential
-    attrs.passSubject = JSON.stringify(result.subject)
+    keepDelegation(result)
     for (const key of ['passSsoState', 'passSsoVerifier', 'passSsoHandoffId'])
         attrs.remove(key)
     // Shop P4: the session's cart attached to the account
@@ -112,10 +111,20 @@ function rememberReturn(parameters) {
     const destination = safeReturnPath(parameters.returnTo)
     if (destination) ec.web.sessionAttributes.passReturnTo = destination
 }
+/* The visitor's sign-in at the authority, in this server's own session: the delegation, whose they are, and since when,
+   which this server's absolute session limit counts from (session-config absolute-hours; moqui-core user/session.rs
+   SIGNED_IN) as the authority's ends the delegation. */
+function keepDelegation({ credential, subject }) {
+    const attrs = ec.web.sessionAttributes
+    attrs.passDelegation = credential
+    attrs.passSubject = JSON.stringify(subject)
+    attrs.moquiSignedInAt = String(ec.user.timestampMillis(ec.user.nowTimestamp))
+}
 function clearRemoteSession() {
     for (const key of [
         'passDelegation',
         'passSubject',
+        'moquiSignedInAt',
         'passAuthorityCookie',
         'passAuthoritySession',
     ])
@@ -237,10 +246,7 @@ function callAuthority(op, parameters, siteId) {
         result = transport().account(spec[2], input, siteId)
         if (result.credential) {
             ec.web.rotateSession()
-            ec.web.sessionAttributes.passDelegation = result.credential
-            ec.web.sessionAttributes.passSubject = JSON.stringify(
-                result.subject,
-            )
+            keepDelegation(result)
             delete result.credential
         }
     }
