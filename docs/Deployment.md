@@ -70,6 +70,16 @@ authority's session for a second factor in progress stay in the frontend's serve
 authority's session cookie, gRPC the same session as an opaque handle (the signed session id) that each account call
 carries and the authority renews when it rotates the session.
 
+### A customer who lost their second factor
+
+The sign-in page offers **I lost my second factor** once the password is right. A mailed link starts it, notices go to
+every address of the account for three days, each with a link that cancels it, and then a code is mailed that sets up a
+new authenticator app ([how it works and what stops an attacker](https://github.com/moqui/mr-moqui/blob/master/docs/security/Factor-Recovery.md)).
+It is on by default, by the authority's `user-facade/factor-recovery`: `customer-wait-hours` (72) and `customer-enabled`
+(`false` leaves it to an administrator). It needs the authority's mail server, the site's canonical host with an account
+app, and the job `factor_recoveries` running on the authority. An account that is in a user group is recovered by an
+administrator of the authority alone, after they verified the person.
+
 ### An edge node as the PASS server
 
 A business whose authority (its BOSS server) runs in the office, behind a firewall, serves its sites from an edge

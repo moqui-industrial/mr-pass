@@ -214,3 +214,163 @@ feature("v5.0.0-6.3.3: an account required to use a second factor never signs in
         without == null || signedIn(without)
     },
 })
+
+// ----- a lost second factor (6.4.4; the framework's docs/security/Factor-Recovery.md) -----
+// ClientFixtures' three accounts, each with an authenticator and a recovery at the fixtures' site, set again on every run:
+// Lost and Back have the code that is mailed when the wait is over, Wait is still in its three days.
+const LOST_PASSWORD = "Fennel-ridge-56!"
+const LOST = { username: "pass.lost.proof", secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", code: "4171 5209 6382 7710" }
+const BACK = { username: "pass.back.proof", secret: "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU", code: "5528 1044 6617 3092" }
+const WAIT = { username: "pass.wait.proof", secret: "MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK", cancel: "PassLostProofCancelWait".padEnd(64, "0") }
+// The authenticator app: RFC 6238 with SHA1, 6 digits, 30 seconds (as the framework's test/Authenticator.js).
+function authenticatorCode(secret, at = Date.now()) {
+    const rotate = (word, by) => ((word << by) | (word >>> (32 - by))) >>> 0
+    const sha1 = bytes => {
+        const state = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]
+        const padded = bytes.concat(0x80, Array((119 - (bytes.length % 64)) % 64).fill(0), 0, 0, 0, 0)
+        for (const by of [24, 16, 8, 0]) padded.push(((bytes.length * 8) >>> by) & 255)
+        for (let at = 0; at < padded.length; at += 64) {
+            const words = []
+            for (let i = 0; i < 80; i++)
+                words.push(i < 16
+                    ? [0, 1, 2, 3].reduce((word, b) => ((word << 8) | padded[at + i * 4 + b]) >>> 0, 0)
+                    : rotate(words[i - 3] ^ words[i - 8] ^ words[i - 14] ^ words[i - 16], 1))
+            let [a, b, c, d, e] = state
+            for (let i = 0; i < 80; i++) {
+                const [mix, constant] = i < 20 ? [(b & c) | (~b & d), 0x5a827999] : i < 40 ? [b ^ c ^ d, 0x6ed9eba1]
+                    : i < 60 ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc] : [b ^ c ^ d, 0xca62c1d6]
+                const next = (rotate(a, 5) + (mix >>> 0) + e + constant + words[i]) % 4294967296
+                ;[a, b, c, d, e] = [next, a, rotate(b, 30), c, d]
+            }
+            ;[a, b, c, d, e].forEach((word, i) => { state[i] = (state[i] + word) % 4294967296 })
+        }
+        return state.flatMap(word => [24, 16, 8, 0].map(by => (word >>> by) & 255))
+    }
+    const bits = Array.from(secret, letter => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(letter).toString(2).padStart(5, "0")).join("")
+    const key = bits.match(/.{8}/g).map(byte => parseInt(byte, 2))
+    const pad = by => Array.from({length: 64}, (_, i) => (key[i] || 0) ^ by)
+    const step = Math.floor(at / 30000)
+    const mac = sha1(pad(0x5c).concat(sha1(pad(0x36).concat([0, 0, 0, 0], [24, 16, 8, 0].map(by => (step >>> by) & 255)))))
+    const offset = mac[19] & 15
+    const number = [0, 1, 2, 3].reduce((word, i) => word * 256 + (i ? mac[offset + i] : mac[offset] & 127), 0)
+    return String(number % 1000000).padStart(6, "0")
+}
+// A step of the site's recovery page, and where it sends the browser.
+const recover = (s, formAction, fields = {}) => s.post(`${ACCOUNT}/FactorRecovery/save`, { form: { formAction, ...fields } }).location ?? ""
+// the password given in a session of its own, from an address of its own: PASS counts the sign-ins of one client
+const passwordGiven = (username, password = LOST_PASSWORD) => {
+    const s = session({ headers: { "X-Moqui-Test-Peer": testPeer() } })
+    s.get(`${ACCOUNT}/Login`)
+    const res = s.post(`${ACCOUNT}/Login/save`, { form: { formAction: "startSession", username, password } })
+    assert((res.location ?? "").endsWith(`${ACCOUNT}/SecondFactor`), `the password of ${username} did not lead to its second factor: ${res.location}`)
+    return s
+}
+const enrolKey = (s) => (s.get(`${ACCOUNT}/FactorRecovery`).text.match(/id="PassFactorRecoveryKey">([A-Z2-7]+)</) ?? [])[1] ?? null
+
+// Does not prove: that the code is mailed only after the wait, and to whom the notices go (a client reads no mailbox, nor
+// waits three days: the framework's FactorRecovery.spec.js), nor an administrator's way (mr-boss's proofs).
+feature("v5.0.0-6.4.4: a lost factor's recovery takes the password and the code, once, and signs in only with a new authenticator", {
+    given() { needsFixtures(`the user ${LOST.username} with its recovery`) },
+    when() {
+        const nobody = session()
+        nobody.get(`${ACCOUNT}/Login`)
+        const noPassword = recover(nobody, "use", { code: LOST.code })
+        const noPasswordKey = enrolKey(nobody)
+        // the code of one account beside another's password
+        const other = passwordGiven(WAIT.username)
+        const otherAccount = recover(other, "use", { code: LOST.code })
+        const s = passwordGiven(LOST.username)
+        const passwordAloneKey = enrolKey(s)
+        const wrong = recover(s, "use", { code: "1111 2222 3333 4444" })
+        const right = recover(s, "use", { code: LOST.code })
+        const key = enrolKey(s)
+        const beforeApp = settingsSignedIn(s)
+        const wrongApp = recover(s, "confirm", { code: "000000" })
+        const afterWrongApp = settingsSignedIn(s)
+        const again = recover(passwordGiven(LOST.username), "use", { code: LOST.code })
+        const confirmed = recover(s, "confirm", { code: authenticatorCode(key) })
+        const old = passwordGiven(LOST.username)
+        const oldFactor = old.post(`${ACCOUNT}/SecondFactor/save`, { form: { formAction: "completeSession", code: authenticatorCode(LOST.secret) } })
+        return { noPassword, noPasswordKey, otherAccount, otherKey: enrolKey(other), passwordAloneKey, wrong, right, key, beforeApp, wrongApp, afterWrongApp, again,
+            confirmed, signedIn: settingsSignedIn(s), oldFactor, oldSignedIn: settingsSignedIn(old) }
+    },
+    then(r) {
+        r.noPassword.endsWith("?wrong=true")
+        r.noPasswordKey == null
+        r.otherAccount.endsWith("?wrong=true")
+        r.otherKey == null
+        r.passwordAloneKey == null
+        r.wrong.endsWith("?wrong=true")
+        // the control: the right code beside the password shows the new authenticator's key, and signs nobody in
+        r.right.endsWith(`${ACCOUNT}/FactorRecovery`)
+        r.key.length == 32
+        r.key != LOST.secret
+        !r.beforeApp
+        r.wrongApp.endsWith("?wrong=true")
+        !r.afterWrongApp
+        r.again.endsWith("?wrong=true")
+        !r.confirmed.includes("/FactorRecovery")
+        r.signedIn
+        // the lost authenticator, found by somebody else, signs in no more
+        r.oldFactor.status >= 400
+        !r.oldSignedIn
+    },
+})
+
+// Does not prove: the other ends of one (a new password or address, a closed account), which are the framework's spec's.
+feature("v5.0.0-6.4.4: a sign-in with the account's own authenticator cancels an open recovery", {
+    given() { needsFixtures(`the user ${BACK.username} with its recovery`) },
+    when() {
+        const s = passwordGiven(BACK.username)
+        s.post(`${ACCOUNT}/SecondFactor/save`, { form: { formAction: "completeSession", code: authenticatorCode(BACK.secret) } })
+        const thief = passwordGiven(BACK.username)
+        return { signedIn: settingsSignedIn(s), used: recover(thief, "use", { code: BACK.code }), key: enrolKey(thief) }
+    },
+    then({ signedIn, used, key }) {
+        // the control: the owner's own factor still works beside the open recovery
+        signedIn
+        used.endsWith("?wrong=true")
+        key == null
+    },
+})
+
+// Does not prove: that the notice carries this link (a client reads no mailbox).
+feature("v5.0.0-6.4.4: during the wait no code is taken, and a notice's link cancels it with no sign-in, by its button alone", {
+    given() { needsFixtures(`the user ${WAIT.username} with its recovery`) },
+    when() {
+        const early = recover(passwordGiven(WAIT.username), "use", { code: LOST.code })
+        const visitor = session()
+        const page = visitor.get(`${ACCOUNT}/FactorRecovery`, { params: { cancel: WAIT.cancel } })
+        // opening the link changed nothing, or the button after it would find nothing to cancel
+        const cancelled = recover(visitor, "cancel", { token: WAIT.cancel })
+        return { early, page, cancelled, again: recover(visitor, "cancel", { token: WAIT.cancel }),
+            guessed: recover(visitor, "cancel", { token: "x".repeat(64) }) }
+    },
+    then({ early, page, cancelled, again, guessed }) {
+        early.endsWith("?wrong=true")
+        page.text.includes('id="PassFactorRecoveryCancel"')
+        cancelled.endsWith("?cancelled=true")
+        again.endsWith("?ended=true")
+        guessed.endsWith("?ended=true")
+    },
+})
+
+// pass.wait.proof may have a link mailed; pass.mfa.proof is in a user group, so only an administrator recovers it. The two
+// answers are the same page, and so is that of a session that gave no password but for its sign-in link.
+// Does not prove: that the times are the same (the mail is a worker's, after the answer: FactorRecovery.js requestCustomer).
+feature("v5.0.0-6.4.4: asking for the link answers the same whether or not the account may recover", {
+    given() { needsFixtures(`the users ${WAIT.username} and ${MFA_USER}`) },
+    when() {
+        const ask = (s) => {
+            const to = recover(s, "request")
+            return { to, text: s.get(to || `${ACCOUNT}/FactorRecovery`).text.replace(/<input[^>]*moquiSessionToken[^>]*>/g, "").replace(/nonce="[^"]*"/g, "") }
+        }
+        return { may: ask(passwordGiven(WAIT.username)), mayNot: ask(passwordGiven(MFA_USER, MFA_PASSWORD)) }
+    },
+    then({ may, mayNot }) {
+        may.to.endsWith("?requested=true")
+        mayNot.to == may.to
+        may.text.includes('id="PassFactorRecoveryRequested"')
+        mayNot.text.match(/<h1>[\s\S]*Back to sign in/)[0] == may.text.match(/<h1>[\s\S]*Back to sign in/)[0]
+    },
+})
