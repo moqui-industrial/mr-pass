@@ -495,7 +495,7 @@ function prGet(c, number) {
     const got = mergeRequest(c, c.repo, number)
     const mr = got.mergeRequest
     const changes = attempt('getMergeRequestChanges', { siteId: c.siteId, repositoryId: c.repo.repositoryId, mergeRequestNum: Number(number) })
-    const refs = attempt('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', query: mr.targetRef, limit: 20 })
+    const refs = attempt('findRefs', { siteId: c.siteId, repositoryId: c.repo.repositoryId, refType: 'branch', namesOnly: true, query: mr.targetRef, limit: 20 })
     const target = list(refs?.refList).find((r) => r.name === mr.targetRef)
     const root = rootPost(c, mr.topic)
     return prJson(c, mr, {
