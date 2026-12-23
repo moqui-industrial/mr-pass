@@ -426,6 +426,11 @@ const definitions = {
                 field('newPassword', 'New password', 'password'),
                 field('newPasswordVerify', ec.l10n.localize('Confirm new password'), 'password'),
                 text('code', ec.l10n.localize('Authentication code (when required)')),
+                field(
+                    'endCredentials',
+                    ec.l10n.localize('Also end my keys, app passwords and connected AI clients'),
+                    'checkbox',
+                ),
             ]),
             form('endSession', 'Sign out', []),
             form('storeProfile', 'Save profile', [

@@ -129,6 +129,13 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
+          <field name="endCredentials">
+            <default-field title="Also end my keys, app passwords and connected AI clients">
+              <check>
+                <option key="true" text="Confirm"/>
+              </check>
+            </default-field>
+          </field>
           <field name="submitAction">
             <default-field title="Change password">
               <submit/>
