@@ -1293,6 +1293,7 @@ function compare(shell, base, head, headRepositoryPath) {
         commitsTruncated: !!r.commitsTruncated,
         insertions: Number(r.insertions) || 0,
         deletions: Number(r.deletions) || 0,
+        truncated: !!r.truncated,
         split: param("view") === "split",
         onePath,
         unifiedHref: query({path: onePath}) || "?",

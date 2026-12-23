@@ -438,9 +438,12 @@ function unifiedDiff(files) {
             out.push('Binary files a/' + oldPath + ' and b/' + f.path + ' differ')
             continue
         }
-        if (!hunks.length) continue
+        // a commit's file has its diff as text, whose first two lines name the file
+        const text = hunks.length ? '' : String(f.unifiedDiff || '').split('\n').slice(2).join('\n').replace(/\n$/, '')
+        if (!hunks.length && !text) continue
         out.push(f.status === 'added' ? '--- /dev/null' : '--- a/' + oldPath)
         out.push(f.status === 'deleted' ? '+++ /dev/null' : '+++ b/' + f.path)
+        if (text) out.push(text)
         for (const h of hunks) {
             out.push('@@ -' + h.oldStart + ',' + h.oldLines + ' +' + h.newStart + ',' + h.newLines + ' @@')
             for (const line of list(h.lines)) {
@@ -725,9 +728,12 @@ function gitCommit(c, sha, diff) {
             stats: { total: Number(got.insertions || 0) + Number(got.deletions || 0), additions: Number(got.insertions || 0), deletions: Number(got.deletions || 0) },
         }
     }
-    // a commit's hunks come a path at a time
+    // the first files' diffs came with the commit; one too large for that is asked for by its path
     const files = list(got.fileList).slice(0, 300)
+    const held = new Map(list(got.fileDiffList).map((d) => [d.path, d]))
     const diffs = files.map((f) => {
+        if (held.has(f.path)) return { ...f, ...held.get(f.path) }
+        if (f.binary || f.tooLarge) return f
         const one = attempt('getCommit', { siteId: c.siteId, repositoryId: c.repo.repositoryId, commitId: sha, path: f.path })
         return { ...f, ...(list(one?.fileDiffList).find((d) => d.path === f.path) || {}) }
     })

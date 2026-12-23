@@ -166,6 +166,7 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
         const n = out.one.json?.number
         out.got = call("GET", "repos/maria/project/pulls/" + n, {token: s.maria})
         out.diff = call("GET", "repos/maria/project/pulls/" + n + ".diff")
+        out.commitDiff = call("GET", "repos/maria/project/git/commits/" + out.got.json.head.sha + ".diff")
         // a signed-in visitor comments (maria posted the merge request a moment ago, and the forum asks 10 seconds between posts)
         out.comment = call("POST", "repos/maria/project/issues/" + n + "/comments", {token: s.stranger, body: {body: "Looks good."}})
         out.comments = call("GET", "repos/maria/project/issues/" + n + "/comments")
@@ -177,7 +178,7 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
         out.closed = call("GET", "repos/maria/project/pulls?state=closed")
         return out
     },
-    then({one, two, page1, page2, head, got, diff, comment, comments, reviews, labels, strangerMerge, merge, merged, closed}) {
+    then({one, two, page1, page2, head, got, diff, commitDiff, comment, comments, reviews, labels, strangerMerge, merge, merged, closed}) {
         one.status === 201
         two.status === 201
         one.json.html_url === "https://smithy.localhost/maria/project/pulls/" + one.json.number
@@ -202,6 +203,8 @@ feature("Smithy API pull requests: create, list in pages, filter by head, read, 
         diff.status === 200
         diff.text.startsWith("diff --git a/src/one.js b/src/one.js\n")
         diff.text.includes("+export const x = 1\n")
+        // its one commit has the same diff
+        commitDiff.text === diff.text
         comment.status === 201
         comment.json.body.includes("Looks good.")
         comment.json.user.login === "stranger"
