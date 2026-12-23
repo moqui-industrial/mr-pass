@@ -277,22 +277,23 @@ module.exports = {
                 this.draftId = state.draft.draftId || this.draftId
                 this.draftRevision = state.draft.revision || 0
             }
+            this.dropCopies(state.recoveryKey)
             this.indexKey =
                 'pass-compose-current:' +
                 state.recoveryKey +
                 ':' +
                 (this.draft.postId || this.draft.rootCommEventId || 'new')
             if (!state.draft?.draftId) {
-                const current = localStorage.getItem(this.indexKey)
+                const current = sessionStorage.getItem(this.indexKey)
                 if (current && /^[A-Za-z0-9_-]{8,40}$/.test(current))
                     this.draftId = current
             }
             this.recoveryKey =
                 'pass-compose:' + state.recoveryKey + ':' + this.draftId
-            localStorage.setItem(this.indexKey, this.draftId)
+            sessionStorage.setItem(this.indexKey, this.draftId)
             if (state.recoveryKey) {
                 const saved = JSON.parse(
-                    localStorage.getItem(this.recoveryKey) || 'null',
+                    sessionStorage.getItem(this.recoveryKey) || 'null',
                 )
                 if (saved) {
                     if (
@@ -309,7 +310,7 @@ module.exports = {
                     } else {
                         const format = this.copyFormat(saved.draft, state.draft)
                         if (!format) {
-                            localStorage.removeItem(this.recoveryKey)
+                            sessionStorage.removeItem(this.recoveryKey)
                             this.status =
                                 this.t('An older unsent copy of this text was written as rich text and this post is Markdown now: the copy was not kept.')
                         } else {
@@ -419,7 +420,7 @@ module.exports = {
                 ? this.copyFormat(saved.draft, this.draft)
                 : null
             if (useBrowser && !format) {
-                localStorage.removeItem(this.recoveryKey)
+                sessionStorage.removeItem(this.recoveryKey)
                 this.recoveryCandidate = null
                 this.status =
                     this.t('The browser copy was written as rich text and this post is Markdown now: the authority text is kept.')
@@ -437,7 +438,7 @@ module.exports = {
                 if (saved.attachments) this.attachments = saved.attachments
                 this.dirty = true
             } else {
-                localStorage.removeItem(this.recoveryKey)
+                sessionStorage.removeItem(this.recoveryKey)
             }
             this.recoveryCandidate = null
             this.status = this.t('Ready to continue editing.')
@@ -493,10 +494,23 @@ module.exports = {
                 )
             return response.json()
         },
+        /* The unsent copy is this tab's and this account's only (sessionStorage): another account's goes, and what an older
+           version kept in localStorage comes along once. Signing out removes them (assets/pass/signed-out.js). */
+        dropCopies(recoveryKey) {
+            if (!recoveryKey) return
+            for (const store of [localStorage, sessionStorage])
+                for (const key of Object.keys(store)) {
+                    if (!key.startsWith('pass-compose')) continue
+                    const own = key.includes(':' + recoveryKey + ':')
+                    if (own && store === localStorage && sessionStorage.getItem(key) == null)
+                        sessionStorage.setItem(key, localStorage.getItem(key))
+                    if (!own || store === localStorage) store.removeItem(key)
+                }
+        },
         recover() {
             if (!this.recoveryKey) return
             try {
-                localStorage.setItem(
+                sessionStorage.setItem(
                     this.recoveryKey,
                     JSON.stringify({
                         draft: this.draft,
@@ -576,9 +590,9 @@ module.exports = {
                         result.state === 'pending'
                             ? this.t('Submitted for review.')
                             : this.t('Published.')
-                    localStorage.removeItem(this.recoveryKey)
-                    if (localStorage.getItem(this.indexKey) === this.draftId)
-                        localStorage.removeItem(this.indexKey)
+                    sessionStorage.removeItem(this.recoveryKey)
+                    if (sessionStorage.getItem(this.indexKey) === this.draftId)
+                        sessionStorage.removeItem(this.indexKey)
                     this.dirty = false
                     location.assign(
                         location.pathname.replace(/\/Compose$/, '') +
@@ -633,7 +647,7 @@ module.exports = {
         },
         discard() {
             if (confirm(this.t('Discard the browser recovery copy?'))) {
-                localStorage.removeItem(this.recoveryKey)
+                sessionStorage.removeItem(this.recoveryKey)
                 this.dirty = false
                 this.status = this.t('Recovery copy discarded.')
             }

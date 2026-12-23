@@ -383,9 +383,9 @@ Counts: 149 inherited, 61 met by PASS, 9 configuration, 75 gaps, 51 not applicab
 | v5.0.0-14.2.6 | 3 | Least sensitive data answered, masked until asked for | PASS | payment methods are answered masked or as tokens, webhooks masked | - |
 | v5.0.0-14.2.7 | 3 | Retention by class, with old data deleted by itself | Gap | cleanup jobs for staged media, cursors, held mail and leads; no retention period for each class of data | - |
 | v5.0.0-14.2.8 | 3 | Metadata removed from users' files | Gap | `mantle/party/PortalMedia.js` checks a file's type only; forum files, avatars and support files keep their metadata | - |
-| v5.0.0-14.3.1 | 1 | Client storage wiped when session ends | Gap | no `Clear-Site-Data`; `screen/Forum/Compose.qvue` recovery copy (`pass-compose:` keys) stays after sign-out | - |
+| v5.0.0-14.3.1 | 1 | Client storage wiped when session ends | Gap | no `Clear-Site-Data`; the page a sign-out lands on removes the composer's unsent copies (`screen/assets/pass/signed-out.js`); a session that ends by itself leaves its tab's copy for the same account, and the composer removes another account's (`screen/Forum/Compose.qvue` `dropCopies`) | - |
 | v5.0.0-14.3.2 | 2 | No-store headers on sensitive responses | PASS | `screen/Shared/Headers.js` `no-store` by default; anonymous catalog `public, max-age=60` only with no session cookie | mr-moqui V14DataProtection "v5.0.0-14.3.2: a screen's answer is Cache-Control no-store and never public" (does not require no-store); PASS: mr-pass `Shop/ShopCatalog` "the catalog routes are public for a minute only for an anonymous request; ..." |
-| v5.0.0-14.3.3 | 2 | Browser storage holds no sensitive data | Gap | likely: unsent post copy in `localStorage` (`Compose.qvue`) | - |
+| v5.0.0-14.3.3 | 2 | Browser storage holds no sensitive data | PASS | the one thing PASS keeps in a browser is an unsent post, in the tab's `sessionStorage` (`screen/Forum/Compose.qvue`): gone with the tab, at sign-out (`screen/assets/pass/signed-out.js`) and when another account opens the composer there; what an earlier version kept in `localStorage` is moved or removed; the session token of a page's forms is no secret kept in storage | V14DataProtection "v5.0.0-14.3.3: an unsent post is kept in its tab only, and signing out removes it" |
 
 ## V15 Secure Coding and Architecture
 
