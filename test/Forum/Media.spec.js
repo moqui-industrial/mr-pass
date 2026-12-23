@@ -260,6 +260,44 @@ feature(
     },
 )
 // the text rule (PortalMedia.matches): no NUL byte and valid UTF-8 throughout
+// An upload over the limit is refused by its size, before it is written or counted: a forum attachment (the site's limit, at
+// most 10 MiB) and a portal's file (10 MiB). Does not prove: the bound on the request's body, the framework's.
+feature('v5.0.0-5.2.1: an attachment or a portal file over its limit is refused before it is written', {
+    when() {
+        const written = []
+        const file = (size) => ({
+            name: 'big.png',
+            size,
+            contentType: 'image/png',
+            write(location) {
+                written.push(location)
+                throw new Error('written')
+            },
+        })
+        const forum = (size) => failure(() =>
+            ec.resource
+                .script('component://mr-mantle/service/mantle/forum/Forum.js')
+                .execute('stageAttachment', { siteId, contactListId: categoryId, file: file(size) }))
+        const { stage } = ec.resource.script('component://mr-mantle/service/mantle/party/PortalMedia.js')
+        const old = ec.artifactExecution.disableAuthz()
+        try {
+            const over = [forum(10485761), failure(() => stage(file(10485761)))]
+            const before = written.length
+            // the control: the same portal file at the limit goes on to be written
+            return { over, before, at: failure(() => stage(file(10485760))), after: written.length }
+        } finally {
+            if (!old) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({ over, before, at, after }) {
+        over[0].includes('Upload must contain 1 byte to')
+        over[1].includes('at most 10 MB')
+        before === 0
+        at === 'written'
+        after === 1
+    },
+})
+
 // The name an attachment is saved by says its type. Does not prove: a repository's file, committed under its own name.
 feature('v5.0.0-5.2.2: an attachment named as another type than its bytes is kept with its own extension', {
     when() {
