@@ -142,7 +142,7 @@ function call(op, parameters, siteId) {
         const token = siteId ? shopCart().tokenOf(siteId) : null
         const result = callAuthority(op, parameters, siteId)
         rememberReturn(parameters)
-        // what the second factor's page offers to send a code to (sendableFactors below), until the sign-in is done
+        // what the second factor's page offers to send a code to (waitingFactors below), until the sign-in is done
         if (result?.secondFactorRequired)
             ec.web.sessionAttributes.passSendableFactors = JSON.stringify(
                 result.sendableFactors || [],
@@ -255,8 +255,40 @@ function callAuthority(op, parameters, siteId) {
 }
 /* The addresses and phones the sign-in under way can have a code sent to, as the authority answered them to the right
    password: [{factorId, factorTypeEnumId, address}], the address masked. */
-function sendableFactors() {
+function waitingFactors() {
     return JSON.parse(ec.web.sessionAttributes.passSendableFactors || '[]')
+}
+/* The same for a signed-in visitor, whose account a form (the password change, Git access) asks for a code: none for an
+   account with no second factor. The page goes without the button when the authority does not answer. */
+function accountFactors(siteId) {
+    if (!signedIn()) return []
+    try {
+        return Array.from(
+            callAuthority('manageAccount', { action: 'factors' }, siteId)
+                .sendableFactors || [],
+        )
+    } catch (error) {
+        ec.message.clearErrors()
+        ec.logger.warn(
+            'The factors of an account were not read: ' + error.message,
+        )
+        return []
+    }
+}
+/* The save of SendCode.html.fancy's form (sendSessionCode) on a page's screen: the code asked for, then back to `back` with
+   what to say. Its own transaction, so a refusal rolls back only this. */
+function sendCode(siteId, parameters, back) {
+    let told = 'sent'
+    try {
+        ec.transaction.runRequireNew(null, 'Send a code', () =>
+            callAuthority('sendSessionCode', parameters, siteId),
+        )
+    } catch (error) {
+        if (error.moquiErrorKind !== 'Tarpit') throw error
+        ec.message.clearErrors()
+        told = 'limited'
+    }
+    ec.web.response.sendRedirect(back + '?' + told + '=true')
 }
 /* Where a sign-in lands with no return path (Shop P5, F71): the site's root app (Forum or Shop at '/'), else its Forum
    mount, else the site's root. */
@@ -266,4 +298,12 @@ function landing(siteInfo) {
     const forum = mounts.find((m) => m.app === 'forum')
     return forum ? forum.pathPrefix : '/'
 }
-;({ call, finishSso, safeReturnPath, landing, sendableFactors })
+;({
+    call,
+    finishSso,
+    safeReturnPath,
+    landing,
+    waitingFactors,
+    accountFactors,
+    sendCode,
+})
