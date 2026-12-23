@@ -1210,7 +1210,7 @@ export interface OperationInputs {
     previewReorder: { siteId: string; orderId: string }
     reorder: { siteId: string; token?: string; orderId: string; orderItemSeqIds?: string; operationId?: string }
     getAddresses: { siteId: string }
-    storeAddress: { siteId: string; contactMechId?: string; expectedRevision?: string; purpose?: 'shipping' | 'billing'; toName?: string; address1: string; address2?: string; city: string; stateProvinceGeoId?: string; postalCode: string; countryGeoId?: string }
+    storeAddress: { siteId: string; contactMechId?: string; expectedRevision?: string; purpose?: 'shipping' | 'billing'; toName?: string; address1: string; address2?: string; city: string; stateProvinceGeoId?: string; postalCode: string; countryGeoId?: string; accessCode?: string; clearAccessCode?: string }
     endAddress: { siteId: string; contactMechId: string }
     getPaymentMethods: { siteId: string }
     beginPaymentMethodSetup: { siteId: string }

@@ -841,6 +841,28 @@ const addressForm = (context, address) =>
         address?.countryGeoId || 'USA',
         ' autocomplete="country"',
     ) +
+    // says that a code is on file, never which
+    field(
+        ec.l10n.localize(
+            address?.accessCodeIsSet
+                ? 'Door or gate code (one is on file)'
+                : 'Door or gate code',
+        ),
+        'accessCode',
+        '',
+        ' autocomplete="off" maxlength="60"',
+    ) +
+    (address?.accessCodeIsSet
+        ? '<p><small>' +
+          esc(
+              ec.l10n.localize(
+                  'A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it.',
+              ),
+          ) +
+          '</small></p><label><input type="checkbox" name="clearAccessCode" value="true"> ' +
+          esc(ec.l10n.localize('Remove the door or gate code')) +
+          '</label>'
+        : '') +
     '<button type="submit">' +
     esc(ec.l10n.localize(address ? 'Save address' : 'Add address')) +
     '</button></form>'
@@ -903,6 +925,8 @@ function addressesPage(context) {
 function storeAddress(context) {
     const input = {}
     for (const name of ADDRESS_FIELDS.concat([
+        'accessCode',
+        'clearAccessCode',
         'contactMechId',
         'expectedRevision',
     ]))
