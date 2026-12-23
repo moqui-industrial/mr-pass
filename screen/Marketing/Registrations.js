@@ -2,6 +2,7 @@
  * Registration): the reservation's capability kept in the visitor's session (never in a page's address once read from a
  * link), each operation through the facade (Marketing.js, Shared/Portal.js attempt), and the page's view of the answer. The
  * authority decides everything; these only carry the request. CC0 plus patent grant. */
+// hemp: mr-pass:process/OpenMailedLink
 const marketing = ec.resource.script("component://mr-pass/screen/Marketing/Marketing.js")
 const keyOf = (siteId, reference) => "passMarketingRegistration:" + siteId + ":" + reference
 const ticketKey = "passMarketingTicket"

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumTopics -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Forum">
+  <!-- hemp: mr-pass:outline/ForumTopics#edlsi -->
   <transition name="feed" method="get" read-only="true">
     <actions>
       <script><![CDATA[
@@ -11,6 +13,7 @@
     <default-response type="none"/>
   </transition>
   <!-- An old URL of an imported community (a proxy can send unknown old paths here), after current access checks. -->
+  <!-- hemp: mr-pass:outline/ForumTopics#exeb5 -->
   <transition name="legacy" method="get" read-only="true">
     <actions>
       <script><![CDATA[

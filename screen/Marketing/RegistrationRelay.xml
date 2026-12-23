@@ -7,6 +7,7 @@
     page alone; only this route's CSP allows the provider's form-action (Shared/Headers.js). Nothing confirms here or on the way back:
     the provider returns to Register's ?ref=&returnToken=, which reads the state, and the verified result decides. Plain HTML: the payer
     presses Continue (PASS's Marketing pages carry no script). -->
+<!-- hemp: mr-pass:outline/EventRegistration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Payment">

@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Tags (design-smithy §7 Tags): the tags with their commit (findRefs, refType tag). A Developer creates a tag (createRef) and a
     Maintainer deletes one after confirming (deleteRef); those forms post to Smithy/Do. Releases and downloads come in DG7. -->
+<!-- hemp: mr-pass:outline/RepositoryHistory -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Tags">

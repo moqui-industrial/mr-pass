@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Mail of the forum" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Mail.xml"/>
+    <section id="sj7f1" title="Outgoing">
+        <element id="eaj6b" kind="form" label="Save outbound mail">
+            <interaction>the sender and template, among those registered for the site</interaction>
+            <link type="designs" ref="story/SetUpSites#a28es"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailStoreMailSettings"/>
+        </element>
+        <element id="ei36n" kind="form" label="Reconcile a failed or uncertain delivery">
+            <shows>mail that failed, or of which it is not known whether it arrived</shows>
+            <interaction>whether it was accepted, and how that is known</interaction>
+            <response>one that was not is sent again only to who may still read the post</response>
+            <link type="designs" ref="story/SetUpSites#ayzrq"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailResolveDelivery"/>
+        </element>
+    </section>
+    <section id="scgqv" title="Incoming">
+        <element id="eibpl" kind="form" label="Save an inbound route">
+            <shows>each route, and that no mail arrives until the administrator has named the account it comes
+                to</shows>
+            <interaction>an address, and the category it writes to; without a category it takes replies
+                only</interaction>
+            <link type="designs" ref="story/SetUpSites#a28es"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailStoreRoute"/>
+        </element>
+        <element id="eo61m" kind="form" label="Send a route test to my own address">
+            <link type="designs" ref="story/SetUpSites#a28es"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailTestRoute"/>
+        </element>
+        <element id="ecv7u" kind="form" label="Retry a failed inbound message">
+            <shows>what came by mail and what became of it</shows>
+            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailRetryInbound"/>
+        </element>
+    </section>
+</screen-outline>

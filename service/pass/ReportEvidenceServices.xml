@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+    <!-- hemp: mr-pass:process/TakeAnonymousReport -->
     <service verb="review" noun="ReportEvidence" allow-remote="false">
         <in-parameters>
             <parameter name="siteId" required="true"/>
@@ -9,6 +10,7 @@
         <out-parameters><parameter name="summary" type="Map"/></out-parameters>
         <actions><script>summary = ec.resource.script('component://mr-pass/service/pass/ReportEvidence.js').review(siteId, repositoryId)</script></actions>
     </service>
+    <!-- hemp: mr-pass:process/TakeAnonymousReport -->
     <service verb="expire" noun="ReportEvidence" allow-remote="false">
         <out-parameters><parameter name="deletedCount" type="Integer"/></out-parameters>
         <actions><script>deletedCount = ec.resource.script('component://mr-pass/service/pass/ReportEvidence.js').expire()</script></actions>

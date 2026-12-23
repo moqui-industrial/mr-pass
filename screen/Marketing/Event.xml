@@ -8,6 +8,7 @@
     site's offer and an unknown id are Not Found (404) alike. A landing page embeds the same offer as a card linking here
     ([[event ID]], Page). P17: its Register link opens the Register page while registration is open. Plain HTML without JavaScript; the route keeps PASS's default headers
     (no-store, the shell's CSP). -->
+<!-- hemp: mr-pass:outline/EventRegistration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Event">

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Site Owner and Administrator set up a site and publish it"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a site holds, its looks, pages, menus and who may join are told in Mantle's Publish site. Here
+        is what it takes to have it reached from outside and to keep it going.</description>
+    <activity id="a1kau" actors="framework:Administrator">
+        <action>directs a host name to the site on the servers that are open to the public</action>
+    </activity>
+    <activity id="atz6d" actors="framework:Administrator">
+        <condition>If the public pages run on servers of their own</condition>
+        <action>connects those servers with the one that keeps the records</action>
+    </activity>
+    <activity id="a28es" actors="mr-mantle:SiteOwner">
+        <action>chooses the sender of the site's mail, and the addresses that take mail for the forum</action>
+    </activity>
+    <activity id="ac8ou" actors="mr-mantle:SiteOwner">
+        <condition>When nothing is missing any more</condition>
+        <action>opens the site to the public, or closes it again</action>
+    </activity>
+    <break/>
+    <activity id="a8cwq" actors="mr-mantle:SiteOwner mr-mantle:Moderator">
+        <action>read how much is written, by how many, and whether moderation keeps up</action>
+    </activity>
+    <activity id="a5h7a" actors="mr-mantle:SiteOwner">
+        <condition>If work the site does by itself is left unfinished</condition>
+        <action>finds out why and has it done again</action>
+    </activity>
+    <activity id="ayzrq" actors="mr-mantle:SiteOwner">
+        <condition>If it is not certain that a mail arrived</condition>
+        <action>looks into it and records whether it did</action>
+    </activity>
+    <activity id="a50yz" actors="mr-mantle:SiteOwner">
+        <action>takes a copy of what the community wrote</action>
+    </activity>
+</process-story>

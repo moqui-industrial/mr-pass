@@ -4,6 +4,7 @@
     to the page transition and /preview/{token}/asset/{path} to the asset transition on a site's preview host, and nothing
     else; on any other host this screen is Not Found (Pass.xml sets passPreview). Shop/ShopPreview.js renders the draft with
     the preview's own headers (no-store, noindex, frame-ancestors the BOSS origins). -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false">
   <always-actions>
@@ -11,6 +12,7 @@
         if (!passPreview) { const e=new Error('Page not found');e.moquiErrorKind='NotFound';throw e }
     ]]></script>
   </always-actions>
+  <!-- hemp: mr-pass:outline/ShopCatalog#e7drl -->
   <transition name="page" method="get" read-only="true">
     <parameter name="previewToken"/>
     <actions>
@@ -18,6 +20,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCatalog#e7drl -->
   <transition name="asset" method="get" read-only="true">
     <parameter name="previewToken"/>
     <parameter name="assetPath"/>

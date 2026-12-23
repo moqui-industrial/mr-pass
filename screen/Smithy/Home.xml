@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Home (design-smithy §6 Home): the home group's Overview, without the group shell's breadcrumb, when the site has a home
     group the caller may view (getSmithyHome, then GroupOverview's reads); else Explore. -->
+<!-- hemp: mr-pass:outline/CodeExplore -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Home">

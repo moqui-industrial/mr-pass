@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Visitor, Member and Repository Maintainer work on public code"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How issues, changes and releases are dealt with is told in Mantle's Host code.</description>
+    <activity id="a011k" actors="mr-mantle:Visitor">
+        <action>reads the code, its history and its documentation without an account, in any browser</action>
+    </activity>
+    <activity id="a8y8h" actors="mr-mantle:Visitor">
+        <action>finds groups, repositories, components, issues and documentation by words</action>
+    </activity>
+    <activity id="a2cz1" actors="mr-mantle:Visitor">
+        <action>gets a copy of the code, or downloads a release</action>
+    </activity>
+    <activity id="a6ef2" actors="mr-mantle:Member">
+        <condition>If the change is small</condition>
+        <action>changes a file on its page and proposes it</action>
+    </activity>
+    <activity id="a0sua" actors="mr-mantle:Member">
+        <action>sees how much room and computing time their repositories take</action>
+    </activity>
+    <activity id="ay9jv" actors="mr-mantle:Member">
+        <condition>If they use a program made for another code host</condition>
+        <action>works on the site's issues and merge requests with it</action>
+    </activity>
+    <break/>
+    <activity id="a8mbe" actors="mr-mantle:Visitor">
+        <condition>If a program goes wrong</condition>
+        <action>reports it without an account, with what the program recorded of it if they agree</action>
+    </activity>
+    <activity id="af2sd" actors="framework:Correspondent">
+        <condition>If they reported a security problem by mail without an account</condition>
+        <action>confirms their address, and the report is filed</action>
+    </activity>
+    <activity id="a5b8z" actors="framework:Administrator">
+        <action>compares what the reports of a program have in common</action>
+    </activity>
+</process-story>

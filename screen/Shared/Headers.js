@@ -9,6 +9,7 @@
  * from the site alone, so injected markup loads no frame of another origin and sends nothing to one with fetch or CSS.
  * Styles may be inline (the theme's and the brand's <style>, Quasar's style attributes). The islands run on the runtime
  * build of Vue, loaded as bundled qvue, so scripts need no 'unsafe-eval'. */
+// hemp: mr-pass:process/ResolvePublicRequest
 const CSP = {
     'default-src': ["'self'"],
     'script-src': ["'self'"],

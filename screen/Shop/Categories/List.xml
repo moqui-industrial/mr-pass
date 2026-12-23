@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Categories' tree (design-shop §5 Categories, CategoryTree; impl-shop P3): getShopPage's category kind with no category,
     the store's browse tree of categories with published products (Shop/Catalog.js). -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Categories">

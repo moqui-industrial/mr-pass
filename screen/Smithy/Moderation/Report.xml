@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Report (design-smithy §12.3), at -/moderation/report of a group or a repository, in its shell (Smithy/Moderation):
     Smithy/SmithyScope.js report builds the page, whose form posts to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/CodeModeration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Report">

@@ -4,9 +4,11 @@
     (getMarketingPublication; ?list= names one), each an unchecked choice, the address, an optional name, the consent box in the
     offer's own words and a request key; and SubscriptionReceipt, the same neutral answer whatever happened (no address or
     membership echoed). A site without the mount, or a list it does not offer, shows the same "not available". Plain HTML. -->
+<!-- hemp: mr-pass:outline/CampaignPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Subscribe">
+  <!-- hemp: mr-pass:outline/CampaignPages#ezwf5 -->
   <transition name="request" method="post">
     <actions>
       <script><![CDATA[

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/SiteSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Sites">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSitesCreateSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Create disabled site')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SiteSettings#efvzx -->
         <form-single name="PassSitesCreateSite" transition="save" map="Object.assign({},view.formValues['createSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

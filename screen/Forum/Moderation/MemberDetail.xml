@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ReviewQueue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="MemberModeration">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMemberModerationSetTrust" action="${publicPath}/save"><h2>${ec.l10n.localize("Set or lock trust level")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#eb6u3 -->
         <form-single name="PassMemberModerationSetTrust" transition="save" map="Object.assign({},view.formValues['setTrust'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -121,6 +123,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMemberModerationSetSanction" action="${publicPath}/save"><h2>${ec.l10n.localize("Apply sanction")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#ejsec -->
         <form-single name="PassMemberModerationSetSanction" transition="save" map="Object.assign({},view.formValues['setSanction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -206,6 +209,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassEndSanctionForm" action="${publicPath}/save"><h2>${ec.l10n.localize("End a sanction")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#ejsec -->
         <form-single name="PassEndSanctionForm" transition="save" map="Object.assign({},view.formValues['endSanction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

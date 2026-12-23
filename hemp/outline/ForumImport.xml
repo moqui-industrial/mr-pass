@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Import a community" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>From the backup of a Discourse forum, which an administrator puts on the server, into a site that
+        is not open yet.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Import.xml"/>
+    <section id="skxy8" title="Prepare">
+        <element id="e1tcg" kind="form" label="Register an archive (operator), Stage and preflight the archive">
+            <interaction>the name of the file and its checksum</interaction>
+            <response>what is in it, and what needs a decision</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportRegisterImport"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportStageImport"/>
+        </element>
+        <element id="ef5jl" kind="form" label="Record a decision">
+            <interaction>what becomes of a person, a category or something the forum has no place for, and
+                why</interaction>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportStoreImportMappings"/>
+        </element>
+    </section>
+    <section id="sdv1n" title="Carry over">
+        <element id="epmts" kind="form" label="Run the import, Cancel the import">
+            <shows>how far it is, and what could not be carried</shows>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportRunImport"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportCancelImport"/>
+        </element>
+        <element id="eq36z" kind="form" label="Reconcile, Approve the reconciliation">
+            <shows>what was imported beside what the source held</shows>
+            <response>the administrator and an owner of the site, two different people, approve the same
+                comparison</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportReconcileImport"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportApproveImport"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Settings/Import.xml#downloadExport:get"/>
+        </element>
+        <element id="eh1cs" kind="form" label="Activate the imported community">
+            <shows>for an administrator, once both approved it, nothing blocks it, the old forum takes no more posts
+                and a backup is named</shows>
+            <response>the community is open, and its old addresses lead to the topics</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9nhf"/>
+            <link type="designs" ref="story/SetUpSites#ac8ou"/>
+            <link type="designs" ref="story/TakePartInForum#aszhj"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Import.xml#PassImportActivateImport"/>
+        </element>
+    </section>
+</screen-outline>

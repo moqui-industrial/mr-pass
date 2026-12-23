@@ -1,4 +1,5 @@
 // CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md.
+// hemp: mr-pass:process/TakeAnonymousReport
 const ENTITY = "pass.smithy.ReportEvidence"
 const cutoff = () => new Date(ec.user.timestampMillis(ec.user.nowTimestamp) - 7 * 86400000)
 

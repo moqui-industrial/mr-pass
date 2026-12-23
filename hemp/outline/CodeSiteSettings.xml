@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Settings of a site that hosts code" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Site.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Do.xml"/>
+    <section id="seye8" title="Site">
+        <element id="excij" kind="form" label="Settings">
+            <interaction>who may create groups and repositories, who sees a new one, the group the site opens with,
+                the limits for everyone, and when a pipeline run from outside waits</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#aud6e"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeSmithySettings:post"/>
+        </element>
+        <element id="ei28a" kind="form" label="Group requests">
+            <shows>each group asked for, by whom and what for</shows>
+            <interaction>Approve, or Refuse with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#apc6p"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#decideGroupRequest:post"/>
+        </element>
+        <element id="essul" kind="form" label="Quotas">
+            <interaction>an account or group, and limits of its own</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#aud6e"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setQuota:post"/>
+        </element>
+        <element id="eg81a" kind="form" label="Redirects">
+            <interaction>an old address and where it leads, one by one or from a file</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRedirect:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteRedirect:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#importRedirects:post"/>
+        </element>
+    </section>
+</screen-outline>

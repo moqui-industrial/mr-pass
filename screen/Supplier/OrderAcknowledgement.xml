@@ -5,9 +5,11 @@
     BillUpload. The acknowledgement answers the order's current revision: a link of an earlier revision says the order was
     revised. A subcontract order shows its service lines and the components in custody; a drop-ship order takes the
     supplier's delivery report for the buyer to confirm. Each line is its own block, so a phone shows one at a time. -->
+<!-- hemp: mr-pass:outline/SupplierAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Purchase order">
+  <!-- hemp: mr-pass:outline/SupplierAnswers#ezbnn -->
   <transition name="acknowledge" method="post">
     <actions>
       <script><![CDATA[
@@ -29,6 +31,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/SupplierAnswers#ef3i6 -->
   <transition name="deliver" method="post">
     <actions>
       <script><![CDATA[

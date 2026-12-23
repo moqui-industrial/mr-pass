@@ -5,9 +5,11 @@
     visitor to sign in, and offers the signed-in shopper Open my cart, whose post spends the token (recoverCart: the cart's
     capability rotated into this session, repriced, its unavailable lines named) and opens the cart. A spent, expired or
     another account's link gets the not-available page. Shop/ShopRecovery.js; no-store. -->
+<!-- hemp: mr-pass:outline/ShopCart -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Your cart">
+  <!-- hemp: mr-pass:outline/ShopCart#e3s6n -->
   <transition name="restore" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopRecovery.js').restore(shopContext)</script>

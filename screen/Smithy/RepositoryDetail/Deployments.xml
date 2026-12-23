@@ -3,6 +3,7 @@
 <!-- Deployments (design-smithy §10 Deploy environments, DG10), at -/pipelines/deployments: a repository's deployments,
     newest first, a page at a time (findDeployments), and Request deploy for a Developer (requestDeploy: an environment and
     a branch, whose head is deployed). Not Found where pipelines are off. Never kept by a cache. -->
+<!-- hemp: mr-pass:outline/Pipelines -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Deployments">

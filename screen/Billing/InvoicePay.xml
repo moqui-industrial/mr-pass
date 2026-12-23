@@ -4,9 +4,11 @@
     signed-in contact (invoiceId). The gateway sends the payer back to the registered local path return, which reads only
     the attempt and shows what the gateway says, never what the return's parameters claim. The return's reference alone
     shows only the attempt's state; the invoice and the payment's amount need the link or a sign-in (SEC-PSS-27). -->
+<!-- hemp: mr-pass:outline/InvoicePages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Invoice">
+  <!-- hemp: mr-pass:outline/InvoicePages#e1aql -->
   <transition name="pay" method="post">
     <actions>
       <script><![CDATA[
@@ -30,6 +32,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/InvoicePages#e1aql -->
   <transition name="return" method="get" read-only="true">
     <actions>
       <script><![CDATA[
@@ -47,6 +50,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/InvoicePages#ewqhn -->
   <transition name="share" method="post">
     <actions>
       <script><![CDATA[
@@ -107,6 +111,7 @@
           <text type="html"><![CDATA[<form method="post" id="PayInvoice" class="card" action="${html(publicPath)}/pay">
 <h2>Pay this invoice</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/InvoicePages#e1aql -->
         <form-single name="PayInvoice" transition="pay" skip-start="true" skip-end="true"
             map="{token:token, invoiceId:(token ? null : view.invoice.invoiceId), operationId:payOperationId}">
           <field name="token">

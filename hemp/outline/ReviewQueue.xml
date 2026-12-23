@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Moderation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The same pages serve the whole site, and a group or repository for its owners.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Moderation.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Moderation/ReviewQueue.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Moderation/Log.xml"/>
+    <section id="s61qa" title="Queue">
+        <element id="exabf" kind="table" label="Review queue">
+            <shows>posts held or reported, held mail, members to admit, appeals, reported groups and
+                repositories</shows>
+            <interaction>several decided at once</interaction>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#atx15"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewQueue.xml#PassReviewQueueDecideReviews"/>
+        </element>
+    </section>
+    <section id="sh6b1" title="One review">
+        <element id="e72sm" kind="form" label="Claim review, Add a private staff note">
+            <shows>what is reviewed, who reported it and why, and the notes of other moderators</shows>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailClaimReview"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailAddReviewNote"/>
+        </element>
+        <element id="egg8i" kind="form" label="Record decision">
+            <interaction>approved, rejected or dismissed, with the reason</interaction>
+            <response>a post is published or hidden and its author told; a group or repository that is rejected is
+                hidden</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#abopg"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailDecideReview"/>
+        </element>
+        <element id="eofqx" kind="form" label="Private context escalation">
+            <shows>for a report about a private conversation</shows>
+            <response>an owner of the site decides whether the moderator may read what is around the message</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aeiim"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailEscalateReview"/>
+        </element>
+    </section>
+    <section id="sgmlp" title="The member">
+        <element id="ejsec" kind="form" label="Apply sanction, End a sanction">
+            <interaction>silenced or suspended, on the site or in one category, until when and why</interaction>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassMemberModerationSetSanction"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassEndSanctionForm"/>
+        </element>
+        <element id="eb6u3" kind="form" label="Set or lock trust level">
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ag0tb"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassMemberModerationSetTrust"/>
+        </element>
+    </section>
+    <section id="ssfsv" title="Log">
+        <element id="en8cf" kind="table" label="Moderation log">
+            <shows>who decided what, when and why</shows>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
+        </element>
+    </section>
+</screen-outline>

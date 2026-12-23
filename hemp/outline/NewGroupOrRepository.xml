@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="New group, new repository and import" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Needs an account with a confirmed address.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/New.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/New/Group.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/New/Repository.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Import.xml"/>
+    <section id="sdp2a" title="New">
+        <element id="e33li" kind="form" label="New group">
+            <interaction>path, name, description and, where the site asks for it, what the group is for</interaction>
+            <response>the group is made, or its request waits for the site's owner; an owner of a group makes
+                subgroups at once</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#a5hku"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#requestGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createSubgroup:post"/>
+        </element>
+        <element id="egzee" kind="form" label="New repository">
+            <interaction>the owner, a path, who may see it, and whether it starts with a README</interaction>
+            <response>the repository opens; an empty one shows how to push the first commit</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#ac8wm"/>
+            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createRepository:post"/>
+        </element>
+    </section>
+    <section id="s1s34" title="Import from GitHub">
+        <element id="ew3ld" kind="form" label="Import">
+            <shows>in the settings of the group it goes to</shows>
+            <interaction>the repository at GitHub, and a token of one's own there</interaction>
+            <response>code, issues, merge requests, comments and releases follow one after the other</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#ac8wm"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#startGitHubImport:post"/>
+        </element>
+        <element id="e7lw3" kind="table" label="Import">
+            <shows>which part it is at, how many were made, whether it waits for GitHub, and what could not be
+                carried</shows>
+            <interaction>Resume or Cancel</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#ac8wm"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#resumeGitHubImport:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#cancelGitHubImport:post"/>
+        </element>
+        <element id="ew18p" kind="form" label="GitHub sync">
+            <shows>only for administrators, with the imports of the whole site</shows>
+            <response>every quarter of an hour new repositories, branches and tags come from GitHub, private at
+                first; nothing goes back</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#ac8wm"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setGitHubSync:post"/>
+        </element>
+    </section>
+</screen-outline>

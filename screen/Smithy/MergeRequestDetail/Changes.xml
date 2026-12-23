@@ -5,6 +5,7 @@
     a line's number as the link to its comment form (?line=). Where JavaScript runs the DiffReview island opens that form
     in place and shows a file side by side (m-diff-view). The forms post to Smithy/Do (createReviewComment,
     resolveReviewThread, submitReview). -->
+<!-- hemp: mr-pass:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Changes">

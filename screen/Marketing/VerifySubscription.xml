@@ -5,9 +5,11 @@
     a mail scanner following the link confirms nothing; the Confirm button posts (verifySubscription) and accepts exactly the
     request's topics, once; a second post shows the first result. A wrong, expired or replaced link shows the same "not
     available". Plain HTML. -->
+<!-- hemp: mr-pass:outline/CampaignPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Confirm">
+  <!-- hemp: mr-pass:outline/CampaignPages#eye0d -->
   <transition name="confirm" method="post">
     <actions>
       <script><![CDATA[

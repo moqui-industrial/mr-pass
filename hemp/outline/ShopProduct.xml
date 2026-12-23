@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Product" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Products.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Products/ProductDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Purchase.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Review.xml"/>
+    <section id="so5mm" title="The product">
+        <element id="eltp4" kind="label" label="Product">
+            <shows>pictures, description, price with the earlier one if it was reduced, and whether it is in
+                stock</shows>
+            <response>a search engine finds price and availability in the page</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a21r5"/>
+            <link type="designs" ref="story/FindInShop#arq9a"/>
+            <link type="designs" ref="story/FindInShop#awy8p"/>
+        </element>
+        <element id="ei7vf" kind="form" label="Choose your purchase">
+            <interaction>a variant and a quantity; without scripts, then Show price</interaction>
+            <response>the price for that choice, and whether it can be had</response>
+            <link type="designs" ref="story/FindInShop#ahcvt"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a21r5"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Purchase.xml#quote:get"/>
+        </element>
+        <element id="ej97j" kind="button" label="Add to cart">
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ansez"/>
+            <link type="target" ref="outline/ShopCart"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Cart.xml#add:post"/>
+        </element>
+    </section>
+    <section id="sahps" title="Reviews">
+        <element id="ednj8" kind="table" label="Product reviews">
+            <shows>ratings and texts the store published, whether the customer bought it, and the store's reply</shows>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a21r5"/>
+        </element>
+        <element id="e9lg6" kind="form" label="Write a review">
+            <shows>for a customer who bought the product and got it</shows>
+            <interaction>a rating, a text, how their name is shown, and up to three photos</interaction>
+            <response>the store looks at it before others see it</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#abm0q"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Review.xml#submit:post"/>
+        </element>
+    </section>
+</screen-outline>

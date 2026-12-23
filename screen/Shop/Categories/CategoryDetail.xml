@@ -4,6 +4,7 @@
     of its public products in a registered sort (getShopPage's category kind; Shop/Catalog.js). Routed from
     categories/{productCategoryId}/{slug}; an old slug is redirected to the canonical URL after the access check, a category
     that is not the store's is the not-found page. -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Category">

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Site settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sites.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sites/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Sites/SiteDetail.xml"/>
+    <section id="soddf" title="Sites">
+        <element id="el4x8" kind="table" label="Your sites">
+            <shows>the site with its state, for its owners and administrators</shows>
+            <response>its settings open</response>
+            <link type="designs" ref="story/SetUpSites#ac8ou"/>
+        </element>
+        <element id="efvzx" kind="form" label="Create disabled site">
+            <shows>only for an administrator on the server that keeps the records</shows>
+            <interaction>name, owner, language and time zone</interaction>
+            <response>the site exists, closed to visitors and to registrations</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aho2i"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/List.xml#PassSitesCreateSite"/>
+        </element>
+    </section>
+    <section id="sobs6" title="One site">
+        <element id="eji3j" kind="form" label="Save site identity">
+            <interaction>name, language, time zone, the page for subscriptions, the wiki space for articles, and
+                whether the site is published or disabled</interaction>
+            <response>a published site answers visitors; a disabled one takes no registrations and its shop is not
+                found</response>
+            <link type="designs" ref="story/SetUpSites#ac8ou"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailUpdateSite"/>
+        </element>
+        <element id="e3jy0" kind="form" label="Save registered hosts and mounts">
+            <interaction>the paths of forum, account, members and site settings; a host name only by an
+                administrator</interaction>
+            <response>the site records them; the servers open to the public are told the same in their own
+                configuration</response>
+            <link type="designs" ref="story/SetUpSites#a1kau"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aho2i"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailStoreMounts"/>
+        </element>
+        <element id="es8u5" kind="form" label="Save registration policy">
+            <interaction>whether anyone may register, those invited or no one</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aobx6"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailUpdateMembershipPolicy"/>
+        </element>
+        <element id="emcvn" kind="form" label="Delegate a site role">
+            <interaction>a member, the role of member, moderator or owner, and the reason</interaction>
+            <response>the last owner cannot be taken off</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#afb3r"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailSetSiteRole"/>
+        </element>
+        <element id="e0ut8" kind="form" label="Publish a site page">
+            <interaction>the guidelines or the about page, with the wiki page and the version of it to
+                show</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailPublishSitePage"/>
+        </element>
+        <element id="e9hd0" kind="form" label="Bind a subscription resource (operator only)">
+            <interaction>what a subscription opens: the site or a category</interaction>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ab1t1"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Sites/SiteDetail.xml#PassSiteDetailStoreSubscriptionBinding"/>
+        </element>
+    </section>
+</screen-outline>

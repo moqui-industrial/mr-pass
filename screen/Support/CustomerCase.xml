@@ -6,9 +6,11 @@
     internal message or file, or a staff name), the customer's own order and return links, and reply (with a file while open),
     ask to reopen, cancel (at the revision shown) and, for a linked order, ask to cancel it (NewCustomerCase). The
     outside-working-hours notice. Files download through the facade. -->
+<!-- hemp: mr-pass:outline/CustomerCases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Case">
+  <!-- hemp: mr-pass:outline/CustomerCases#er2rx -->
   <transition name="reply" method="post">
     <actions>
       <script><![CDATA[
@@ -21,6 +23,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerCases#erxb0 -->
   <transition name="reopen" method="post">
     <actions>
       <script><![CDATA[
@@ -33,6 +36,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerCases#ek8yn -->
   <transition name="cancel" method="post">
     <actions>
       <script><![CDATA[
@@ -45,6 +49,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerCases#er2rx -->
   <transition name="file" method="get" read-only="true">
     <actions>
       <script><![CDATA[

@@ -3,6 +3,7 @@
    recipients. It records the open on the authority (recordTrackingEvent with the token and no code; a known automated fetch apart) and
    always answers the same transparent image, whether or not anything was recorded. No cookie, no visitor key, no session. CC0 plus patent
    grant. */
+// hemp: mr-pass:outline/CampaignPages
 const lib = ec.resource.script('component://mr-pass/script/TrackingLib.js')
 const GIF = new Uint8Array([
     0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x21, 0xf9, 0x04,

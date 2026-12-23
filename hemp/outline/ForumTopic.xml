@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Topic" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The conversation of a topic. Without scripts the page shows the same posts and forms; with them it
+        brings in new posts while it is open. What staff do with a topic is in Topic tools for staff.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Topics/TopicDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Topics/PostHistory.xml"/>
+    <section id="sss1z" title="Posts">
+        <element id="e51yz" kind="table" label="Posts">
+            <shows>each post with its author, day, files and reactions, the accepted answer marked</shows>
+            <response>for a member, what was read is remembered</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="story/TakePartInForum#ae96z"/>
+            <link type="designs" ref="story/TakePartInForum#ara6s"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#state:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#read:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#download:get"/>
+        </element>
+        <element id="egmd9" kind="link" label="Reply, Edit post">
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="target" ref="outline/WritePost"/>
+        </element>
+        <element id="e9j0v" kind="button" label="Like, Thanks, Insightful, Agree, Laugh, Vote">
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a04pc"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#save:any"/>
+        </element>
+        <element id="et8ar" kind="form" label="Accept an answer">
+            <shows>in a category for questions, for who asked and for moderators</shows>
+            <response>the reply is marked as the answer, and the topic as solved</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#advio"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailAcceptAnswer"/>
+        </element>
+        <element id="e28b1" kind="form" label="Delete a post">
+            <shows>for its author while it can still be edited and nobody replied; for a moderator any time, with a
+                reason</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailDeletePost"/>
+        </element>
+        <element id="eirrb" kind="form" label="Post history">
+            <shows>the versions of an edited post and what changed between them</shows>
+            <interaction>an earlier version restored; the earlier ones hidden or shown again</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/PostHistory.xml#PassPostHistoryRestorePostRevision"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/PostHistory.xml#PassPostHistorySetPostHistory"/>
+        </element>
+    </section>
+    <section id="sxyvf" title="What the reader can do">
+        <element id="eqtmc" kind="form" label="Report a post">
+            <interaction>what is wrong with it</interaction>
+            <response>moderators find it in their queue</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="target" ref="outline/ReviewQueue"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailFlagPost"/>
+        </element>
+        <element id="e51t8" kind="form" label="Topic notifications, Bookmark a post">
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailSetPreferences"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailStoreBookmark"/>
+        </element>
+        <element id="eda55" kind="link" label="Related records">
+            <shows>the product, article, issue, merge request or release the topic is about</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
+            <link type="designs" ref="story/TakePartInForum#a8q67"/>
+        </element>
+    </section>
+</screen-outline>

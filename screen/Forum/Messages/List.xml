@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumMessages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Messages">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassConversationsCreateConversation" action="${publicPath}/save"><h2>${ec.l10n.localize("New private message")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMessages#e78gc -->
         <form-single name="PassConversationsCreateConversation" transition="save" map="Object.assign({},view.formValues['createConversation'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

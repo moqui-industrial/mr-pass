@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="People outside deal with the organization on its public pages"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The summary. The business side of each line is told in Mantle's stories; the stories here tell what
+        someone on the public pages does.</description>
+    <activity id="ar5fp" actors="mr-mantle:SiteOwner framework:Administrator" detail="story/SetUpSites">
+        <action>set up a site and publish it</action>
+    </activity>
+    <activity id="a1cs5" actors="mr-mantle:Visitor mr-mantle:Member" detail="story/JoinSite">
+        <action>get an account and look after it</action>
+    </activity>
+    <break/>
+    <activity id="ae2xg" actors="mr-mantle:Visitor mr-mantle:Customer" detail="story/FindInShop">
+        <action>find what the shop offers</action>
+    </activity>
+    <activity id="at0d0" actors="mr-mantle:Customer" detail="mr-mantle:story/ShopOnline">
+        <condition>When they found what they want</condition>
+        <action>buys it</action>
+    </activity>
+    <activity id="aa17f" actors="mr-mantle:Customer" detail="story/DealAsCustomer">
+        <action>settles quotes, orders and invoices with the organization</action>
+    </activity>
+    <activity id="asfdk" actors="mr-mantle:Supplier" detail="story/DealAsSupplier">
+        <action>answers the organization's requests and orders, and bills them</action>
+    </activity>
+    <activity id="a8n6p" actors="mr-mantle:Customer mr-mantle:Visitor" detail="story/GetHelp">
+        <condition>When they need help</condition>
+        <action>find it or ask for it</action>
+    </activity>
+    <activity id="azz24" actors="mr-mantle:Subscriber mr-mantle:Prospect mr-mantle:Attendee" detail="story/AnswerInvitations">
+        <condition>When the organization asks or invites</condition>
+        <action>answer it</action>
+    </activity>
+    <break/>
+    <activity id="a1loo" actors="mr-mantle:Visitor mr-mantle:Member" detail="story/TakePartInForum">
+        <action>read and write in the community</action>
+    </activity>
+    <activity id="ab7xn" actors="mr-mantle:Visitor mr-mantle:Member mr-mantle:RepositoryMaintainer" detail="story/DevelopInPublic">
+        <action>work on public code</action>
+    </activity>
+</process-story>

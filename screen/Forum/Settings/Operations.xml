@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumHealth -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Operations">
+  <!-- hemp: mr-pass:outline/ForumHealth#e1n0m -->
   <transition name="downloadExport" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/service/pass/Facade.js').downloadExport(resolvedSiteId,ec.web.parameters.exportId)</script>
@@ -34,6 +36,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassOperationsManageRun" action="${publicPath}/save"><h2>${ec.l10n.localize("Recover a checkpointed job")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumHealth#eon8p -->
         <form-single name="PassOperationsManageRun" transition="save" map="Object.assign({},view.formValues['manageRun'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -115,6 +118,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassOperationsPreviewOperation" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview an operation")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumHealth#e1n0m -->
         <form-single name="PassOperationsPreviewOperation" transition="save" map="Object.assign({},view.formValues['previewOperation'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -187,6 +191,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassOperationsStartOperation" action="${publicPath}/save"><h2>${ec.l10n.localize("Start an operation")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumHealth#e1n0m -->
         <form-single name="PassOperationsStartOperation" transition="save" map="Object.assign({},view.formValues['startOperation'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -277,6 +282,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassOperationsDecideDataRequest" action="${publicPath}/save"><h2>${ec.l10n.localize("Decide an erasure request")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumHealth#eehhl -->
         <form-single name="PassOperationsDecideDataRequest" transition="save" map="Object.assign({},view.formValues['decideDataRequest'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

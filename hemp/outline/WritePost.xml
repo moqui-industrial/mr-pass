@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Write a topic or reply" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>This page needs scripts.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Compose.xml"/>
+    <section id="sdvec" title="The text">
+        <element id="ecc2a" kind="field" label="Category">
+            <shows>the category with who can read it</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+        </element>
+        <element id="ehb5d" kind="field" label="Title and text">
+            <interaction>rich text or Markdown, with tags and a poll</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+        </element>
+        <element id="enf8q" kind="button" label="Attach a file">
+            <response>the file is scanned before the post can be published with it</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#upload:any"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#removeAttachment:any"/>
+        </element>
+    </section>
+    <section id="sla0n" title="Finish">
+        <element id="eyszb" kind="button" label="Preview">
+            <response>the post as others will see it</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#preview:any"/>
+        </element>
+        <element id="er2v6" kind="button" label="Save draft">
+            <response>the draft is also saved while the member writes; a copy in the browser helps if the connection
+                was lost</response>
+            <link type="designs" ref="story/TakePartInForum#a3jq9"/>
+            <link type="target" ref="outline/MemberLists"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#save:any"/>
+        </element>
+        <element id="elvtk" kind="button" label="Publish">
+            <response>the post is there, or waits for a moderator, which the member is told</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#publish:any"/>
+        </element>
+    </section>
+</screen-outline>

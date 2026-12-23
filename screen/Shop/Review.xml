@@ -3,9 +3,11 @@
 <!-- Review (design-shop §5 PublicReviews and SubmitReview; Commerce P9): a product's approved reviews (getProductReviews) and,
     for a signed-in verified buyer whose order of it has arrived, the review form with up to three photos
     (submitProductReview; Shop/ShopReviews.js). Routed as Review?productId=; a product not public is "not available". -->
+<!-- hemp: mr-pass:outline/ShopProduct -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Reviews">
+  <!-- hemp: mr-pass:outline/ShopProduct#e9lg6 -->
   <transition name="submit" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopReviews.js').submit(shopContext)</script>

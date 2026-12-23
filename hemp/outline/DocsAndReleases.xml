@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Documentation and releases" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Docs.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Releases.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/ReleaseDetail.xml"/>
+    <section id="s6gpl" title="Docs">
+        <element id="egxz2" kind="label" label="Docs">
+            <shows>a page of the repository's documentation at a branch, tag or commit, with the contents and the
+                headings of the page</shows>
+            <interaction>another version or page</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+        </element>
+        <element id="eb0y7" kind="form" label="Search the docs">
+            <response>pages of the default branch that match</response>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+        </element>
+        <element id="e9cqj" kind="link" label="Edit this page">
+            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="target" ref="outline/EditAndFork"/>
+        </element>
+    </section>
+    <section id="sbz76" title="Releases">
+        <element id="erxoq" kind="table" label="Releases">
+            <shows>the published ones with notes and files; drafts only to maintainers</shows>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+        </element>
+        <element id="etc20" kind="table" label="Files">
+            <shows>each file with its size and checksum, and the source at the tag</shows>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/ReleaseDetail.xml#asset:get"/>
+        </element>
+        <element id="es649" kind="form" label="New release">
+            <interaction>a tag, a name, notes, and whether it is published and announced now</interaction>
+            <response>publishing adds the files the last successful pipeline of the tag made</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#aymlw"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRelease:post"/>
+        </element>
+        <element id="ewqs2" kind="form" label="Name and notes, Announce, Attach a file, Withdraw release">
+            <response>an announcement is a topic in the news of the nearest group; a release that is withdrawn loses
+                its files and keeps its tag</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#aymlw"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRelease:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#addReleaseAsset:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#removeReleaseAsset:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteRelease:post"/>
+        </element>
+    </section>
+</screen-outline>

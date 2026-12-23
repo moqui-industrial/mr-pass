@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ReviewQueue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="ReviewQueue">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewQueueDecideReviews" action="${publicPath}/save"><h2>${ec.l10n.localize("Decide selected reviews")}</h2><p>${ec.l10n.localize("Every selected item gets the same decision; each one is checked and recorded on its own.")}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ReviewQueue#exabf -->
         <form-single name="PassReviewQueueDecideReviews" transition="save" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

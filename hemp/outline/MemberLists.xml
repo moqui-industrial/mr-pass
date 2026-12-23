@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Notifications, bookmarks and drafts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a member of the forum comes back to.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Notifications.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Bookmarks.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Drafts.xml"/>
+    <section id="svf71" title="Notifications">
+        <element id="e2pe9" kind="table" label="All, Unread">
+            <shows>what happened in the topics and categories they follow</shows>
+            <interaction>one opened, or Mark read</interaction>
+            <response>the post opens at its place</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="target" ref="outline/ForumTopic"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Notifications.xml#PassNotificationSeen"/>
+        </element>
+        <element id="ef59c" kind="form" label="Moderation outcomes">
+            <shows>what moderators decided about the member's posts</shows>
+            <interaction>why a decision should be looked at again</interaction>
+            <response>it goes back to the moderators' queue</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awmge"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Notifications.xml#PassNotificationsAppealReview"/>
+        </element>
+    </section>
+    <section id="st6of" title="Saved">
+        <element id="egq9j" kind="table" label="Bookmarks">
+            <shows>the posts they saved, with a note</shows>
+            <interaction>the note changed, a time to be reminded set, or the bookmark removed</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184"/>
+            <link type="target" ref="outline/ForumTopic"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Bookmarks.xml#PassBookmarksStoreBookmark"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Bookmarks.xml#PassBookmarksRemoveBookmark"/>
+        </element>
+        <element id="e474l" kind="table" label="Your drafts">
+            <interaction>one opened to go on writing, or discarded</interaction>
+            <link type="designs" ref="story/TakePartInForum#a3jq9"/>
+            <link type="target" ref="outline/WritePost"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Drafts.xml#PassDraftsDiscardDraft"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Shop catalog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The pages of the shop in the looks the store manager published. They work without scripts, and what
+        a visitor sees is what is public now.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Categories.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Categories/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Categories/CategoryDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Search.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Page.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/ShopPreview.xml"/>
+    <section id="s31tv" title="Home">
+        <element id="ebbon" kind="link" label="Home">
+            <shows>what the store manager put on the page, such as featured products and categories; Coming soon
+                while nothing is published</shows>
+            <link type="designs" ref="story/FindInShop#arq9a"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
+            <link type="target" ref="outline/ShopProduct"/>
+        </element>
+    </section>
+    <section id="sn02b" title="Categories">
+        <element id="ekgy2" kind="table" label="Categories">
+            <shows>the categories of the shop</shows>
+            <link type="designs" ref="story/FindInShop#arq9a"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+        </element>
+        <element id="e1h8j" kind="table" label="Category">
+            <shows>its subcategories, and its products with picture, price and availability</shows>
+            <interaction>another order of the products chosen, or More products</interaction>
+            <link type="designs" ref="story/FindInShop#arq9a"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="target" ref="outline/ShopProduct"/>
+        </element>
+    </section>
+    <section id="ss5vk" title="Search">
+        <element id="e4m7i" kind="form" label="Search">
+            <interaction>words</interaction>
+            <response>the products and pages that match, or that nothing does</response>
+            <link type="designs" ref="story/FindInShop#ag6id"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="target" ref="outline/ShopProduct"/>
+        </element>
+    </section>
+    <section id="s15gm" title="Pages and addresses">
+        <element id="e3msc" kind="link" label="Terms, delivery, about us">
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+        </element>
+        <element id="ey56s" kind="link" label="Old addresses">
+            <response>the visitor is sent to where the product, category or page is now; without such a place the
+                shop's own page says it is not found</response>
+            <link type="designs" ref="story/FindInShop#alt04"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+        </element>
+        <element id="eq4el" kind="link" label="Site map, product feeds">
+            <shows>for search engines and other shops, what is public now; search results and carts are kept out</shows>
+            <link type="designs" ref="story/FindInShop#awy8p"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#sitemap:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#robots:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#feed:get"/>
+        </element>
+    </section>
+    <section id="s4dja" title="Looks that are not published">
+        <element id="e7drl" kind="label" label="Page in the draft's looks">
+            <shows>at a host name of its own, for the editor in another application that shows it in a frame, a page
+                of the shop with the draft's looks; its cart and account are made up, and nobody can buy there</shows>
+            <interaction>a part of the page chosen in the editor's frame</interaction>
+            <response>the editor opens that part</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/ShopPreview.xml#page:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/ShopPreview.xml#asset:get"/>
+        </element>
+    </section>
+</screen-outline>

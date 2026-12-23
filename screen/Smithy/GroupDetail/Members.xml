@@ -3,6 +3,7 @@
 <!-- GroupMembers (design-smithy §6 GroupMembers): the members the caller may see with their roles (findGroupMembers). An Owner
     adds a member by handle, changes a role and removes one (setGroupMember), and a member leaves (leaveGroup); those forms
     post to Smithy/Do. -->
+<!-- hemp: mr-pass:outline/CodeGroup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Members">

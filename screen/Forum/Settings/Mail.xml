@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumMail -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Mail">
   <transition name="save">
     <actions>
@@ -27,6 +28,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMailResolveDelivery" action="${publicPath}/save"><h2>${ec.l10n.localize("Reconcile a failed or uncertain delivery")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMail#ei36n -->
         <form-single name="PassMailResolveDelivery" transition="save" map="Object.assign({},view.formValues['resolveDelivery'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -113,6 +115,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMailStoreMailSettings" action="${publicPath}/save"><h2>${ec.l10n.localize("Save outbound mail")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMail#eaj6b -->
         <form-single name="PassMailStoreMailSettings" transition="save" map="Object.assign({},view.formValues['storeMailSettings'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -204,6 +207,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMailStoreRoute" action="${publicPath}/save"><h2>${ec.l10n.localize("Save an inbound route")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMail#eibpl -->
         <form-single name="PassMailStoreRoute" transition="save" map="Object.assign({},view.formValues['storeRoute'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -288,6 +292,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMailTestRoute" action="${publicPath}/save"><h2>${ec.l10n.localize("Send a route test to my own address")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMail#eo61m -->
         <form-single name="PassMailTestRoute" transition="save" map="Object.assign({},view.formValues['testRoute'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -355,6 +360,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMailRetryInbound" action="${publicPath}/save"><h2>${ec.l10n.localize("Retry a failed inbound message")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumMail#ecv7u -->
         <form-single name="PassMailRetryInbound" transition="save" map="Object.assign({},view.formValues['retryInbound'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

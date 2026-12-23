@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Help" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support/SupportHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Support/CustomerArticle.xml"/>
+    <section id="s7eh9" title="Find an answer">
+        <element id="ehemw" kind="form" label="Search our help">
+            <interaction>words</interaction>
+            <response>the articles that match; a visitor finds only what is public</response>
+            <link type="designs" ref="story/GetHelp#aezf5"/>
+        </element>
+        <element id="ehaur" kind="link" label="Contact support, My cases, My returns">
+            <shows>for a customer who is signed in; a visitor is asked to sign in; with a note when nobody answers
+                now, and when they do again</shows>
+            <link type="designs" ref="story/GetHelp#afyl0"/>
+            <link type="designs" ref="story/GetHelp#ak14t"/>
+            <link type="target" ref="outline/CustomerCases"/>
+        </element>
+    </section>
+    <section id="sgtns" title="Article">
+        <element id="e5hm9" kind="label" label="Article">
+            <link type="designs" ref="story/GetHelp#aezf5"/>
+        </element>
+        <element id="eeifw" kind="form" label="Was this helpful?">
+            <interaction>yes or no, with a comment if they like</interaction>
+            <link type="designs" ref="story/GetHelp#axujt"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerArticle.xml#rate:post"/>
+        </element>
+        <element id="e3cco" kind="link" label="Contact support">
+            <shows>for a customer who is signed in; a visitor is asked to sign in</shows>
+            <response>the request names the article they read</response>
+            <link type="designs" ref="story/GetHelp#afyl0"/>
+            <link type="target" ref="outline/CustomerCases"/>
+        </element>
+    </section>
+</screen-outline>

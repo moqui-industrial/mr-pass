@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sign in and register" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A site that hosts code shows these pages in its own look, with the same forms.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Login.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/SecondFactor.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Sso.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Register.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/Invitation.xml"/>
+    <section id="sfiht" title="Sign in">
+        <element id="e3eth" kind="form" label="Sign in">
+            <interaction>email or username, and password</interaction>
+            <response>the member goes on where they were, with what they had in the cart; a wrong password brings
+                the page back with a message</response>
+            <link type="designs" ref="story/JoinSite#a3h82"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#al7i0"/>
+            <link type="designs" ref="framework:story/SignIn#avwwp"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginStartSession"/>
+        </element>
+        <element id="eh3uv" kind="form" label="Sign in with your provider">
+            <shows>the identity providers of the site</shows>
+            <response>the provider's page opens, and brings the member back signed in; what was imported from GitHub
+                under their name becomes theirs</response>
+            <link type="designs" ref="story/JoinSite#a3h82"/>
+            <link type="designs" ref="framework:story/SignIn#avwwp"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#agtnr"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginStartSso"/>
+        </element>
+        <element id="e6cw0" kind="form" label="Send recovery instructions">
+            <interaction>an email address</interaction>
+            <response>the answer is the same whether an account has that address or not</response>
+            <link type="designs" ref="framework:story/SignIn#atkjj"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginRequestRecovery"/>
+        </element>
+        <element id="e48gr" kind="form" label="Verify sign-in">
+            <shows>shown when the account asks for a second factor</shows>
+            <interaction>the authentication code</interaction>
+            <link type="designs" ref="framework:story/SignIn#alcwy"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/SecondFactor.xml#PassSecondFactorCompleteSession"/>
+        </element>
+    </section>
+    <section id="ste89" title="Register">
+        <element id="e9q0h" kind="form" label="Send verification">
+            <interaction>an email address, with the invitation code where the site asks for one</interaction>
+            <response>a code goes to the address; a site that is closed takes nobody</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="framework:story/SignIn#a75ic"/>
+            <link type="designs" ref="story/DealAsCustomer#axaul"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterBeginRegistration"/>
+        </element>
+        <element id="emosz" kind="form" label="Verify address">
+            <interaction>the code from the mail, and a password of their choice</interaction>
+            <response>the account opens, and an order placed as a guest with this address becomes the
+                account's</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="framework:story/SignIn#a75ic"/>
+            <link type="designs" ref="story/DealAsCustomer#axaul"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterVerifyRegistration"/>
+        </element>
+        <element id="eeoae" kind="form" label="Join this site">
+            <response>the account becomes a member of the site, at once or after a moderator admitted it</response>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterJoinSite"/>
+        </element>
+    </section>
+    <section id="s6j7e" title="Invitation">
+        <element id="ew0oi" kind="form" label="Accept invitation">
+            <shows>that the invitation is for the address it was mailed to, with Sign in and Register for who has
+                not done so</shows>
+            <response>the member gets what the invitation is for: the site, the list, or the records of the customer
+                or supplier they act for</response>
+            <link type="designs" ref="story/JoinSite#axuys"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Account/Invitation.xml#PassInvitationRedeemInvitation"/>
+        </element>
+    </section>
+</screen-outline>

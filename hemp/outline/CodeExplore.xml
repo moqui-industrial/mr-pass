@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Explore and search the code" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The first pages of a site that hosts code. They work without scripts, and list only what the
+        visitor may see.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Explore.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Search.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/AccountDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Usage.xml"/>
+    <section id="s7xie" title="Explore">
+        <element id="en905" kind="link" label="Home">
+            <shows>the page of the group the site's owner chose, or Explore without one</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="target" ref="outline/CodeGroup"/>
+        </element>
+        <element id="eefa2" kind="table" label="Repositories, Groups, Components">
+            <interaction>a kind chosen, or a name typed</interaction>
+            <response>a component is a repository that says it is one, with its latest release</response>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="target" ref="outline/RepositoryFiles"/>
+        </element>
+    </section>
+    <section id="swowi" title="Search">
+        <element id="emo2p" kind="form" label="Search">
+            <interaction>words, and the kind: repositories, groups, components, issues, merge requests, docs or
+                forum topics; in one group or repository if wanted</interaction>
+            <response>what matches, by kind, with a few words of each</response>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+        </element>
+    </section>
+    <section id="s64gd" title="Accounts">
+        <element id="e4ran" kind="label" label="Account">
+            <shows>who it is, and the repositories of their own</shows>
+            <link type="designs" ref="story/TakePartInForum#av171"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+        </element>
+        <element id="eljrt" kind="table" label="Personal usage">
+            <shows>how many repositories, how large, and the minutes of runners this month, each beside its
+                limit</shows>
+            <interaction>a monthly amount of minutes at which to be warned</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a0sua"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#saveBudget:post"/>
+        </element>
+    </section>
+</screen-outline>

@@ -2,6 +2,7 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- AccountDetail (design-smithy §6 AccountDetail): a personal namespace, the profile card (getProfile) and the repositories of
     the namespace the caller may view (findRepositories by ownerHandle); neither is Not Found. -->
+<!-- hemp: mr-pass:outline/CodeExplore -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Account">

@@ -4,6 +4,7 @@
     help of the Support mount's knowledge sources (getSupportHome; an anonymous reader public sources only), and the way to
     a case: My cases, My returns and Contact us for a signed-in customer, sign in otherwise. A failed search never blocks a
     case. The outside-working-hours notice of the first offered queue. -->
+<!-- hemp: mr-pass:outline/HelpPages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Help">

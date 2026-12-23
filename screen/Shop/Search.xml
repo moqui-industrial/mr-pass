@@ -3,6 +3,7 @@
 <!-- Search (design-shop §5 Search; impl-shop P3): the store's public products whose index document or name matches q, and
     its live Shop pages by title, a page at a time; no-match, an invalid query and an unavailable search are their own
     states; a search with a query is noindex (getShopPage's search kind; Shop/Catalog.js). -->
+<!-- hemp: mr-pass:outline/ShopCatalog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Search">

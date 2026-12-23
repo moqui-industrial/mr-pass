@@ -4,6 +4,7 @@
     (mr-mantle mantle.account.PortalServices); SupplierHome (the landing), QuoteResponse, which an RFQ's link opens with
     its token, and OrderAcknowledgement, which a purchase order's link opens with BillUpload beside it, are Purchasing's
     (mantle.order.SupplierPortalServices, impl-purchasing P16). -->
+<!-- hemp: mr-pass:outline/SupplierDocuments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Supplier">

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Your purchases" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For a customer who is signed in; one order also for a guest, from the mail about it.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Account.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Orders/OrderList.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Orders/OrderDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Orders/Status.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Orders/Document.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Downloads.xml"/>
+    <section id="sg9g8" title="Purchases">
+        <element id="e9ucg" kind="table" label="Your purchases, Your orders">
+            <shows>orders with their state, a checkout in progress, downloads and invoices</shows>
+            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ayvey"/>
+        </element>
+    </section>
+    <section id="s679d" title="One order">
+        <element id="eh3fi" kind="link" label="Your order">
+            <response>the order opens from the mail without signing in, unless it has become an account's</response>
+            <link type="designs" ref="story/DealAsCustomer#aamib"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ayvey"/>
+        </element>
+        <element id="e88oq" kind="table" label="Summary, Order shipments">
+            <shows>products, totals, each shipment with its tracking number, and how far the order is</shows>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ayvey"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apcmp"/>
+        </element>
+        <element id="e78l8" kind="link" label="Documents, Invoice">
+            <link type="designs" ref="mr-mantle:story/ShopOnline#ayvey"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr"/>
+        </element>
+        <element id="er6uw" kind="link" label="Request a return, Ask a question, Request cancellation">
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ad7h7"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p"/>
+            <link type="designs" ref="story/GetHelp#afyl0"/>
+            <link type="target" ref="outline/CustomerReturns"/>
+        </element>
+        <element id="et084" kind="button" label="Buy these again">
+            <response>what is still sold goes in the cart at today's prices</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4ao9"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+            <link type="target" ref="outline/ShopCart"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Orders.xml#reorder:post"/>
+        </element>
+    </section>
+    <section id="s7lpo" title="Downloads">
+        <element id="es45y" kind="table" label="Your downloads">
+            <shows>the files that were bought, with version, size and order, or why one cannot be downloaded</shows>
+            <response>the file comes; a download that was broken off goes on where it stopped</response>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a7axm"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Downloads.xml#file:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- Orders (design-shop §9 Orders, OrderDetail; impl-shop P6): the buyer's orders (OrderList), one order (OrderDetail, routed from Orders/{orderId}), an emailed order link (Status, kept in the session and the address cleaned), an invoice (Document), and reorder. -->
+<!-- hemp: mr-pass:outline/ShopOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Your orders">
+  <!-- hemp: mr-pass:outline/ShopOrders#et084 -->
   <transition name="reorder" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopAccount.js').act(shopContext,'reorder')</script>

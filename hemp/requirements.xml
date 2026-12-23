@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<requirements xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What holds across PASS's pages.</description>
+    <requirement id="retlr">
+        <text>Someone from outside sees their own records and what was published, and cannot tell whether another
+            record exists.</text>
+        <link type="requires" ref="story/DealAsCustomer#atzx9"/>
+        <link type="requires" ref="story/DealAsSupplier#a08h0"/>
+        <link type="requires" ref="story/GetHelp#ak14t"/>
+    </requirement>
+    <requirement id="rjbnz">
+        <text>A link that was mailed opens the one record it was made for, and for a limited time.</text>
+        <link type="requires" ref="story/DealAsCustomer#ah5bp"/>
+        <link type="requires" ref="story/DealAsCustomer#a94l6"/>
+    </requirement>
+    <requirement id="rp1vd">
+        <text>The shop and the public code can be used in a browser that runs no scripts.</text>
+        <link type="requires" ref="story/FindInShop#arq9a"/>
+        <link type="requires" ref="story/DevelopInPublic#a011k"/>
+    </requirement>
+    <requirement id="r0ja3">
+        <text>Each site has its own address, look and sign-in, though one server serves several.</text>
+        <link type="requires" ref="story/SetUpSites#a1kau"/>
+        <link type="requires" ref="story/JoinSite#a3h82"/>
+    </requirement>
+</requirements>

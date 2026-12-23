@@ -5,9 +5,11 @@
     the active release's cart page with the trusted shop.cart component, or in the PASS shell. Every form posts to a
     transition here, answered with a redirect and a notice, or JSON for the cart's island (Cart.qvue). No-store
     (Shared/Headers.js's default). -->
+<!-- hemp: mr-pass:outline/ShopCart -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Cart">
+  <!-- hemp: mr-pass:outline/ShopProduct#ej97j -->
   <transition name="add" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js').act(shopContext,'add')</script>
@@ -20,24 +22,28 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCart#exncv -->
   <transition name="update" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js').act(shopContext,'update')</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCart#exncv -->
   <transition name="remove" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js').act(shopContext,'remove')</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCart#e3eue -->
   <transition name="applyCode" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js').act(shopContext,'applyCode')</script>
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/ShopCart#e3eue -->
   <transition name="removeCode" method="post">
     <actions>
       <script>ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js').act(shopContext,'removeCode')</script>

@@ -1,4 +1,5 @@
 /* Authentication stays at the configured authority; the browser sees only its local session. */
+// hemp: mr-pass:process/SignInAtAuthority
 const verbs = {
     startSession: ['start', 'Session', 'session'],
     completeSession: ['complete', 'Session', 'challenge'],

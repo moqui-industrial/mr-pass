@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Event and registration" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/Event.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/Register.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/RegistrationRelay.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/Registration.xml"/>
+    <section id="s3rij" title="Event">
+        <element id="e0ang" kind="label" label="Event">
+            <shows>time, place, kinds of tickets with their price and whether there are places, and the terms</shows>
+            <link type="designs" ref="story/AnswerInvitations#a6ppi"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aa6ao"/>
+        </element>
+    </section>
+    <section id="sajty" title="Register">
+        <element id="erfwu" kind="form" label="Reserve">
+            <interaction>how many places of each kind, their name and email address</interaction>
+            <response>the places are kept until the time shown; without enough places they go on the waiting
+                list</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aa6ao"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6s2t"/>
+            <link type="designs" ref="story/AnswerInvitations#acyuf"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Register.xml#reserve:post"/>
+        </element>
+        <element id="ep6gi" kind="form" label="Attendees">
+            <interaction>the name of each attendee, the organizer's questions, and the terms accepted</interaction>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aa6ao"/>
+            <link type="designs" ref="story/AnswerInvitations#acyuf"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Register.xml#complete:post"/>
+        </element>
+        <element id="e3qp2" kind="button" label="Pay">
+            <response>the provider's page opens; the places are confirmed when the provider says it is paid or,
+                where the organizer looks at orders first, once they approved it</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#akh3w"/>
+            <link type="designs" ref="story/AnswerInvitations#acyuf"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Register.xml#pay:post"/>
+        </element>
+    </section>
+    <section id="s7asg" title="My registration">
+        <element id="ew14z" kind="button" label="Confirm my places">
+            <shows>from the mail, for places that are still only kept; what is missing or not paid yet leads back to
+                Register, also for a place offered from the waiting list</shows>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6s2t"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aa6ao"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Registration.xml#confirm:post"/>
+        </element>
+        <element id="e9i3y" kind="button" label="Show my entry code">
+            <response>the code of one place, to be shown at the entrance</response>
+            <link type="designs" ref="story/AnswerInvitations#au545"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Registration.xml#showTicket:post"/>
+        </element>
+        <element id="e0tlj" kind="link" label="Join the event online">
+            <shows>only for a place that is confirmed</shows>
+            <link type="designs" ref="story/AnswerInvitations#abvp1"/>
+        </element>
+        <element id="ep4wv" kind="form" label="Cancel my registration">
+            <shows>until the terms no longer allow it</shows>
+            <interaction>which places, all if none is named, and why</interaction>
+            <response>the places are free again, and a refund shows as pending until the provider made it</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aj3ox"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Registration.xml#cancel:post"/>
+        </element>
+    </section>
+</screen-outline>

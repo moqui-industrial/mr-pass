@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lists, landing pages and forms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/Page.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/Subscribe.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/VerifySubscription.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Marketing/SubmitForm.xml"/>
+    <link type="code" file="script/TrackingRedirect.js"/>
+    <link type="code" file="script/TrackingPixel.js"/>
+    <section id="sbgin" title="Landing page">
+        <element id="efs49" kind="label" label="Landing page">
+            <shows>what the marketer wrote, with a list to sign up for, an event or a form in it</shows>
+            <response>the visit counts for the campaign whose link led here</response>
+            <link type="designs" ref="story/AnswerInvitations#a6ppi"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#af2vw"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+        </element>
+    </section>
+    <section id="s55z3" title="Lists">
+        <element id="ezwf5" kind="form" label="Subscribe">
+            <interaction>a list, an email address, a name if they like, and the consent</interaction>
+            <response>the same answer whoever asks; a mail goes to the address and nothing more until it is
+                confirmed</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp"/>
+            <link type="designs" ref="story/AnswerInvitations#a6ppi"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Subscribe.xml#request:post"/>
+        </element>
+        <element id="eye0d" kind="button" label="Confirm">
+            <response>the subscription begins; opening the page alone confirms nothing</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/VerifySubscription.xml#confirm:post"/>
+        </element>
+    </section>
+    <section id="si05v" title="Forms">
+        <element id="eksxy" kind="form" label="Answer">
+            <shows>the questions, some only after a certain answer; one for accounts asks the visitor to sign in</shows>
+            <interaction>the answers, and a list to sign up for if one is offered</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#ahd6l"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#al6v1"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/SubmitForm.xml#submit:post"/>
+        </element>
+        <element id="ea58u" kind="label" label="Receipt">
+            <shows>that the answer was received, also for one who comes again by their invitation</shows>
+            <link type="designs" ref="story/AnswerInvitations#akdyg"/>
+        </element>
+    </section>
+</screen-outline>

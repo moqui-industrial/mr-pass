@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Report and hide a group or repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Beside the forum's moderation pages, which open here for the owners of a group or
+        repository.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Moderation.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Moderation/Report.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Moderation/Hide.xml"/>
+    <section id="sr3ae" title="Moderation">
+        <element id="edgz8" kind="link" label="Moderation">
+            <shows>what waits in this group or repository only</shows>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="target" ref="outline/ReviewQueue"/>
+        </element>
+        <element id="ecul6" kind="form" label="Report">
+            <interaction>what is wrong, and what moderators should know</interaction>
+            <response>the moderators of the group above it and the site's read it; its own owners do not</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="target" ref="outline/ReviewQueue"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#reportSmithyTarget:post"/>
+        </element>
+        <element id="ebukg" kind="form" label="Hide, Unhide">
+            <shows>for the site's moderators, and for an owner of the group above it</shows>
+            <interaction>the reason</interaction>
+            <response>only its owners and the site's moderators find it any more, also with git; nothing is deleted,
+                and it can be shown again; what the site's moderators hid only they show again</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#abopg"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#hideSmithyTarget:post"/>
+        </element>
+    </section>
+</screen-outline>

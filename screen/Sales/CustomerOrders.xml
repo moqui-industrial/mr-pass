@@ -5,6 +5,7 @@
     contact invited for the customer, or the customer's own verified account), direct orders and accepted quotes alike: reference,
     your PO, the customer when the account acts for several, placed, total, state, delivery and billing, 20 to a page. A bearer
     link never lists; a store's orders are its Shop's. -->
+<!-- hemp: mr-pass:outline/CustomerQuotes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="My orders">

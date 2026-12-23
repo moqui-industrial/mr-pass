@@ -3,9 +3,11 @@
 <!-- BillUpload (design-accounting §5 SupplierBillUpload): SupplierSubmission and SubmissionReceipt for a purchase order's
     link (token) or a signed-in contact of its supplier (orderId). The file is scanned before the incoming draft bill is
     made; a repeat answers the first submission, and nothing here approves a bill. -->
+<!-- hemp: mr-pass:outline/SupplierDocuments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Bill upload">
+  <!-- hemp: mr-pass:outline/SupplierDocuments#exk05 -->
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[
@@ -55,6 +57,7 @@
 action="${publicPath}/submit"><h2>Send your bill</h2>
 <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/SupplierDocuments#exk05 -->
         <form-single name="SupplierSubmission" transition="submit" skip-start="true" skip-end="true"
             map="{token:token, orderId:(token ? null : view.order.orderId), operationId:submitOperationId}">
           <field name="token">

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Issue" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A confidential issue is read by its reporter and the owners only; for anyone else its number does
+        not exist.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/NewIssue.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/IssueDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/Islands/Composer.xml"/>
+    <section id="stfn5" title="New issue">
+        <element id="ecv2o" kind="form" label="New issue">
+            <interaction>title, text and a file; Confidential for a security problem; labels, assignees and
+                milestone by who may sort issues</interaction>
+            <response>the issue is filed, and its watchers hear of it</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createIssue:post"/>
+        </element>
+        <element id="epf3n" kind="form" label="Report an issue">
+            <shows>opened by an app whose user wants to report a problem while signed in</shows>
+            <interaction>the report copied in the app, looked over before it is sent</interaction>
+            <response>it is filed as confidential</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy.xml#reportLogin:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createIssue:post"/>
+        </element>
+    </section>
+    <section id="shc5j" title="Conversation">
+        <element id="e65vj" kind="table" label="Conversation">
+            <shows>the text, comments, files, and what was changed on the issue</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a04pc"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#updatePost:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setReaction:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#flagPost:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/RepositoryDetail.xml#attachment:get"/>
+        </element>
+        <element id="eluih" kind="form" label="Add a comment">
+            <interaction>a text with a preview, and a file; on a confidential issue an owner may write for owners
+                only</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#publishPost:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#previewPost:post"/>
+        </element>
+        <element id="e9oy5" kind="form" label="Close as completed, Close as not planned, Reopen issue">
+            <interaction>by who may sort issues also as a duplicate of another</interaction>
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setIssueState:post"/>
+        </element>
+    </section>
+    <section id="s00pr" title="Beside it">
+        <element id="e97dz" kind="form" label="Labels, Assignees, Milestone, Title">
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setIssueLabels:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setIssueAssignees:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setIssueMilestone:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#updateIssue:post"/>
+        </element>
+        <element id="ekw5c" kind="button" label="Make this issue confidential, Make this issue public">
+            <shows>for an owner of the repository</shows>
+            <response>it is asked again, with who will read it from then on; a new public issue can be made instead,
+                and the confidential one stays</response>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setIssueConfidential:post"/>
+        </element>
+        <element id="ephzm" kind="link" label="Linked, Tell me about">
+            <shows>the commits, branches, merge requests and discussion about it, and how much the member hears of
+                it</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="target" ref="outline/MergeRequests"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setPreferences:post"/>
+        </element>
+    </section>
+</screen-outline>

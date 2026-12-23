@@ -7,9 +7,11 @@
     DeclineQuote (a reason). Above the seller's threshold a link alone cannot accept: the page says to sign in. An answered
     quote's page shows its receipt (QuoteResponse). A link that is wrong, expired, revoked or of an offer no longer open shows
     the same "not available". Plain HTML forms; the PDF downloads through the facade. -->
+<!-- hemp: mr-pass:outline/CustomerQuotes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Quote">
+  <!-- hemp: mr-pass:outline/CustomerQuotes#e3nc6 mr-pass:outline/CustomerQuotes#ektv1 -->
   <transition name="respond" method="post">
     <actions>
       <script><![CDATA[
@@ -26,6 +28,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/CustomerQuotes#es2vp -->
   <transition name="document" method="get" read-only="true">
     <actions>
       <script><![CDATA[

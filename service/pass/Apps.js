@@ -4,6 +4,7 @@
  * (PublicSiteApp) and the runtime's <public-site> mounts choose the paths. A new app adds itself here, as a subscreen of
  * Pass.xml and in both registries (docs/Deployment.md "Adding an app").
  */
+// hemp: mr-pass:process/ResolvePublicRequest
 ;({
     forum: { screen: 'Forum', base: '/forum' },
     account: { screen: 'Account', base: '/account' },

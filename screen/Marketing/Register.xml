@@ -15,9 +15,11 @@
       waitlisted, under review), with the link to the registration's page.
     An unknown, draft, closed or past offer and a lost or another site's reservation show the same "not available". Plain HTML
     without JavaScript; PASS's default headers (no-store, the shell's CSP, a same-origin referrer policy). -->
+<!-- hemp: mr-pass:outline/EventRegistration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-title="Register">
+  <!-- hemp: mr-pass:outline/EventRegistration#erfwu -->
   <transition name="reserve" method="post">
     <actions>
       <script><![CDATA[
@@ -39,6 +41,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/EventRegistration#ep6gi -->
   <transition name="complete" method="post">
     <actions>
       <script><![CDATA[
@@ -68,6 +71,7 @@
     </actions>
     <default-response type="none"/>
   </transition>
+  <!-- hemp: mr-pass:outline/EventRegistration#e3qp2 -->
   <transition name="pay" method="post">
     <actions>
       <script><![CDATA[

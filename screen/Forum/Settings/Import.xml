@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/ForumImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="Import">
+  <!-- hemp: mr-pass:outline/ForumImport#eq36z -->
   <transition name="downloadExport" method="get" read-only="true">
     <actions>
       <script>ec.resource.script('component://mr-pass/service/pass/Facade.js').downloadExport(resolvedSiteId,ec.web.parameters.exportId)</script>
@@ -33,6 +35,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportRegisterImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Register an archive (operator)")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#e1tcg -->
         <form-single name="PassImportRegisterImport" transition="save" map="Object.assign({},view.formValues['registerImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -110,6 +113,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportStageImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Stage and preflight the archive")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#e1tcg -->
         <form-single name="PassImportStageImport" transition="save" map="Object.assign({},view.formValues['stageImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -177,6 +181,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportStoreImportMappings" action="${publicPath}/save"><h2>${ec.l10n.localize("Record a decision")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#ef5jl -->
         <form-single name="PassImportStoreImportMappings" transition="save" map="Object.assign({},view.formValues['storeImportMappings'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -289,6 +294,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportRunImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Run the import")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#epmts -->
         <form-single name="PassImportRunImport" transition="save" map="Object.assign({},view.formValues['runImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -361,6 +367,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportReconcileImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Reconcile")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#eq36z -->
         <form-single name="PassImportReconcileImport" transition="save" map="Object.assign({},view.formValues['reconcileImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -428,6 +435,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportApproveImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Approve the reconciliation")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#eq36z -->
         <form-single name="PassImportApproveImport" transition="save" map="Object.assign({},view.formValues['approveImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -513,6 +521,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportActivateImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Activate the imported community")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#eh1cs -->
         <form-single name="PassImportActivateImport" transition="save" map="Object.assign({},view.formValues['activateImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
@@ -599,6 +608,7 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassImportCancelImport" action="${publicPath}/save"><h2>${ec.l10n.localize("Cancel the import")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <!-- hemp: mr-pass:outline/ForumImport#epmts -->
         <form-single name="PassImportCancelImport" transition="save" map="Object.assign({},view.formValues['cancelImport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>

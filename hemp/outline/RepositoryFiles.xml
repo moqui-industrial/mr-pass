@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Files of a repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>These pages work without scripts and without an account where the repository is public.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Blob.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Smithy/RepositoryDetail/Blame.xml"/>
+    <section id="sbizh" title="The repository">
+        <element id="ep7oq" kind="label" label="Clone">
+            <shows>the addresses to clone from; for an empty repository, how to push the first commit</shows>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+        </element>
+        <element id="ee0eh" kind="link" label="Files, Docs, Issues, Merge requests, Pipelines, Releases, Forum, Settings">
+            <shows>the parts the repository has turned on and this reader may use</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="target" ref="outline/IssueLists"/>
+        </element>
+        <element id="ecpgh" kind="link" label="Report this repository">
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="target" ref="outline/CodeModeration"/>
+        </element>
+    </section>
+    <section id="s9fip" title="Files">
+        <element id="elgcd" kind="table" label="Files">
+            <shows>folders and files at a branch or tag, the last commit, and the README below</shows>
+            <interaction>another branch or tag, a folder or a file</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+        </element>
+        <element id="eyb90" kind="link" label="Download as zip or tar.gz">
+            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/RepositoryDetail.xml#archive:get"/>
+        </element>
+    </section>
+    <section id="szk89" title="One file">
+        <element id="el9s7" kind="label" label="File">
+            <shows>the text with numbered lines, a page of Markdown as it reads, or a picture</shows>
+            <interaction>Raw, Permalink, or Source for a page of Markdown</interaction>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/RepositoryDetail.xml#raw:get"/>
+        </element>
+        <element id="epjdf" kind="table" label="Blame">
+            <shows>for each line the commit that last changed it</shows>
+            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+        </element>
+        <element id="esjn8" kind="link" label="Edit, Delete, New file, Upload">
+            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="target" ref="outline/EditAndFork"/>
+        </element>
+    </section>
+</screen-outline>

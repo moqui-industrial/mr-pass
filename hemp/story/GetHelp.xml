@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Customer and Visitor find help or ask for it"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What becomes of a request is told in Mantle's Handle requests, of a return in Return
+        products.</description>
+    <activity id="aezf5" actors="mr-mantle:Visitor mr-mantle:Customer">
+        <action>look for an answer in the help articles</action>
+    </activity>
+    <activity id="axujt" actors="mr-mantle:Visitor mr-mantle:Customer">
+        <condition>After reading an article</condition>
+        <action>say whether it helped</action>
+    </activity>
+    <activity id="afyl0" actors="mr-mantle:Visitor mr-mantle:Customer">
+        <condition>If no article answers it</condition>
+        <action>ask for help, also without an account</action>
+    </activity>
+    <activity id="allfq" actors="mr-mantle:Customer">
+        <condition>If they ask about an order they placed without an account</condition>
+        <action>shows that the order is theirs</action>
+    </activity>
+    <activity id="ak14t" actors="mr-mantle:Customer">
+        <action>follows their request or return, from the mail about it or signed in</action>
+    </activity>
+    <activity id="acdqt" actors="mr-mantle:Customer">
+        <condition>If they look after their company's requests</condition>
+        <action>follows those of their colleagues too</action>
+    </activity>
+</process-story>

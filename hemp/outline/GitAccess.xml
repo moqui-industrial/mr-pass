@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Git access" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Only on a site that hosts code. What makes or ends access asks for the password again, or for a
+        recent sign-in.</description>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/GitAccess.xml"/>
+    <section id="shh4g" title="SSH keys">
+        <element id="ep92j" kind="table" label="SSH keys">
+            <shows>the keys of the member's computers</shows>
+            <interaction>a public key added with a name, or one removed</interaction>
+            <link type="designs" ref="framework:story/SignIn#aph84"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#addSshKey:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#removeSshKey:post"/>
+        </element>
+    </section>
+    <section id="sl4hg" title="Access tokens">
+        <element id="ehhy7" kind="table" label="Access tokens">
+            <shows>the tokens for programs, with what each may do and until when</shows>
+            <interaction>one created or ended</interaction>
+            <response>a new token is shown once</response>
+            <link type="designs" ref="framework:story/SignIn#aph84"/>
+            <link type="designs" ref="story/DevelopInPublic#ay9jv"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createAccessToken:post"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#revokeAccessToken:post"/>
+        </element>
+    </section>
+</screen-outline>

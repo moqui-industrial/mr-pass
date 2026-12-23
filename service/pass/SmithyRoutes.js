@@ -5,6 +5,7 @@
  * builds. A redirect
  * (a path not in its stored case, a .git suffix, a renamed path, a compatibility form) is the Smithy/redirect transition
  * with its location. CC0 plus patent grant. */
+// hemp: mr-pass:process/ResolvePublicRequest
 function fail() {
     const error = new Error("Page not found")
     error.moquiErrorKind = "NotFound"

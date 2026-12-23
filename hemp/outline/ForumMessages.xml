@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Private messages" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Messages.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Messages/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml"/>
+    <section id="sgc2h" title="Conversations">
+        <element id="es2hf" kind="table" label="Messages">
+            <shows>the member's conversations</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+        </element>
+        <element id="e78gc" kind="form" label="New private message">
+            <interaction>the members it goes to, a subject and the message</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/List.xml#PassConversationsCreateConversation"/>
+        </element>
+    </section>
+    <section id="su5ro" title="One conversation">
+        <element id="ed11b" kind="table" label="Conversation">
+            <shows>the messages, for those who take part only; one that came by mail and looked like spam is held
+                until it is released</shows>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="target" ref="outline/WritePost"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#state:get"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#read:post"/>
+        </element>
+        <element id="emujr" kind="form" label="Change participants">
+            <shows>for the owner of the conversation; who is added can read what was written before</shows>
+            <interaction>members added or taken out, or made owners of the conversation</interaction>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailUpdateParticipants"/>
+        </element>
+        <element id="emp6t" kind="form" label="Archive or leave">
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailSetConversationState"/>
+        </element>
+        <element id="e4hww" kind="form" label="Report a post, Bookmark a post, Delete a post">
+            <response>a report shows moderators the one message; more of the conversation only when an owner of the
+                site, other than who asked, agrees</response>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailFlagPost"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailStoreBookmark"/>
+            <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailDeletePost"/>
+        </element>
+    </section>
+</screen-outline>

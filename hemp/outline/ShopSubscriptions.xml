@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Subscriptions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Subscriptions.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Subscriptions/SubscriptionList.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Shop/Subscriptions/SubscriptionDetail.xml"/>
+    <section id="sfl3s" title="Yours">
+        <element id="eyyzh" kind="table" label="Your subscriptions">
+            <shows>each with its state and until when it gives access</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#av2yr"/>
+        </element>
+        <element id="epen6" kind="button" label="Subscribe, Buy another term">
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#anjsv"/>
+            <link type="target" ref="outline/ShopCheckout"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Subscriptions.xml#purchase:post"/>
+        </element>
+    </section>
+    <section id="s54ny" title="One subscription">
+        <element id="e8q16" kind="label" label="Your subscription, History">
+            <shows>price and period, what it opens, when it renews, and what was charged</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#av2yr"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#arw5i"/>
+        </element>
+        <element id="ekkkx" kind="form" label="Card for renewals">
+            <interaction>another card, with the consent to charge it</interaction>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Subscriptions.xml#method:post"/>
+        </element>
+        <element id="ewxhi" kind="button" label="Try the payment again">
+            <shows>that a renewal was not paid, and until when access goes on</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#a3qs3"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Subscriptions.xml#resume:post"/>
+        </element>
+        <element id="eh9uf" kind="form" label="Cancel renewal">
+            <interaction>the reason, if they want to give it</interaction>
+            <response>nothing more is charged; what is paid can be used to its end</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#a0edd"/>
+            <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Subscriptions.xml#cancel:post"/>
+        </element>
+    </section>
+</screen-outline>
