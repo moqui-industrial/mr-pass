@@ -383,7 +383,7 @@ Counts: 149 inherited, 61 met by PASS, 9 configuration, 75 gaps, 51 not applicab
 | v5.0.0-14.2.6 | 3 | Least sensitive data answered, masked until asked for | PASS | payment methods are answered masked or as tokens, webhooks masked | - |
 | v5.0.0-14.2.7 | 3 | Retention by class, with old data deleted by itself | Gap | cleanup jobs for staged media, cursors, held mail and leads; no retention period for each class of data | - |
 | v5.0.0-14.2.8 | 3 | Metadata removed from users' files | Gap | `mantle/party/PortalMedia.js` checks a file's type only; forum files, avatars and support files keep their metadata | - |
-| v5.0.0-14.3.1 | 1 | Client storage wiped when session ends | Gap | no `Clear-Site-Data`; `screen/Forum/Compose.qvue` recovery copy (`pass-compose:` keys) stays after sign-out | - |
+| v5.0.0-14.3.1 | 1 | Client storage wiped when session ends | Gap | framework: Gap ([V14](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V14-Data-Protection.md)): its shell's sign-out removes the drafts and unsent messages it keeps itself; `screen/Forum/Compose.qvue`'s recovery copy (`pass-compose:` keys) is not among them and stays after a sign-out | - |
 | v5.0.0-14.3.2 | 2 | No-store headers on sensitive responses | PASS | `screen/Shared/Headers.js` `no-store` by default; anonymous catalog `public, max-age=60` only with no session cookie | mr-moqui V14DataProtection "v5.0.0-14.3.2: a screen's answer is Cache-Control no-store and never public" (does not require no-store); PASS: mr-pass `Shop/ShopCatalog` "the catalog routes are public for a minute only for an anonymous request; ..." |
 | v5.0.0-14.3.3 | 2 | Browser storage holds no sensitive data | Gap | likely: unsent post copy in `localStorage` (`Compose.qvue`) | - |
 
