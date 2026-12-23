@@ -20,7 +20,7 @@ and not copied).
 | Gap | Not met today. |
 | N/A | Does not apply to PASS, with the reason. |
 
-Counts: 157 inherited, 89 met by PASS, 8 configuration, 41 gaps, 50 not applicable, of 345. An inherited row whose framework status is a Gap is a gap for PASS too.
+Counts: 158 inherited, 89 met by PASS, 8 configuration, 40 gaps, 50 not applicable, of 345. An inherited row whose framework status is a Gap is a gap for PASS too.
 
 ## V1 Encoding and Sanitization
 
@@ -212,7 +212,7 @@ Counts: 157 inherited, 89 met by PASS, 8 configuration, 41 gaps, 50 not applicab
 | v5.0.0-7.2.1 | 1 | Server checks every session token | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)); framework; a delegation is checked at the authority by digest, client and site (`Account.js` `authenticateDelegation`) | - |
 | v5.0.0-7.2.2 | 1 | Sessions use generated tokens, not fixed keys | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)); framework; a delegation is made at each sign-in (`Account.js` `issueDelegation`) | - |
 | v5.0.0-7.2.3 | 1 | Session reference tokens random, unique, 128 bits or more | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)); framework; a delegation is 64 base64url characters from `getrandom` (`user/factor.rs` `random_string`, 384 bits), stored as a digest | - |
-| v5.0.0-7.2.4 | 1 | New session token at sign-in and re-authentication | Gap | inherited; a remote frontend rotates its session when a delegation is answered (mr-pass `service/pass/Account.js` `rotateSession`) | - |
+| v5.0.0-7.2.4 | 1 | New session token at sign-in and re-authentication | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)); framework; a remote frontend gives its session a new id and token when a delegation is answered, at a sign-in and at a password change (mr-pass `service/pass/Account.js` `rotateSession`) | - |
 | v5.0.0-7.3.1 | 2 | Idle timeout ends the signed-in session | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)); framework; remote mode also ends a delegation after 15 min unused (`Account.js` `authenticateDelegation`) | - |
 | v5.0.0-7.3.2 | 2 | Absolute lifetime ends the signed-in session | Gap | local mode inherits; remote mode caps a delegation at 12 h from issue (`Account.js` `authenticateDelegation`) | - |
 | v5.0.0-7.4.1 | 1 | Ended session cannot be used again | PASS | sign-out revokes the delegation (mr-mantle `script/PassAuthority.js` account action `logout`, `revokedAt`) and starts the frontend session over (mr-pass `service/pass/Account.js` `endSession`); SEC-PSA-10 (gRPC handle, to check) | FW: `a_logout_ends_the_session_and_its_attributes` (`session_tests.rs`); PASS: V7SessionManagement "v5.0.0-7.4.1: a session signed out on Settings does not sign in again" |
