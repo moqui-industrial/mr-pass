@@ -119,8 +119,8 @@ feature('owners create site tags; restricted tags reveal no category', {
                     partyId: party[name],
                     username: 'pass.part.' + name,
                     emailAddress: name + '.part@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
@@ -161,7 +161,7 @@ feature('owners create site tags; restricted tags reveal no category', {
 })
 feature('a tagged question lists by tag, and a hidden tag is refused', {
     when() {
-        login('pass.part.ana', 'moqui1!!')
+        login('pass.part.ana', 'Lantern-quartz-41!')
         ready(party.ana)
         const root = publish({
             siteId,
@@ -205,7 +205,7 @@ feature('a tagged question lists by tag, and a hidden tag is refused', {
 })
 feature('reactions are idempotent desired states and never self-reactions', {
     when() {
-        login('pass.part.ben', 'moqui1!!')
+        login('pass.part.ben', 'Lantern-quartz-41!')
         ready(party.ben)
         replyId = publish({
             siteId,
@@ -218,7 +218,7 @@ feature('reactions are idempotent desired states and never self-reactions', {
             reactionKey: 'like',
             active: true,
         })
-        login('pass.part.cy', 'moqui1!!')
+        login('pass.part.cy', 'Lantern-quartz-41!')
         ready(party.cy)
         otherReplyId = publish({
             siteId,
@@ -261,7 +261,7 @@ feature('reactions are idempotent desired states and never self-reactions', {
 })
 feature('the question author accepts an answer without closing the topic', {
     when() {
-        login('pass.part.ben', 'moqui1!!')
+        login('pass.part.ben', 'Lantern-quartz-41!')
         const stranger = failure(F + 'accept#Answer', {
             siteId,
             rootCommEventId: rootId,
@@ -271,7 +271,7 @@ feature('the question author accepts an answer without closing the topic', {
                 rootCommEventId: rootId,
             }).topic.revision,
         })
-        login('pass.part.ana', 'moqui1!!')
+        login('pass.part.ana', 'Lantern-quartz-41!')
         const topic = run(F + 'get#Topic', {
             siteId,
             rootCommEventId: rootId,
@@ -317,7 +317,7 @@ feature(
             pollId = entity('mantle.forum.ForumPoll', {
                 communicationEventId: rootId,
             }).forumPollId
-            login('pass.part.ben', 'moqui1!!')
+            login('pass.part.ben', 'Lantern-quartz-41!')
             const before = run(F + 'get#Poll', { siteId, pollId }).poll
             const tooMany = failure(F + 'vote#Poll', {
                 siteId,
@@ -356,7 +356,7 @@ feature(
 )
 feature('bookmarks are personal and saved once per post', {
     when() {
-        login('pass.part.cy', 'moqui1!!')
+        login('pass.part.cy', 'Lantern-quartz-41!')
         const saved = run(F + 'store#Bookmark', {
             siteId,
             postId: replyId,
@@ -369,7 +369,7 @@ feature('bookmarks are personal and saved once per post', {
             note: 'Try this first',
             expectedRevision: saved.revision,
         })
-        login('pass.part.ben', 'moqui1!!')
+        login('pass.part.ben', 'Lantern-quartz-41!')
         const others = run(F + 'find#Bookmarks', { siteId }).bookmarkList
         const steal = failure(F + 'remove#Bookmark', {
             siteId,
@@ -394,7 +394,7 @@ feature('a due reminder becomes one in-app notice', {
         )
         call('mantle.forum.ForumServices.remind#Bookmarks', {})
         call('mantle.forum.ForumServices.remind#Bookmarks', {})
-        login('pass.part.cy', 'moqui1!!')
+        login('pass.part.cy', 'Lantern-quartz-41!')
         const reminded = sys(() =>
             ec.entity
                 .find('mantle.forum.ForumBookmark')
@@ -418,7 +418,7 @@ feature(
     'history shows public revisions, compares them, and restore is a new revision',
     {
         when() {
-            login('pass.part.ben', 'moqui1!!')
+            login('pass.part.ben', 'Lantern-quartz-41!')
             const st = () =>
                 entity('mantle.forum.ForumPostState', {
                     communicationEventId: replyId,
@@ -429,7 +429,7 @@ feature(
                 body: '<p>Use the installer</p><p>Then restart</p>',
                 expectedRevision: st().revision,
             })
-            login('pass.part.cy', 'moqui1!!')
+            login('pass.part.cy', 'Lantern-quartz-41!')
             const history = run(F + 'get#PostHistory', {
                 siteId,
                 postId: replyId,
@@ -446,7 +446,7 @@ feature(
                 revision: 1,
                 expectedRevision: 2,
             })
-            login('pass.part.ben', 'moqui1!!')
+            login('pass.part.ben', 'Lantern-quartz-41!')
             const restored = run(F + 'restore#PostRevision', {
                 siteId,
                 postId: replyId,
@@ -489,7 +489,7 @@ feature(
                     rootCommEventId: rootId,
                 }).topic.revision,
             })
-            login('pass.part.ana', 'moqui1!!')
+            login('pass.part.ana', 'Lantern-quartz-41!')
             const st = entity('mantle.forum.ForumPostState', {
                 communicationEventId: otherReplyId,
             })
@@ -531,7 +531,7 @@ feature(
     'authors cannot delete a post replies depend on; deletion clears the answer and bookmark target',
     {
         when() {
-            login('pass.part.cy', 'moqui1!!')
+            login('pass.part.cy', 'Lantern-quartz-41!')
             ready(party.cy)
             publish({
                 siteId,
@@ -539,7 +539,7 @@ feature(
                 parentCommEventId: replyId,
                 body: '<p>Thanks, that worked</p>',
             })
-            login('pass.part.ben', 'moqui1!!')
+            login('pass.part.ben', 'Lantern-quartz-41!')
             const st = entity('mantle.forum.ForumPostState', {
                 communicationEventId: replyId,
             })
@@ -555,7 +555,7 @@ feature(
                 expectedRevision: st.revision,
                 reason: 'Outdated advice',
             })
-            login('pass.part.cy', 'moqui1!!')
+            login('pass.part.cy', 'Lantern-quartz-41!')
             const bookmarks = run(F + 'find#Bookmarks', { siteId }).bookmarkList
             logout()
             return {
@@ -608,7 +608,7 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
         }
         const slug = run(F + 'get#Topic', { siteId, rootCommEventId: rootId })
             .topic.slug
-        login('pass.part.cy', 'moqui1!!')
+        login('pass.part.cy', 'Lantern-quartz-41!')
         return {
             tags: render('Forum/Tags', {}),
             topic: render('Forum/Topics/TopicDetail', {

@@ -5,7 +5,16 @@
   <transition name="save">
     <actions>
       <script><![CDATA[
-        const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('SecondFactor',resolvedSiteId,ec.web.parameters)
+        const view=ec.resource.script('component://mr-pass/screen/Shared/View.js')
+        if(ec.web.parameters.formAction==='sendSessionCode' && !ec.web.request.getHeader('accept')?.includes('application/json')){
+            // back to the form, with the answer or the limit's message; its own transaction, so a refusal rolls back only this
+            let told='sent'
+            try{ec.transaction.runRequireNew(null,'Send a code',()=>view.save('SecondFactor',resolvedSiteId,ec.web.parameters))}
+            catch(error){if(error.moquiErrorKind!=='Tarpit')throw error;ec.message.clearErrors();told='limited'}
+            ec.web.response.sendRedirect(passBases.account+'/SecondFactor?'+told+'=true')
+            return
+        }
+        const saved=view.save('SecondFactor',resolvedSiteId,ec.web.parameters)
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}
         if(saved.authenticated || saved.state==='active'){const destination=ec.web.sessionAttributes.passReturnTo || ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo);ec.web.sessionAttributes.remove('passReturnTo');ec.web.response.sendRedirect(destination);return}
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
@@ -99,6 +108,7 @@
         </form-single>
         <render-mode>
           <text type="html"><![CDATA[</form>]]></text>
+          <text type="html" location="component://mr-pass/screen/Account/SendCode.html.fancy"/>
         </render-mode>
       </widgets>
     </section>

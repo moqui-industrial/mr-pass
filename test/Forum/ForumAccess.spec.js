@@ -105,8 +105,8 @@ feature(
                         partyId: party[name],
                         username: 'pass.access.' + name,
                         emailAddress: name + '@example.test',
-                        newPassword: 'moqui1!!',
-                        newPasswordVerify: 'moqui1!!',
+                        newPassword: 'Lantern-quartz-41!',
+                        newPasswordVerify: 'Lantern-quartz-41!',
                     })
                     call('create#mantle.public.PublicSiteParty', {
                         siteId,
@@ -125,7 +125,7 @@ feature(
                     fromDate: at - 1000,
                 })
             })
-            login('pass.access.alice', 'moqui1!!')
+            login('pass.access.alice', 'Lantern-quartz-41!')
             const ceiling = failure(F + 'get#Category', {
                 siteId,
                 contactListId: childId,
@@ -138,7 +138,7 @@ feature(
                 expectedRevision: 1,
                 reason: 'Membership revoked',
             })
-            login('pass.access.alice', 'moqui1!!')
+            login('pass.access.alice', 'Lantern-quartz-41!')
             const ended = failure(F + 'get#Category', {
                 siteId,
                 contactListId: childId,
@@ -175,7 +175,7 @@ feature(
                 list.set('postingEnumId', 'ClpAnyUser')
                 list.update()
             })
-            login('pass.access.bob', 'moqui1!!')
+            login('pass.access.bob', 'Lantern-quartz-41!')
             helpPost = run(F + 'publish#Post', {
                 siteId,
                 contactListId: helpId,
@@ -195,7 +195,7 @@ feature(
                 expectedRevision: 2,
                 reason: 'Restore membership',
             })
-            login('pass.access.alice', 'moqui1!!')
+            login('pass.access.alice', 'Lantern-quartz-41!')
             const other = failure(F + 'get#Topic', {
                 siteId,
                 rootCommEventId: helpPost,
@@ -228,7 +228,7 @@ feature(
                 body: 'Private evidence review',
                 operationId: 'access-note-001',
             })
-            login('pass.access.bob', 'moqui1!!')
+            login('pass.access.bob', 'Lantern-quartz-41!')
             run(F + 'update#Post', {
                 siteId,
                 postId: helpPost,
@@ -282,7 +282,7 @@ feature('a member finds their own help topics in search, page by page', {
             list.set('postingEnumId', 'ClpAnyUser')
             list.update()
         })
-        login('pass.access.bob', 'moqui1!!')
+        login('pass.access.bob', 'Lantern-quartz-41!')
         for (const number of [1, 2]) {
             // past the time between two posts
             sys(() =>
@@ -325,7 +325,7 @@ feature('a member finds their own help topics in search, page by page', {
                 ...more,
             })
         const staff = search({})
-        login('pass.access.bob', 'moqui1!!')
+        login('pass.access.bob', 'Lantern-quartz-41!')
         const first = search({ limit: 1 }),
             second = search({ limit: 1, cursor: first.nextCursor }),
             all = search({})
@@ -411,7 +411,7 @@ feature(
                 siteId,
                 rootCommEventId: helpPost,
             }).postList[0].ordinal
-            login('pass.access.alice', 'moqui1!!')
+            login('pass.access.alice', 'Lantern-quartz-41!')
             const evidence = failure(M + 'get#Review', { siteId, reviewId }),
                 audit = run(M + 'find#Actions', {
                     siteId,
@@ -597,7 +597,7 @@ feature("a site owner publishes only a page of the site's publishing space", {
                 own: published('PASSOWNP', 'Owner guidelines'),
             }
         })
-        login('pass.access.bob', 'moqui1!!')
+        login('pass.access.bob', 'Lantern-quartz-41!')
         const elsewhere = failure(S + 'publish#SitePage', {
             siteId: ownedSite,
             pageRole: 'about',
@@ -651,7 +651,7 @@ feature("in local mode a device's key calls no PASS operation but an app's, an a
                 return { kind: error.moquiErrorKind || 'Error', message: String(error.message) }
             }
         }
-        login('pass.access.bob', 'moqui1!!')
+        login('pass.access.bob', 'Lantern-quartz-41!')
         // as Smithy's Account/GitAccess makes one for its user
         const made = sys(() =>
             call('org.moqui.impl.UserServices.create#UserAccessToken', {
@@ -717,8 +717,8 @@ feature('a help category cannot be joined to read other members threads', {
                     partyId: party[name],
                     username: 'pass.access.' + name,
                     emailAddress: name + '@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 const userId = ec.entity
                     .find('moqui.security.UserAccount')
@@ -739,7 +739,7 @@ feature('a help category cannot be joined to read other members threads', {
                 })
             }
         })
-        login('pass.access.carol', 'moqui1!!')
+        login('pass.access.carol', 'Lantern-quartz-41!')
         const joined = failure(F + 'join#Category', {
             siteId,
             contactListId: helpId,
@@ -772,7 +772,7 @@ feature('a staff suspension cannot be undone by joining again', {
             expectedRevision: 1,
             reason: 'Conduct review',
         })
-        login('pass.access.carol', 'moqui1!!')
+        login('pass.access.carol', 'Lantern-quartz-41!')
         const rejoin = failure(S + 'join#Site', { siteId })
         login('john.doe')
         const state = ec.entity
@@ -789,7 +789,7 @@ feature('a staff suspension cannot be undone by joining again', {
 })
 feature('category moderators cannot sanction themselves or higher-ranked staff', {
     when() {
-        login('pass.access.alice', 'moqui1!!')
+        login('pass.access.alice', 'Lantern-quartz-41!')
         const owner = failure(M + 'set#Sanction', {
             siteId,
             contactListId: helpId,
@@ -836,7 +836,7 @@ feature('only an operator or an internal list owner binds an existing mailbox', 
                     isPublic: 'N',
                 }).contactListId,
         )
-        login('pass.access.dave', 'moqui1!!')
+        login('pass.access.dave', 'Lantern-quartz-41!')
         const owner = failure(F + 'bind#Mailbox', {
             siteId,
             contactListId,
@@ -909,7 +909,7 @@ feature('editing a reported post keeps its review decidable', {
             body: 'Original wording',
             operationId: 'access-report-001',
         }).postId
-        login('pass.access.dave', 'moqui1!!')
+        login('pass.access.dave', 'Lantern-quartz-41!')
         const reviewId = run(M + 'flag#Post', {
             siteId,
             postId,
