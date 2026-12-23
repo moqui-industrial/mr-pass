@@ -309,18 +309,24 @@ feature('v5.0.0-5.2.2: an attachment named as another type than its bytes is kep
             // one upload (a new member has ten a day); the other names by the function that names it
             page: stagePng(png, null, 'image/png', 'invoice.html').filename,
             bare: attachmentName('invoice', 'image/png'),
-            script: attachmentName('run.js', 'text/plain'),
+            text: ['page.html', 'page.XHTML', 'run.js', 'run.mjs', 'drawing.svg', 'scan.pdf', 'photo.jpg', 'saved.mht'].map((name) =>
+                attachmentName(name, 'text/plain'),
+            ),
+            // text of its own kind
+            sources: ['q.sql', 'a.json', 'a.xml', 'lib.rs', 'fix.patch', 'fix.diff', 'README.md', 'rows.csv', 'app.ts', 'site.css',
+                'run.sh', 'a.yaml', 'Dockerfile', 'notes', 'server.log'].filter((name) => attachmentName(name, 'text/plain') !== name),
             // the control: a name that already says its type is kept
             own: attachmentName('Photo 1.PNG', 'image/png'),
-            log: attachmentName('server.log', 'text/plain'),
         }
     },
-    then({ page, bare, script, own, log }) {
+    then({ page, bare, text, sources, own }) {
         page == 'invoice.html.png'
         bare == 'invoice.png'
-        script == 'run.js.txt'
+        text.every((name) => name.endsWith('.txt'))
+        text[2] == 'run.js.txt'
         own == 'Photo 1.PNG'
-        log == 'server.log'
+        // the control: a text file keeps the name of its kind of text
+        sources.join(', ') == ''
     },
 })
 
