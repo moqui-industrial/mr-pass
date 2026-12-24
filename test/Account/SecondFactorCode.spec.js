@@ -196,9 +196,9 @@ feature("a signed-in visitor has a code sent for the password change, good besid
         logout()
         ec.user.internalLoginUser("sfc.change")
         const before = stored()
-        const form = page(PLAIN, "Settings").html
         // the form sent with no code, twice: the code is asked for, and nothing counts as a wrong one
         const asked = [change(null), change(null)].map(answer => answer.errors.join(" "))
+        const form = page(PLAIN, "Settings").html
         const failures = Number(account().successiveFailedLogins || 0)
         const sent = send(PLAIN, "PASS_SFC_CHANGE_1", "Settings")
         const code = mailedCode()
@@ -226,6 +226,8 @@ feature("a signed-in visitor has a code sent for the password change, good besid
         asked.every(text => text.includes("Authentication code required"))
         failures == 0
         form.includes('id="PassSecondFactorSendSessionCode"')
+        // the box to end the other sign-ins too, sent unticked, is as it was sent
+        form.includes('name="endCredentials"') && !/<input[^>]*name="endCredentials"[^>]*checked/.test(form)
         form.includes('value="PASS_SFC_CHANGE_1">Send me a code: c•••@example.test<')
         sent.location == "/account/Settings?sent=true"
         elsewhere == before
