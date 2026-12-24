@@ -117,12 +117,22 @@ feature('provision a published HTTP test community', {
 // pass.mfa.proof is in a group that requires a second factor (requireAuthcFactor) and has no factor of its own, so its code
 // goes to its email address, as a public account's does. PASS_HTTP also answers on pass.sites.localhost, a host whose
 // framework routes test/MoquiConf.xml refuses (V3WebFrontend, 3.5.4).
+// A lost second factor (V6Authentication, 6.4.4): three public accounts, each with an authenticator whose secret the proof
+// has, and a recovery at PASS_HTTP as the job leaves one: pass.lost.proof's and pass.back.proof's wait is over and their code
+// was mailed, pass.wait.proof's still waits. The codes and the Cancel links' tokens are known here and in the proof, as the
+// mailbox would hold them.
 const PROOF_USER = 'pass.pw.proof',
     PROOF_PASSWORD = 'Dahlia-ridge-54!'
 const SESSION_USER = 'pass.session.proof',
     SESSION_PASSWORD = 'Ember-ridge-55!'
 const MFA_USER = 'pass.mfa.proof',
     MFA_PASSWORD = 'Cobalt-ridge-53!'
+const LOST_PASSWORD = 'Fennel-ridge-56!',
+    LOST_USERS = [
+        { username: 'pass.lost.proof', firstName: 'Lost', secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', code: '4171520963827710' },
+        { username: 'pass.back.proof', firstName: 'Back', secret: 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU', code: '5528104466173092' },
+        { username: 'pass.wait.proof', firstName: 'Wait', secret: 'MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK', code: null },
+    ]
 const REG_ADDRESS = 'pass.reg.proof@example.test',
     REG_CODE = 'PassRegProofLiveCode'.padEnd(64, '0'),
     REG_EXPIRED_CODE = 'PassRegProofExpiredCode'.padEnd(64, '0')
@@ -177,6 +187,44 @@ feature("the security proofs' accounts are made or set again", {
                 row.setAll({ ...key, ...fields })
                 row.create()
             }
+        }
+        const day = 86400000
+        // a site offers the replacement of a lost factor where each of its mails can be sent: to a port here that takes none
+        once('moqui.basic.email.EmailServer', { emailServerId: 'PASS_PROOF_RELAY' }, { smtpHost: '127.0.0.1', smtpPort: '9' })
+        for (const kind of ['LINK', 'NOTICE', 'CODE', 'DONE']) {
+            const template = ec.entity.find('moqui.basic.email.EmailTemplate').condition('emailTemplateId', 'FACTOR_RECOVERY_' + kind).one()
+            template.setAll({ fromAddress: 'proof@example.test', emailServerId: 'PASS_PROOF_RELAY' })
+            template.update()
+        }
+        for (const lost of LOST_USERS) {
+            const ua = proofAccount(lost.username, LOST_PASSWORD, lost.firstName)
+            for (const entity of ['moqui.security.UserAuthcFactor', 'moqui.security.FactorRecovery'])
+                ec.entity.find(entity).condition({ userId: ua.userId }).deleteAll()
+            once('moqui.security.UserAuthcFactor', { factorId: 'PROOF_' + lost.firstName }, {
+                userId: ua.userId,
+                factorTypeEnumId: 'UafTotp',
+                factorOption: lost.secret,
+                fromDate: new Date(0),
+                needsValidation: 'N',
+            })
+            const cancelToken = ('PassLostProofCancel' + lost.firstName).padEnd(64, '0')
+            const set = ua.passwordSetDate ? ec.user.timestampMillis(ua.passwordSetDate) : ''
+            once('moqui.security.FactorRecovery', { factorRecoveryId: 'PROOF_' + lost.firstName }, {
+                userId: ua.userId,
+                statusId: lost.code ? 'FrecReady' : 'FrecRequested',
+                verifyMethodEnumId: 'FvmMailbox',
+                siteId: 'PASS_HTTP',
+                pageUrl: 'https://127.0.0.1/account/FactorRecovery',
+                requestedDate: Date.now() - 3 * day,
+                startedDate: Date.now() - (lost.code ? 3 * day : day),
+                usableDate: Date.now() + (lost.code ? -3600000 : 2 * day),
+                remindedDate: lost.code ? Date.now() - day : null,
+                expireDate: Date.now() + (lost.code ? day : 9 * day),
+                codeHash: lost.code ? ec.user.hashPassword(lost.code) : null,
+                cancelToken,
+                cancelHash: ec.user.singleUseCodeHash(cancelToken),
+                accountHash: ec.user.singleUseCodeHash(String(ua.emailAddress).toLowerCase() + '|' + set),
+            })
         }
         once('moqui.security.UserGroup', { userGroupId: 'PASS_PROOF_MFA' }, {
             description: 'PASS proofs: a second factor required',
@@ -262,6 +310,7 @@ feature("the security proofs' accounts are made or set again", {
         return {
             pw: account(PROOF_USER),
             sessionUser: account(SESSION_USER),
+            recoveries: ec.entity.find('moqui.security.FactorRecovery').condition('siteId', 'PASS_HTTP').condition('statusId', 'in', ['FrecRequested', 'FrecReady']).count(),
             mfaMember: ec.entity.find('moqui.security.UserGroupMember').condition({ userGroupId: 'PASS_PROOF_MFA', userId: mfaUser.userId }).count(),
             reg: account(REG_ADDRESS),
             open: ec.entity
@@ -271,11 +320,12 @@ feature("the security proofs' accounts are made or set again", {
                 .count(),
         }
     },
-    then({ pw, sessionUser, mfaMember, reg, open }) {
+    then({ pw, sessionUser, recoveries, mfaMember, reg, open }) {
         pw.disabled === 'N'
         ec.user.passwordsMatch(PROOF_PASSWORD, pw.currentPassword, pw.passwordHashType, pw.passwordSalt, false)
         sessionUser.disabled === 'N'
         sessionUser.successiveFailedLogins == 0
+        recoveries == 3
         mfaMember == 1
         reg.disabled === 'Y'
         open === 2
