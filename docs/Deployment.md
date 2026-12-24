@@ -82,6 +82,14 @@ the authority; until then the page says that the site does not do this by mail. 
 project's client, for example), or was in the last month, is recovered by an administrator of the authority alone, after they
 verified the person; so is every account where a second factor is required of `ALL_USERS`.
 
+### What customers are told about their sign-in
+
+A customer hears by mail of a lock or a sign-in after failed attempts, of a new password, address or second factor, and of
+printed codes or a password that end soon ([Account notices](https://github.com/moqui/mr-moqui/blob/master/docs/security/Account-Notices.md)).
+The mail names their site and links to its sign-in and account pages: the published site they signed in at last, or joined
+last, that has a canonical host and an account app. It needs a From address and a mail server on the authority's email
+template `ACCOUNT_NOTICE`. The settings are the authority's `user-facade/account-notices`.
+
 ### An edge node as the PASS server
 
 A business whose authority (its BOSS server) runs in the office, behind a firewall, serves its sites from an edge
