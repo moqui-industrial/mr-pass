@@ -28,7 +28,9 @@ Test-only configuration, scanner, and captured email fixtures must not be used a
 
 ## Development checks
 
-Run from the mr-moqui workspace root:
+While working and before a commit run only the specs of what you touched (`./moq test mr-pass --spec Forum,ShopCart`). All of
+them run in `./moq test-apps`, once at the end of a batch or work session. For reference, these are PASS's checks as a whole,
+from the mr-moqui workspace root:
 
 ```sh
 ./moq build
