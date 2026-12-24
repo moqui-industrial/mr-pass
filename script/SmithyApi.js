@@ -666,6 +666,8 @@ function reviewCreate(c, number) {
     const b = body(c.request)
     const decision = REVIEW_EVENTS[String(b.event || 'COMMENT').toUpperCase()]
     if (!decision) refuse(422, 'event is APPROVED, REQUEST_CHANGES or COMMENT')
+    if (decision === 'approve' && !b.commit_id)
+        refuse(422, "An approval names the commit you read: give the pull request's head.sha as commit_id")
     const commentList = (Array.isArray(b.comments) ? b.comments : []).map((m) => ({
         path: String(m.path || ''),
         body: String(m.body || ''),

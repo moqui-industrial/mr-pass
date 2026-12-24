@@ -323,6 +323,8 @@ feature("a customer asks for the replacement of a lost factor: the mailed link o
         for (const name of ["moquiPreAuthc", "moquiPreAuthcUsername", "moquiAuthcFactorRequired", "passSendableFactors"])
             ec.web.sessionAttributes.remove(name)
         try {
+            // another spec of the run may have left the mails a sender
+            sys(() => recoveryMail("", "SYSTEM"))
             const unsigned = page(SMITHY, "FactorRecovery").html
             signIn(SMITHY, "sfc.lost")
             const noMail = page(SMITHY, "FactorRecovery").html
