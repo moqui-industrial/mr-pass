@@ -64,6 +64,7 @@
       <button type="submit">${ec.l10n.localize('Verify')}</button>
     </form>
     ${raw(ec.resource.template('component://mr-pass/screen/Account/SendCode.html.fancy', {codeFactors: ec.resource.script('component://mr-pass/service/pass/Account.js').waitingFactors(), codeForForm: false}))}
+    <p><a id="PassSecondFactorLost" href="${passBases.account}/FactorRecovery">${ec.l10n.localize('I lost my second factor')}</a></p>
     <p><a href="${loginHref}">${ec.l10n.localize('Back to sign in')}</a></p>
   <#elseif screenName == 'Register'>
     <#if siteInfo.authenticated>

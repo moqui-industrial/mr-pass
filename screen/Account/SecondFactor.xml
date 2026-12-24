@@ -111,6 +111,9 @@
         <render-mode>
           <text type="html" location="component://mr-pass/screen/Account/SendCode.html.fancy"/>
         </render-mode>
+        <render-mode>
+          <text type="html"><![CDATA[<p><a id="PassSecondFactorLost" href="${passBases.account}/FactorRecovery">${ec.l10n.localize('I lost my second factor')}</a></p>]]></text>
+        </render-mode>
       </widgets>
     </section>
   </widgets>

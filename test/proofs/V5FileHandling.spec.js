@@ -156,6 +156,29 @@ feature("v5.0.0-5.4.3: an upload the scanner flags stays in quarantine, never po
     },
 })
 
+// Configuration in the matrix: with resource-facade/malware-scan@address set the server scans each file of a request before
+// PASS sees it (mr-moqui docs/Run-Deploy.md, "Malware scan"), so one that is flagged is not even staged; it is PASS's scan
+// step too where pass@scanner-service is empty (test/Forum/Media.spec.js). The project's server has a stand-in (scanner in
+// this suite's server) that finds the EICAR test string.
+// Does not prove: that a scanner finds real malware, nor the scan of a file sent over the gRPC transport
+// (mr-moqui crates/moqui-host/src/pass_authority).
+feature("v5.0.0-5.4.3: an upload the server's malware scan flags is refused before it is staged", {
+    when() {
+        needsFixtures("a server with a malware scanner of its own (a deployment's is asked by the feature above)")
+        const EICAR = ["X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR", "-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"].join("")
+        const flagged = upload("probe.txt", "text/plain", EICAR)
+        const passed = upload("notes.txt", "text/plain", "plain notes")
+        unstage(passed)
+        return { flagged, passed }
+    },
+    then({ flagged, passed }) {
+        flagged.status == 422
+        flagged.text.includes("the check for malware found something in it")
+        passed.status == 200
+        passed.json().attachment.scanState == "clean"
+    },
+})
+
 // The download names the file by the name stored with it, which the upload cleaned to letters, digits, dot, dash,
 // underscore and space; a name or a type the request gives is not read. The file goes as an attachment, with nosniff,
 // no-store and a sandboxing policy, of the type the upload declared (one of the six; Facade.js servedType).

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/SignInPage -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-title="FactorRecovery">
+  <!-- A lost second factor (mr-moqui docs/security/Factor-Recovery.md): after the right password, ask for the link or give the
+       code; the mailed link's page (startToken), a notice's Cancel page (cancelToken), each a button, as mail scanners follow links;
+       and the new authenticator, for the session that gave password and code alone. -->
+  <transition name="save" method="post">
+    <actions>
+      <script><![CDATA[
+        const account=ec.resource.script('component://mr-pass/service/pass/Account.js'), p=ec.web.parameters
+        const page=passBases.account+'/FactorRecovery', out=account.recoverFactor(p,resolvedSiteId)
+        const go=path=>ec.web.response.sendRedirect(path)
+        if(out.limited){go(page+'?limited=true');return}
+        if(p.formAction==='request'){go(page+'?requested=true');return}
+        if(p.formAction==='start'){go(page+(out.started?'?started='+encodeURIComponent(out.waitHours):'?ended=true'));return}
+        if(p.formAction==='cancel'){go(page+(out.cancelled?'?cancelled=true':'?ended=true'));return}
+        if(p.formAction==='use'){go(page+(out.opened?'':'?wrong=true'));return}
+        if(out.authenticated){const destination=ec.web.sessionAttributes.passReturnTo || account.landing(siteInfo);ec.web.sessionAttributes.remove('passReturnTo');go(destination);return}
+        go(page+(out.confirmed?'?replaced=true':out.signInAgain?'?late=true':'?wrong=true'))
+    ]]></script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
+  <actions>
+    <script><![CDATA[
+        screenName='FactorRecovery'
+        const p=ec.web.parameters, account=ec.resource.script('component://mr-pass/service/pass/Account.js')
+        view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,{},passBases,siteInfo)
+        // one step a page; the token of a link is only put back in its own form
+        recoveryToken=String(p.cancelToken || p.startToken || '')
+        const said=['started','ended','cancelled','replaced','late'].find(name=>p[name])
+        enrolment=recoveryToken || said ? {open:false} : account.factorEnrolment(resolvedSiteId)
+        recoveryStep=p.cancelToken?'cancel':p.startToken?'start':said?said:
+            enrolment.open?'enrol':ec.web.sessionAttributes.passSendableFactors?'ask':'signIn'
+    ]]></script>
+  </actions>
+  <widgets>
+    <!-- the key of the second factor: whoever reads it signs in with it, so no model does -->
+    <section name="PassFactorRecovery" ai-opt-out="true"><widgets>
+      <render-mode>
+        <text type="html" location="component://mr-pass/screen/Account/FactorRecovery.html.fancy"/>
+      </render-mode>
+    </widgets></section>
+  </widgets>
+</screen>

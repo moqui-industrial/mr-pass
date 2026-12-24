@@ -9,6 +9,7 @@ const verbs = {
     requestRecovery: ['request', 'Recovery', 'recovery'],
     endSession: ['end', 'Session', 'logout'],
     manageAccount: ['manage', 'Account', 'security'],
+    manageFactorRecovery: ['manage', 'FactorRecovery', 'factorrecovery'],
 }
 const fail = (kind, text) => {
     const e = new Error(text)
@@ -197,6 +198,7 @@ function callAuthority(op, parameters, siteId) {
             'endCredentials',
             'visitId',
         ],
+        manageFactorRecovery: ['action', 'token', 'code'],
     }[op]
     const input = Object.fromEntries(
         allowed
@@ -240,7 +242,14 @@ function callAuthority(op, parameters, siteId) {
             .sync()
             .throwOnError(true)
             .name('org.moqui.public.AccountServices.' + spec[0] + '#' + spec[1])
-            .parameters({ input })
+            .parameters({
+                input:
+                    op === 'manageFactorRecovery'
+                        ? ec.resource
+                              .script('component://mr-mantle/script/PassAuthority.js')
+                              .factorRecoveryInput(input, siteId)
+                        : input,
+            })
             .call().result
     } else {
         // the authority's session (a second factor in progress) rides along: REST's cookie, or gRPC's handle
@@ -291,6 +300,34 @@ function sendCode(siteId, parameters, back) {
     }
     ec.web.response.sendRedirect(back + '?' + told + '=true')
 }
+/* A lost second factor (Account/FactorRecovery.xml): one step of its recovery at the authority, by the form's action. Its
+   answer, in a transaction of its own, or {limited} when asked too often. */
+const RECOVERY_STEPS = ['request', 'start', 'cancel', 'use', 'confirm']
+function recoverFactor(parameters, siteId) {
+    const action = String(parameters.formAction || '')
+    if (!RECOVERY_STEPS.includes(action))
+        fail('Unprocessable', ec.l10n.localize('Unknown form action'))
+    try {
+        const result = ec.transaction.runRequireNew(null, 'Recover a second factor', () =>
+            callAuthority(
+                'manageFactorRecovery',
+                { action, token: parameters.token, code: parameters.code },
+                siteId,
+            ),
+        )
+        if (result?.authenticated) ec.web.sessionAttributes.remove('passSendableFactors')
+        return result || {}
+    } catch (error) {
+        if (error.moquiErrorKind !== 'Tarpit') throw error
+        ec.message.clearErrors()
+        return { limited: true }
+    }
+}
+/* What the page shows of a new authenticator while this session sets one up: {open, username, qrSecret, qrUri}. */
+function factorEnrolment(siteId) {
+    if (signedIn()) return { open: false }
+    return callAuthority('manageFactorRecovery', { action: 'enrolment' }, siteId) || { open: false }
+}
 /* Where a sign-in lands with no return path (Shop P5, F71): the site's root app (Forum or Shop at '/'), else its Forum
    mount, else the site's root. */
 function landing(siteInfo) {
@@ -307,4 +344,6 @@ function landing(siteInfo) {
     waitingFactors,
     accountFactors,
     sendCode,
+    recoverFactor,
+    factorEnrolment,
 })
