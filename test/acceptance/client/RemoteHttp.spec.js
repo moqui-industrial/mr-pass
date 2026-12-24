@@ -1,3 +1,46 @@
+// The owner signs in once in a browser page and once in a plain session, each at its first use, and the features share them: a
+// sign-in counts per user name (10 in ten minutes) and per address (20), and every browser page of the whole suite comes from
+// 127.0.0.1 (the framework's public/Account.js).
+const owner = { page: null, pageSignedIn: false, session: null, sessionStatus: null }
+function ownerPage() {
+    const page = owner.page || browser.newPage()
+    if (!owner.pageSignedIn) {
+        page.goto('/account/Login?returnTo=/forum')
+        page.getByLabel('Email or username', { exact: true }).fill('john.doe')
+        page.getByLabel('Password', { exact: true }).fill('moqui')
+        page.getByRole('button', { name: 'Sign in', exact: true }).click()
+        page.waitForURL('/forum')
+        owner.pageSignedIn = true
+    }
+    return page
+}
+function ownerSession() {
+    if (!owner.session) {
+        const s = session()
+        s.get('/account/Login')
+        const login = s.post('/account/Login/save', {
+            form: {
+                formAction: 'startSession',
+                username: 'john.doe',
+                password: 'moqui',
+            },
+        })
+        owner.session = s
+        owner.sessionStatus = login.status
+    }
+    return owner.session
+}
+spec({
+    setupSpec() {
+        // A page opened in a feature closes with it. With no Chromium newPage would skip the whole spec here: ownerPage's then
+        // skips the features that need a page, and the others run.
+        try {
+            owner.page = browser.newPage()
+        } catch (e) {
+            owner.page = null
+        }
+    },
+})
 feature(
     'remote frontend reads the authority without a local business catalog',
     {
@@ -16,15 +59,7 @@ feature(
     'remote password authentication keeps credentials server-side and can save a private draft',
     {
         when() {
-            const page = browser.newPage()
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+            const page = ownerPage()
             page.goto('/forum/Compose')
             page.waitFor(
                 () => !!document.querySelector('[contenteditable="true"]'),
@@ -52,9 +87,14 @@ feature(
             return {
                 text: page.text(),
                 html: page.evaluate(() => document.documentElement.outerHTML),
+                // allowed to this feature alone: allowProblems would go on for the page's later one
+                problems: page
+                    .takeProblems()
+                    .filter((problem) => !/Blocked script execution in 'about:srcdoc'/.test(problem)),
             }
         },
-        then({ text, html }) {
+        then({ text, html, problems }) {
+            problems == []
             text.includes('Remote authority draft')
             !html.includes('passDelegation')
             !html.includes('test-deployment-secret')
@@ -65,15 +105,8 @@ feature(
     'remote multipart media is scanned, finalized, downloaded and concealed after revocation',
     {
         when() {
-            const s = session()
-            s.get('/account/Login')
-            const login = s.post('/account/Login/save', {
-                form: {
-                    formAction: 'startSession',
-                    username: 'john.doe',
-                    password: 'moqui',
-                },
-            })
+            const s = ownerSession(),
+                login = owner.sessionStatus
             const state = s.get('/forum/Compose/state').json(),
                 contactListId = state.categories[0].contactListId
             const uploaded = s.post('/forum/Compose/upload', {
@@ -88,7 +121,7 @@ feature(
             })
             if (uploaded.status !== 200)
                 return {
-                    login: login.status,
+                    login,
                     upload: uploaded.status,
                     body: uploaded.text,
                 }
@@ -127,7 +160,7 @@ feature(
             }
             if (published.status !== 200)
                 return {
-                    login: login.status,
+                    login,
                     upload: uploaded.status,
                     publish: published.status,
                     body: published.text,
@@ -160,7 +193,7 @@ feature(
                 }),
                 hidden = session().get(path)
             return {
-                login: login.status,
+                login,
                 upload: uploaded.status,
                 publish: published.status,
                 clean: attachment.scanState,
@@ -201,15 +234,7 @@ feature(
     'remote profile images are scanned and obey current profile visibility',
     {
         when() {
-            const s = session()
-            s.get('/account/Login')
-            s.post('/account/Login/save', {
-                form: {
-                    formAction: 'startSession',
-                    username: 'john.doe',
-                    password: 'moqui',
-                },
-            })
+            const s = ownerSession()
             const saved = s.post('/account/Settings/save', {
                 form: {
                     formAction: 'storeProfile',
@@ -276,14 +301,7 @@ feature(
     'stage 2 reading and private messages work through the remote adapter',
     {
         when() {
-            const page = browser.newPage()
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
+            const page = ownerPage()
             const tags = page.goto('/forum/Tags').status
             const bookmarks = page.goto('/forum/Bookmarks').status
             page.goto('/forum/Messages')
