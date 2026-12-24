@@ -16,6 +16,7 @@ function run(name, parameters) {
 function site(siteId, host) {
     run("create#mantle.public.PublicSite", {
         siteId,
+        ownerPartyId: "ORG_ZIZI_SERVICES",
         name: "Smithy spec " + siteId,
         statusId: "PsiPublished",
         registrationModeEnumId: "PrmInvitation",

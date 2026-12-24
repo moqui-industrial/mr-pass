@@ -158,7 +158,7 @@ spec({
 feature('an operator registers a checksummed archive from the import directory only', {
     when() {
         party.owner = ec.user.userAccount.partyId
-        siteId = run(S + 'create#Site', { name: 'Imported community', ownerPartyId: party.owner }).siteId
+        siteId = run(S + 'create#Site', { name: 'Imported community', ownerOrganizationId: 'ORG_ZIZI_SERVICES', ownerPartyId: party.owner }).siteId
         sys(() => {
             // An existing account that holds one source member's address, and a member who is not an operator.
             for (const [name, email] of [['existing', 'dave@dsc.example.test'], ['member', 'member.imp@example.test']]) {

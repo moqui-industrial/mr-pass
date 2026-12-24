@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="efvzx" kind="form" label="Create disabled site">
             <shows>only for an administrator on the server that keeps the records</shows>
-            <interaction>name, owner, language and time zone</interaction>
+            <interaction>name, owner, owner organization, language and time zone</interaction>
             <response>the site exists, closed to visitors and to registrations</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#aho2i"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Sites/List.xml#PassSitesCreateSite"/>
@@ -34,7 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sobs6" title="One site">
         <element id="eji3j" kind="form" label="Save site identity">
             <interaction>name, language, time zone, the page for subscriptions, the wiki space for articles, and
-                whether the site is published or disabled</interaction>
+                whether the site is published or disabled; the owner organization only by an administrator of every
+                organization</interaction>
             <response>a published site answers visitors; a disabled one takes no registrations and its shop is not
                 found</response>
             <link type="designs" ref="story/SetUpSites#ac8ou"/>

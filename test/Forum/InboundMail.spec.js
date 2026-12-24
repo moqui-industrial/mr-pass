@@ -96,6 +96,7 @@ feature('routes take registered domains and unique addresses', {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Inbound',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'store#Mounts', {
