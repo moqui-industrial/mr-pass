@@ -60,12 +60,21 @@ spec({
         s.repo = made.repositoryId
         // a confirmed account with no role: it may view, comment and propose
         f.account(SITE, VIEWER, {confirmed: true})
+        f.issuesOn(SITE, s.repo)
+        f.operation("createIssue", {
+            siteId: SITE,
+            repositoryId: s.repo,
+            title: "Nobody is greeted",
+            body: "Text",
+            sourceFormat: "markdown",
+            operationId: "pass-smr-issue-1"
+        })
         // a branch with a commit main does not have, and a merge request from it with a comment on its second line
         f.run("org.moqui.git.GitServices.create#GitRef", {repositoryId: s.repo, refName: "fix/greeting", refType: "branch"})
         s.head = f.run("org.moqui.git.GitServices.commit#GitFiles", {
             repositoryId: s.repo,
             branch: "fix/greeting",
-            message: "Greet <everyone>\n\nA longer note.",
+            message: "Greet <everyone>\n\nA longer note. Fixes #1",
             fileMap: {"src/main.js": "const a = 1\nconsole.log('<script>alert(1)</script>', a)\n"}
         }).commitId
         // the agreement is required here: the merge request's authors have not signed
@@ -174,6 +183,8 @@ feature("a merge request's Overview shows the conversation cleaned, the agreemen
         html.includes('<form method="get" action="' + R + '/-/merge-requests/1" id="SmithyMerge">')
         html.includes('<option value="merge"')
         html.includes('<li class="wrap">The contributor agreement is not signed</li>')
+        // and what the merge does, by the words of its commit
+        html.includes('<li>Merging closes <a href="' + R + '/-/issues/1">#1</a> (from commit ' + s.head.slice(0, 10) + ')</li>')
         html.includes('href="' + R + '/-/merge-requests/1?confirm=close"')
         html.includes("git fetch origin refs/merge-requests/1/head")
         // a comment's form with a preview, and the review form with Approve only for who may (not the author)

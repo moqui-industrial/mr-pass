@@ -82,6 +82,14 @@ the authority; until then the page says that the site does not do this by mail. 
 project's client, for example), or was in the last month, is recovered by an administrator of the authority alone, after they
 verified the person; so is every account where a second factor is required of `ALL_USERS`.
 
+### What customers are told about their sign-in
+
+A customer hears by mail of a lock or a sign-in after failed attempts, of a new password, address or second factor, and of
+printed codes or a password that end soon ([Account notices](https://github.com/moqui/mr-moqui/blob/master/docs/security/Account-Notices.md)).
+The mail names their site and links to its sign-in and account pages: the published site they signed in at last, or joined
+last, that has a canonical host and an account app. It needs a From address and a mail server on the authority's email
+template `ACCOUNT_NOTICE`. The settings are the authority's `user-facade/account-notices`.
+
 ### An edge node as the PASS server
 
 A business whose authority (its BOSS server) runs in the office, behind a firewall, serves its sites from an edge
@@ -261,8 +269,8 @@ host, from which every link Mantle mails is built.
   a link on the payment result and sends them back to `<billing mount>/InvoicePay/return?attemptId=&returnToken=`, whose
   reference reads that attempt on any device; the result comes from the gateway's details service, never from the
   return's parameters. The reference reads the attempt while it is pending and for a day after it settles. Keep the
-  `resolve_PortalPayments` job running: it settles payments whose payer never comes back, and an attempt pending for
-  seven days is taken as abandoned. The content security policy stays
+  `resolve_PortalPayments` job running: it settles payments whose payer never comes back. An attempt stays open until the
+  gateway says what became of it, however long that takes; Accounting records the outcome of one it cannot tell about. The content security policy stays
   `form-action 'self'`: no form posts to the provider. The test gateway (`PaymentTestServices.hostedPending#...`) is for
   tests and demos only.
 - **Bills.** A supplier's file is staged under `pass@media-root/bills`, checked to be the PDF, PNG or JPEG it says by its
