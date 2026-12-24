@@ -818,7 +818,8 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   Forgejo clients work with it: `tea login add --url https://code.example.org --token <token>`. Use an access token
   from Git access, sent as `Authorization: token <t>` or `Bearer <t>`. A token has its account's rights, and each route
   keeps its page's rules. Under a path mount (`/code`) and on other hosts, `/api/v1` stays the framework's. It works in
-  local mode only: a remote frontend's authority refuses access tokens. Routes and limits:
+  local mode only: a remote frontend's authority refuses access tokens. A review that approves names the commit it is of
+  (`commit_id`, the `head.sha` of the pull request that was read); without it the answer is 422. Routes and limits:
   [design §4.5](../plan/design-smithy.md#45-the-forgejo-api).
 - **Quotas.** A push is checked against the namespace's limits by Mantle's pre-receive rule. Git LFS uploads are checked
   by `<git-server lfs-upload-check-service>`, which mr-mantle's `MoquiConf.xml` sets; keep it when a runtime's conf
