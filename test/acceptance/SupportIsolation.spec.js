@@ -57,6 +57,7 @@ spec({
         customer = parties.customer
         c('create#mantle.public.PublicSite', {
             siteId,
+            ownerPartyId: org,
             name: 'Support isolation',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmInvitation',

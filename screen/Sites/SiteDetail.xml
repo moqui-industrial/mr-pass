@@ -346,6 +346,11 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
+          <field name="ownerOrganizationId">
+            <default-field title="Owner organization">
+              <text-line input-type="text"/>
+            </default-field>
+          </field>
           <field name="locale">
             <default-field title="Locale">
               <text-line input-type="text"/>

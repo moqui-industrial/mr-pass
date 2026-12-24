@@ -40,6 +40,7 @@ feature('a public child never widens an unpublished or restricted ancestor', {
     when() {
         siteId = run(S + 'create#Site', {
             name: 'Access matrix',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: ec.user.userAccount.partyId,
         }).siteId
         run(S + 'update#Site', {
@@ -580,6 +581,7 @@ feature("a site owner publishes only a page of the site's publishing space", {
         login('john.doe')
         const ownedSite = run(S + 'create#Site', {
             name: 'Owner pages',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.bob,
         }).siteId
         const { other, own } = sys(() => {

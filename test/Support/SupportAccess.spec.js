@@ -70,6 +70,7 @@ spec({
         const { org, customer } = fixtures().parties('PASS_SUPPORT_PAGES')
         c('create#mantle.public.PublicSite', {
             siteId,
+            ownerPartyId: org,
             name: 'Support pages',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmInvitation',

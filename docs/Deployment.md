@@ -269,8 +269,8 @@ host, from which every link Mantle mails is built.
   a link on the payment result and sends them back to `<billing mount>/InvoicePay/return?attemptId=&returnToken=`, whose
   reference reads that attempt on any device; the result comes from the gateway's details service, never from the
   return's parameters. The reference reads the attempt while it is pending and for a day after it settles. Keep the
-  `resolve_PortalPayments` job running: it settles payments whose payer never comes back, and an attempt pending for
-  seven days is taken as abandoned. The content security policy stays
+  `resolve_PortalPayments` job running: it settles payments whose payer never comes back. An attempt stays open until the
+  gateway says what became of it, however long that takes; Accounting records the outcome of one it cannot tell about. The content security policy stays
   `form-action 'self'`: no form posts to the provider. The test gateway (`PaymentTestServices.hostedPending#...`) is for
   tests and demos only.
 - **Bills.** A supplier's file is staged under `pass@media-root/bills`, checked to be the PDF, PNG or JPEG it says by its
@@ -951,8 +951,11 @@ targeted apps. Then mount it in the runtime's `<public-site>`.
 ## Provisioning and publication
 
 Provision through an authenticated operator context using
-`mantle.public.SiteServices.create#Site` with `input: {name, ownerPartyId, locale, timeZone}`.
-The owner must be an existing backend Party. Sites start disabled with registration closed.
+`mantle.public.SiteServices.create#Site` with `input: {name, ownerPartyId, ownerOrganizationId, locale, timeZone}`.
+The owner must be an existing backend Party, of any organization or none; it is an Owner of that one site. The owner
+organization is the internal organization that answers for the site (the operator's active one when none is given): an
+operator limited to some organizations operates the sites of those only, and only an operator of every organization
+gives a site to another. Sites start disabled with registration closed.
 Use the Sites screen or the typed site operations to set identity, host/app bindings, registration
 policy, owners, and exact-version wiki guidelines/about bindings. Owners cannot remove the last
 active owner. Role delegation requires reauthentication and a decision reason. Membership decisions require

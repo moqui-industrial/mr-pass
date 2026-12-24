@@ -33,6 +33,7 @@ spec({
             const make = fx().make
             make("mantle.public.PublicSite", {
                 siteId,
+                ownerPartyId: f.orgA,
                 name: "Sales pages",
                 statusId: "PsiPublished",
                 registrationModeEnumId: "PrmInvitation",

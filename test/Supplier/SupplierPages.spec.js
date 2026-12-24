@@ -52,6 +52,7 @@ spec({
         }
         c('create#mantle.public.PublicSite', {
             siteId,
+            ownerPartyId: org,
             name: 'Supplier pages',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmInvitation',
