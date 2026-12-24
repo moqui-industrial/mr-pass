@@ -29,6 +29,9 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassMembersSetMembership" action="${publicPath}/save"><h2>${ec.l10n.localize("Change membership")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <section name="PassMembersEndedAccess" condition="(siteInfo.mounts || []).some(mount =&gt; ['billing', 'supplier', 'support', 'sales'].includes(mount.app))">
+          <widgets><render-mode><text type="html"><![CDATA[<p>${ec.l10n.localize("Ending a membership also ends the member's access to customer and supplier records on this site's apps, and a member made active again needs a new invitation for it. Suspending a membership does not end that access.")}</p>]]></text></render-mode></widgets>
+        </section>
         <!-- hemp: mr-pass:outline/ForumMembers#e2emw -->
         <form-single name="PassMembersSetMembership" transition="save" map="Object.assign({},view.formValues['setMembership'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">
