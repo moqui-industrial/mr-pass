@@ -384,7 +384,7 @@ feature(
             )
             opened(r.otherPage)
             r.cancelBadge == false ||
-                r.otherPage.output.includes('Cancellation requested')
+                r.otherPage.output.includes('Change requested: Cancel')
             r.authorize != ''
         },
     },
@@ -452,8 +452,9 @@ feature(
             r.held.paymentHold == true
             r.held.paymentText == 'Payment hold'
             opened(r.page)
+            r.page.output.includes('On hold: Payment')
             r.page.output.includes(
-                'an Accounting payment operator releases the hold',
+                'A payment operator in Accounting releases it',
             )
             r.release.includes('PAYMENT_HOLD_RELEASE')
             r.stillHeld == 'OrderHold'
