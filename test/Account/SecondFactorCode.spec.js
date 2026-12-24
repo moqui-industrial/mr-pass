@@ -111,7 +111,7 @@ spec({
         sys(() => {
             templateFrom = mailFrom("sign-in@example.test")
             for (const site of [PLAIN, SMITHY]) {
-                call("create#mantle.public.PublicSite", {siteId: site.siteId, name: site.siteId, statusId: "PsiPublished",
+                call("create#mantle.public.PublicSite", {siteId: site.siteId, ownerPartyId: "ORG_ZIZI_SERVICES", name: site.siteId, statusId: "PsiPublished",
                     registrationModeEnumId: "PrmClosed", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
                 call("create#mantle.public.PublicSiteParty", {siteId: site.siteId, partyId: ec.user.userAccount.partyId,
                     statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1})

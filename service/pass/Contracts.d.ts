@@ -214,6 +214,7 @@ export interface OperationInputs {
     createSite: {
         name?: string
         ownerPartyId?: string
+        ownerOrganizationId?: string
         locale?: string
         timeZone?: string
     }
@@ -221,6 +222,7 @@ export interface OperationInputs {
         siteId: string
         expectedRevision?: number
         name?: string
+        ownerOrganizationId?: string
         locale?: string
         timeZone?: string
         state?: string

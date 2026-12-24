@@ -70,6 +70,7 @@ feature('owners create site tags; restricted tags reveal no category', {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Participation',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'update#Site', {

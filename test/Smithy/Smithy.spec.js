@@ -1828,7 +1828,7 @@ feature("Search is reached by its request path, at a root mount too, where the f
         const f = fixtures()
         // Smithy at a site's root (the user's call): the framework's /search proxy (a servlet of the default conf)
         // answers /search on every host ahead of any screen, so the page, the header's box and the docs box use -/search
-        f.run("create#mantle.public.PublicSite", {siteId: ROOT_SITE, name: "Smithy at the root", statusId: "PsiPublished", registrationModeEnumId: "PrmInvitation", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
+        f.run("create#mantle.public.PublicSite", {siteId: ROOT_SITE, ownerPartyId: "ORG_ZIZI_SERVICES", name: "Smithy at the root", statusId: "PsiPublished", registrationModeEnumId: "PrmInvitation", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
         f.run("create#mantle.public.PublicSiteParty", {siteId: ROOT_SITE, partyId: ec.user.userAccount.partyId, statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1})
         f.run("mantle.public.SiteServices.store#Mounts", {
             input: {siteId: ROOT_SITE, expectedRevision: 1, mounts: [{app: "account", pathPrefix: "/account"}, {app: "smithy", pathPrefix: "/"}], hosts: [{hostname: ROOT_HOST, canonical: true}]}
