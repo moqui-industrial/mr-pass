@@ -23,6 +23,7 @@ feature('provision a community with the Forum at the root of its own host', {
         const partyId = ec.user.userAccount.partyId
         call('create#mantle.public.PublicSite', {
             siteId: SITE,
+            ownerPartyId: 'ORG_ZIZI_SERVICES',
             name: 'Forum at its own host',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmClosed',

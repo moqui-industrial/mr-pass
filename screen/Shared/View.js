@@ -651,6 +651,7 @@ const definitions = {
             form('createSite', ec.l10n.localize('Create disabled site'), [
                 text('name', ec.l10n.localize('Site name')),
                 text('ownerPartyId', ec.l10n.localize('Owner party')),
+                text('ownerOrganizationId', ec.l10n.localize('Owner organization')),
                 text('locale', 'Locale'),
                 text('timeZone', 'Time zone'),
             ]),
@@ -687,6 +688,7 @@ const definitions = {
             ]),
             form('updateSite', ec.l10n.localize('Save site identity'), [
                 text('name', 'Name'),
+                text('ownerOrganizationId', ec.l10n.localize('Owner organization')),
                 text('locale', 'Locale'),
                 text('timeZone', 'Time zone'),
                 text(

@@ -75,6 +75,7 @@ feature('policy sections merge, refuse laxer values and unknown keys', {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Moderation',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'update#Site', {

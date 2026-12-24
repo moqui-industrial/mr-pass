@@ -36,6 +36,7 @@ function mount(siteId, organizationPartyId, hostname) {
         if (!ec.entity.find("mantle.public.PublicSite").condition({siteId}).disableAuthz().one()) {
             c("create#mantle.public.PublicSite", {
                 siteId,
+                ownerPartyId: organizationPartyId,
                 name: "Sales " + siteId,
                 statusId: "PsiPublished",
                 registrationModeEnumId: "PrmInvitation",

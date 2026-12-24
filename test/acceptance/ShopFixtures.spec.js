@@ -63,6 +63,7 @@ feature(
                     'mantle.public.PublicSite',
                     { siteId: site.siteId },
                     {
+                        ownerPartyId: site.organizationPartyId,
                         name: site.name,
                         statusId: 'PsiDisabled',
                         registrationModeEnumId: 'PrmOpen',
