@@ -428,7 +428,7 @@ const definitions = {
                 text('code', ec.l10n.localize('Authentication code (when required)')),
                 field(
                     'endCredentials',
-                    ec.l10n.localize('Also end my keys, app passwords and connected AI clients'),
+                    ec.l10n.localize('Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay.'),
                     'checkbox',
                 ),
             ]),

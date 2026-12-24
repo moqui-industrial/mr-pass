@@ -961,6 +961,10 @@ Public signup creates a disabled framework account. Verification is single-use; 
 joining links/creates the backend Party without assigning an internal group. Invitation signup
 requires its intended email and a valid invitation token.
 
+**Upgrading:** since December 23, 2026 Settings, Change password offers, ticked, to end the account's login keys, app
+passwords, connected AI clients and mesh radios too; whoever wants to keep them unticks it. SSH keys and desk phones stay
+either way.
+
 Register comma-separated `pass@sender-addresses` and `pass@mail-template-ids` on the authority.
 The selected template's configured sender must match the registered sender. A sender serves a site
 when its domain is exactly one of the site's host names; for any other site (a sender of a parent

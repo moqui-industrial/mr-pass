@@ -18,7 +18,7 @@ operation's own check; there is no list of which role may read or change each fi
 | Attribute | Where | What it changes |
 | --- | --- | --- |
 | The requester's address | Sign-in, registration, recovery, verification, bearer links, shop search | Past the limit, refused until the window ends |
-| The user name or email address given | Sign-in, 10 in 10 minutes; registration and recovery, 3 in an hour | The same |
+| The user name or email address given | Sign-in, registration and recovery | The same. Someone else can use it up for a name or address: another way to sign in, or waiting, helps |
 | The site and the registered client | Every call of a frontend | A client acts for its own sites only |
 | The age and use of a credential | A delegation: 15 minutes, extended by use up to 12 hours, or the server's absolute session limit when less; a bearer link: its dates, at most 366 days | Refused after |
 | A changed password, or a closed account | A delegation | Ended |

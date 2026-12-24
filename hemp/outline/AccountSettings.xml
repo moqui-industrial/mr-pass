@@ -27,7 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eg4xs" kind="form" label="Change password">
             <interaction>the present password, the new one twice, and a code where the account asks for
-                one, which a button has sent to its address or phone; a choice to end the account's keys, app passwords and connected AI clients too</interaction>
+                one, which a button has sent to its address or phone; a choice, made unless the
+                person takes it back, to end the account's login keys, app passwords, connected AI clients and mesh radios
+                too; its SSH keys and desk phones stay</interaction>
             <link type="designs" ref="framework:story/SignIn#aqbd3"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsManageAccount"/>
         </element>

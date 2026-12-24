@@ -16,7 +16,11 @@
             ec.resource.script('component://mr-pass/service/pass/Account.js').sendCode(resolvedSiteId,ec.web.parameters,passBases.account+'/Settings')
             return
         }
+        // a refused password change, also one that needs a code first, keeps its box as it was sent until one goes through
+        const passwordChange = ec.web.parameters.formAction === 'manageAccount'
+        if (passwordChange) ec.web.sessionAttributes.passEndCredentials = String(ec.web.parameters.endCredentials === 'true')
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Settings',resolvedSiteId,ec.web.parameters)
+        if (passwordChange) ec.web.sessionAttributes.remove('passEndCredentials')
         // for the page the sign-out lands on, once, in the session that follows it
         if(ec.web.parameters.formAction === 'endSession')ec.web.sessionAttributes.passSignedOut='true'
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
@@ -48,6 +52,8 @@
         signedOut=!siteInfo.authenticated && !!ec.web?.sessionAttributes?.passSignedOut
         if(ec.web?.sessionAttributes?.passSignedOut)ec.web.sessionAttributes.remove('passSignedOut')
         view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,ec.web.parameters,passBases,siteInfo)
+        // the password change's box is ticked at first, and after a refused change as it was sent
+        endCredentials = ec.web?.sessionAttributes?.passEndCredentials || 'true'
         // where the password change can have its code sent
         codeFactors=ec.resource.script('component://mr-pass/service/pass/Account.js').accountFactors(resolvedSiteId)
         codeForForm=true
@@ -144,8 +150,8 @@
               <text-line input-type="text"/>
             </default-field>
           </field>
-          <field name="endCredentials">
-            <default-field title="Also end my keys, app passwords and connected AI clients">
+          <field name="endCredentials" from="endCredentials">
+            <default-field title="Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay.">
               <check>
                 <option key="true" text="Confirm"/>
               </check>
