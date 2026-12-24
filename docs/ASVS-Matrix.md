@@ -303,8 +303,8 @@ Counts: 163 inherited, 91 met by PASS, 8 configuration, 33 gaps, 50 not applicab
 | --- | --- | --- | --- | --- | --- |
 | v5.0.0-11.1.1 | 2 | Written key management policy and key lifecycle | Inherited | framework: Gap ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)); framework; `pass@client-secret` and `pass-authority/client[<id>]@secret` changed by hand at both ends (Sealed-Secrets §3.11) | - |
 | v5.0.0-11.1.2 | 2 | Maintained inventory of keys, algorithms and certificates | Inherited | framework: Framework ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
-| v5.0.0-11.1.3 | 3 | Tooling that finds every use of cryptography | Inherited | framework: Gap ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
-| v5.0.0-11.1.4 | 3 | Crypto inventory with a plan to move to new algorithms | Inherited | framework: Gap ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
+| v5.0.0-11.1.3 | 3 | Tooling that finds every use of cryptography | Inherited | framework: Framework ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
+| v5.0.0-11.1.4 | 3 | Crypto inventory with a plan to move to new algorithms | Inherited | framework: Framework ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
 | v5.0.0-11.2.1 | 2 | Crypto from validated libraries, no home-made primitives | Inherited | framework: Framework ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
 | v5.0.0-11.2.2 | 2 | Algorithms and keys swappable, data re-encryptable | Inherited | framework: Gap ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
 | v5.0.0-11.2.3 | 2 | Every primitive gives at least 128-bit security | Inherited | framework: Gap ([V11](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V11-Cryptography.md)) | - |
