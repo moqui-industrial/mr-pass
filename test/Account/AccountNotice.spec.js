@@ -86,7 +86,8 @@ feature("a customer's notice names their site and opens its pages, and one of th
     then({customer, staff, shut}) {
         customer.mails.map(mail => mail.to) == ["own.customer@example.test"]
         customer.mails[0].subject == "Harbour Club: The username of your account was changed"
-        customer.mails[0].text.includes("Account: anot.customer.new, Harbour Club")
+        // a dot in a name is no dot in a mail, so that nothing takes the name for a host's
+        customer.mails[0].text.includes("Account: anot·customer·new, Harbour Club")
         customer.mails[0].text.includes("https://anot.example.test/account/Settings")
         customer.mails[0].text.includes("https://anot.example.test/account/Login?recover=1")
         !customer.mails[0].text.includes("staff.example.test")
