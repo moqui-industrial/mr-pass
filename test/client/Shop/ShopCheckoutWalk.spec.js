@@ -51,8 +51,14 @@ feature(
                 .getByRole('link', { name: 'Continue to the payment page' })
                 .attribute('href')
             // the test gateway's hosted page sends the payer straight back to the canonical return address; the result page
-            // looks the payment up (polling) and shows the placed order
-            page.goto(provider.replace(/^https:\/\/[^/]+/, ''))
+            // looks the payment up (polling) and shows the placed order. Followed as a link: the page that polls may see the
+            // payment first and go on by itself, which would end a goto with an error
+            page.evaluate(
+                (path) => {
+                    location.href = path
+                },
+                provider.replace(/^https:\/\/[^/]+/, ''),
+            )
             page.waitFor(
                 () => location.pathname.endsWith('/OrderConfirmation'),
                 { timeout: 15 },
