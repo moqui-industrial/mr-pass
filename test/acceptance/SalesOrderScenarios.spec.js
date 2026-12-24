@@ -113,7 +113,8 @@ feature("a contact follows the shipped order under My orders, its tracking, and 
         listPage.includes("Order " + shared.orderId)
         page.includes("SOS-TRACK-1") && page.includes("https://carrier.example.test/track/SOS-TRACK-1")
         page.includes("Invoice " + shipped.invoiceId) && page.includes("Open in Billing")
-        !page.includes("<form")
+        // no form of the order's own: the header's Sign out is the page's only one
+        page.split("<form").length === 2 && /<form[^>]* id="PassSignOut"/.test(page)
         view.invoices[0].billingUrl.endsWith("/billing/InvoicePay?invoiceId=" + shipped.invoiceId)
         // opened, not refused: the refusal is "This page is not available" (a Billing invoice with no gateway says its online
         // payment is not available)
