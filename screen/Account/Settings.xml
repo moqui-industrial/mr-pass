@@ -145,8 +145,8 @@
             </default-field>
           </field>
           <field name="endCredentials">
-            <default-field title="Also end my keys, app passwords and connected AI clients">
-              <check>
+            <default-field title="Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay.">
+              <check no-current-selected-key="true">
                 <option key="true" text="Confirm"/>
               </check>
             </default-field>
