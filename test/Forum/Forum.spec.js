@@ -30,6 +30,7 @@ feature('provision disabled site and refuse anonymous publication', {
     when() {
         siteId = run(S + 'create#Site', {
             name: 'PASS test',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: ec.user.userAccount.partyId,
         }).siteId
         // the site asked for by its id: the list pages 30 sites by id, and a full run's other specs (Commerce's) make more

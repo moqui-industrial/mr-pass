@@ -82,6 +82,7 @@ feature('prepare a registered sender and independent recipients', {
     when() {
         siteId = run(S + 'create#Site', {
             name: 'Delivery community',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: ec.user.userAccount.partyId,
         }).siteId
         run(S + 'store#Mounts', {
@@ -812,7 +813,10 @@ feature("a member's site stop is a consent of the site: it stops this site's for
                 enumTypeId: 'MessageDeliverySource',
                 description: 'Outbox spec source',
             })
-            call('create#mantle.public.PublicSite', { siteId: 'OUTBOX_OTHER_SITE' })
+            call('create#mantle.public.PublicSite', {
+                siteId: 'OUTBOX_OTHER_SITE',
+                ownerPartyId: 'ORG_ZIZI_SERVICES',
+            })
             const consents = Array.from(
                 ec.entity
                     .find('mantle.party.PartyConsent')

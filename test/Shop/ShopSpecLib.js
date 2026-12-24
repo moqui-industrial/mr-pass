@@ -68,6 +68,7 @@ function records() {
 function site(siteId, hostname, fields) {
     run('create#mantle.public.PublicSite', {
         siteId,
+        ownerPartyId: ids.org,
         name: 'Shop spec ' + siteId,
         statusId: 'PsiDisabled',
         registrationModeEnumId: 'PrmClosed',

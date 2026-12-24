@@ -85,6 +85,7 @@ feature('a site with members, topics and old operational data', {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Operations',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'update#Site', {

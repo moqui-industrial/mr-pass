@@ -116,7 +116,7 @@ spec({
             revision: 1
         })
         // the same group's id in an import of another site
-        f.run("create#mantle.public.PublicSite", {siteId: "PASS_SMA_ELSEWHERE", name: "Elsewhere", statusId: "PsiPublished", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
+        f.run("create#mantle.public.PublicSite", {siteId: "PASS_SMA_ELSEWHERE", ownerPartyId: "ORG_ZIZI_SERVICES", name: "Elsewhere", statusId: "PsiPublished", locale: "en", timeZone: "UTC", policyRevision: 1, generation: 1})
         f.run("create#mantle.smithy.SmithyImportRun", {
             smithyImportRunId: "PASS_SMA_ELSEWHERE",
             siteId: "PASS_SMA_ELSEWHERE",

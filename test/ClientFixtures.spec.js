@@ -13,6 +13,7 @@ feature('provision a published HTTP test community', {
             partyId = ec.user.userAccount.partyId
         call('create#mantle.public.PublicSite', {
             siteId,
+            ownerPartyId: 'ORG_ZIZI_SERVICES',
             name: 'PASS HTTP community',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmClosed',

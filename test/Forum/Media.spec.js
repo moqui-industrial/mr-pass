@@ -81,6 +81,7 @@ feature('staging is actor-owned and scanner rejection is quarantined', {
     when() {
         siteId = run(S + 'create#Site', {
             name: 'Media fixture',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: ec.user.userAccount.partyId,
         }).siteId
         run(S + 'update#Site', {
