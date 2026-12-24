@@ -771,6 +771,9 @@ feature(
             settings.errors.length === 0
             settings.html.includes('value="EveryPost"')
             settings.html.includes('name="digestPeriod"')
+            // a password change offers, ticked, to end the account's other sign-ins, and says what stays
+            /<input[^>]*name="endCredentials"[^>]*checked/.test(settings.html)
+            settings.html.includes('My SSH keys and desk phones stay.')
             category.errors.length === 0
             category.html.includes('PassCategoryDetailSetPreferences')
             notices.errors.length === 0
