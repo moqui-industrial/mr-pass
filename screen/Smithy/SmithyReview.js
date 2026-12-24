@@ -572,10 +572,19 @@ function overview(shell, request, bases, siteInfo, self, asked) {
                   ownBranch ? check("deleteSourceBranch", "Delete the source branch " + m.sourceRef + " after the merge", !!m.deleteSourceBranch) : ""
               }<p><button>Merge…</button></p>${hint(ec.l10n.localize("You are asked to confirm on the next page."))}</form>`
             : h`<p id="SmithyMergeWho">${shell.capabilities.signedIn ? "Merging to " + m.targetRef + " is for " + (rules.mergeRole === "developer" ? "a Developer" : "a Maintainer") + " of this repository or a higher role." : "A member with the role for it merges this."}</p>`
+        // what the merge does to issues, by the words of its commits too, for who merges it
+        const effects = found.mergeEffects || {issues: [], otherCount: 0}
+        const effectLines = effects.issues
+            .map(
+                ({issueNumber, commitId}) =>
+                    h`<li>Merging closes <a href="${ru.u.section("issues")}/${issueNumber}">#${issueNumber}</a>${commitId ? ` (from commit ${commitId.slice(0, 10)})` : ""}</li>`
+            )
+            .concat(effects.otherCount ? [h`<li>Merging changes other work items, as far as you may change them: ${effects.otherCount}</li>`] : [])
+        const effectList = effectLines.length ? h`<ul id="SmithyMergeEffects">${effectLines}</ul>` : ""
         blocks.push(
             h`<section class="card" id="SmithyMergeBox" aria-label="Merge"><p><strong>Merge</strong> ${
                 m.mergeable === true ? "It merges cleanly." : m.mergeable === false ? "It has conflicts." : ""
-            }</p>${blockers.length ? h`<ul id="SmithyMergeBlockers">${blockers.map(line => h`<li class="wrap">${line}</li>`)}</ul>` : ""}${mergeForm}</section>`
+            }</p>${blockers.length ? h`<ul id="SmithyMergeBlockers">${blockers.map(line => h`<li class="wrap">${line}</li>`)}</ul>` : ""}${effectList}${mergeForm}</section>`
         )
     }
     // DG6: the forum topic that discusses the merge request, where the read gives one (a link card)
