@@ -12,6 +12,8 @@ suite(['V2Validation', 'V3WebFrontend', 'V4ApiWebService', 'V5FileHandling', 'V6
         components: ['mr-pass'],
         specs: ['ClientFixtures', 'PortalFixtures', 'ShopWalkFixtures'],
         conf: 'conf/MoquiLoadTestConf.xml',
+        // a stand-in for a malware scanner, which finds the EICAR test string (V5FileHandling)
+        scanner: true,
     },
     matrix: 'docs/ASVS-Matrix.md',
 })
