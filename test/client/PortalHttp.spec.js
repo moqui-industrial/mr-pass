@@ -47,6 +47,7 @@ feature("a pay link at phone width starts a payment, and the provider's return n
         // the reference alone shows the payment's state, not the invoice or its amount (SEC-PSS-27)
         !elsewhere.text.includes('$125.00')
         elsewhere.text.includes('to see the invoice')
+        elsewhere.text.includes('If this stays so for more than a day, ask the seller')
         invoice.status === 200
         invoice.styled === true
         invoice.passCss === false
