@@ -249,8 +249,8 @@ host, from which every link Mantle mails is built.
   a link on the payment result and sends them back to `<billing mount>/InvoicePay/return?attemptId=&returnToken=`, whose
   reference reads that attempt on any device; the result comes from the gateway's details service, never from the
   return's parameters. The reference reads the attempt while it is pending and for a day after it settles. Keep the
-  `resolve_PortalPayments` job running: it settles payments whose payer never comes back, and an attempt pending for
-  seven days is taken as abandoned. The content security policy stays
+  `resolve_PortalPayments` job running: it settles payments whose payer never comes back. An attempt stays open until the
+  gateway says what became of it, however long that takes; Accounting records the outcome of one it cannot tell about. The content security policy stays
   `form-action 'self'`: no form posts to the provider. The test gateway (`PaymentTestServices.hostedPending#...`) is for
   tests and demos only.
 - **Bills.** A supplier's file is staged under `pass@media-root/bills`, checked to be the PDF, PNG or JPEG it says by its
