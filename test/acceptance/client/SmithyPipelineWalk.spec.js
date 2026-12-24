@@ -5,17 +5,32 @@
 // pages and the merge box fit. The rules are the server specs' (mr-mantle SmithyPipelines, mr-pass SmithyReview). Run:
 // ./moq accept mr-pass --spec SmithyPipelineWalk
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
-const signIn = page => {
-    page.goto("/account/Login")
-    page.getByLabel("Email or username", {exact: true}).fill("pass.smithy.walker")
-    page.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
-    page.getByRole("button", {name: "Sign in", exact: true}).click()
-    page.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
+// The Maintainer's one page, signed in at its first use and shared by the features: a sign-in counts per user name (10 in ten
+// minutes) and per address (20), and every browser page of the whole suite comes from 127.0.0.1 (the framework's
+// public/Account.js).
+let walker = null
+let signedIn = false
+function walkerPage(width, height) {
+    walker.setViewport(width, height)
+    if (!signedIn) {
+        walker.goto("/account/Login")
+        walker.getByLabel("Email or username", {exact: true}).fill("pass.smithy.walker")
+        walker.getByLabel("Password", {exact: true}).fill("Lantern-quartz-41!")
+        walker.getByRole("button", {name: "Sign in", exact: true}).click()
+        walker.waitFor(() => !location.pathname.startsWith("/account/Login"), {timeout: 15})
+        signedIn = true
+    }
+    return walker
 }
+spec({
+    setupSpec() {
+        // a page opened in a feature closes with it
+        walker = browser.newPage()
+    }
+})
 feature("a failed required check blocks the merge box, and its run, job log and failed test are a click away; a passed one does not block", {
     when() {
-        const page = browser.newPage({viewport: {width: 1200, height: 900}})
-        signIn(page)
+        const page = walkerPage(1200, 900)
         page.goto("/code/walk/guide/-/merge-requests")
         page.getByRole("link", {name: "Walk walk-red", exact: true}).click()
         page.waitForURL(/\/code\/walk\/guide\/-\/merge-requests\/[0-9]+$/)
@@ -41,7 +56,6 @@ feature("a failed required check blocks the merge box, and its run, job log and 
             form: page.evaluate(() => !!document.querySelector("#SmithyMerge")),
             text: page.text()
         }
-        page.close()
         return {red, run, job, file, green}
     },
     then({red, run, job, file, green}) {
@@ -60,8 +74,7 @@ feature("a failed required check blocks the merge box, and its run, job log and 
 })
 feature("at a phone's width the run's page, the job's log and the merge box fit", {
     when() {
-        const page = browser.newPage({viewport: {width: 390, height: 844}})
-        signIn(page)
+        const page = walkerPage(390, 844)
         const fits = {}
         for (const [name, path] of [
             ["run", "/code/walk/guide/-/pipelines/901"],
@@ -76,7 +89,6 @@ feature("at a phone's width the run's page, the job's log and the merge box fit"
         page.waitForURL(/\/code\/walk\/guide\/-\/merge-requests\/[0-9]+$/)
         fits.merge = !overflow(page)
         const box = page.evaluate(() => !!document.querySelector("#SmithyMergeBox"))
-        page.close()
         return {fits, box}
     },
     then({fits, box}) {
