@@ -21,6 +21,7 @@ feature(
             try {
                 const siteId = run(S + 'create#Site', {
                     name: 'Scale fixture',
+                    ownerOrganizationId: 'ORG_ZIZI_SERVICES',
                     ownerPartyId: ec.user.userAccount.partyId,
                 }).siteId
                 run(S + 'update#Site', {

@@ -42,7 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#return:get"/>
         </element>
         <element id="ewp5o" kind="label" label="Payment">
-            <shows>paid, still waiting or declined, as the provider says; Check the payment again while it waits</shows>
+            <shows>paid, still waiting or declined, as the provider says; that the card was not charged, if the invoice was
+                paid another way meanwhile; Check the payment again while it waits, and whom to ask if it waits
+                longer than a day</shows>
             <response>after a decline the invoice can be paid again</response>
             <link type="designs" ref="story/DealAsCustomer#a1sj7"/>
         </element>

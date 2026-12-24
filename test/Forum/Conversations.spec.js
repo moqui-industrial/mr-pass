@@ -72,6 +72,7 @@ feature('a basic member starts a conversation; a new member cannot', {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Conversations',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'update#Site', {

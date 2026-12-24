@@ -105,7 +105,7 @@
       <text type="html" location="component://mr-pass/screen/Billing/InvoicePay.html.fancy"/>
     </render-mode>
     <section name="PayInvoiceSection"
-        condition="view?.capabilities.canPay &amp;&amp; (!attempt || attempt.state == 'declined' || attempt.state == 'failed')">
+        condition="view?.capabilities.canPay &amp;&amp; (!attempt || ['declined', 'failed', 'notNeeded'].includes(attempt.state))">
       <widgets>
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PayInvoice" class="card" action="${html(publicPath)}/pay">

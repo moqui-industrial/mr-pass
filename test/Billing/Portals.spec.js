@@ -63,6 +63,7 @@ spec({
         f = h.fixtures('PASS_PORTALS')
         c('create#mantle.public.PublicSite', {
             siteId,
+            ownerPartyId: f.org,
             name: 'Portals community',
             statusId: 'PsiPublished',
             registrationModeEnumId: 'PrmInvitation',

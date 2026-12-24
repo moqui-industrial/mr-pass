@@ -27,6 +27,7 @@ function setup(prefix, siteId, host) {
         ]) {
             make("mantle.public.PublicSite", {
                 siteId: site,
+                ownerPartyId: ids.org,
                 name: "Marketing pages " + site,
                 statusId: "PsiPublished",
                 registrationModeEnumId: "PrmClosed",

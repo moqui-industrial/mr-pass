@@ -100,6 +100,7 @@ feature(
             party.owner = ec.user.userAccount.partyId
             siteId = run(S + 'create#Site', {
                 name: 'Integrations',
+                ownerOrganizationId: 'ORG_ZIZI_SERVICES',
                 ownerPartyId: party.owner,
             }).siteId
             run(S + 'update#Site', {

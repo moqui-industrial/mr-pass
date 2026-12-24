@@ -18,7 +18,7 @@ spec({
 })
 feature("v5.0.0-1.3.2: a post's expressions and template directives stay text when saved, read and shown", {
     when() {
-        const siteId = run(S + 'create#Site', { name: 'PASS text not code', ownerPartyId: ec.user.userAccount.partyId }).siteId
+        const siteId = run(S + 'create#Site', { name: 'PASS text not code', ownerOrganizationId: 'ORG_ZIZI_SERVICES', ownerPartyId: ec.user.userAccount.partyId }).siteId
         run(S + 'update#Site', { siteId, state: 'published', name: 'PASS text not code', expectedRevision: 1 })
         run(S + 'store#Mounts', {
             siteId,
