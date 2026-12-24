@@ -1,6 +1,61 @@
 const api = '/rest/s1/pass/v1/sites/PASS_HTTP'
 // The forum's browser scenarios over HTTP, about a minute: an acceptance test (./moq accept mr-pass).
-spec({})
+// The owner signs in once, at the first use of a page that the features share: a sign-in counts per user name (10 in ten
+// minutes) and per address (20), and every browser page of the whole suite comes from 127.0.0.1 (the framework's
+// public/Account.js). The reader is in one feature, and the feature about signing in has a page of its own.
+const OWNER = { username: 'john.doe', password: 'moqui' },
+    READER = { username: 'pass.http.reader', password: 'Lantern-quartz-41!' }
+const DESKTOP = [1200, 900],
+    DEFAULT = [1440, 1000]
+const EDITOR_FRAME = /Blocked script execution in 'about:srcdoc'/
+let ownerTab = null,
+    ownerSignedIn = false
+function fillSignIn(page, { username, password }) {
+    page.getByLabel('Email or username', { exact: true }).fill(username)
+    page.getByLabel('Password', { exact: true }).fill(password)
+    page.getByRole('button', { name: 'Sign in', exact: true }).click()
+}
+function signIn(page, account) {
+    page.goto('/account/Login?returnTo=/forum')
+    fillSignIn(page, account)
+    page.waitForURL('/forum')
+}
+// the owner's page at /forum, as a new tab: nothing that an earlier feature's composer kept in the tab
+function ownerPage([width, height] = DEFAULT) {
+    const page = ownerTab || browser.newPage()
+    page.setViewport(width, height)
+    if (ownerSignedIn) {
+        // A feature that failed in the composer left unsaved text there. Its "leave this page?", which nobody answers, would
+        // hold the tab for the features after it: an opened document has no listeners, so nothing asks.
+        page.evaluate(() => {
+            document.open()
+        })
+        page.goto('/forum')
+    } else {
+        signIn(page, OWNER)
+        ownerSignedIn = true
+    }
+    page.evaluate(() => {
+        sessionStorage.clear()
+        localStorage.clear()
+    })
+    return page
+}
+// The page's problems that the feature does not expect, for its conditions. allowProblems would go on for the later features
+// of a shared page, so what one feature allows is taken here and allowed to it alone.
+const unexpected = (page, ...allowed) =>
+    page.takeProblems().filter((problem) => !allowed.some((pattern) => pattern.test(problem)))
+spec({
+    setupSpec() {
+        // A page opened in a feature closes with it. With no Chromium newPage would skip the whole spec here: ownerPage's then
+        // skips the features that need a page, and the others run.
+        try {
+            ownerTab = browser.newPage()
+        } catch (e) {
+            ownerTab = null
+        }
+    },
+})
 feature('anonymous HTML reading and API use the same public projection', {
     when() {
         const s = session()
@@ -78,17 +133,7 @@ feature(
     'signed-in composer loads the framework rich-text editor and retains a draft',
     {
         when() {
-            const page = browser.newPage({
-                viewport: { width: 1200, height: 900 },
-            })
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+            const page = ownerPage(DESKTOP)
             const nav = page.goto('/forum/Compose')
             page.waitFor(
                 () => !!document.querySelector('[contenteditable="true"]'),
@@ -126,6 +171,13 @@ feature(
                 () => !!document.querySelector('[contenteditable="true"]'),
                 { timeout: 30 },
             )
+            // The fixtures posted as this member just before the server opened; wait out the posting interval.
+            page.evaluate(
+                () =>
+                    new Promise((resolve) =>
+                        setTimeout(() => resolve(true), 10500),
+                    ),
+            )
             page.getByRole('button', { name: 'Publish', exact: true }).click()
             page.waitForURL(/\/forum\/t\//, { timeout: 30 })
             return {
@@ -143,9 +195,11 @@ feature(
                         ),
                     { timeout: 20 },
                 ),
+                problems: unexpected(page, EDITOR_FRAME),
             }
         },
-        then({ status, text, hasEditor, saved, published }) {
+        then({ status, text, hasEditor, saved, published, problems }) {
+            problems == []
             status === 200
             hasEditor === true
             text.toLowerCase().includes('save draft')
@@ -159,18 +213,8 @@ feature(
     {
         timeout: 60,
         when() {
-            const page = browser.newPage()
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            page.allowProblems(
-                /409 Conflict .*\/rest\/s1\/pass\/v1\/sites\/PASS_HTTP\/posts\//,
-            )
-            return page.evaluate(async () => {
+            const page = ownerPage()
+            const answers = page.evaluate(async () => {
                 await new Promise((resolve) => setTimeout(resolve, 11000))
                 const base = '/rest/s1/pass/v1/sites/PASS_HTTP',
                     headers = {
@@ -230,8 +274,14 @@ feature(
                     revision: posts.postList[0].revision,
                 }
             })
+            answers.problems = unexpected(
+                page,
+                /409 Conflict .*\/rest\/s1\/pass\/v1\/sites\/PASS_HTTP\/posts\//,
+            )
+            return answers
         },
-        then({ statuses, ids, edits, count, revision }) {
+        then({ statuses, ids, edits, count, revision, problems }) {
+            problems == []
             statuses.every((status) => status === 200)
             new Set(ids).size === 1
             edits.filter((status) => status === 200).length === 1
@@ -262,13 +312,7 @@ feature('keyboard skip navigation focuses the discussion without a pointer', {
 })
 feature('the browser can edit a post through its revision-protected composer', {
     when() {
-        const page = browser.newPage()
-        page.goto('/account/Login')
-        page.getByLabel('Email or username', { exact: true }).fill('john.doe')
-        page.getByLabel('Password', { exact: true }).fill('moqui')
-        page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        page.waitForURL('/forum')
-        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        const page = ownerPage()
         page.getByRole('link', {
             name: 'Concurrent durable create',
             exact: true,
@@ -301,9 +345,11 @@ feature('the browser can edit a post through its revision-protected composer', {
                     ),
                 { timeout: 20 },
             ),
+            problems: unexpected(page, EDITOR_FRAME),
         }
     },
-    then({ visible }) {
+    then({ visible, problems }) {
+        problems == []
         visible === true
     },
 })
@@ -311,17 +357,7 @@ feature(
     'a composed poll can be voted on in the enhanced topic, and edits have a history',
     {
         when() {
-            const page = browser.newPage({
-                viewport: { width: 1200, height: 900 },
-            })
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+            const page = ownerPage(DESKTOP)
             page.goto('/forum/Compose')
             page.waitFor(
                 () => !!document.querySelector('[contenteditable="true"]'),
@@ -345,7 +381,6 @@ feature(
                 'Red\nBlue',
             )
             // The previous feature posted moments ago; a retry with the same operation ID waits out the posting interval.
-            page.allowProblems(/429 Too Many Requests/)
             page.getByRole('button', { name: 'Publish', exact: true }).click()
             try {
                 page.waitForURL(/\/forum\/t\//, { timeout: 12 })
@@ -401,9 +436,11 @@ feature(
                     },
                 ),
                 text: page.text(),
+                problems: unexpected(page, EDITOR_FRAME, /429 Too Many Requests/),
             }
         },
-        then({ counted, enhanced, diff, text }) {
+        then({ counted, enhanced, diff, text, problems }) {
+            problems == []
             counted === true
             enhanced === true
             diff === true
@@ -415,19 +452,7 @@ feature(
     'members exchange a private message in the enhanced conversation view',
     {
         when() {
-            const login = (page, user, password) => {
-                page.goto('/account/Login')
-                page.getByLabel('Email or username', { exact: true }).fill(user)
-                page.getByLabel('Password', { exact: true }).fill(password)
-                page.getByRole('button', {
-                    name: 'Sign in',
-                    exact: true,
-                }).click()
-                page.waitForURL('/forum')
-                page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
-            }
-            const sender = browser.newPage()
-            login(sender, 'john.doe', 'moqui')
+            const sender = ownerPage()
             sender.goto('/forum/Messages')
             sender
                 .getByLabel('To (member handles, comma separated)', {
@@ -455,7 +480,7 @@ feature(
                 .click()
             sender.waitForURL(/saved=true/, { timeout: 20 })
             const reader = browser.newPage()
-            login(reader, 'pass.http.reader', 'Lantern-quartz-41!')
+            signIn(reader, READER)
             reader.goto('/forum/Messages')
             reader
                 .getByRole('link', { name: 'A private hello', exact: true })
@@ -477,9 +502,17 @@ feature(
                     '/forum/Messages/ConversationDetail' +
                         url.slice(url.indexOf('?')),
                 )
-            return { enhanced, text: reader.text(), outsider: outsider.status }
+            return {
+                enhanced,
+                text: reader.text(),
+                outsider: outsider.status,
+                problems: [sender, reader].flatMap((page) =>
+                    unexpected(page, EDITOR_FRAME),
+                ),
+            }
         },
-        then({ enhanced, text, outsider }) {
+        then({ enhanced, text, outsider, problems }) {
+            problems == []
             enhanced === true
             text.includes('Participants: ')
             outsider !== 200
@@ -488,13 +521,7 @@ feature(
 )
 feature('a newer authority draft requires an explicit recovery choice', {
     when() {
-        const page = browser.newPage()
-        page.goto('/account/Login')
-        page.getByLabel('Email or username', { exact: true }).fill('john.doe')
-        page.getByLabel('Password', { exact: true }).fill('moqui')
-        page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        page.waitForURL('/forum')
-        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        const page = ownerPage()
         page.goto('/forum/Compose')
         page.waitFor(
             () => !!document.querySelector('[contenteditable="true"]'),
@@ -559,21 +586,17 @@ feature('a newer authority draft requires an explicit recovery choice', {
                 .locator('[contenteditable="true"]')
                 .evaluate((element) => element.innerText)
                 .includes('Browser recovery text'),
+            problems: unexpected(page, EDITOR_FRAME),
         }
     },
-    then({ chosen }) {
+    then({ chosen, problems }) {
+        problems == []
         chosen === true
     },
 })
 feature('a failed save retains browser text and the operation ID for retry', {
     when() {
-        const page = browser.newPage()
-        page.goto('/account/Login')
-        page.getByLabel('Email or username', { exact: true }).fill('john.doe')
-        page.getByLabel('Password', { exact: true }).fill('moqui')
-        page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        page.waitForURL('/forum')
-        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        const page = ownerPage()
         page.goto('/forum/Compose')
         page.waitFor(
             () => !!document.querySelector('[contenteditable="true"]'),
@@ -618,43 +641,36 @@ feature('a failed save retains browser text and the operation ID for retry', {
         page.waitFor(() => document.body.innerText.includes('Draft saved.'), {
             timeout: 20,
         })
-        return { retained }
+        return { retained, problems: unexpected(page, EDITOR_FRAME) }
     },
-    then({ retained }) {
+    then({ retained, problems }) {
+        problems == []
         retained === true
     },
 })
 feature('sign-in ignores a return path that would leave the site', {
     when() {
+        // A sign-in is what this one is about: a fresh page, signed out.
         const page = browser.newPage()
         // A tab between the slashes is dropped by browsers, turning "/\t/host" into "//host".
         page.goto(
             '/account/Login?returnTo=' + encodeURIComponent('/\t/evil.example'),
         )
-        page.getByLabel('Email or username', { exact: true }).fill('john.doe')
-        page.getByLabel('Password', { exact: true }).fill('moqui')
-        page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        page.waitForURL('/forum')
+        fillSignIn(page, OWNER)
+        // With no path to return to, a site that mounts Smithy goes to its home page (SmithyWalkFixtures mounts it here).
+        page.waitForURL('/code')
         return { url: page.url() }
     },
     then({ url }) {
         !url.includes('evil.example')
-        url.endsWith('/forum')
+        url.endsWith('/code')
     },
 })
 feature(
     'a signed-in cookie session still needs the CSRF token to change data',
     {
         when() {
-            const page = browser.newPage()
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            page.allowProblems(/403 Forbidden .*\/posts/)
+            const page = ownerPage()
             return {
                 status: page.evaluate(
                     (url) =>
@@ -670,9 +686,11 @@ feature(
                         }).then((response) => response.status),
                     api + '/posts',
                 ),
+                problems: unexpected(page, /403 Forbidden .*\/posts/),
             }
         },
-        then({ status }) {
+        then({ status, problems }) {
+            problems == []
             status === 403
         },
     },
@@ -681,18 +699,7 @@ feature(
     'the owner reaches the S3 screens: operations, activity, import, grants, privacy and topic links',
     {
         when() {
-            const page = browser.newPage({
-                viewport: { width: 1200, height: 900 },
-            })
-            page.goto('/account/Login')
-            page.getByLabel('Email or username', { exact: true }).fill(
-                'john.doe',
-            )
-            page.getByLabel('Password', { exact: true }).fill('moqui')
-            page.getByRole('button', { name: 'Sign in', exact: true }).click()
-            page.waitForURL('/forum')
-            // The rich-text editor's sandboxed preview frame logs this; the other browser features allow it too.
-            page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+            const page = ownerPage(DESKTOP)
             const visit = (path) => {
                 const nav = page.goto(path)
                 return { status: nav.status, text: page.text() }
@@ -734,9 +741,12 @@ feature(
                 account,
                 topic,
                 topicPage,
+                // The rich-text editor's sandboxed preview frame logs this; the other browser features allow it too.
+                problems: unexpected(page, EDITOR_FRAME),
             }
         },
         then(r) {
+            r.problems == []
             r.operations.status === 200 &&
                 r.operations.text.includes('Start an operation')
             r.operations.text.includes('Preview an operation')
