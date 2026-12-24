@@ -537,6 +537,12 @@ const definitions = {
             ]),
         ],
     },
+    // its forms are its own (Account/FactorRecovery.html.fancy)
+    FactorRecovery: {
+        title: ec.l10n.localize('Replace a lost second factor'),
+        account: true,
+        forms: [],
+    },
     Register: {
         title: ec.l10n.localize('Join the community'),
         account: true,

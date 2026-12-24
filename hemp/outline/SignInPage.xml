@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-pass/screen/Account.xml"/>
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/Login.xml"/>
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/SecondFactor.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Account/FactorRecovery.xml"/>
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/Sso.xml"/>
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/Register.xml"/>
     <link type="implements" artifact="screen:component://mr-pass/screen/Account/Invitation.xml"/>
@@ -54,6 +55,15 @@ along with this software (see the LICENSE.md file). If not, see
                 is refused with a message</response>
             <link type="designs" ref="framework:story/SignIn#alcwy"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/SecondFactor.xml#PassSecondFactorCompleteSession"/>
+        </element>
+        <element id="e2lsf" kind="label" label="Lost second factor">
+            <shows>reached from Verify sign-in, after the right password</shows>
+            <interaction>a link by mail asked for and followed; after the wait, the code from the second mail; then a new
+                authenticator app scanned and its first code entered</interaction>
+            <response>every address of the account is told at the start and again a day before the code, each with a link
+                that cancels without a sign-in; an account with access to the applications is sent to an
+                administrator, and the page answers the same for every account</response>
+            <link type="designs" ref="framework:story/SignIn#ax6sv"/>
         </element>
     </section>
     <section id="ste89" title="Register">
