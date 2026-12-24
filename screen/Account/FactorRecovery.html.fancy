@@ -1,0 +1,72 @@
+<#-- The steps of a lost second factor's recovery (FactorRecovery.xml recoveryStep), in both looks. Each says the same for every
+    account: whether one may recover here is never told. -->
+<#assign loginHref = passBases.account + '/Login'>
+<#if smithyAccount><div class="smithy-auth"></#if>
+<h1>${view.title}</h1>
+<#if ec.web.parameters.limited><p id="PassFactorRecoveryLimited" role="alert">${ec.l10n.localize('Too many tries. Wait some minutes before the next.')}</p></#if>
+<#if ec.web.parameters.wrong><p id="PassFactorRecoveryWrong" role="alert">${ec.l10n.localize('That code is not valid.')}</p></#if>
+<#if recoveryStep == 'cancel'>
+  <p>${ec.l10n.localize('Your present second factor stays as it is, and the code to replace it does not work.')}</p>
+  <form method="post" id="PassFactorRecoveryCancel" action="${publicPath}/save">
+    <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+    <input type="hidden" name="formAction" value="cancel">
+    <input type="hidden" name="token" value="${recoveryToken}">
+    <button type="submit">${ec.l10n.localize('Cancel the replacement')}</button>
+  </form>
+<#elseif recoveryStep == 'start'>
+  <p>${ec.l10n.localize('Go on only if you lost your second factor. We tell every address of your account, and then send a code to replace it after some days. A sign-in with your present second factor cancels this.')}</p>
+  <form method="post" id="PassFactorRecoveryStart" action="${publicPath}/save">
+    <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+    <input type="hidden" name="formAction" value="start">
+    <input type="hidden" name="token" value="${recoveryToken}">
+    <button type="submit">${ec.l10n.localize('Ask for the replacement')}</button>
+  </form>
+<#elseif recoveryStep == 'started'>
+  <p id="PassFactorRecoveryStarted" role="status">${ec.l10n.localize('Your request was taken. The code comes by email when the wait is over. Then sign in with your password, choose that you lost your second factor, and enter it.')}</p>
+<#elseif recoveryStep == 'cancelled'>
+  <p id="PassFactorRecoveryCancelled" role="status">${ec.l10n.localize('The replacement is cancelled. If you did not ask for it, someone knows your password: change it now.')}</p>
+<#elseif recoveryStep == 'ended'>
+  <p id="PassFactorRecoveryEnded" role="alert">${ec.l10n.localize('That link no longer works: it was used, cancelled or has ended.')}</p>
+<#elseif recoveryStep == 'replaced'>
+  <p id="PassFactorRecoveryReplaced" role="status">${ec.l10n.localize('Your new authenticator app is your second factor now. Sign in with your password and its code.')}</p>
+<#elseif recoveryStep == 'late'>
+  <p id="PassFactorRecoveryLate" role="alert">${ec.l10n.localize('A new authenticator app was not set up here: the thirty minutes for it are over, the recovery code was entered again somewhere else, or the replacement has ended. Sign in with your password and enter the recovery code again. If it is no longer taken, ask for another.')}</p>
+<#elseif recoveryStep == 'enrol'>
+  <p>${ec.l10n.localize('Scan this with an authenticator app, or enter the key by hand. Then enter the code that the app shows.')}</p>
+  <div>${raw(ec.resource.barcodeSvg('QR', enrolment.qrUri, {}))}</div>
+  <p>${ec.l10n.localize('Account')}: ${enrolment.username}<br>${ec.l10n.localize('Key')}: <code id="PassFactorRecoveryKey">${enrolment.qrSecret}</code></p>
+  <form method="post" id="PassFactorRecoveryConfirm" action="${publicPath}/save">
+    <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+    <input type="hidden" name="formAction" value="confirm">
+    <label for="PassFactorRecoveryConfirm_code">${ec.l10n.localize('Authentication code')}</label>
+    <input type="text" id="PassFactorRecoveryConfirm_code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+    <button type="submit">${ec.l10n.localize('Verify')}</button>
+  </form>
+  <p>${ec.l10n.localize('The earlier second factors and printed codes of your account end now, and its other sessions are signed out.')}</p>
+<#elseif recoveryStep == 'ask'>
+  <#if ec.web.parameters.requested><p id="PassFactorRecoveryRequested" role="status">${ec.l10n.localize('If this account can replace its second factor here, a link is on its way to the email address of the account.')}</p></#if>
+  <#if enrolment.customersMay>
+  <h2>${ec.l10n.localize('Ask for a replacement')}</h2>
+  <p>${ec.l10n.localize('We send a link to the email address of your account. Follow it, and a code comes after some days. If you also work here, ask an administrator instead: they can help you sooner.')}</p>
+  <form method="post" id="PassFactorRecoveryRequest" action="${publicPath}/save">
+    <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+    <input type="hidden" name="formAction" value="request">
+    <button type="submit">${ec.l10n.localize('Send me the link')}</button>
+  </form>
+  <#else>
+  <p id="PassFactorRecoveryNotOffered">${ec.l10n.localize('This site does not replace a second factor by email. Ask the people who run it: once they verified you, they give you a recovery code to enter here.')}</p>
+  </#if>
+  <h2>${ec.l10n.localize('Enter the code')}</h2>
+  <form method="post" id="PassFactorRecoveryUse" action="${publicPath}/save">
+    <input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">
+    <input type="hidden" name="formAction" value="use">
+    <label for="PassFactorRecoveryUse_code">${ec.l10n.localize('Recovery code')}</label>
+    <input type="text" id="PassFactorRecoveryUse_code" name="code" inputmode="numeric" autocomplete="off" required>
+    <button type="submit">${ec.l10n.localize('Set up a new authenticator app')}</button>
+  </form>
+<#else>
+  <p>${ec.l10n.localize('Sign in with your password first. Where the code is asked for, choose that you lost your second factor.')}</p>
+  <p>${ec.l10n.localize('If you were setting up a new authenticator app here, its thirty minutes are over: enter the same recovery code again.')}</p>
+</#if>
+<p><a href="${loginHref}">${ec.l10n.localize('Back to sign in')}</a></p>
+<#if smithyAccount></div></#if>
