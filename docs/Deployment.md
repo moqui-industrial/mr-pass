@@ -871,7 +871,9 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   the group above it, or the site's for a top-level group. An Owner of a group above, and the site's owners and
   moderators, hide a repository or a group ("Hide it", asked again with a reason, or the decision "rejected" on its
   report): it is then Not Found to everyone but its owners and the site's moderators, on its pages and in git, nothing
-  is deleted, and they show it again the same way. What the site's staff hid, an Owner does not show again.
+  is deleted, and they show it again the same way. What the site's staff hid, an Owner does not show again. A report,
+  a word rule's item or an appeal on a moderator's own post is another moderator's to decide, and the site operator's when
+  nobody else moderates there (the only Owner of a repository with a confidential issue, say): the queue says who.
 - **Security reports by mail.** A group's Owner names an address and the repository that takes the reports (Settings,
   Forum tab, "Security reports by mail"); an owner or a moderator of the site turns the address on. The address's
   domain must be one of `pass@route-domains` and its mail must reach the forum's inbound account, as a route address's
