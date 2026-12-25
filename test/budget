@@ -16,6 +16,8 @@
 server = 58
 client = 9
 # Nov 18, 2026: proofs raised with the user's agreement for P5 (level 2): 3.7 to 4.2 s measured, set to 5.
-proofs = 7
+# Dec 25, 2026: proofs raised with the user's agreement to the full ./moq test-all after the order, task and custom field work and the
+# second security review's fixes: 7.7 s measured, rounded up.
+proofs = 8
 # Dec 17, 2026: server, proofs raised with the user's agreement to the quiet ./moq test-apps after Big-Reviews1's steps 1 to 6
 # and the Assist-Upgrades2 merge (measured on a machine that Spotlight was indexing): server 57.3 s, proofs 6.8 s, rounded up.
