@@ -9,6 +9,7 @@
     <actions>
       <script><![CDATA[
         const account=ec.resource.script('component://mr-pass/service/pass/Account.js'), p=ec.web.parameters
+        if(['request','use'].includes(p.formAction) && ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('factorRecovery',publicPath))return
         const page=passBases.account+'/FactorRecovery', out=account.recoverFactor(p,resolvedSiteId)
         const go=path=>ec.web.response.sendRedirect(path)
         if(out.limited){go(page+'?limited=true');return}
@@ -33,6 +34,7 @@
         enrolment=recoveryToken || said ? {open:false} : account.factorEnrolment(resolvedSiteId)
         recoveryStep=p.cancelToken?'cancel':p.startToken?'start':said?said:
             enrolment.open?'enrol':ec.web.sessionAttributes.passSendableFactors?'ask':'signIn'
+        if(recoveryStep==='ask')ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('factorRecovery')
     ]]></script>
   </actions>
   <widgets>

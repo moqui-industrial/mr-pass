@@ -17,6 +17,7 @@
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[
+        if(ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('customerCase',publicPath))return
         const support=ec.resource.script('component://mr-pass/screen/Support/Support.js'),p=ec.web.parameters
         const token=support.param('token')
         // a guest's order link admits a request about its one order (impl-shop P6, F27); its receipt stays on this page
@@ -95,6 +96,7 @@
         caseFields=(type?.fields || []).map(f=>Object.assign({},f,{showText:ruleText(f.show),requireText:ruleText(f.require)}))
         fieldNames=caseFields.map(f=>f.fieldName).join(',')
         submitOperationId=support.portal.operationId()
+        if(view)ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('customerCase')
         cancelOperationId=support.portal.operationId()
     ]]></script>
   </actions>

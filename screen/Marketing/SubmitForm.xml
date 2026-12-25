@@ -18,6 +18,7 @@
   <transition name="submit" method="post">
     <actions>
       <script><![CDATA[
+        if(ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('marketingForm',publicPath))return
         const marketing=ec.resource.script('component://mr-pass/screen/Marketing/Marketing.js'),p=ec.web.parameters
         const page=marketing.base(publicPath,'submit')
         const token=marketing.param('token'),publication=marketing.param('publication')
@@ -56,6 +57,7 @@
         formFields=view?(view.form.fields || []).map(f=>Object.assign({},f,{showText:ruleText(f.show),requireText:ruleText(f.require)})):[]
         fieldNames=formFields.map(f=>f.fieldName).join(',')
         submitOperationId=marketing.portal.operationId()
+        if(view)ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('marketingForm')
     ]]></script>
   </actions>
   <widgets>
