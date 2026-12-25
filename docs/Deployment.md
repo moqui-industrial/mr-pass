@@ -1058,7 +1058,9 @@ the address, and the group's or the repository's Owner imports the archive and i
    (`<forum>/held-mail/<token>`, in the forum the list is read in: `/forum`, or for a list of a group or a repository
    `/<group>[/<repository>]/-/forum`) to sign in or register with that address and post it, and it is posted by itself when
    an account verifies that address. The list's moderators see it waiting in the review queue and may drop it. An address
-   holds at most 200 messages a day, 100 of one sender domain; the mail screen names each one that was not kept.
+   holds at most 200 messages a day, 100 of one sender domain (`many.test` with its subdomains, `many.co.uk` where names are
+   registered under `co.uk`), and 20 waiting of one mailbox, whatever `+tag` they were sent with; the mail screen names each
+   one that was not kept.
    **Send to the list itself.** A message is posted when its To or Cc names an address of the list, in any case, or when
    it is a reply to a forum email's own reply address. A message sent to the list another way, a Bcc above all, is held
    for the list's moderators whoever sent it, with the reason `mail-unaddressed` ("Mail that does not name the list in To
@@ -1118,7 +1120,8 @@ account challenges and throttle buckets. Confirm that the normal scheduler is ru
 
 Workers page recipients in batches of 100. Public members receive no per-post recipient rows;
 only enabled accounts with an active non-ALL_USERS group qualify for internal MAILBOX receipts,
-including named recipients and mentions. Group changes take effect on new writes immediately.
+including named recipients and mentions. An account that holds `EXTERNAL_USER` in any of its groups gets none, even when it
+is an employee's too: it has a mark for each topic, as a public member has. Group changes take effect on new writes immediately.
 Checkpointed conversions preserve conservative unread boundaries and never fabricate historic
 individual receipts.
 
