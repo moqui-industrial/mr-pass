@@ -324,6 +324,26 @@ feature("v5.0.0-3.4.3: PASS pages break none of their policy, which refuses anot
     },
 })
 
+// A page of a site tells another site neither its address nor its origin (Referrer-Policy: same-origin, once, from
+// screen/Shared/Headers.js), one with a token in its address included.
+// Does not prove: that a theme cannot loosen it (the framework's script/theme/markup.rs tests), a tracking link's own
+// no-referrer, nor the 404 of an address with no page: the framework's answer, with no link in it and the framework's headers.
+feature("v5.0.0-3.4.5: a PASS page tells another site nothing of its address", {
+    when() {
+        const s = session()
+        return {
+            answers: [`${ACCOUNT}/Login`, FORUM, `${ACCOUNT}/Login?token=not-a-token`].map((path) => {
+                const res = s.get(path)
+                return { path, status: res.status, policy: res.headers("Referrer-Policy").join(", ") }
+            }),
+        }
+    },
+    then({ answers }) {
+        answers.every((answer) => answer.status == 200)
+        answers.filter((answer) => answer.policy != "same-origin").map((answer) => `${answer.path} ${answer.policy}`) == []
+    },
+})
+
 // The site's sign-in form keeps a returnTo only when it is a local path (service/pass/Account.js safeReturnPath: one
 // leading slash, not two, no backslash, white space or control character) and sends a visitor there after signing in;
 // anything else (here a host-relative //host, the form a browser reads as another site) lands on the site's own page.
