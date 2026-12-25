@@ -648,6 +648,10 @@ mount at `theme/{manifest digest}/{path}`, immutable. A remote frontend fetches 
 over its authority connection (registered clients only), checks every digest and keeps the release; one it cannot
 verify, or an engine or view API it does not have, shows a safe "not available" page. The renderer's budgets are
 lowered in conf with `<resource-facade><theme-limits .../>` (mr-moqui `docs/ui/Themes.md`).
+A designer (`COMMERCE_THEME_EDIT`) imports a package whose source is a release's of a theme in their stores, with its
+templates, settings, translations and assets, stylesheets among them, as they changed them. A package with other source,
+such as another instance's export or a copy of the starter, is imported the first time by a theme developer
+(`COMMERCE_THEME_CODE`); once a release of it is published here, a designer imports its exports.
 A release's images and fonts (`assets/*.png`, `.jpg`, `.gif`, `.webp`, `.woff2`) are pinned by the SHA-256 of their
 bytes and named in the package by reference (`{digest, size, contentType}`), so the render package stays text; a frontend
 reads an asset's bytes only when it is asked for, by release, path and digest (`getShopThemeAsset`, registered clients
