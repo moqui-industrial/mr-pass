@@ -258,7 +258,9 @@ host, from which every link Mantle mails is built.
   a contact's). Every link lookup counts against a limit per requester, and a site needs a canonical host for links to be
   made. The requester is the browser's address a registered remote frontend forwards, else the request's own: behind a
   proxy or load balancer, configure the framework's trusted proxies (see Host and mount bindings) so it is the browser's,
-  not one shared by every visitor.
+  not one shared by every visitor. A frontend of your own sends it as `x-pass-client-ip` with every call (over gRPC
+  `visitorAddress`), as PASS does: without it the visitors of your site share one count in each of these limits. Only guest
+  orders with nothing due are then not counted by requester, but by the email address typed alone.
 - **Contacts.** `mantle.party.ExternalAccessServices.invite#Contact` invites a customer's or supplier's contact to the
   app; redeeming the invitation (Account's Invitation page) gives the account a contact grant for that party on that
   organization's app only. The account holds no user group. A signed-in contact sees the customer's invoices under Billing's Invoices and can make a
