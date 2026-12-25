@@ -1343,12 +1343,11 @@ function seeOther(location) {
 }
 /* Whether a location is an https address of one of the site's own hosts (the authority answers getSiteInfo for a host of the
  * site alone): a target of the site's table of old paths may be one, for a move between its hosts. */
-// eslint-disable-next-line no-control-regex
-const ADDRESS = /^https:\/\/([A-Za-z0-9.-]+(?::[0-9]{1,5})?)(\/[^\s\\<>"'`\u0000-\u001f\u007f]*)?$/
 function ownAddress(siteId, location) {
-    const found = ADDRESS.exec(String(location || ""))
-    if (!found || !siteId) return false
-    const hostname = found[1].toLowerCase()
+    const {addressOf} = ec.resource.script("component://mr-pass/service/pass/WebAddress.js")
+    const found = String(location || "").includes("'") ? null : addressOf(location)
+    if (!found || !/^(\/|$)/.test(found.tail) || !siteId) return false
+    const hostname = found.authority
     // as Mantle's siteTarget: the site's own hosts, not its theme preview host (which serves nothing else)
     if (ec.resource.script("component://mr-pass/screen/Shop/ShopPreview.js").isPreviewHost(siteId, hostname)) return false
     return !portal.attempt("getSiteInfo", {siteId, hostname}).error

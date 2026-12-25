@@ -89,18 +89,21 @@ function route(path) {
 /* The BOSS origins that may frame a preview (pass@preview-frame-origins, space or comma separated): https://host[:port],
  * or http on localhost, 127.0.0.1 or a *.localhost name, with :* for any port; anything else is left out. */
 function frameOrigins() {
+    const { addressOf, policyOrigin, WEB } = ec.resource.script(
+        'component://mr-pass/service/pass/WebAddress.js',
+    )
     return String(ec.factory.getConfValue('pass@preview-frame-origins') || '')
         .split(/[\s,]+/)
         .map((origin) => origin.trim().replace(/\/$/, '').toLowerCase())
         .filter((origin) => {
-            const match = /^(https?):\/\/([a-z0-9.-]+)(?::(\d{1,5}|\*))?$/.exec(
-                origin,
-            )
-            if (!match) return false
+            // :* is a policy's way to write any port, not an address's
+            const site = origin.replace(/:\*$/, '')
+            const found = policyOrigin(site, WEB) && addressOf(site, WEB)
+            if (!found || found.tail) return false
             return (
-                match[1] === 'https' ||
-                ['localhost', '127.0.0.1'].includes(match[2]) ||
-                match[2].endsWith('.localhost')
+                found.scheme === 'https' ||
+                ['localhost', '127.0.0.1'].includes(found.host) ||
+                found.host.endsWith('.localhost')
             )
         })
 }

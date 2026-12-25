@@ -34,15 +34,20 @@ const esc = (text) =>
                 "'": '&#39;',
             })[c],
     )
+const { addressOf } = ec.resource.script(
+    'component://mr-pass/service/pass/WebAddress.js',
+)
 const base = (context) => context.mount.base || ''
 // The authority builds canonical HTTPS links without the development server's
 // port. Keep same-host demo navigation on the local server, including the test
 // gateway's return. Other sites and payment providers keep their own URLs.
 function localLink(url, host = ec.web?.request?.serverName) {
     if (!url || !host) return url
-    const match = /^https:\/\/([a-z0-9.-]+\.localhost)(\/[a-z0-9_-].*)$/i.exec(url)
-    return match && match[1].toLowerCase() === host.toLowerCase()
-        ? match[2]
+    const found = addressOf(url)
+    return found?.host.endsWith('.localhost') &&
+        found.host === host.toLowerCase() &&
+        /^\/[a-z0-9_-]/i.test(found.tail)
+        ? found.tail
         : url
 }
 const session = () => {
@@ -1060,7 +1065,9 @@ function resume(context) {
 /* Whether a relay form's address is the hosted payment page the relay routes' CSP form-action names (Authorize.Net's
  * Accept Hosted, production or sandbox): the relays post a payment token to it and to nothing else (SEC-PSS-64). */
 const relayFormUrl = (url) =>
-    /^https:\/\/(accept|test)\.authorize\.net\//.test(String(url || ''))
+    ['https://accept.authorize.net', 'https://test.authorize.net'].includes(
+        addressOf(url)?.origin,
+    )
 function relayPage(context) {
     const reference = cleanRef(param('ref'))
     const answered = call(context, 'getCheckoutPaymentForm', { reference })
