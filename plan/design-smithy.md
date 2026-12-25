@@ -620,7 +620,7 @@ each read returns `capabilities`.
   - **A public account** (only `ALL_USERS`): its current `emailAddress` has a `VerifiedAddress` row with `verifiedDate`.
     That is what the helper checks today.
   - **An internal account** (a `UserAccount` with a current membership of a user group other than `ALL_USERS`,
-    `ForumCore.internalParty`'s rule): confirmed when its `emailAddress` is set. An administrator made the account and
+    `ForumCore.internalParty`'s rule, which leaves out a holder of `EXTERNAL_USER`, as a client is): confirmed when its `emailAddress` is set. An administrator made the account and
     set the address. DG2 adds this branch to the helper.
   - **A provider sign-in.** Today a sign-in through a provider writes no `VerifiedAddress` row: the flow's
     `AflVerifiedEmail` rule only links an existing account when the provider's `email_verified` claim is true and its
