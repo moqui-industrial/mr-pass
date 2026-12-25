@@ -525,3 +525,49 @@ feature(
         },
     },
 )
+
+feature('v5.0.0-5.2.4: a member has no more files and bytes in posts than the deployer gives', {
+    when() {
+        const kept = () => {
+            const total = ec.entity
+                .find('mantle.forum.ForumAttachmentOwnerTotal')
+                .condition({ ownerPartyId: ec.user.userAccount.partyId })
+                .selectFields(['fileCount', 'byteTotal'])
+                .disableAuthz()
+                .list()[0]
+            return { files: Number(total?.fileCount || 0), bytes: Number(String(total?.byteTotal ?? 0)) }
+        }
+        // the day's uploads of the features before are another limit
+        const state = ec.entity
+            .find('mantle.forum.ForumMemberState')
+            .condition({ siteId, partyId: ec.user.userAccount.partyId })
+            .disableAuthz()
+            .one()
+        state.dayKey = ''
+        const old = ec.artifactExecution.disableAuthz()
+        try {
+            state.update()
+        } finally {
+            if (!old) ec.artifactExecution.enableAuthz()
+        }
+        const id = upload('one more').attachmentId
+        const { files, bytes } = kept()
+        const at = (name, most) =>
+            withConf('mantle@forum-' + name + '-per-member', String(most), () => failure(() => upload('eight ch')))
+        return {
+            id,
+            count: at('files', files),
+            // the control: a file fits below each
+            countFits: at('files', files + 1),
+            size: at('bytes', bytes + 8 + 7),
+            sizeFits: at('bytes', bytes + 8 + 8),
+        }
+    },
+    then({ id, count, countFits, size, sizeFits }) {
+        !!id
+        count.includes('limitReached')
+        countFits == ''
+        size.includes('limitReached')
+        sizeFits == ''
+    },
+})
