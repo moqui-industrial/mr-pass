@@ -44,6 +44,7 @@ function tooSoon(name, action) {
         all[name] = now
         keep(all)
     }
+    ec.logger.warn('PASS form ' + name + ' sent too soon at site ' + String(ec.context.get('resolvedSiteId') || '-').replace(/[^\w.-]/g, '_'))
     answer(action, Math.ceil(left / 1000))
     return true
 }

@@ -242,6 +242,12 @@ module.exports = {
         if (this.observer) this.observer.disconnect()
     },
     methods: {
+        // 32 hex digits; not crypto.randomUUID, which a page over plain http has not
+        newId() {
+            return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+                b.toString(16).padStart(2, '0'),
+            ).join('')
+        },
         t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text },
         formatDate(value) {
             return new Date(
@@ -300,7 +306,7 @@ module.exports = {
                 },
                 body: JSON.stringify({
                     ...input,
-                    operationId: crypto.randomUUID().replaceAll('-', ''),
+                    operationId: this.newId(),
                     moquiSessionToken: moqui.sessionToken,
                 }),
             })
