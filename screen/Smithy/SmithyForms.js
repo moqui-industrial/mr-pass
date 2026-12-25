@@ -714,7 +714,11 @@ function ruleFields(f, rule) {
         "requiredApprovals",
         "Approvals a merge needs",
         {value: rule.requiredApprovals ?? "", inputmode: "numeric", maxlength: 2}
-    )}${check("dismissStaleApprovals", "A new commit dismisses the approvals", yes(rule.dismissStaleApprovals))}${input(
+    )}${check("dismissStaleApprovals", "A new commit dismisses the approvals", yes(rule.dismissStaleApprovals))}${check(
+        "excludePusherApprovals",
+        "The approval of who pushed commits counts once another person approves them",
+        yes(rule.excludePusherApprovals)
+    )}${input(
         f,
         "requiredStatusContexts",
         "Checks a merge needs",
@@ -1380,7 +1384,7 @@ const DO = {
     },
     storeBranchRule: {
         fields: ["repositoryId", "branchRuleId", "refPattern", "requiredStatusContexts", "operationId"],
-        flags: ["allowForcePush", "allowDelete", "requireMergeRequest", "dismissStaleApprovals"],
+        flags: ["allowForcePush", "allowDelete", "requireMergeRequest", "dismissStaleApprovals", "excludePusherApprovals"],
         numbers: ["requiredApprovals"],
         lists: ["allowedMergeMethods"],
         notice: () => "The branch rule was saved."
