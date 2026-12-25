@@ -401,6 +401,8 @@ feature(
             const card = unseen.links.linkList.find((l) => l.sourceType === 'case')
             card.title === 'Case' && !card.statusId && !card.sourceId
             unseen.links.capabilities.canCreateCase
+            !unseen.links.capabilities.canReplyFromCase
+            staffLinks.capabilities.canReplyFromCase
             unseen.reply.includes('not found')
         },
     },

@@ -516,8 +516,10 @@ visibility while it names the parent. A personal namespace has no ceiling of its
 
 Besides visibility, a repository or group is Not Found to everyone but its Owners and the site's staff while it is
 hidden (`hiddenAt` set, [§12.3](#123-moderation-targets-report-and-hide)), a group is Not Found to everyone but its
-requester and the operators until it is `SmgActive`, and everything is Not Found on a site that is not published, by
-`ForumCore.site`'s rule.
+requester and the operators until it is `SmgActive`, and everything is Not Found on a site that is not published
+(before it is, or taken offline), by `ForumCore.site`'s rule: but to its Owners and moderators, its operators and its
+organization's staff, and to an internal account with a role what the role is on. An outside account's role opens nothing
+then.
 
 ### 5.2 The effective role
 
@@ -597,8 +599,8 @@ when not smithy.known:    the rights today's rule gives by project roles (view, 
   role; `role` the effective role. It folds the project roles in through §5.2's table, so "the greater of the project
   roles and the Smithy rows" is one maximum, and it is computed once.
 - When the repository has a Smithy row, nothing else is asked: a project member gets no more than `get#RepositoryRights`
-  gives, so the fail-closed rules hold in git as on the pages (a hidden repository, an unpublished site, a suspension,
-  no confirmed address). Project roles alone decide only for a repository with no Smithy row (a dev shop's
+  gives, so the fail-closed rules hold in git as on the pages (a hidden repository, an unpublished site to all but those
+  §5.1 names, a suspension, no confirmed address). Project roles alone decide only for a repository with no Smithy row (a dev shop's
   Projects-only repository), which behaves exactly as today.
 - An anonymous request is allowed VIEW on a repository that is public in effect, not hidden, on a published site, and
   nothing else.
