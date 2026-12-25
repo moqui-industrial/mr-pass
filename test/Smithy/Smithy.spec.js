@@ -757,6 +757,7 @@ feature("raw serves a file as plain text or a download, never as a page: its typ
         }
         const raw = call(null, false)
         const session = call({Cookie: "moqui.session=abc"}, false)
+        const devSession = call({Cookie: "moqui.session.8080=abc"}, false)
         return {
             raw,
             type: raw.header("Content-Type"),
@@ -766,10 +767,11 @@ feature("raw serves a file as plain text or a download, never as a page: its typ
             cache: raw.header("Cache-Control"),
             vary: raw.header("Vary"),
             sessionCache: session.header("Cache-Control"),
+            devSessionCache: devSession.header("Cache-Control"),
             download: ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js").disposition(false, 'a\r\nb\u00e9".svg')
         }
     },
-    then({raw, type, sniff, csp, disposition, cache, vary, sessionCache, download}) {
+    then({raw, type, sniff, csp, disposition, cache, vary, sessionCache, devSessionCache, download}) {
         raw.errors.length === 0
         raw.html === "plain <b>text</b>\n"
         type.startsWith("text/plain")
@@ -782,6 +784,7 @@ feature("raw serves a file as plain text or a download, never as a page: its typ
         // and that answer is for a request with no cookie: after a sign-in the browser asks again
         vary === "Cookie, Accept-Language"
         sessionCache === "no-store"
+        devSessionCache === "no-store"
     }
 })
 feature("raw serves a video inline with its own type and a CSP that lets it play, and answers one byte range", {

@@ -469,7 +469,7 @@ const rest = {
             .headerList('set-cookie')
             .map((c) => String(c).split(';')[0])
             .filter((c) =>
-                /^__Host-moqui\.session=|^moqui\.session=|^JSESSIONID=|^moquiSession=/.test(c),
+                /^(?:(?:__Host-)?moqui\.session(?:\.\d+)?|moquiSession|JSESSIONID)=/.test(c),
             )
         if (cookies.length)
             ec.web.sessionAttributes.passAuthorityCookie = cookies.join('; ')
