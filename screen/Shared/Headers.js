@@ -86,8 +86,8 @@ const ROUTES = [
         anonymousOnly: true,
     },
 ]
-/* The cookies of a session (the framework's, and a servlet container's): a request with one is not anonymous. */
-const SESSION_COOKIES = /^(?:__Host-moqui\.session|moqui\.session|moquiSession|JSESSIONID)$/
+/* The cookies of a session (the framework's, with the port last on a dev instance, and a servlet container's): a request with one is not anonymous. */
+const SESSION_COOKIES = /^(?:(?:__Host-)?moqui\.session(?:\.\d+)?|moquiSession|JSESSIONID)$/
 /* Whether this request is anonymous and session-less: no signed-in user and no session cookie. */
 function anonymous() {
     const request = ec.web?.request
