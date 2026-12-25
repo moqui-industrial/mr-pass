@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="The page around every page" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>The header of the application the visitor is in, and the footer. A themed shop has its own page
-        around its catalog, cart and checkout.</description>
+        around its catalog, cart and checkout. Where the server asks before a link leaves for another site, so does each
+        page here and of a themed shop: it names the site, and the visitor leaves or stays.</description>
     <link type="implements" artifact="screen:component://mr-pass/screen/Pass.xml"/>
     <section id="sz1bp" title="Header">
         <element id="ehb6w" kind="link" label="Shop, Cart, Your purchases, Help, My quotes, My orders, Invoices, Supplier documents">

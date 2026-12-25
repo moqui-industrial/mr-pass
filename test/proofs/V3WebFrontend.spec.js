@@ -369,6 +369,79 @@ feature("v5.0.0-3.7.2: PASS's sign-in follows a returnTo on the site, never one 
     },
 })
 
+// The notice before a link leaves for another site (webapp-list/webapp[webroot]@leave-notice). It is off as shipped, so the
+// proof puts its script (assets/pass/leave-notice.js) on the sign-in page as LeaveNotice.js does with the setting on. The other
+// site is the same server by another name, localhost. The control: without the script the same link is followed at once.
+// Does not prove: that the setting puts the script on the pages (in-process, Shop/ShopThemes), nor an address that a page's
+// own script opens or a form is posted to.
+feature("v5.0.0-3.7.3: with the notice on, a PASS page asks before a link leaves for another site, by the mouse and the keyboard", {
+    when() {
+        needsFixtures("the fixtures' server, by its two names 127.0.0.1 and localhost")
+        const page = browser.newPage()
+        // the frame is sandboxed with no scripts, as a post's is, and Chromium reports that
+        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        const open = (notice) => {
+            page.goto(`${ACCOUNT}/Login`)
+            return page.evaluate((notice) => new Promise((resolve) => {
+                const other = location.origin.replace("127.0.0.1", "localhost")
+                const links = `<a id="out" href="${other}/assets/pass/folder.svg">out</a> <a id="own" href="#stayed">own</a>`
+                document.getElementById("main").insertAdjacentHTML("afterbegin", links)
+                const ready = () => {
+                    // a frame of the page's own that shows a post
+                    const frame = document.createElement("iframe")
+                    frame.setAttribute("sandbox", "allow-same-origin allow-popups")
+                    frame.onload = () => resolve(other)
+                    frame.srcdoc = links
+                    document.getElementById("main").append(frame)
+                }
+                if (!notice) return ready()
+                const script = document.createElement("script")
+                script.src = "/assets/pass/leave-notice.js"
+                script.dataset.title = "Leave <b>this</b> site?"
+                script.onload = ready
+                document.head.append(script)
+            }), notice)
+        }
+        const asked = () => page.evaluate(() => {
+            const dialog = document.querySelector("dialog[open]")
+            return dialog ? { title: dialog.querySelector("h2").textContent, text: dialog.querySelector("p").textContent, focus: document.activeElement.textContent } : null
+        })
+        const at = () => page.evaluate(() => location.host + " " + location.hash + " " + document.activeElement.id)
+        const other = open(true)
+        const host = other.replace(/^https?:\/\//, "")
+        page.click("#own")
+        const own = { asked: asked(), at: at() }
+        page.evaluate(() => document.getElementById("out").focus())
+        page.keyboard.press("Enter")
+        const byKey = asked()
+        page.keyboard.press("Escape")
+        const stayed = { asked: asked(), at: at() }
+        page.evaluate(() => document.querySelector("iframe").contentDocument.getElementById("out").click())
+        const inFrame = asked()
+        page.click("#PassLeaveStay")
+        page.click("#out")
+        const byMouse = asked()
+        page.click("#PassLeaveOpen")
+        page.waitForURL(/localhost/)
+        const left = page.url()
+        open(false)
+        page.click("#out")
+        page.waitForURL(/localhost/)
+        return { host, other, own, byKey, stayed, inFrame, byMouse, left, control: page.url() }
+    },
+    then({ host, other, own, byKey, stayed, inFrame, byMouse, left, control }) {
+        // a link on the site is followed as ever
+        own.asked == null && own.at.includes("#stayed")
+        ;[byKey, inFrame, byMouse].every((notice) => notice?.text.includes(host))
+        // its words are text, and the focus is on the answer that stays
+        byKey.title == "Leave <b>this</b> site?" && byKey.focus == "Stay"
+        // Escape stays, on the page and at the link
+        stayed.asked == null && stayed.at.startsWith("127.0.0.1") && stayed.at.endsWith(" out")
+        left == other + "/assets/pass/folder.svg"
+        control == left
+    },
+})
+
 // Shop's theme preview (screen/Shop/ShopPreview.js): Commerce's theme editor frames a draft's preview from the preview
 // host and talks to it through a MessageChannel port it sends with the nonce of the frame's URL. The preview's script takes
 // the first message whose source is its parent window, whose origin is one of pass@preview-frame-origins (the BOSS

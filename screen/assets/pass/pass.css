@@ -125,6 +125,7 @@ article, form, .card {
 :where(body:not([data-app=smithy])) main > article { border-inline-start-width: .5rem; border-inline-start-color: var(--link); }
 :where(body:not([data-app=smithy])) main > article h2 a { text-decoration: none; }
 :where(body:not([data-app=smithy])) main > article h2 a:hover { text-decoration: underline; }
+#PassLeaveNotice { color: var(--ink); background: var(--sheet); border: 2px solid var(--ink); border-radius: .45rem; max-width: 32rem; overflow-wrap: anywhere; }
 .accepted, [role=status]:not(:empty) { padding: .45rem .8rem; background: var(--mint); }
 dt { font-weight: 700; }
 .error { color: var(--danger); }

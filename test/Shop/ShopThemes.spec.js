@@ -229,6 +229,42 @@ feature(
         },
     },
 )
+// The script itself is proved in a browser (test/proofs/V3WebFrontend). Here: which pages have it.
+feature(
+    "v5.0.0-3.7.3: with the notice on, the shell's pages and a theme's have its script; as shipped none has",
+    {
+        when() {
+            const themed = () => theme().renderPage(context(), 'home').html
+            const off = themed()
+            return withConf(
+                'webapp-list/webapp[webroot]@leave-notice',
+                'true',
+                () => ({
+                    off,
+                    on: themed(),
+                    shell: lib().render(
+                        SITE,
+                        HOST,
+                        '/account/Login',
+                        'Account/Login',
+                    ).html,
+                }),
+            )
+        },
+        then({ off, on, shell }) {
+            const script =
+                /<script src="\/assets\/pass\/leave-notice\.js\?v=1" defer data-title="[^"<]+" data-note="[^"<]*\{host\}[^"<]*" data-open="[^"<]+" data-stay="[^"<]+"><\/script><\/head>/
+            script.test(on)
+            script.test(shell)
+            !off.includes('leave-notice')
+            // it is all that is added to the theme's page
+            on.replace(
+                /<script src="\/assets\/pass\/leave-notice[^>]*><\/script>/,
+                '',
+            ) === off
+        },
+    },
+)
 feature('an optional section that fails is left out and the rest renders', {
     when() {
         const l = lib()
