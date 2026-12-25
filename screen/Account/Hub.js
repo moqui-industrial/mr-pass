@@ -169,7 +169,7 @@ function sessions(siteId, publicPath) {
             [
                 row.current ? ec.l10n.localize('This session') : '',
                 row.place,
-                ec.resource.expand('Signed in ${when}', '', { when: timeText(row.startedDate) }),
+                row.startedDate ? ec.resource.expand('Signed in ${when}', '', { when: timeText(row.startedDate) }) : '',
                 row.lastSeenDate && !row.current
                     ? ec.resource.expand('last seen ${when}', '', { when: timeText(row.lastSeenDate) })
                     : '',
