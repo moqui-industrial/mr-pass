@@ -1669,10 +1669,19 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 ? { targetType: 'category' }
                 : { targetType: 'site' }
         }
-        if (name === 'SiteDetail' && identity?.capabilities?.canManageSite)
+        // the organizations a site may be of, by name
+        if (name === 'Sites') view.organizations = data.organizationList || []
+        if (name === 'SiteDetail' && identity?.capabilities?.canManageSite) {
             view.bindings = call('findSubscriptionBindings', {
                 siteId,
             }).bindingList
+            const managed = call('findSites', { siteId })
+            view.organizations = managed.organizationList || []
+            view.formValues.updateSite = {
+                ...(view.formValues.updateSite || {}),
+                ownerOrganizationId: managed.siteList[0]?.ownerOrganizationId,
+            }
+        }
         if (name === 'Operations') {
             view.exports = call('findExports', { siteId }).exportList
             view.dataRequests = call('findDataRequests', {

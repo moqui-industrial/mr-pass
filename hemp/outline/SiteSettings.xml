@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sobs6" title="One site">
         <element id="eji3j" kind="form" label="Save site identity">
             <interaction>name, language, time zone, the page for subscriptions, the wiki space for articles, and
-                whether the site is published or disabled; the owner organization only by an administrator of every
-                organization</interaction>
+                whether the site is published or disabled; the owner organization, chosen by name, only by an
+                administrator of every organization, others see the one it has</interaction>
             <response>a published site answers visitors; a disabled one takes no registrations and its shop is not
                 found</response>
             <link type="designs" ref="story/SetUpSites#ac8ou"/>

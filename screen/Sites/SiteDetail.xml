@@ -347,8 +347,10 @@
             </default-field>
           </field>
           <field name="ownerOrganizationId">
-            <default-field title="Owner organization">
-              <text-line input-type="text"/>
+            <default-field title="Owner organization" tooltip="Its forum then stops filing cases into the former organization's support queues">
+              <drop-down allow-empty="true">
+                <list-options list="view.organizations || []" key="${organizationId}" text="${organizationName}"/>
+              </drop-down>
             </default-field>
           </field>
           <field name="locale">

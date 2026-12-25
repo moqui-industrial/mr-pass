@@ -189,13 +189,28 @@ feature('server HTML reading renders the shared authorized projection', {
                 },
                 null,
             )
-        return { html: rendered.output, errors: rendered.errorMessages }
+        const settings = screenTest('')
+            .rootScreen('component://mr-pass/screen/Pass.xml')
+            .render('Sites/SiteDetail', {
+                resolvedSiteId: siteId,
+                publicHost: 'forum.example.test',
+                publicPath: '/sites/SiteDetail',
+            })
+        return {
+            html: rendered.output,
+            errors: rendered.errorMessages,
+            settings: settings.output,
+            settingsErrors: settings.errorMessages,
+        }
     },
-    then({ html, errors }) {
+    then({ html, errors, settings, settingsErrors }) {
         errors.length === 0
         html.includes('Hello forum')
         html.includes('Skip to discussion')
         html.includes('/forum/t/')
+        // a site's settings show the organization it is of, by name
+        settingsErrors.length === 0
+        /<option value="ORG_ZIZI_SERVICES" selected>Biziwork Services/.test(settings)
     },
 })
 feature(
