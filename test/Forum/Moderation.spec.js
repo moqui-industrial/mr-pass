@@ -269,6 +269,7 @@ feature(
     'two basic reporters hide a post; new members and the author add no count',
     {
         when() {
+            login('pass.mod.ann', 'Lantern-quartz-41!')
             ready(party.ann)
             a1 = publish({
                 siteId,
@@ -748,7 +749,18 @@ feature(
                 siteId,
                 rootCommEventId: rootId,
             }).topic.slug
+            // a report on the owner's own post, which the owner does not decide
+            ready(party.owner)
+            const own = publish({ siteId, contactListId: mainId, title: 'Of the owner', body: '<p>Mine</p>' })
+            login('pass.mod.bea', 'Lantern-quartz-41!')
+            const ownReview = run(M + 'flag#Post', { siteId, postId: own.postId, reason: 'Rude' }).reviewId
+            login('john.doe')
+            const ownDetail = ec.resource.script('component://mr-pass/screen/Shared/View.js')
+                .load('ReviewDetail', siteId, { reviewId: ownReview }, { forum: '/forum', members: '/members', account: '/account' },
+                    { authenticated: true, membershipState: 'active' }, null)
             const staff = {
+                ownReview,
+                ownDetail: { forms: ownDetail.forms.map((f) => f.op), details: ownDetail.details },
                 policies: render('Forum/Settings/Policies', {}),
                 queue: render('Forum/Moderation/ReviewQueue', {}),
                 member: render('Forum/Moderation/MemberDetail', {
@@ -762,11 +774,16 @@ feature(
             login('pass.mod.ann', 'Lantern-quartz-41!')
             return { ...staff, notices: render('Account/Notifications', {}) }
         },
-        then({ policies, queue, member, topic, notices }) {
+        then({ ownReview, ownDetail, policies, queue, member, topic, notices }) {
             policies.errors.length === 0
             policies.html.includes('name="flagHideCount"')
             policies.html.includes('word “forbidden” → block')
             queue.errors.length === 0
+            // the page says who decides, and offers no choice of it
+            queue.html.includes('This is your own post')
+            !queue.html.includes('value="' + ownReview + '"')
+            ownDetail.forms.includes('addReviewNote') && !ownDetail.forms.some((op) => ['claimReview', 'decideReview'].includes(op))
+            ownDetail.details.some((row) => String(row[1]).includes('This is your own post'))
             member.errors.length === 0
             member.html.includes('PassMemberModerationSetTrust')
             member.html.includes('topicsEntered')

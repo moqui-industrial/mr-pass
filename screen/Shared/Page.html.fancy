@@ -1,6 +1,6 @@
 <#assign forumLinkBase = forumScope ? forumScope.base : passBases.forum><#assign forumModerationBase = forumScope ? forumScope.moderationBase : passBases.forum + '/Moderation'><#if forumScope><h2>${view.title}</h2><#else><h1>${view.title}</h1></#if>
 <#if view.avatarHref><img src="${view.avatarHref}" alt="${ec.l10n.localize('Profile image')}" width="128" height="128"></#if>
-<#if ec.web.parameters.saved><p role="status">${ec.l10n.localize('Your change was saved.')}</p></#if>
+<#if ec.web.parameters.saved><p role="status">${ec.l10n.localize('Your change was saved.')}<#if /^[1-9][0-9]{0,5}$/.test(String(ec.web.parameters.endedRouteCount || ''))> ${ec.resource.expand('Routes of the forum into the former organization\'s support queues that ended: ${count}', '', {count: ec.web.parameters.endedRouteCount})}</#if></p></#if>
 <#if screenName == 'Search'><form method="get"><label>${ec.l10n.localize('Search topics')} <input name="query" value="${ec.web.parameters.query || ''}" maxlength="200"></label><#if siteInfo.authenticated><label><input type="checkbox" name="scope" value="private"<#if ec.web.parameters.scope == 'private'> checked</#if>> ${ec.l10n.localize('Search my private messages instead')}</label></#if><button>Search</button></form></#if>
 <#if view.participantsText><p>${ec.resource.expand('Participants: ${view.participantsText}', '', {view: view})}</p></#if>
 <#if view.messageHref><p><a href="${view.messageHref}">${ec.l10n.localize('Send a private message')}</a></p></#if>

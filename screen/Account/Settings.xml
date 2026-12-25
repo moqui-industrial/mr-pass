@@ -445,6 +445,9 @@
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassSettingsLeaveSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Leave this site')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
+        <section name="PassSettingsLeaveEndsAccess" condition="(siteInfo.mounts || []).some(mount =&gt; ['billing', 'supplier', 'support', 'sales'].includes(mount.app))">
+          <widgets><render-mode><text type="html"><![CDATA[<p>${ec.l10n.localize("Leaving also ends your access to customer and supplier records you were invited to on this site; after that you need a new invitation.")}</p>]]></text></render-mode></widgets>
+        </section>
         <!-- hemp: mr-pass:outline/AccountSettings#er6a0 -->
         <form-single name="PassSettingsLeaveSite" transition="save" map="Object.assign({},view.formValues['leaveSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
           <field name="formAction">

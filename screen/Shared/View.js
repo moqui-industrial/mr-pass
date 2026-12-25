@@ -1477,9 +1477,22 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 '&variant=thumbnail'
         view.details = detail
             ? Object.entries(detail).filter(
-                  ([k, v]) => v != null && typeof v !== 'object',
+                  ([k, v]) =>
+                      v != null &&
+                      typeof v !== 'object' &&
+                      !['ownPost', 'ownPostReason'].includes(k),
               )
             : []
+        // a review of the reader's own post: who decides it, in place of the forms
+        if (name === 'ReviewDetail' && detail?.ownPost) {
+            view.details.push([
+                ec.l10n.localize('Who decides'),
+                ec.l10n.localize(detail.ownPostReason),
+            ])
+            view.forms = view.forms.filter(
+                (f) => !['claimReview', 'decideReview'].includes(f.op),
+            )
+        }
         view.notes = name === 'ReviewDetail' ? data.notes : []
         if (name === 'ReviewDetail') {
             // the reports, each with its reporter only for the site's staff (null for a scope's moderator: "a member")
@@ -1656,10 +1669,19 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 ? { targetType: 'category' }
                 : { targetType: 'site' }
         }
-        if (name === 'SiteDetail' && identity?.capabilities?.canManageSite)
+        // the organizations a site may be of, by name
+        if (name === 'Sites') view.organizations = data.organizationList || []
+        if (name === 'SiteDetail' && identity?.capabilities?.canManageSite) {
             view.bindings = call('findSubscriptionBindings', {
                 siteId,
             }).bindingList
+            const managed = call('findSites', { siteId })
+            view.organizations = managed.organizationList || []
+            view.formValues.updateSite = {
+                ...(view.formValues.updateSite || {}),
+                ownerOrganizationId: managed.siteList[0]?.ownerOrganizationId,
+            }
+        }
         if (name === 'Operations') {
             view.exports = call('findExports', { siteId }).exportList
             view.dataRequests = call('findDataRequests', {
@@ -1777,6 +1799,8 @@ function load(name, siteId, parameters, bases, identity, scope) {
                     (row.linkedReviewId ? ' · appeal' : '') +
                     ' · ' +
                     row.reviewId
+            if (name === 'ReviewQueue' && row.ownPost)
+                row.note = ec.l10n.localize(row.ownPostReason)
             if (name === 'TopicDetail' && row.pollId)
                 row.poll = call('getPoll', { siteId, pollId: row.pollId }).poll
             if (def.link === 'topic')

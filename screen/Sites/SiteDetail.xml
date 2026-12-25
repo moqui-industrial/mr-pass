@@ -8,7 +8,7 @@
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('SiteDetail',resolvedSiteId,ec.web.parameters)
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
         if (ec.web.request.getHeader('accept')?.includes('application/json')) ec.web.sendJsonResponse(saved)
-        else ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?saved=true')
+        else ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?saved=true' + (saved?.endedRouteCount ? '&endedRouteCount=' + saved.endedRouteCount : ''))
     ]]></script>
     </actions>
     <default-response type="none"/>
@@ -347,8 +347,10 @@
             </default-field>
           </field>
           <field name="ownerOrganizationId">
-            <default-field title="Owner organization">
-              <text-line input-type="text"/>
+            <default-field title="Owner organization" tooltip="Its forum then stops filing cases into the former organization's support queues">
+              <drop-down allow-empty="true">
+                <list-options list="view.organizations || []" key="${organizationId}" text="${organizationName}"/>
+              </drop-down>
             </default-field>
           </field>
           <field name="locale">

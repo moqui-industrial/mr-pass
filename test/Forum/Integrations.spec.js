@@ -320,7 +320,54 @@ feature(
                 requestId: 'NO_SUCH_CASE',
                 body,
             })
+            // internal staff who moderate the site and do not find the case
+            sys(() => {
+                const partyId = call('mantle.party.PartyServices.create#Person', {
+                    firstName: 'cam',
+                    lastName: 'Moderator',
+                }).partyId
+                const { userId } = call('mantle.party.PartyServices.create#PartyUserAccount', {
+                    partyId,
+                    username: 'pass.int.cam',
+                    emailAddress: 'cam.int@example.test',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
+                })
+                call('create#moqui.security.UserGroup', {
+                    userGroupId: 'PASS_INT_STAFF',
+                    description: 'Integrations staff',
+                })
+                call('create#moqui.security.UserGroupMember', {
+                    userGroupId: 'PASS_INT_STAFF',
+                    userId,
+                    fromDate: at,
+                })
+                call('create#mantle.public.PublicSiteParty', {
+                    siteId,
+                    partyId,
+                    statusId: 'PspActive',
+                    roleEnumId: 'PsroModerator',
+                    joinedDate: at,
+                    revision: 1,
+                })
+                call('create#mantle.marketing.contact.ContactListParty', {
+                    contactListId: supportId,
+                    partyId,
+                    statusId: 'CLPT_ACCEPTED',
+                    fromDate: at - 1000,
+                })
+            })
+            const unseen = as('cam', () => ({
+                links: run(F + 'get#TopicLinks', { siteId, rootCommEventId: rootId }),
+                reply: failure(F + 'preview#CaseReply', {
+                    siteId,
+                    rootCommEventId: rootId,
+                    requestId,
+                    body,
+                }),
+            }))
             return {
+                unseen,
                 memberLinks,
                 staffLinks,
                 preview,
@@ -331,6 +378,7 @@ feature(
             }
         },
         then({
+            unseen,
             memberLinks,
             staffLinks,
             preview,
@@ -350,6 +398,12 @@ feature(
             published.state === 'published'
             joined.length === 1
             wrongCase.includes('not found')
+            const card = unseen.links.linkList.find((l) => l.sourceType === 'case')
+            card.title === 'Case' && !card.statusId && !card.sourceId
+            unseen.links.capabilities.canCreateCase
+            !unseen.links.capabilities.canReplyFromCase
+            staffLinks.capabilities.canReplyFromCase
+            unseen.reply.includes('not found')
         },
     },
 )

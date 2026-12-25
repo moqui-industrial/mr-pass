@@ -24,7 +24,8 @@
     <render-mode>
       <text type="html" location="component://mr-pass/screen/Shared/Page.html.fancy"/>
     </render-mode>
-    <section name="PassReviewQueueDecideReviewsSection" condition="view.rows.length &gt; 0 &amp;&amp; view.forms.some(form =&gt; form.op === 'decideReviews')">
+    <!-- a review of the reader's own post is another's to decide, as its row says -->
+    <section name="PassReviewQueueDecideReviewsSection" condition="view.rows.some(row =&gt; !row.ownPost) &amp;&amp; view.forms.some(form =&gt; form.op === 'decideReviews')">
       <widgets>
         <render-mode>
           <text type="html"><![CDATA[<form method="post" id="PassReviewQueueDecideReviews" action="${publicPath}/save"><h2>${ec.l10n.localize("Decide selected reviews")}</h2><p>${ec.l10n.localize("Every selected item gets the same decision; each one is checked and recorded on its own.")}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
@@ -39,7 +40,7 @@
           <field name="reviewIds">
             <default-field title="Reviews">
               <check>
-                <list-options list="view.rows" key="reviewId" text="${title}"/>
+                <list-options list="view.rows.filter(row =&gt; !row.ownPost)" key="reviewId" text="${title}"/>
               </check>
             </default-field>
           </field>

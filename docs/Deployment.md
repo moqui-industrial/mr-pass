@@ -258,7 +258,9 @@ host, from which every link Mantle mails is built.
   a contact's). Every link lookup counts against a limit per requester, and a site needs a canonical host for links to be
   made. The requester is the browser's address a registered remote frontend forwards, else the request's own: behind a
   proxy or load balancer, configure the framework's trusted proxies (see Host and mount bindings) so it is the browser's,
-  not one shared by every visitor.
+  not one shared by every visitor. A frontend of your own sends it as `x-pass-client-ip` with every call (over gRPC
+  `visitorAddress`), as PASS does: without it the visitors of your site share one count in each of these limits. Only guest
+  orders with nothing due are then not counted by requester, but by the email address typed alone.
 - **Contacts.** `mantle.party.ExternalAccessServices.invite#Contact` invites a customer's or supplier's contact to the
   app; redeeming the invitation (Account's Invitation page) gives the account a contact grant for that party on that
   organization's app only. The account holds no user group. A signed-in contact sees the customer's invoices under Billing's Invoices and can make a
@@ -648,6 +650,10 @@ mount at `theme/{manifest digest}/{path}`, immutable. A remote frontend fetches 
 over its authority connection (registered clients only), checks every digest and keeps the release; one it cannot
 verify, or an engine or view API it does not have, shows a safe "not available" page. The renderer's budgets are
 lowered in conf with `<resource-facade><theme-limits .../>` (mr-moqui `docs/ui/Themes.md`).
+A designer (`COMMERCE_THEME_EDIT`) imports a package whose source is a release's of a theme in their stores, with its
+templates, settings, translations and assets, stylesheets among them, as they changed them. A package with other source,
+such as another instance's export or a copy of the starter, is imported the first time by a theme developer
+(`COMMERCE_THEME_CODE`); once a release of it is published here, a designer imports its exports.
 A release's images and fonts (`assets/*.png`, `.jpg`, `.gif`, `.webp`, `.woff2`) are pinned by the SHA-256 of their
 bytes and named in the package by reference (`{digest, size, contentType}`), so the render package stays text; a frontend
 reads an asset's bytes only when it is asked for, by release, path and digest (`getShopThemeAsset`, registered clients
@@ -871,7 +877,9 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   the group above it, or the site's for a top-level group. An Owner of a group above, and the site's owners and
   moderators, hide a repository or a group ("Hide it", asked again with a reason, or the decision "rejected" on its
   report): it is then Not Found to everyone but its owners and the site's moderators, on its pages and in git, nothing
-  is deleted, and they show it again the same way. What the site's staff hid, an Owner does not show again.
+  is deleted, and they show it again the same way. What the site's staff hid, an Owner does not show again. A report,
+  a word rule's item or an appeal on a moderator's own post is another moderator's to decide, and the site operator's when
+  nobody else moderates there (the only Owner of a repository with a confidential issue, say): the queue says who.
 - **Security reports by mail.** A group's Owner names an address and the repository that takes the reports (Settings,
   Forum tab, "Security reports by mail"); an owner or a moderator of the site turns the address on. The address's
   domain must be one of `pass@route-domains` and its mail must reach the forum's inbound account, as a route address's
@@ -1051,7 +1059,10 @@ the address, and the group's or the repository's Owner imports the archive and i
    no account's is not posted: it is held for 30 days, its sender gets one reply a day with a link
    (`<forum>/held-mail/<token>`, in the forum the list is read in: `/forum`, or for a list of a group or a repository
    `/<group>[/<repository>]/-/forum`) to sign in or register with that address and post it, and it is posted by itself when
-   an account verifies that address. The list's moderators see it waiting in the review queue and may drop it.
+   an account verifies that address. The list's moderators see it waiting in the review queue and may drop it. An address
+   holds at most 200 messages a day, 100 of one sender domain (`many.test` with its subdomains, `many.co.uk` where names are
+   registered under `co.uk`), and 20 waiting of one mailbox, whatever `+tag` they were sent with; the mail screen names each
+   one that was not kept.
    **Send to the list itself.** A message is posted when its To or Cc names an address of the list, in any case, or when
    it is a reply to a forum email's own reply address. A message sent to the list another way, a Bcc above all, is held
    for the list's moderators whoever sent it, with the reason `mail-unaddressed` ("Mail that does not name the list in To
@@ -1111,7 +1122,8 @@ account challenges and throttle buckets. Confirm that the normal scheduler is ru
 
 Workers page recipients in batches of 100. Public members receive no per-post recipient rows;
 only enabled accounts with an active non-ALL_USERS group qualify for internal MAILBOX receipts,
-including named recipients and mentions. Group changes take effect on new writes immediately.
+including named recipients and mentions. An account that holds `EXTERNAL_USER` in any of its groups gets none, even when it
+is an employee's too: it has a mark for each topic, as a public member has. Group changes take effect on new writes immediately.
 Checkpointed conversions preserve conservative unread boundaries and never fabricate historic
 individual receipts.
 
