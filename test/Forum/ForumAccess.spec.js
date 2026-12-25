@@ -890,7 +890,7 @@ feature('renaming a category keeps its parent and access ceiling', {
         rules === beforeRules
     },
 })
-feature('editing a reported post keeps its review decidable', {
+feature('editing a reported post keeps its review decidable, by another moderator than its author', {
     when() {
         const openId = run(F + 'store#Category', {
             siteId,
@@ -904,6 +904,15 @@ feature('editing a reported post keeps its review decidable', {
             expectedRevision: 1,
             confirm: true,
         })
+        sys(() =>
+            call('create#mantle.marketing.contact.ContactListParty', {
+                contactListId: openId,
+                partyId: party.alice,
+                statusId: 'CLPT_ACCEPTED',
+                roleTypeId: 'ListModerator',
+                fromDate: at - 1000,
+            }),
+        )
         const postId = run(F + 'publish#Post', {
             siteId,
             contactListId: openId,
@@ -931,6 +940,7 @@ feature('editing a reported post keeps its review decidable', {
             .disableAuthz()
             .condition('forumReviewItemId', reviewId)
             .one()
+        login('pass.access.alice', 'Lantern-quartz-41!')
         const decided = run(M + 'decide#Review', {
             siteId,
             reviewId,
