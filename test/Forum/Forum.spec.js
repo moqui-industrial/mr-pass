@@ -195,6 +195,8 @@ feature('server HTML reading renders the shared authorized projection', {
                 resolvedSiteId: siteId,
                 publicHost: 'forum.example.test',
                 publicPath: '/sites/SiteDetail',
+                saved: 'true',
+                endedRouteCount: '2',
             })
         return {
             html: rendered.output,
@@ -210,6 +212,7 @@ feature('server HTML reading renders the shared authorized projection', {
         html.includes('/forum/t/')
         // a site's settings show the organization it is of, by name
         settingsErrors.length === 0
+        settings.includes('support queues that ended: 2')
         /<option value="ORG_ZIZI_SERVICES" selected>Biziwork Services/.test(settings)
     },
 })
