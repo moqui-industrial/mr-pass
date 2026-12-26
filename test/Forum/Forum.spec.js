@@ -605,16 +605,23 @@ feature("the forum's Sign in comes back to the page it was on, and so does Sign 
                 .render(path, { resolvedSiteId: siteId, publicHost: 'forum.example.test', publicPath, ...parameters }, 'get')
             return { errors: out.errorMessages, links: String(out.output).match(/href="[^"]*\/Login[^"]*"/g) || [] }
         }
+        const { pageReturn } = ec.resource.script('component://mr-pass/service/pass/Account.js')
         logout()
         return {
             compose: shown('Forum/Compose', '/talk/Compose', { rootCommEventId: 'T1' }),
             signIn: shown('Account/Login', '/account/Login', { returnTo: '/talk/Search' }),
+            search: pageReturn('/talk/Search', 'query=copper+kettle&tag=&page=2&token=abc&returnToken=def'),
+            plain: pageReturn('/talk/Search', null),
         }
     },
-    then({ compose, signIn }) {
+    then({ compose, signIn, search, plain }) {
         compose.errors.length === 0
-        compose.links.includes('href="/account/Login?returnTo=%2Ftalk%2FCompose"')
-        compose.links.includes('href="/account/Login?returnTo=%2Ftalk%2FCompose%3FrootCommEventId%3DT1"')
+        // the header's Sign in and the page's own go to the one place
+        compose.links.length === 2 && compose.links[0].split('"')[1] === compose.links[1].split('"')[1]
+        compose.links[0].startsWith('href="/account/Login?returnTo=%2Ftalk%2FCompose')
         signIn.links.includes('href="/account/Login?returnTo=%2Ftalk%2FSearch"')
+        // a search is kept as it was sent; a token of the address is not
+        search == '/talk/Search?query=copper+kettle'
+        plain == '/talk/Search'
     },
 })

@@ -114,6 +114,16 @@ function safeReturnPath(value) {
     const path = String(value || '')
     return /^\/(?![\/\\])[^\s\\\u0000-\u001f\u007f]*$/.test(path) ? path : null
 }
+/* What a visitor chose on a page and its address keeps: a search, a filter, the topic answered or the category written in.
+   Never a token: a link that is itself the grant stays out of the sign-in's address. */
+const pageChoices = ['query', 'contactListId', 'rootCommEventId', 'view', 'tag', 'solved', 'period']
+/* The page a sign-in comes back to: its path with those choices of the request's query, as they were sent. */
+function pageReturn(path, query = ec.web.request?.getQueryString?.()) {
+    const kept = String(query || '')
+        .split('&')
+        .filter((pair) => pageChoices.includes(pair.split('=')[0]) && pair.split('=')[1])
+    return (path || '') + (path && kept.length ? '?' + kept.join('&') : '')
+}
 function rememberReturn(parameters) {
     const destination = safeReturnPath(parameters.returnTo)
     if (destination) ec.web.sessionAttributes.passReturnTo = destination
@@ -346,6 +356,7 @@ function landing(siteInfo) {
     call,
     finishSso,
     safeReturnPath,
+    pageReturn,
     landing,
     waitingFactors,
     accountFactors,
