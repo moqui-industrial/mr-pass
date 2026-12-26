@@ -8,5 +8,5 @@
 <section class="card" aria-label="${ec.l10n.localize("Contact support")}"><h2>${ec.l10n.localize("Still need help?")}</h2>
 <#if view.capabilities.canCreateCase><p><a href="${passBases.support}/NewCustomerCase">${ec.l10n.localize("Contact support")}</a></p></#if>
 <#if view.capabilities.canSeeCases><p><a href="${passBases.support}/MyCases">${ec.l10n.localize("My cases")}</a> · <a href="${passBases.support}/MyReturns">${ec.l10n.localize("My returns")}</a></p></#if>
-<#if !view.signedIn><p><a href="${passBases.account}/Login?returnTo=${encodeURIComponent(publicPath || '')}">${ec.l10n.localize("Sign in")}</a> ${ec.l10n.localize("to contact us and follow your requests and returns.")}</p>
+<#if !view.signedIn><p><a href="${passBases.account}/Login?returnTo=${encodeURIComponent(ec.resource.script('component://mr-pass/service/pass/Account.js').pageReturn(publicPath))}">${ec.l10n.localize("Sign in")}</a> ${ec.l10n.localize("to contact us and follow your requests and returns.")}</p>
 <#elseif !view.capabilities.canSeeCases><p>${ec.resource.expand("Your account is not linked to a customer of ${view.organizationName}. Use the invitation we sent you, or reply to one of our emails.", "", {view: view})}</p></#if></section></#if>

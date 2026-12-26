@@ -114,9 +114,23 @@ function safeReturnPath(value) {
     const path = String(value || '')
     return /^\/(?![\/\\])[^\s\\\u0000-\u001f\u007f]*$/.test(path) ? path : null
 }
-/* What a visitor chose on a page and its address keeps: a search, a filter, the topic answered or the category written in.
-   Never a token: a link that is itself the grant stays out of the sign-in's address. */
-const pageChoices = ['query', 'contactListId', 'rootCommEventId', 'view', 'tag', 'solved', 'period']
+/* What a visitor chose on a page and its address keeps: a search, a filter, the topic answered or the category written in,
+   the help article, case, return or order that is open. Never a token: a link that is itself the grant stays out of the
+   sign-in's address. */
+const pageChoices = [
+    'query',
+    'q',
+    'contactListId',
+    'rootCommEventId',
+    'view',
+    'tag',
+    'solved',
+    'period',
+    'wikiPageId',
+    'requestId',
+    'returnId',
+    'orderId',
+]
 /* The page a sign-in comes back to: its path with those choices of the request's query, as they were sent. */
 function pageReturn(path, query = ec.web.request?.getQueryString?.()) {
     const kept = String(query || '')

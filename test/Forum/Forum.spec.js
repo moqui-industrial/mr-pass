@@ -612,9 +612,10 @@ feature("the forum's Sign in comes back to the page it was on, and so does Sign 
             signIn: shown('Account/Login', '/account/Login', { returnTo: '/talk/Search' }),
             search: pageReturn('/talk/Search', 'query=copper+kettle&tag=&page=2&token=abc&returnToken=def'),
             plain: pageReturn('/talk/Search', null),
+            help: ['q=copper+kettle', 'wikiPageId=W1&orderToken=abc'].map((query) => pageReturn('/support/CustomerArticle', query)),
         }
     },
-    then({ compose, signIn, search, plain }) {
+    then({ compose, signIn, search, plain, help }) {
         compose.errors.length === 0
         // the header's Sign in and the page's own go to the one place
         compose.links.length === 2 && compose.links[0].split('"')[1] === compose.links[1].split('"')[1]
@@ -623,5 +624,7 @@ feature("the forum's Sign in comes back to the page it was on, and so does Sign 
         // a search is kept as it was sent; a token of the address is not
         search == '/talk/Search?query=copper+kettle'
         plain == '/talk/Search'
+        // a help search and the article that is open too
+        help == ['/support/CustomerArticle?q=copper+kettle', '/support/CustomerArticle?wikiPageId=W1']
     },
 })
