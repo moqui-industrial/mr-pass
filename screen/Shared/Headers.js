@@ -117,15 +117,15 @@ const csp = (policy) =>
 /* The https origin of a site's brand logo (getSiteInfo's brand.logoUrl), which the shell's img-src allows; a local logo is
  * 'self' already. Only a plain host and port, so nothing else reaches the policy. */
 const logoOrigin = (logoUrl) =>
-    /^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?(?=[/?#]|$)/.exec(
-        String(logoUrl || ''),
-    )?.[0]
+    ec.resource
+        .script('component://mr-pass/service/pass/WebAddress.js')
+        .policyOrigin(logoUrl) || undefined
 /* Set the headers of a request's route on the response, and answer the policy; logoUrl the site's brand logo. */
 function apply(app, path, logoUrl) {
     const origin = logoOrigin(logoUrl)
     const policy = {
         ...policyOf(app, path, app ? anonymous() : false),
-        ...(origin ? { imgSrc: [origin.toLowerCase()] } : {}),
+        ...(origin ? { imgSrc: [origin] } : {}),
     }
     const response = ec.web?.response
     if (response) {

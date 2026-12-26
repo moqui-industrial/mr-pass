@@ -38,6 +38,7 @@
             tracking.attempt('recordTrackingEvent',{siteId:resolvedSiteId,code:String(tc),kind:robot ? 'visitFetch' : 'visit',
                 visitorKey:!robot && !tracking.doNotTrack(request) ? tracking.heldKey(request) : null})
         }
+        if((landingPage.parts || []).some(part=>part.kind==='subscribe'))ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('subscribe')
         marketingBase=passBases?.marketing ?? '/marketing'
         // each part in order: the page's text sanitized again, or an embedded component the site offers now (else nothing)
         landingParts=[]

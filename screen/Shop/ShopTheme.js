@@ -320,10 +320,16 @@ function renderView(context, pageKind, page, call) {
             failedRequired: rendered.failedRequired || [],
             releaseId: release.releaseId,
         }
+    // the notice before a link to another site, when the server has it on: the theme's own head, with PASS's script
+    const leaveNotice = ec.resource
+        .script('component://mr-pass/screen/Shared/LeaveNotice.js')
+        .tag()
     return {
         status: page.status || 200,
         ok: !!rendered.ok,
-        html: rendered.html,
+        html: leaveNotice
+            ? rendered.html.replace('</head>', () => leaveNotice + '</head>')
+            : rendered.html,
         omitted: rendered.omitted || [],
         failedRequired: rendered.failedRequired || [],
         releaseId: release.releaseId,

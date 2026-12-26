@@ -408,6 +408,94 @@ feature(
         },
     },
 )
+// Through the page and its transitions. A client cannot show this from outside: PASS takes no login key, and a sign-in of a
+// client's own is always a recent one until five minutes have passed.
+// Does not prove: the change of a subscription's card, which asks the same (mr-mantle test/product/ShopSubscriptions).
+feature(
+    'v5.0.0-7.5.3: a saved card is added or ended only by a buyer who signed in a moment ago, and the page offers the sign-in',
+    {
+        when() {
+            login(ids.buyer)
+            const cards = () =>
+                lib()
+                    .facade('getPaymentMethods', { siteId: SITE })
+                    .result.methods.filter((method) => !method.ending)
+            const post = (name, parameters = {}, method = 'post') => {
+                const path = '/PaymentMethods/' + name
+                const rendered = ec.screen
+                    .makeTest()
+                    .rootScreen('component://mr-pass/screen/Pass.xml')
+                    .render(
+                        'Shop' + path,
+                        {
+                            resolvedSiteId: SITE,
+                            publicHost: HOST,
+                            publicPath: '/shop' + path,
+                            ...parameters,
+                        },
+                        method,
+                    )
+                return rendered.errorMessages
+            }
+            const page = () =>
+                renderWith('/shop/PaymentMethods', 'Shop/PaymentMethods', {})
+                    .html
+            const setup = () =>
+                ec.web.sessionAttributes['passShopMethodSetup:' + SITE] || null
+            try {
+                signedInAgo(6)
+                post('add')
+                const add = {
+                    page: page(),
+                    setup: setup(),
+                    cards: cards().length,
+                }
+                signedInAgo(0)
+                post('add')
+                const begun = setup()
+                // the payer comes back from the provider after more than five minutes: the card is kept all the same
+                signedInAgo(6)
+                post('return', { setup: begun }, 'get')
+                const returned = page()
+                const [card] = cards()
+                const confirmed = {
+                    paymentMethodId: card?.paymentMethodId,
+                    confirm: 'true',
+                }
+                post('end', confirmed)
+                const end = { page: page(), cards: cards().length }
+                signedInAgo(0)
+                post('end', confirmed)
+                return {
+                    add,
+                    begun,
+                    returned,
+                    card,
+                    end,
+                    ended: { page: page(), cards: cards().length },
+                }
+            } finally {
+                login('john.doe')
+            }
+        },
+        then({ add, begun, returned, card, end, ended }) {
+            const offered = (html) =>
+                html.includes('sign in again') &&
+                html.includes(
+                    'href="/account/Login?returnTo=%2Fshop%2FPaymentMethods"',
+                )
+            offered(add.page)
+            add.setup == null && add.cards == 0
+            offered(end.page)
+            end.cards == 1
+            // the controls: after a sign-in just now the same requests add the card and end it
+            begun != null && card != null
+            returned.includes('Your card is saved.') && !offered(returned)
+            ended.cards == 0
+            ended.page.includes('The card is removed.') && !offered(ended.page)
+        },
+    },
+)
 // Which change of an address removes its code is mr-mantle's test/party/RestrictedNumbers.
 feature(
     'the address form takes a door code, never shows the one there is, and removes it',

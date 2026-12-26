@@ -5,6 +5,7 @@
   <transition name="save" method="post">
     <actions>
       <script><![CDATA[
+        if(ec.web.parameters.formAction==='beginRegistration' && ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('register',publicPath))return
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Register',resolvedSiteId,ec.web.parameters)
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}
         if(saved.authenticated || saved.state==='active'){ec.web.response.sendRedirect(ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo));return}
@@ -19,6 +20,7 @@
     <script><![CDATA[
         screenName='Register'
         view=ec.resource.script('component://mr-pass/screen/Shared/View.js').load(screenName,siteId,ec.web.parameters,passBases,siteInfo)
+        ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('register')
     ]]></script>
   </actions>
   <widgets>

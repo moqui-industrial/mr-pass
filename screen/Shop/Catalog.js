@@ -23,7 +23,9 @@ function originOf() {
     const path = String(request.getRequestURI() || '')
     return path && url.endsWith(path)
         ? url.slice(0, url.length - path.length)
-        : url.replace(/^(https?:\/\/[^/]+).*$/, '$1')
+        : ec.resource
+              .script('component://mr-pass/service/pass/WebAddress.js')
+              .addressOf(url, ['https', 'http'])?.origin || ''
 }
 /* JSON for an inline data block: no "<" can close the element. */
 const dataJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c')

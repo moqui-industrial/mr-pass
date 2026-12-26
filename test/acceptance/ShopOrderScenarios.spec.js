@@ -28,8 +28,11 @@ const state = {}
 const since = new Date(1265184000000)
 // a page's call: as a visitor (null) or an account
 function call(username, operation, input) {
-    if (username) login(username)
-    else logout()
+    if (username) {
+        login(username)
+        // signed in just now, as adding and ending a card asks
+        signedInAgo(0)
+    } else logout()
     try {
         return lib().facade(operation, { siteId: SITE, ...input })
     } finally {

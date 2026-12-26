@@ -24,6 +24,7 @@
     <actions>
       <script><![CDATA[
         const reg=ec.resource.script('component://mr-pass/screen/Marketing/Registrations.js'),marketing=reg.marketing,p=ec.web.parameters
+        if(ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('registration',publicPath))return
         const page=marketing.base(publicPath,'reserve')
         const offer=marketing.param('offer')
         // the places of each ticket the page showed, by its id
@@ -119,6 +120,7 @@
             else if(view.state==='held' && view.paymentDue)step='payment'
             else step='receipt'
         }
+        if(step==='choice')ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('registration')
         ticketIds=event?event.tickets.map(t=>t.ticketTypeId).join(','):''
         fieldList=view && !view.limited?Array.from(view.fields || []):[]
         fieldNames=fieldList.map(f=>f.fieldName).join(',')

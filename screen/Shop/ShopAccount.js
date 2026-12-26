@@ -68,6 +68,13 @@ function takeNotice(siteId) {
             (error ? 'alert' : 'status') +
             '">' +
             esc(notice.text) +
+            (notice.signIn
+                ? ' <a href="' +
+                  esc(notice.signIn) +
+                  '">' +
+                  esc(ec.l10n.localize('Sign in again')) +
+                  '</a>'
+                : '') +
             '</p>'
         )
     } catch (error) {
@@ -101,17 +108,17 @@ function page(context, title, html) {
     const themed = checkout().themed(context, body(signOutForm() + html), title)
     return themed.html ? themed : { ...themed, bodyHtml: body(html) }
 }
+const signInHref = (context, path) =>
+    accountBase() +
+    '/Login?returnTo=' +
+    encodeURIComponent(base(context) + path)
 const signIn = (context, path, lead) =>
     '<p>' +
     ec.resource.expand(
         lead || '<a href="${href}">Sign in</a> to see your purchases.',
         '',
         {
-            href: esc(
-                accountBase() +
-                    '/Login?returnTo=' +
-                    encodeURIComponent(base(context) + path),
-            ),
+            href: esc(signInHref(context, path)),
         },
     ) +
     '</p>'
@@ -137,6 +144,10 @@ const back = (context, path, found, okText) => {
                   text:
                       found.error.fieldErrors?.[0]?.message ||
                       found.error.message,
+                  // a card's change asks a recent sign-in: the way to it, which comes back to this page
+                  ...(found.error.reason === 'reauthRequired'
+                      ? { signIn: signInHref(context, path) }
+                      : {}),
               }
             : { kind: 'ok', text: okText },
     )

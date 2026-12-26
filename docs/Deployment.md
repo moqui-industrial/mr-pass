@@ -90,6 +90,16 @@ The mail names their site and links to its sign-in and account pages: the publis
 last, that has a canonical host and an account app. It needs a From address and a mail server on the authority's email
 template `ACCOUNT_NOTICE`. The settings are the authority's `user-facade/account-notices`.
 
+### Forms sent faster than a person fills them in
+
+`pass@form-min-seconds` is the least time, in seconds, between a public form being shown and being sent: registration, a lost
+second factor, a new support request, a mailing list, a marketing form and an event's registration. It is `0`, off, as
+shipped, and at most 60; 2 or 3 stops most scripts and nobody who types. The time is kept in the frontend's session, so set it
+on the frontend. Whoever sends sooner sees a page that says how long to wait and keeps what they entered, except a file,
+which they choose again; nothing is made. A program that waits passes, and the rate limits hold it. Anonymous reports are not
+timed: an app sends them, and no form is shown. The request form of a project (`/r`) is BOSS's and has its own setting,
+`mantle@request-form-min-seconds`.
+
 ### An edge node as the PASS server
 
 A business whose authority (its BOSS server) runs in the office, behind a firewall, serves its sites from an edge

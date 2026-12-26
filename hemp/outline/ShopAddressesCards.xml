@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sb7l3" title="Cards">
         <element id="epk98" kind="button" label="Add a card">
-            <response>the card is given on the provider's page; the shop keeps only what tells it from others</response>
+            <response>the card is given on the provider's page; the shop keeps only what tells it from others; one who
+                signed in more than five minutes ago signs in again first</response>
             <link type="designs" ref="mr-mantle:story/ShopOnline#akzxh"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#add:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#return:get"/>
@@ -36,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efi2b" kind="button" label="Remove this card">
             <shows>which subscriptions the card pays for</shows>
             <response>if it pays for one, the customer is asked once more; a payment under way is finished
-                first</response>
+                first; one who signed in more than five minutes ago signs in again first</response>
             <link type="designs" ref="mr-mantle:story/ShopOnline#akzxh"/>
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop/PaymentMethods.xml#end:post"/>

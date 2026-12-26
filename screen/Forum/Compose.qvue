@@ -251,8 +251,8 @@ module.exports = {
     async mounted() {
         const params = new URLSearchParams(location.search)
         this.draft.rootCommEventId = params.get('rootCommEventId') || ''
-        this.operationId = crypto.randomUUID().replaceAll('-', '')
-        this.draftId = crypto.randomUUID().replaceAll('-', '')
+        this.operationId = this.newId()
+        this.draftId = this.newId()
         try {
             const state = await this.request('state', null)
             this.authenticated = state.authenticated
@@ -380,6 +380,12 @@ module.exports = {
         },
     },
     methods: {
+        // 32 hex digits; not crypto.randomUUID, which a page over plain http has not
+        newId() {
+            return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+                b.toString(16).padStart(2, '0'),
+            ).join('')
+        },
         t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text },
         reload() {
             location.reload()

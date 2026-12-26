@@ -145,23 +145,36 @@ const SKIP_HEADERS = ['set-cookie', 'x-csrf-token', 'moquisessiontoken']
 const property = (name) => String(ec.factory.getConfValue(name) || '').trim()
 const routes = () =>
     ec.resource.script('component://mr-pass/service/pass/Routes.js')
+const { addressOf, WEB } = ec.resource.script(
+    'component://mr-pass/service/pass/WebAddress.js',
+)
 
 /* The gRPC endpoint of an authority's REST URL, for pass@backend-transport grpc with no pass@backend-grpc-url: an
    https:// URL's own host and port (443 when it names none), since the authority's HTTPS listener answers gRPC over
    HTTP/2 and its dedicated gRPC port is off by default (mr-moqui plans/archive/Runtime-Config.md §3.9); an http:// URL's host
    on the dedicated port, 4317, the only one that takes plain HTTP/2 (the plain HTTP listener is HTTP/1.1). */
 function grpcEndpointOf(backend) {
-    const match = /^(https?):\/\/(\[[^\]]+\]|[^/:?#]+)(?::(\d+))?/.exec(String(backend))
-    if (!match) return ''
-    return match[1] === 'https' ? 'grpcs://' + match[2] + ':' + (match[3] || '443') : 'grpc://' + match[2] + ':4317'
+    const address = addressOf(backend, WEB)
+    if (!address) return ''
+    const host = address.host.includes(':')
+        ? '[' + address.host + ']'
+        : address.host
+    return address.scheme === 'https'
+        ? 'grpcs://' + host + ':' + address.port
+        : 'grpc://' + host + ':4317'
 }
 /* Whether a URL (http://, https://, grpc://, grpcs://) is in clear text to a host other than this one's loopback: such
-   a URL would carry the client's secret and the visitors' delegations unencrypted (SEC-PSF-05). */
+   a URL would carry the client's secret and the visitors' delegations unencrypted (SEC-PSF-05). One in clear text whose
+   host cannot be read, or with a user name before it, counts as another host's. */
 function clearToAnotherHost(url) {
-    const match = /^(https?|grpcs?):\/\/(\[[^\]]+\]|[^/:?#]+)/i.exec(String(url || ''))
-    if (!match || !/^(http|grpc)$/i.test(match[1])) return false
-    const host = match[2].toLowerCase().replace(/^\[|\]$/g, '')
-    return !(host === 'localhost' || host === '::1' || /^127(?:\.\d{1,3}){3}$/.test(host))
+    const text = String(url || '')
+    if (!/^(http|grpc):/i.test(text)) return false
+    const host = addressOf(text.replace(/^grpc:/i, 'http:'), WEB)?.host
+    return !(
+        host === 'localhost' ||
+        host === '::1' ||
+        /^127(?:\.\d{1,3}){3}$/.test(host || '')
+    )
 }
 /* The transport for the settings: {kind: 'local'}, {kind: 'rest'} or {kind: 'grpc', endpoint}. backend is
    pass@backend-url, setting pass@backend-transport, grpcUrl pass@backend-grpc-url, available whether the host has the

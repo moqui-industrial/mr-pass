@@ -64,8 +64,12 @@ function flash() {
 
 /* The hub's cards point to apps mounted on this site. Keep the path on the visitor's host and port,
    including when the authority returned the site's canonical HTTPS URL. */
-const hubHref = (url) =>
-    esc(String(url ?? '').replace(/^https:\/\/[^/]+(?=\/[^/\\])/, ''))
+const hubHref = (url) => {
+    const tail = ec.resource
+        .script('component://mr-pass/service/pass/WebAddress.js')
+        .addressOf(url)?.tail
+    return esc(/^\/[^/]/.test(tail || '') ? tail : (url ?? ''))
+}
 
 /* Home: the account's cards. */
 function home(siteId, publicPath) {

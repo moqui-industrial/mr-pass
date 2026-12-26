@@ -12,6 +12,7 @@
   <transition name="request" method="post">
     <actions>
       <script><![CDATA[
+        if(ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('subscribe',publicPath))return
         const marketing=ec.resource.script('component://mr-pass/screen/Marketing/Marketing.js')
         const page=marketing.base(publicPath,'request')
         const list=marketing.param('list')
@@ -34,6 +35,7 @@
         // the receipt shows after a post, never on a plain visit (a refreshed page asks again)
         receipt=marketing.param('sent') ? flash.receipt : null
         requestOperationId=marketing.portal.operationId()
+        if(view)ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').shown('subscribe')
     ]]></script>
   </actions>
   <widgets>

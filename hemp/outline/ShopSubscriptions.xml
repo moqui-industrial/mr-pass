@@ -36,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ekkkx" kind="form" label="Card for renewals">
             <interaction>another card, with the consent to charge it</interaction>
+            <response>one who signed in more than five minutes ago signs in again first</response>
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop/Subscriptions.xml#method:post"/>
         </element>

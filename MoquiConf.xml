@@ -20,12 +20,16 @@
         for the test scanner only, mbox-max-message-bytes (10 MB when empty), import-max-bytes and import-max-entries (what a
         forum import unpacks of an archive, and of its dump, at most: 2 GiB and 200,000 entries). Mail: route-domains (the list domains),
         sender-addresses and mail-template-ids (what the Forum may send from and with). preview-frame-origins are the
-        BOSS origins that may frame a theme preview; authority-name is how Operations names the authority. -->
+        BOSS origins that may frame a theme preview; authority-name is how Operations names the authority. form-min-seconds
+        is the least time, in seconds, between a public form being shown and being sent (registration, a lost second factor, a
+        support request, a subscription, a marketing form, an event's registration; 0 for none, at most 60): a post that comes
+        sooner makes nothing and is asked to wait and send again (screen/Shared/FormTime.js). -->
     <pass backend-url="" client-id="" client-secret="" backend-transport="" backend-grpc-url="" backend-web-url=""
             backend-insecure="false" notification-endpoint="/notws" media-root="" import-dir="" scanner-service=""
             classifier-service="" test-scanner="false" mbox-max-message-bytes="" import-max-bytes="2147483648"
             import-max-entries="200000" route-domains="" sender-addresses=""
-            mail-template-ids="" preview-frame-origins="" authority-name="local" anonymous-reports=""/>
+            mail-template-ids="" preview-frame-origins="" authority-name="local" anonymous-reports=""
+            form-min-seconds="0"/>
     <webapp-list>
         <webapp name="webroot">
             <!-- a tracking link: /trk/{siteId}/{publicCode}, with a send's personalized ?token= (redacted from the request log) -->

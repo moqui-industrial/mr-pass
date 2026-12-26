@@ -369,6 +369,111 @@ feature("v5.0.0-3.7.2: PASS's sign-in follows a returnTo on the site, never one 
     },
 })
 
+// What docs/security/Browser-Features.md says of a browser with no JavaScript, by requests that run none: the shop's forms
+// take a product through the cart to the checkout, a topic shows its posts, and the composer says that it needs JavaScript.
+// Does not prove: a browser that runs scripts and lacks one feature (blocked storage, no web socket, no dialog element).
+feature("v5.0.0-3.7.5: without JavaScript the shop, the cart and a topic work by their forms, and the composer says it needs it", {
+    when() {
+        needsFixtures("the fixtures' Shop with its guide, ClientFixtures' Welcome topic and PortalFixtures' pass.portal.payer")
+        const s = session({ headers: peerHeaders() })
+        const member = signIn("pass.portal.payer", "Lantern-quartz-41!")
+        const send = (html, action, fields) => {
+            const form = Array.from(html.matchAll(/<form\b[^>]*>[^]*?<\/form>/g)).map((match) => match[0])
+                .find((found) => found.includes(`action="${action}"`))
+            assert(form, `no form for ${action}`)
+            const own = Object.fromEntries(Array.from(form.matchAll(/<input\b[^>]*>/g)).map(([tag]) =>
+                [(tag.match(/ name="([^"]*)"/) ?? [])[1], (tag.match(/ value="([^"]*)"/) ?? [])[1] ?? ""]).filter(([name]) => name))
+            return s.post(action, { form: { ...own, ...fields } })
+        }
+        const product = s.get("/shop/products/PASS_WALK_GUIDE/walk-field-guide")
+        const added = send(product.text, "/shop/Cart/add", { quantity: "1" })
+        const cart = s.get("/shop/Cart").text
+        send(cart, "/shop/Cart/update", { quantity: "3" })
+        const changed = s.get("/shop/Cart").text
+        const begun = send(changed, "/shop/Checkout/begin", {})
+        const topic = (s.get(FORUM).text.match(/href="(\/[^"]*\/t\/[^"]+)"/) ?? [])[1]
+        return { added, cart, changed, begun, checkout: s.get("/shop/Checkout").text, topic: s.get(topic).text, compose: member.get(`${FORUM}/Compose`).text }
+    },
+    then({ added, cart, changed, begun, checkout, topic, compose }) {
+        added.status == 302
+        cart.includes("Walk field guide") && cart.includes("$15.00")
+        changed.includes("$45.00")
+        begun.status == 302 && begun.location.endsWith("/shop/Checkout")
+        // each step of the checkout is a form
+        /<form method="post"[^>]*action="\/shop\/Checkout\//.test(checkout)
+        /<div id="pass-ssr-posts">[^]*<article/.test(topic)
+        /<noscript>[^]*JavaScript is required to compose[^]*<\/noscript>/.test(compose)
+    },
+})
+
+// The notice before a link leaves for another site (webapp-list/webapp[webroot]@leave-notice). It is off as shipped, so the
+// proof puts its script (assets/pass/leave-notice.js) on the sign-in page as LeaveNotice.js does with the setting on. The other
+// site is the same server by another name, localhost.
+// Does not prove: that the setting puts the script on the pages (in-process, Shop/ShopThemes), nor an address that a page's
+// own script opens or a form is posted to.
+feature("v5.0.0-3.7.3: with the notice on, a PASS page asks before a link leaves for another site, by the mouse and the keyboard", {
+    when() {
+        needsFixtures("the fixtures' server, by its two names 127.0.0.1 and localhost")
+        const page = browser.newPage()
+        // the frame is sandboxed with no scripts, as a post's is, and Chromium reports that
+        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
+        page.goto(`${ACCOUNT}/Login`)
+        const other = page.evaluate(() => new Promise((resolve) => {
+            const other = location.origin.replace("127.0.0.1", "localhost")
+            const links = `<a id="out" href="${other}/assets/pass/folder.svg">out</a> <a id="own" href="#stayed">own</a>`
+            document.getElementById("main").insertAdjacentHTML("afterbegin", links)
+            const script = document.createElement("script")
+            script.src = "/assets/pass/leave-notice.js"
+            script.dataset.title = "Leave <b>this</b> site?"
+            script.onload = () => {
+                // a frame of the page's own that shows a post
+                const frame = document.createElement("iframe")
+                frame.setAttribute("sandbox", "allow-same-origin allow-popups")
+                frame.onload = () => resolve(other)
+                frame.srcdoc = links
+                document.getElementById("main").append(frame)
+            }
+            document.head.append(script)
+        }))
+        // a link of the page, then one in the frame: what was asked, and where the page is
+        const [own, inFrame] = page.evaluate(() => {
+            const asked = () => document.querySelector("dialog[open] p")?.textContent ?? null
+            document.getElementById("own").click()
+            const own = { asked: asked(), at: location.hash }
+            document.querySelector("iframe").contentDocument.getElementById("out").click()
+            const inFrame = asked()
+            document.getElementById("PassLeaveStay").click()
+            document.getElementById("out").focus()
+            return [own, inFrame]
+        })
+        const asked = () => page.evaluate(() => ({
+            title: document.querySelector("dialog[open] h2")?.textContent,
+            text: document.querySelector("dialog[open] p")?.textContent,
+            focus: document.activeElement.textContent,
+            host: location.hostname,
+        }))
+        page.keyboard.press("Enter")
+        const byKey = asked()
+        page.keyboard.press("Escape")
+        const stayed = asked()
+        page.click("#out")
+        const byMouse = asked()
+        page.click("#PassLeaveOpen")
+        page.waitForURL(/localhost/)
+        return { host: other.replace(/^https?:\/\//, ""), other, own, byKey, stayed, inFrame, byMouse, left: page.url() }
+    },
+    then({ host, other, own, byKey, stayed, inFrame, byMouse, left }) {
+        // the controls: a link on the site is followed as ever, and one off it once the visitor says so
+        own.asked == null && own.at == "#stayed"
+        ;[inFrame, byKey.text, byMouse.text].every((text) => text?.includes(host))
+        // its words are text, and the focus is on the answer that stays
+        byKey.title == "Leave <b>this</b> site?" && byKey.focus == "Stay"
+        // Escape stays, on the page and at the link
+        stayed.text == null && stayed.host == "127.0.0.1" && stayed.focus == "out"
+        left == other + "/assets/pass/folder.svg"
+    },
+})
+
 // Shop's theme preview (screen/Shop/ShopPreview.js): Commerce's theme editor frames a draft's preview from the preview
 // host and talks to it through a MessageChannel port it sends with the nonce of the frame's URL. The preview's script takes
 // the first message whose source is its parent window, whose origin is one of pass@preview-frame-origins (the BOSS
