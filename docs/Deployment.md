@@ -1061,7 +1061,9 @@ app's "Security reports by mail").
 
 A mailing list is a category whose mode is `list`, with a route address of its own. On a site with Smithy its forms
 are on a group's or a repository's Settings, Forum tab, once its forum is on; an owner of the site sets the mode and
-the address, and the group's or the repository's Owner imports the archive and invites the members.
+the address, and the group's or the repository's Owner imports the archive and invites the members. The forms for those
+two are on that tab only: for a list of the site's own forum use the REST operations
+`POST categories/{contactListId}/mbox-imports` and `POST categories/{contactListId}/list-invitations`.
 
 1. **The address and its mail route.** Choose the list's address (`dev@lists.example.org`) in a domain you receive
    mail for, and add that domain to `pass@route-domains`. Publish the domain's MX record to the edge gateway (or the
