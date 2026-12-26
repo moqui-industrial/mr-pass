@@ -245,7 +245,7 @@ feature(
                         subscriptionResourceId: 'PASS_OTHER',
                         description: 'Other resource',
                         initServiceName:
-                            'mantle.product.TenantSubscriptionServices.init#Tenant',
+                            'mantle.product.SubscriptionServices.init#SubscriptionResource',
                     },
                 )
                 call('create#mantle.product.Product', {
