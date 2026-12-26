@@ -68,7 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AnswerInvitations#abvp1"/>
         </element>
         <element id="ep4wv" kind="form" label="Cancel my registration">
-            <shows>until the terms no longer allow it</shows>
+            <shows>until the terms no longer allow it; or, once the event is called off, at any time, with the words that
+                all that was paid comes back</shows>
             <interaction>which places, all if none is named, and why</interaction>
             <response>the places are free again, and a refund shows as pending until the provider made it</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#aj3ox"/>

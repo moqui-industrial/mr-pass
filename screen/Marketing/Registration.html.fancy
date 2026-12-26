@@ -16,7 +16,7 @@
 <#if view.payment.amountText><p><small>${ec.resource.expand("Payment: ${view.payment.amountText}", "", {view: view})}</small></p></#if>
 <#if view.termsAccepted><details><summary>${ec.l10n.localize("The terms you accepted")}</summary><p>${view.termsAccepted}</p></details></#if>
 </article>
-<#if view.canCancel && livePlaces.length><form method="post" id="CancelRegistration" class="card" action="${publicPath}/cancel"><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}"><input type="hidden" name="operationId" value="${operationId}"><input type="hidden" name="ref" value="${view.reference}">
+<#if view.canCancel && livePlaces.length><form method="post" id="CancelRegistration" class="card" action="${publicPath}/cancel"><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}"><input type="hidden" name="operationId" value="${operationId}"><input type="hidden" name="ref" value="${view.reference}"><#if view.fullRefund><input type="hidden" name="fullRefund" value="Y"></#if>
 <h2>${ec.l10n.localize("Cancel")}</h2><p id="CancelRule">${view.cancelRule}</p><#if view.cancellationTerms><p>${view.cancellationTerms}</p></#if>
 <#if (livePlaces.length > 1)><fieldset><legend>${ec.l10n.localize("Places to cancel (none chosen: all)")}</legend><#list livePlaces as place><label><input type="checkbox" name="registrationId" value="${place.registrationId}"> ${place.attendeeName}: ${place.ticketName}</label></#list></fieldset></#if>
 <label>${ec.l10n.localize("Reason (optional)")} <input name="reason" maxlength="200"></label>

@@ -6,8 +6,9 @@
     and any refund pending, the terms accepted, the link to join an online event for a confirmed place only; Show my entry code
     (getRegistration with showTicket and a fresh request key) shows one confirmed place's code with its QR, the same code as in the
     ticket; only the organizer issues a new one. Confirm my places keeps the held places of a free registration. A place whose paid order awaits the organizer's approval shows "payment received, awaiting the
-    organizer's confirmation" with no code or link. Cancel (cancelRegistration), for the places the accepted terms let the buyer cancel now, asks for confirmation and a request
-    key; a paid place's refund shows pending until the provider's result. Another attendee's answers are never shown. An unknown, expired or
+    organizer's confirmation" with no code or link. Cancel (cancelRegistration), for the places the accepted terms let the buyer
+    cancel now, or every one when the event was called off, which the page says with the full refund, asks for confirmation and a
+    request key; a paid place's refund shows pending until the provider's result. Another attendee's answers are never shown. An unknown, expired or
     another site's capability shows the same "not available". Plain HTML. -->
 <!-- hemp: mr-pass:outline/EventRegistration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -51,7 +52,7 @@
         const page=marketing.base(publicPath,'cancel')
         const ref=marketing.param('ref')
         const out=reg.call('cancelRegistration',resolvedSiteId,reg.reachOf(resolvedSiteId,ref,null),{registrationIds:marketing.params('registrationId'),
-            reason:marketing.param('reason'),confirm:marketing.param('confirm'),operationId:marketing.param('operationId')})
+            reason:marketing.param('reason'),confirm:marketing.param('confirm'),fullRefund:marketing.param('fullRefund'),operationId:marketing.param('operationId')})
         reg.back(page,{ref},out.error || null)
     ]]></script>
     </actions>
