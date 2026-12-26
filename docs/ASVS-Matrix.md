@@ -3,9 +3,9 @@
 PASS's standing against the OWASP Application Security Verification Standard (ASVS) 5.0.0 at levels 1 to 3: PASS
 here is mr-pass with the Mantle services its operations reach. The framework's own matrix, how to read it and what the
 statuses mean are in mr-moqui's [security proofs](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/README.md);
-the plan is mr-moqui's [Proofs-Initial](https://github.com/moqui/mr-moqui/blob/master/plans/Proofs-Initial.md).
+the plan is mr-moqui's [Proofs-Initial](https://github.com/moqui/mr-moqui/blob/master/plans/archive/Proofs-Initial.md).
 
-Each row held open by a finding was read again on 2026-12-23, against the code and the register. The level 3 rows are one reading of 2026-12-23 (mr-moqui [Proofs-Complete](https://github.com/moqui/mr-moqui/blob/master/plans/Proofs-Complete.md)).
+Each row held open by a finding was read again on 2026-12-23, against the code and the register. The level 3 rows are one reading of 2026-12-23 (mr-moqui [Proofs-Complete](https://github.com/moqui/mr-moqui/blob/master/plans/archive/Proofs-Complete.md)).
 
 Status 2026-11-18: one reading of the code at mr-pass `d2dfa67`, mr-mantle `dff2c9fe` and mr-moqui `bf7034ec9`,
 with the findings recorded as fixed since then (SEC-PFS-82) taken in. PASS's own black-box proofs are in `test/proofs/` (`moqui test-client mr-pass --proofs`), named in the Proof column by spec and feature; its in-process proofs are server specs of `test/`, named `mr-pass <Spec>`. The topic of each row is in our words; the requirement's own text is in
