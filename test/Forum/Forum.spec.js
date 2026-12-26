@@ -560,3 +560,25 @@ feature("a site's settings page changes the path and the policy it is given, and
         cleared == '' && clearedTo == false
     },
 })
+feature("the forum's Sign in comes back to the page it was on, and so does Sign in to write with its topic", {
+    when() {
+        const shown = (path, publicPath, parameters) => {
+            const out = ec.screen
+                .makeTest()
+                .rootScreen('component://mr-pass/screen/Pass.xml')
+                .render(path, { resolvedSiteId: siteId, publicHost: 'forum.example.test', publicPath, ...parameters }, 'get')
+            return { errors: out.errorMessages, links: String(out.output).match(/href="[^"]*\/Login[^"]*"/g) || [] }
+        }
+        logout()
+        return {
+            compose: shown('Forum/Compose', '/talk/Compose', { rootCommEventId: 'T1' }),
+            signIn: shown('Account/Login', '/account/Login', { returnTo: '/talk/Search' }),
+        }
+    },
+    then({ compose, signIn }) {
+        compose.errors.length === 0
+        compose.links.includes('href="/account/Login?returnTo=%2Ftalk%2FCompose"')
+        compose.links.includes('href="/account/Login?returnTo=%2Ftalk%2FCompose%3FrootCommEventId%3DT1"')
+        signIn.links.includes('href="/account/Login?returnTo=%2Ftalk%2FSearch"')
+    },
+})

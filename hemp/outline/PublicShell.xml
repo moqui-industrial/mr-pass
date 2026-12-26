@@ -49,8 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ehb8p" kind="link" label="Sign in, Register, My account">
             <shows>Register only where anyone may join</shows>
-            <response>after signing in the visitor is back on the page they came from, in the shop, support, billing
-                and code pages</response>
+            <response>after signing in the visitor is back on the page they came from</response>
             <link type="designs" ref="story/JoinSite#a3h82"/>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
             <link type="target" ref="outline/SignInPage"/>
