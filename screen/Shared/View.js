@@ -752,9 +752,12 @@ const definitions = {
                     'checkbox',
                 ),
                 text('slug', 'URL label'),
-                field('mode', 'Discussion style', 'select', [
+                // empty keeps the category's own, or makes a new one a discussion
+                field('mode', 'Discussion style (empty: as it is)', 'select', [
+                    '',
                     'discussion',
                     'qa',
+                    'list',
                 ]),
                 field('rules', 'Rules', 'textarea'),
                 field('expectedRevision', 'Category revision', 'number'),

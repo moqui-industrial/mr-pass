@@ -1059,7 +1059,7 @@ app's "Security reports by mail").
 
 ### Mailing lists
 
-A mailing list is a category whose mode is `list`, with a route address of its own. On a site with Smithy the forms
+A mailing list is a category whose mode is `list`, with a route address of its own. On a site with Smithy its forms
 are on a group's or a repository's Settings, Forum tab, once its forum is on; an owner of the site sets the mode and
 the address, and the group's or the repository's Owner imports the archive and invites the members.
 
@@ -1067,8 +1067,9 @@ the address, and the group's or the repository's Owner imports the archive and i
    mail for, and add that domain to `pass@route-domains`. Publish the domain's MX record to the edge gateway (or the
    mail server whose account the listener syncs), and its SPF, DKIM and DMARC records for the mail the list sends, as
    for every sending domain. Deliver the address to the forum's inbound account as every route address is delivered
-   (Inbound email, above). Then set the category's mode to "Mailing list" and save the address ("List address"; on the
-   site forum, the Categories and Mail settings).
+   (Inbound email, above). Then make the category a mailing list and save the address: on a group's or a repository's
+   Forum tab under "Mailing list" and "List address", for a category of the site's own forum in its Categories settings
+   ("Discussion style") and its Mail settings.
 2. **Headers.** A list category's mail carries its own `List-Id` (`"<name>" <dev.lists.example.org>`, the address with
    its `@` as a dot), `List-Post` (`<mailto:dev@lists.example.org>`) and `List-Archive` (the category's page), so a
    subscriber's mail filter tells the lists apart; other forum mail keeps the site's `List-Id`. An issue's or a merge

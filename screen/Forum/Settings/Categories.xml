@@ -169,10 +169,12 @@
             </default-field>
           </field>
           <field name="mode">
-            <default-field title="Discussion style">
-              <drop-down allow-empty="false">
-                <option key="discussion" text="discussion"/>
-                <option key="qa" text="qa"/>
+            <!-- the words of a scope's forum (Smithy/SmithyScope.js LIST_MODES); empty keeps the one it has -->
+            <default-field title="Discussion style (empty: as it is)">
+              <drop-down allow-empty="true">
+                <option key="discussion" text="Discussion: topics and replies"/>
+                <option key="qa" text="Questions and answers"/>
+                <option key="list" text="Mailing list: mail to its address is a post, and its mail carries the list's own headers"/>
               </drop-down>
             </default-field>
           </field>

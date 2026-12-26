@@ -560,6 +560,42 @@ feature("a site's settings page changes the path and the policy it is given, and
         cleared == '' && clearedTo == false
     },
 })
+feature('the category settings make a category a mailing list, and a save that names no style keeps it one', {
+    when() {
+        const category = () => run(F + 'get#Category', { siteId, contactListId: categoryId }).category
+        const post = (parameters) =>
+            ec.screen
+                .makeTest()
+                .rootScreen('component://mr-pass/screen/Pass.xml')
+                .render(
+                    'Forum/Settings/Categories/save',
+                    {
+                        resolvedSiteId: siteId,
+                        publicHost: 'forum.example.test',
+                        publicPath: '/talk/Settings/Categories/save',
+                        moquiSessionToken: ec.web.sessionToken,
+                        formAction: 'storeCategory',
+                        contactListId: categoryId,
+                        expectedRevision: String(category().policyRevision),
+                        ...parameters,
+                    },
+                    'post',
+                )
+                .errorMessages.join(' ')
+        const errors = [post({ mode: 'list' })]
+        const listed = category().mode
+        errors.push(post({ mode: '', name: 'Community list' }))
+        const renamed = category()
+        errors.push(post({ mode: 'discussion', name: 'Community' }))
+        return { errors: errors.join(''), listed, renamed, after: category().mode }
+    },
+    then({ errors, listed, renamed, after }) {
+        errors == ''
+        listed == 'list'
+        renamed.mode == 'list' && renamed.name == 'Community list'
+        after == 'discussion'
+    },
+})
 feature("the forum's Sign in comes back to the page it was on, and so does Sign in to write with its topic", {
     when() {
         const shown = (path, publicPath, parameters) => {

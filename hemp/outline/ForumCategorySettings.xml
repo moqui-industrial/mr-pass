@@ -18,8 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Settings/Categories.xml"/>
     <section id="shx5u" title="Categories">
         <element id="evz2d" kind="form" label="Save category">
-            <interaction>name, the category it belongs to, its rules, and whether it is for discussion or for
-                questions with answers</interaction>
+            <interaction>name, the category it belongs to, its rules, and whether it is for discussion, for
+                questions with answers or a mailing list</interaction>
             <response>a new category is not published yet</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsStoreCategory"/>
