@@ -1392,9 +1392,9 @@ function movedPath(siteId, host, path) {
     const target = String(out.result?.targetPath || "")
     if (!target || !(siteLocal(target) || ownAddress(siteId, target))) return null
     // never back to the path asked for (on this host): resolve#Redirect would answer it with the same row, a loop
-    const whole = ADDRESS.exec(target)
-    const sameHost = !whole || whole[1].toLowerCase().replace(/:[0-9]+$/, "") === String(host || "").toLowerCase().replace(/:[0-9]+$/, "")
-    return sameHost && samePath(whole ? whole[2] || "/" : target, path) ? null : target
+    const whole = siteLocal(target) ? null : ec.resource.script("component://mr-pass/service/pass/WebAddress.js").addressOf(target)
+    const sameHost = !whole || whole.authority.replace(/:[0-9]+$/, "") === String(host || "").toLowerCase().replace(/:[0-9]+$/, "")
+    return sameHost && samePath(whole ? whole.tail || "/" : target, path) ? null : target
 }
 /* Whether two paths are one as resolve#Redirect looks a path up: without the query and the fragment, a trailing slash, the
  * percent-encoding of a character and the case. */

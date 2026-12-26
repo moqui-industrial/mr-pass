@@ -19,14 +19,14 @@
         element.append(...inside)
         return element
     }
-    let asking = false
+    // the notice shown last: its close event comes with the next frame, so whether it is open tells that it still asks
+    let notice = null
     function ask(url, go) {
         const note = (words.note || 'This link goes to {host}, another site with its own rules for your data.').replace(
             '{host}',
             () => url.host,
         )
         if (!window.HTMLDialogElement?.prototype.showModal) return void (window.confirm(note) && go())
-        asking = true
         const leave = make('button', { type: 'button', id: 'PassLeaveOpen', textContent: words.open || 'Leave' })
         const stay = make('button', { type: 'button', id: 'PassLeaveStay', textContent: words.stay || 'Stay', autofocus: true })
         const dialog = make(
@@ -46,10 +46,11 @@
         stay.addEventListener('click', () => dialog.close())
         // Escape closes it too, which is to stay; the browser gives the focus back to the link
         dialog.addEventListener('close', () => {
-            asking = false
             dialog.remove()
             if (agreed) go()
         })
+        notice?.remove()
+        notice = dialog
         document.body.append(dialog)
         dialog.showModal()
     }
@@ -61,7 +62,7 @@
         if (!url) return
         event.preventDefault()
         event.stopPropagation()
-        if (asking) return
+        if (notice?.open) return
         const target = link.getAttribute('target')
         const here =
             (!target || target === '_self') && event.type === 'click' && !event.ctrlKey && !event.metaKey && !event.shiftKey

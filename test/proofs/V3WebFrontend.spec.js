@@ -452,11 +452,14 @@ feature("v5.0.0-3.7.3: with the notice on, a PASS page asks before a link leaves
             focus: document.activeElement.textContent,
             host: location.hostname,
         }))
+        const opened = () => page.waitFor(() => !!document.querySelector("dialog[open] p"))
         page.keyboard.press("Enter")
+        opened()
         const byKey = asked()
         page.keyboard.press("Escape")
         const stayed = asked()
         page.click("#out")
+        opened()
         const byMouse = asked()
         page.click("#PassLeaveOpen")
         page.waitForURL(/localhost/)
