@@ -1223,6 +1223,8 @@ function ownPath(path, area, page) {
 /* A date and time of an answer (milliseconds or its text), as a page shows it. */
 const dateText = (value) =>
     ec.l10n.format(new Date(Number.isFinite(Number(value)) ? Number(value) : String(value)), 'MMM d, yyyy h:mm a')
+/* A field of a record as a page lists it: a date as a date. */
+const shown = ([name, value]) => [name, name.endsWith('Date') ? dateText(value) : value]
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
@@ -1491,7 +1493,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                       v != null &&
                       typeof v !== 'object' &&
                       !['ownPost', 'ownPostReason'].includes(k),
-              )
+              ).map(shown)
             : []
         // a review of the reader's own post: who decides it, in place of the forms
         if (name === 'ReviewDetail' && detail?.ownPost) {
@@ -1511,7 +1513,6 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 ? (data.notes || []).map((note) => ({ ...note, createdDate: dateText(note.createdDate) }))
                 : []
         if (name === 'ReviewDetail') {
-            for (const item of view.details) if (item[0].endsWith('Date')) item[1] = dateText(item[1])
             // the review as it is shown is what its forms change
             for (const op of ['claimReview', 'decideReview'])
                 view.formValues[op] = { expectedRevision: detail?.revision }
@@ -1657,7 +1658,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 (action) => ({
                     action: action.action,
                     reason: action.reason || '',
-                    createdAt: action.createdDate,
+                    createdAt: dateText(action.createdDate),
                 }),
             )
             view.forms = view.forms.filter((f) => f.op !== 'setTrust')
@@ -1675,7 +1676,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             view.details = view.details.concat(
                 Object.entries(data.memberState).filter(
                     ([k, v]) => v != null && k !== 'revision',
-                ),
+                ).map(shown),
             )
         }
         if (name === 'Members') {
