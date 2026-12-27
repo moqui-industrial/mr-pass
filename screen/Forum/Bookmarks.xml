@@ -27,7 +27,7 @@
     <section name="PassBookmarksStoreBookmarkSection" condition="view.forms.some(form =&gt; form.op === 'storeBookmark')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassBookmarksStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Edit bookmark")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassBookmarksStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Edit bookmark")}</h2><p>${view.chosen.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/MemberLists#egq9j -->
         <form-single name="PassBookmarksStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -77,8 +77,8 @@
             </default-field>
           </field>
           <field name="bookmarkId">
-            <default-field title="Bookmark">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="note">
@@ -92,8 +92,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Bookmark revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">
@@ -110,7 +110,7 @@
     <section name="PassBookmarksRemoveBookmarkSection" condition="view.forms.some(form =&gt; form.op === 'removeBookmark')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassBookmarksRemoveBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Remove bookmark")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassBookmarksRemoveBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Remove bookmark")}</h2><p>${view.chosen.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/MemberLists#egq9j -->
         <form-single name="PassBookmarksRemoveBookmark" transition="save" map="Object.assign({},view.formValues['removeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -160,8 +160,8 @@
             </default-field>
           </field>
           <field name="bookmarkId">
-            <default-field title="Bookmark">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">

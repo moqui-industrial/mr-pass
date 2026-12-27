@@ -74,7 +74,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailUpdateParticipants" action="${publicPath}/save"><h2>${ec.l10n.localize("Change participants")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#emujr -->
-        <form-single name="PassConversationDetailUpdateParticipants" transition="save" map="Object.assign({},view.formValues['updateParticipants'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassConversationDetailUpdateParticipants" transition="save" map="Object.assign({},view.formValues['updateParticipants'] || {},ec.web.parameters,view.set['updateParticipants'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="updateParticipants"/>
@@ -143,8 +143,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Conversation revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">
@@ -233,7 +233,7 @@
     <section name="PassConversationDetailFlagPostSection" condition="view.forms.some(form =&gt; form.op === 'flagPost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
         <form-single name="PassConversationDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -283,8 +283,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="reason">
@@ -306,7 +306,7 @@
     <section name="PassConversationDetailStoreBookmarkSection" condition="view.forms.some(form =&gt; form.op === 'storeBookmark')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
         <form-single name="PassConversationDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -356,8 +356,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="note">
@@ -384,10 +384,10 @@
     <section name="PassConversationDetailDeletePostSection" condition="view.forms.some(form =&gt; form.op === 'deletePost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassConversationDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
-        <form-single name="PassConversationDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassConversationDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters,view.set['deletePost'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="deletePost"/>
@@ -434,8 +434,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="reason">
@@ -444,8 +444,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Post revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">

@@ -18,6 +18,12 @@
             </p>
             <p v-if="post.accepted"><strong>{{ t('Accepted answer') }}</strong></p>
             <p v-if="post.wiki">{{ t('Wiki post: eligible members may improve it') }}</p>
+            <p v-if="post.visibility === 'pending' && !post.capabilities.canRelease">
+                {{ t('Waiting for a moderator: the others do not see it yet') }}
+            </p>
+            <p v-else-if="post.visibility === 'rejected'">
+                {{ t('Refused by a moderator: the others do not see it') }}
+            </p>
             <nav :aria-label="t('Post actions')" class="post-actions">
                 <a :href="forumBase + '/p/' + post.postId">{{ t('Link to this post') }}</a>
                 <a
@@ -54,6 +60,11 @@
                     :href="formHref(post, 'AcceptAnswer')"
                     >{{ t('Accept answer') }}</a
                 >
+                <a
+                    v-if="topic.canAccept && post.accepted"
+                    :href="formHref(post, 'AcceptAnswer')"
+                    >{{ t('Clear the accepted answer') }}</a
+                >
                 <span v-if="post.capabilities.canRelease"
                     >{{ t('Held as possible spam; not delivered') }}</span
                 >
@@ -66,13 +77,7 @@
                 </button>
                 <a
                     v-if="post.capabilities.canDelete"
-                    :href="
-                        formHref(
-                            post,
-                            'DeletePost',
-                            '&expectedRevision=' + post.revision,
-                        )
-                    "
+                    :href="formHref(post, 'DeletePost')"
                     >{{ t('Delete') }}</a
                 >
             </nav>
@@ -241,7 +246,7 @@ module.exports = {
         },
         t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text },
         // the page's own form of an action, filled with the post
-        formHref(post, form, more = '') {
+        formHref(post, form) {
             const conversation = this.conversationId
             return (
                 '?' +
@@ -250,7 +255,6 @@ module.exports = {
                     : '') +
                 'postId=' +
                 encodeURIComponent(post.postId) +
-                more +
                 (conversation ? '#PassConversationDetail' : '#PassTopicDetail') +
                 form
             )

@@ -577,6 +577,24 @@ feature(
         },
     },
 )
+// a bookmark with a note and a reminder, as the page of bookmarks opens it to be changed
+function bookmarkEdited(siteId, postId) {
+    const remindDate = Math.floor(Date.now() / 60000) * 60000 + 86400000
+    const { bookmarkId } = run(F + 'store#Bookmark', { siteId, postId, note: 'Again', remindDate })
+    const page = (parameters) =>
+        ec.resource.script('component://mr-pass/screen/Shared/View.js')
+            .load('Bookmarks', siteId, parameters, { forum: '/forum', members: '/members', account: '/account' },
+                { authenticated: true, membershipState: 'active' }, null)
+    const chosen = page({ bookmarkId })
+    const values = chosen.formValues.storeBookmark
+    return {
+        remindDate,
+        none: page({}).forms,
+        forms: chosen.forms.map((form) => form.op),
+        values,
+        sent: new Date(values.remindDate).getTime(),
+    }
+}
 feature('server pages show tags, polls, reactions, history and bookmarks', {
     when() {
         login('john.doe')
@@ -622,20 +640,25 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
                 toRevision: '2',
             }),
             bookmarks: render('Forum/Bookmarks', {}),
+            edited: bookmarkEdited(siteId, rootId),
         }
     },
-    then({ tags, topic, history, bookmarks }) {
+    then({ tags, topic, history, bookmarks, edited }) {
         tags.errors.length === 0
         tags.html.includes('/forum?tag=Install%20Help')
         topic.errors.length === 0
         topic.html.includes('Which platform?')
         topic.html.includes('name="formAction" value="setReaction"')
         topic.html.includes('Wiki post')
-        topic.html.includes('PassTopicDetailStoreBookmark')
+        // a post's own forms are shown once the post is chosen
+        topic.html.includes('#PassTopicDetailStoreBookmark') && !topic.html.includes('id="PassTopicDetailStoreBookmark"')
         history.errors.length === 0
         history.html.includes('moqui-diff')
         history.html.includes('make')
         bookmarks.errors.length === 0
         bookmarks.html.includes('Unavailable post')
+        // the form of the bookmark chosen has its note and its reminder, which a save of it alone keeps
+        edited.none.length === 0 && edited.forms.length === 2
+        edited.values.note === 'Again' && edited.sent === edited.remindDate
     },
 })

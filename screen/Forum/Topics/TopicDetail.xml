@@ -182,7 +182,7 @@
     <section name="PassTopicDetailFlagPostSection" condition="view.forms.some(form =&gt; form.op === 'flagPost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#eqtmc -->
         <form-single name="PassTopicDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -232,8 +232,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="reason">
@@ -255,7 +255,7 @@
     <section name="PassTopicDetailStoreBookmarkSection" condition="view.forms.some(form =&gt; form.op === 'storeBookmark')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#e51t8 -->
         <form-single name="PassTopicDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -305,8 +305,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="note">
@@ -333,10 +333,10 @@
     <section name="PassTopicDetailAcceptAnswerSection" condition="view.forms.some(form =&gt; form.op === 'acceptAnswer')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailAcceptAnswer" action="${publicPath}/save"><h2>${ec.l10n.localize("Accept an answer")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailAcceptAnswer" action="${publicPath}/save"><h2>${ec.l10n.localize(view.post.accepted ? "Clear the accepted answer" : "Accept an answer")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#et8ar -->
-        <form-single name="PassTopicDetailAcceptAnswer" transition="save" map="Object.assign({},view.formValues['acceptAnswer'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassTopicDetailAcceptAnswer" transition="save" map="Object.assign({},view.formValues['acceptAnswer'] || {},ec.web.parameters,view.set['acceptAnswer'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="acceptAnswer"/>
@@ -383,17 +383,17 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Answer (empty to clear)">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Topic revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">
-            <default-field title="Accept an answer">
+            <default-field title="${view.post.accepted ? 'Clear the accepted answer' : 'Accept an answer'}">
               <submit/>
             </default-field>
           </field>
@@ -406,10 +406,10 @@
     <section name="PassTopicDetailDeletePostSection" condition="view.forms.some(form =&gt; form.op === 'deletePost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#e28b1 -->
-        <form-single name="PassTopicDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassTopicDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters,view.set['deletePost'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="deletePost"/>
@@ -456,8 +456,8 @@
             </default-field>
           </field>
           <field name="postId">
-            <default-field title="Post">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="reason">
@@ -466,8 +466,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Post revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">
@@ -487,7 +487,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailPreviewTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview a move, split or merge")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#epv6h -->
-        <form-single name="PassTopicDetailPreviewTopicAction" transition="save" map="Object.assign({},view.formValues['previewTopicAction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassTopicDetailPreviewTopicAction" transition="save" map="Object.assign({},view.formValues['previewTopicAction'] || {},ec.web.parameters,view.set['previewTopicAction'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="previewTopicAction"/>
@@ -544,8 +544,10 @@
             </default-field>
           </field>
           <field name="postIds">
-            <default-field title="Selected posts (comma separated)">
-              <text-line input-type="text"/>
+            <default-field title="Posts to move">
+              <check>
+                <list-options list="view.postOptions" key="${postId}" text="${label}"/>
+              </check>
             </default-field>
           </field>
           <field name="targetRootCommEventId">
@@ -575,7 +577,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassTopicDetailApplyTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Moderate topic")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#eai92 -->
-        <form-single name="PassTopicDetailApplyTopicAction" transition="save" map="Object.assign({},view.formValues['applyTopicAction'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassTopicDetailApplyTopicAction" transition="save" map="Object.assign({},view.formValues['applyTopicAction'] || {},ec.web.parameters,view.set['applyTopicAction'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="applyTopicAction"/>
@@ -654,13 +656,17 @@
             </default-field>
           </field>
           <field name="postIds">
-            <default-field title="Selected posts (comma separated)">
-              <text-line input-type="text"/>
+            <default-field title="Posts to move">
+              <check>
+                <list-options list="view.postOptions" key="${postId}" text="${label}"/>
+              </check>
             </default-field>
           </field>
           <field name="postId">
             <default-field title="Post (wiki, delete or restore)">
-              <text-line input-type="text"/>
+              <drop-down allow-empty="true">
+                <list-options list="view.postOptions" key="${postId}" text="${label}"/>
+              </drop-down>
             </default-field>
           </field>
           <field name="active">
@@ -715,8 +721,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Current topic revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">
@@ -783,8 +789,10 @@
             </default-field>
           </field>
           <field name="postIds">
-            <default-field title="Posts to copy into the case (comma separated)">
-              <text-line input-type="text"/>
+            <default-field title="Posts to copy into the case">
+              <check>
+                <list-options list="view.postOptions" key="${postId}" text="${label}"/>
+              </check>
             </default-field>
           </field>
           <field name="requestCategoryId">
@@ -1023,8 +1031,8 @@
             </default-field>
           </field>
           <field name="linkId">
-            <default-field title="Link">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="confirmAudience">
@@ -1108,8 +1116,10 @@
             </default-field>
           </field>
           <field name="postIds">
-            <default-field title="Posts to include (comma separated)">
-              <text-line input-type="text"/>
+            <default-field title="Posts to include">
+              <check>
+                <list-options list="view.postOptions" key="${postId}" text="${label}"/>
+              </check>
             </default-field>
           </field>
           <field name="reviewerUsername">
