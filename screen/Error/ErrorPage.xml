@@ -18,9 +18,9 @@
   <widgets>
     <render-mode>
       <text type="html"><![CDATA[
-<h1>${errorTitle}</h1>
-<p role="alert">${errorReason}</p>
-<p><a href="${startHref}">${ec.l10n.localize('Go to the start page')}</a></p>
+<h1>${html(errorTitle)}</h1>
+<p role="alert">${html(errorReason)}</p>
+<p><a href="${html(startHref)}">${ec.l10n.localize('Go to the start page')}</a></p>
       ]]></text>
     </render-mode>
   </widgets>
