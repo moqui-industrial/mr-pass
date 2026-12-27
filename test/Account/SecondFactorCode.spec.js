@@ -21,7 +21,8 @@ function sys(work) {
     }
 }
 function page(site, screenPath, parameters, method) {
-    const rendered = ec.screen.makeTest().rootScreen("component://mr-pass/screen/Pass.xml").render(
+    // as a browser asks for a page and sends a form: a refused one goes back to its page, which says why, once
+    const rendered = ec.screen.makeTest().rootScreen("component://mr-pass/screen/Pass.xml").header("Accept", "text/html,application/xhtml+xml").render(
         "Account/" + screenPath,
         {resolvedSiteId: site.siteId, publicHost: site.host, publicPath: "/account/" + screenPath, ...parameters},
         method || null
@@ -32,6 +33,7 @@ function page(site, screenPath, parameters, method) {
 }
 const post = (site, screenName, formAction, fields) =>
     page(site, screenName + "/save", {moquiSessionToken: ec.web.sessionToken, formAction, ...fields}, "post")
+const alertOf = html => /<p role="alert">([^<]*)<\/p>/.exec(html)?.[1] ?? null
 const signIn = (site, username, password = PASSWORD) => post(site, "Login", "startSession", {username, password})
 const send = (site, factorId, screenName = "SecondFactor") => post(site, screenName, "sendSessionCode", {factorId})
 const sentRows = userId =>
@@ -197,7 +199,7 @@ feature("a signed-in visitor has a code sent for the password change, good besid
         ec.user.internalLoginUser("sfc.change")
         const before = stored()
         // the form sent with no code, twice: the code is asked for, and nothing counts as a wrong one
-        const asked = [change(null), change(null)].map(answer => answer.errors.join(" "))
+        const asked = [change(null), change(null)].map(answer => answer.location)
         const form = page(PLAIN, "Settings").html
         const failures = Number(account().successiveFailedLogins || 0)
         const sent = send(PLAIN, "PASS_SFC_CHANGE_1", "Settings")
@@ -223,7 +225,8 @@ feature("a signed-in visitor has a code sent for the password change, good besid
     },
     then({before, form, asked, failures, sent, elsewhere, again, wrong, done, after, none}) {
         formsApart(form)
-        asked.every(text => text.includes("Authentication code required"))
+        asked == ["/account/Settings", "/account/Settings"]
+        alertOf(form).includes("Authentication code required")
         failures == 0
         form.includes('id="PassSecondFactorSendSessionCode"')
         // the box to end the other sign-ins too, sent unticked, is as it was sent
@@ -234,6 +237,7 @@ feature("a signed-in visitor has a code sent for the password change, good besid
         again.location == "/account/Settings?sent=true"
         wrong == before
         done.errors == []
+        done.location == "/account/Settings?saved=true"
         after != before
         none == []
     },
