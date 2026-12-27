@@ -305,7 +305,9 @@ function preferences(siteId, publicPath) {
                       ),
               )
               .join('') +
-          '<p><small>Turning one on sends a message to confirm it first.</small></p>' +
+          (marketing.acceptedAtOnce
+              ? ''
+              : '<p><small>Turning one on sends a message to confirm it first.</small></p>') +
           '<fieldset><legend>Why are you leaving? (optional)</legend>' +
           (marketing.reasons || [])
               .map(
