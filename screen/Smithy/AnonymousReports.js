@@ -12,7 +12,20 @@ const ACTIONS = new Set([
     "ui.service.request",
     "ui.navigation.change",
     "ui.data.write",
-    "ui.media.play"
+    "ui.media.play",
+    "ui.unknown",
+    // App operations recorded by the shared report editor.
+    "map.search.submit",
+    "finance.transaction.save",
+    "finance.dashboard.load",
+    "finance.accounts.refresh",
+    "code.project.import",
+    "code.history.load",
+    "code.history.save",
+    "keyboard.autocorrect.revert",
+    "keyboard.model.download",
+    "phone.notification.show",
+    "phone.call.place"
 ])
 const REASONS = new Set(["incorrect", "unresponsive", "missing", "slow", "unexpected", "other"])
 const STEPS = new Set(["ui", "service", "data", "input", "system"])
@@ -44,8 +57,12 @@ function codes(value, target, automatic) {
     return {mode: value.mode, events}
 }
 
-function inputOf(raw, config) {
-    if (config?.enabled !== true || typeof raw !== "string" || raw.length > 32768) return null
+// Set why.reason (and why.project once it is a configured project) before each refusal.
+function inputOf(raw, config, why = {}) {
+    why.reason = "config"
+    if (config?.enabled !== true) return null
+    why.reason = "packet"
+    if (typeof raw !== "string" || raw.length > 32768) return null
     let d
     try {
         d = JSON.parse(raw)
@@ -54,20 +71,26 @@ function inputOf(raw, config) {
     }
     const automatic = d?.format === "local.telemetry.v1"
     const keys = ["format", "project", "operationId", "confidential", "evidence"]
-    if (!automatic) keys.push("title", "body", "trace", "reason")
+    if (!automatic) keys.push("title", "body", "trace", "reason", "version")
     if (
         !only(d, keys) ||
         !(automatic || d.format === "local.issue.v1") ||
         (d.confidential !== true && !(automatic && d.confidential === undefined)) ||
         !valid(d.operationId, 36) ||
-        !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(d.operationId) ||
+        !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(d.operationId)
+    )
+        return null
+    why.reason = "project"
+    if (
         !valid(d.project, 250) ||
         !/^[\w.-]+(?:\/[\w.-]+){1,4}$/.test(d.project) ||
         !Object.hasOwn(config.projects || {}, d.project)
     )
         return null
+    why.project = d.project
     const target = config.projects[d.project]
     if (!valid(target?.repositoryId, 255) || (automatic && target.telemetryEnabled !== true)) return null
+    why.reason = "packet"
     const item = {project: d.project, operationId: d.operationId}
     let legacy
     if (!automatic) {
@@ -108,6 +131,10 @@ function inputOf(raw, config) {
                 })
             }
         if (d.reason) item.reason = d.reason
+        if (d.version !== undefined) {
+            if (!valid(d.version, 64) || /[\r\n]/.test(d.version)) return null
+            item.version = d.version.trim()
+        }
     }
     if (automatic || d.evidence !== undefined) {
         item.evidence = codes(d.evidence, target, automatic)
@@ -154,6 +181,7 @@ function file(siteId, parsed) {
     )
         return {accepted: false, busy: true}
     let issueNumber
+    let filed = null
     if (!automatic) {
         if (!one("mantle.party.Party", {partyId})) create("mantle.party.Party", {partyId, partyTypeEnumId: "PtyOrganization"})
         const issues = ec.resource.script("component://mr-mantle/service/mantle/smithy/SmithyIssues.js")({
@@ -162,7 +190,7 @@ function file(siteId, parsed) {
             text: x => String(x ?? ""),
             flag: x => x === true || x === "Y"
         })
-        const filed = issues.fileIssue({
+        filed = issues.fileIssue({
             r: {repo, git},
             partyId,
             title: d.title,
@@ -188,6 +216,12 @@ function file(siteId, parsed) {
     else row.issueNumber = issueNumber
     if (evidence) row.evidenceJson = JSON.stringify(evidence)
     create(ENTITY, row)
+    if (!automatic && filed != null) {
+        const appIssues = ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js")
+        if (typeof appIssues?.recordManualReport === "function") {
+            appIssues.recordManualReport({siteId, repo, partyId, filed, item: d, evidence, groupCode})
+        }
+    }
     return accepted
 }
 
@@ -195,7 +229,12 @@ function submit(siteId) {
     const web = ec.web,
         request = web.request
     web.response.setHeader("Cache-Control", "no-store")
-    const refuse = () => web.sendJsonResponse({accepted: false})
+    // One line per refusal: a reason code and a configured project id. Never report text, headers or addresses.
+    const warn = (reason, project) => ec.logger?.warn?.("Anonymous report refused: " + reason + " project=" + (project || "-"))
+    const refuse = (reason, project) => {
+        warn(reason, project)
+        web.sendJsonResponse({accepted: false})
+    }
     if (
         !siteId ||
         ec.user.userId ||
@@ -204,16 +243,17 @@ function submit(siteId) {
         request.getHeader("origin") ||
         request.getHeader("x-app-report") !== "1"
     )
-        return refuse()
+        return refuse("header")
     let config
     try {
         config = JSON.parse(ec.factory.getConfValue("pass@anonymous-reports") || "{}")
     } catch {
-        return refuse()
+        return refuse("config")
     }
-    if (ec.factory.getConfValue("pass@backend-url")) return refuse()
-    const parsed = inputOf(web.parameters.packet, config)
-    if (!parsed) return refuse()
+    if (ec.factory.getConfValue("pass@backend-url")) return refuse("config")
+    const why = {}
+    const parsed = inputOf(web.parameters.packet, config, why)
+    if (!parsed) return refuse(why.reason, why.project)
     const was = ec.artifactExecution.disableAuthz()
     let result
     try {
@@ -221,6 +261,7 @@ function submit(siteId) {
     } finally {
         if (!was) ec.artifactExecution.enableAuthz()
     }
+    if (result.accepted !== true) warn("file", parsed.item.project)
     web.sendJsonResponse(result)
 }
 ;({submit})
