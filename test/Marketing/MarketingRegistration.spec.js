@@ -251,6 +251,26 @@ feature("the operations are in both schema copies and route lists, and in the th
         headers.policyOf("marketing", "/Register", false).formAction.length == 0
     }
 })
+// a browser holds the redirects of a form's post to form-action 'self', so the payer reaches a provider's own page by a page of
+// this site that goes on by itself; a path here is a plain redirect
+feature("a payment at a provider's own page goes on to it by a page of the site, one here by a redirect", {
+    when() {
+        const answer = url => {
+            const out = ec.screen
+                .makeTest()
+                .rootScreen("component://mr-pass/test/Marketing/GoOnToPayment.xml")
+                .render("pay", {url}, "post")
+            return {text: String(out.output || ""), status: out.status, errors: out.errorMessages.length}
+        }
+        return {away: answer("https://pay.example.test/form?token=a&back=b"), here: answer("/marketing/Register?ref=1")}
+    },
+    then({away, here}) {
+        away.errors == 0 && here.errors == 0
+        away.text.includes('http-equiv="refresh" content="0;url=https://pay.example.test/form?token=a&amp;back=b"')
+        away.text.includes("Go on to the payment provider")
+        here.status == 302 && !here.text.includes("http-equiv")
+    }
+})
 feature("follow-up 5: the payment start sends the held visitor key, never under Do Not Track or GPC; the facade admits it", {
     when() {
         const tracking = ec.resource.script("component://mr-pass/script/TrackingLib.js")

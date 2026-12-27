@@ -1077,7 +1077,9 @@ function addMethod(context) {
             found.result.setupReference,
         )
     if (found.result.redirectUrl)
-        return ec.web?.response?.sendRedirect(found.result.redirectUrl)
+        return ec.resource
+            .script('component://mr-pass/service/pass/Account.js')
+            .goOnToPayment(found.result.redirectUrl)
     if (attributes && found.result.form)
         attributes[setupKey(context.site.siteId) + ':form'] = JSON.stringify(
             found.result.form,

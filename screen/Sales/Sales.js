@@ -36,7 +36,8 @@ function quoteOf() {
 }
 /* Run a post's operation and redirect: to done (a path and its parameters) on success, or back with the refusal as the error. */
 function post(operation, input, back, done) {
-    const out = portal.attempt(operation, input)
+    // in a transaction of its own, so that a refusal leaves the page's redirect standing
+    const out = portal.attempt(operation, input, {newTransaction: true})
     const s = ec.web.sessionAttributes
     if (out.error) {
         s.passSalesError = out.error.message
