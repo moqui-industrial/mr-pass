@@ -48,7 +48,8 @@ serializes retries and rate checks. The permanent receipt holds a scoped operati
 can review coded evidence, which expires after seven days. Standalone batches require separate opt-in.
 A report's request (`AppIssues.js` `reportRequest`) is made after the commit, or when a held report is approved. It has the
 issue's number and no text, and is in the repository's confidential project for the organization that owns the site. A client
-incident is filed only to a project of the same setting (`resolveRepositoryForIncident`).
+incident is filed after its own commit, only to a project of the same setting (`resolveRepositoryForIncident`). Its title is
+the name of the issue and of the request, which is in the same confidential project.
 
 Smithy is the PASS app `smithy`: pages under `mr-pass/screen/Smithy/`, operations under `mr-mantle/service/mantle/smithy/`, in the pattern described under [Forum](#forum). The git server, its REST, webhooks, mirrors and the pipeline engine are the framework's ([Git](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface-Git.md)).
 

@@ -2,11 +2,10 @@
 // Regression spec for confidential report Requests, client MonitorIncident EECA filing, and incident linking:
 // - Manual reports create a confidential SmithyIssue + CommunicationEvent and, once the forum does not hold them, a typed
 //   Request + RequestWorkEffort + RecordTag rows, which follows its issue when that is closed and opened again.
-// - EECA on MonitorIncident (source='client') files one confidential SmithyIssue + Request +
-//   RequestRecord + RequestWorkEffort + RecordTag rows + ReportEvidence (source='monitor');
-//   subsequent updates sync status without duplicating; non-client incidents are ignored, and so is one whose service no
-//   project of pass@anonymous-reports has.
-// - Manual reports match open client incidents by attached evidence first, else product+version,
+// - A MonitorIncident of source client is filed once, after its commit, as one confidential SmithyIssue + Request + RequestRecord +
+//   RequestWorkEffort + RecordTag rows (IncidentFiling). Its issue follows its status, and what people did with the issue stands.
+//   Other incidents are ignored, and so is one whose service no project of pass@anonymous-reports has.
+// - Manual reports match open client incidents filed in the same repository by attached evidence first, else version,
 //   and link via RequestRecord without merging or leaking confidential report text.
 // Run: ./moq test mr-pass --spec AppIssueFiling
 const SITE = "TEST_APP_ISSUES"
@@ -26,6 +25,7 @@ spec({
         }
         // the incidents' repositories are those of this setting
         const named = ["demo-auto", "demo-match"].map(slug => [projects[slug].path, {repositoryId: projects[slug].id}])
+        named[1][1].serviceName = "match-app"
         setConf("pass@anonymous-reports", JSON.stringify({enabled: true, projects: Object.fromEntries(named)}))
     }
 })
@@ -213,241 +213,209 @@ feature("P2: manual reports create a confidential issue, typed Request, work lin
     }
 })
 
-feature("P3: client MonitorIncident triggers EECA filing, deduplicates on updates, and ignores non-client incidents", {
+// An incident made or changed, with what is filed of it, which follows after the commit
+function incident(verb, fields) {
+    ec.service.sync().name(verb + "#moqui.monitor.MonitorIncident").parameters(fields).disableAuthz().call()
+    ec.factory.waitWorkerPoolEmpty(50)
+}
+const newIncident = fields => {
+    const monitorIncidentId = "INC_" + ec.user.randomString(8)
+    const defaults = {statusId: "MicOpen", severity: "major", source: "client", detectedDate: ec.user.nowTimestamp}
+    incident("create", {monitorIncidentId, ...defaults, ...fields})
+    return monitorIncidentId
+}
+const rowsOf = (entity, condition) => Array.from(ec.entity.find(entity).condition(condition).disableAuthz().list())
+const requestLinks = monitorIncidentId =>
+    rowsOf("mantle.request.RequestRecord", {recordEntityName: "moqui.monitor.MonitorIncident", recordId: monitorIncidentId})
+// What an incident was filed as, now: how many issues and requests, and the states of its own
+function filed(monitorIncidentId) {
+    const filing = rowsOf("pass.smithy.IncidentFiling", {monitorIncidentId})[0]
+    const {repositoryId, issueNumber, requestId} = filing
+    const issue = rowsOf("mantle.smithy.SmithyIssue", {repositoryId, issueNumber})[0]
+    const [task] = rowsOf("mantle.work.effort.WorkEffort", {workEffortId: issue.workEffortId})
+    const [request] = rowsOf("mantle.request.Request", {requestId})
+    return {workEffortId: issue.workEffortId, issueNumber, requestId, confidential: issue.confidential, task: task.statusId, request: request.statusId}
+}
+const states = monitorIncidentId => {
+    const {task, request} = filed(monitorIncidentId)
+    return task + " " + request
+}
+const setTask = (fields, verb = "set#TaskStatus") => {
+    ec.service.sync().name("mantle.work.TaskServices." + verb).parameters(fields).disableAuthz().call()
+    ec.factory.waitWorkerPoolEmpty(50)
+}
+const issuesIn = slug => rowsOf("mantle.smithy.SmithyIssue", {repositoryId: projects[slug].id}).length
+
+feature("P3: a client incident is filed once, after it is saved, and its issue is closed at its end and opened again when it is back", {
     when() {
-        const repoId = projects["demo-auto"].id
-        const serverIncId = "INC_SRV_" + ec.user.randomString(6)
+        newIncident({title: "Server error spike", source: "regression", serviceName: "demo-auto", version: "1.0.0"})
+        const afterServer = issuesIn("demo-auto")
+
+        // a title is a client's words: any characters
+        const title = "Completion drop in <ExampleTask>"
+        const id = newIncident({title, serviceName: "demo-auto", version: "1.1.0"})
+        const first = filed(id)
         ec.service
             .sync()
-            .name("create#moqui.monitor.MonitorIncident")
+            .name("create#moqui.monitor.MonitorRegression")
             .parameters({
-                monitorIncidentId: serverIncId,
-                title: "Server error spike",
-                severity: "major",
-                statusId: "MicOpen",
-                source: "regression",
+                monitorRegressionId: "REG_" + ec.user.randomString(8),
                 serviceName: "demo-auto",
-                version: "1.0.0",
-                detectedDate: ec.user.nowTimestamp
+                metric: "completion",
+                baselineVersion: "1.0.0",
+                candidateVersion: "1.1.0",
+                baselineValue: 0.95,
+                candidateValue: 0.62,
+                statusId: "MrgOpen",
+                monitorIncidentId: id
             })
             .disableAuthz()
             .call()
-        const afterServer = ec.entity
-            .find("mantle.smithy.SmithyIssue")
-            .condition({repositoryId: repoId})
-            .disableAuthz()
-            .list().length
+        // a regression that joins the incident later: the tag of its metric comes with the incident's next change
+        incident("update", {monitorIncidentId: id, severity: "critical"})
+        const links = requestLinks(id)
+        const request = rowsOf("mantle.request.Request", {requestId: first.requestId})[0]
+        const tags = tagCodesOf(first.requestId)
 
-        // Client incident + MonitorRegression opens one confidential issue + Request + RequestRecord + ReportEvidence + tags
-        const clientIncId = "INC_CLI_" + ec.user.randomString(6)
-        ec.service
-            .sync()
-            .name("create#moqui.monitor.MonitorIncident")
-            .parameters({
-                monitorIncidentId: clientIncId,
-                title: "Completion drop in ExampleTask",
-                severity: "major",
-                statusId: "MicOpen",
-                source: "client",
-                serviceName: "demo-auto",
-                version: "1.1.0",
-                detectedDate: ec.user.nowTimestamp
-            })
-            .disableAuthz()
-            .call()
-        const regParams = {
-            monitorRegressionId: "REG_CLI_" + ec.user.randomString(6),
-            serviceName: "demo-auto",
-            metric: "completion",
-            baselineVersion: "1.0.0",
-            candidateVersion: "1.1.0",
-            baselineValue: 0.95,
-            candidateValue: 0.62,
-            statusId: "MrgOpen",
-            monitorIncidentId: clientIncId
+        const steps = {}
+        for (const statusId of ["MicMonitoring", "MicResolved", "MicReopened"]) {
+            incident("update", {monitorIncidentId: id, statusId})
+            steps[statusId] = states(id)
         }
-        const regEntity = ec.entity.makeValue("moqui.monitor.MonitorRegression")
-        if (regEntity.getEntityDefinition?.()?.isField?.("subject")) {
-            regParams.subject = "demo-auto:ExampleTask/step1/timeout"
-        }
-        ec.service.sync().name("create#moqui.monitor.MonitorRegression").parameters(regParams).disableAuthz().call()
-        // Trigger an update on the incident so the EECA refreshes evidence and signal-type tag from the regression
-        ec.service
-            .sync()
-            .name("update#moqui.monitor.MonitorIncident")
-            .parameters({monitorIncidentId: clientIncId, severity: "critical"})
-            .disableAuthz()
-            .call()
-
-        const issuesAfterCreate = Array.from(
-            ec.entity.find("mantle.smithy.SmithyIssue").condition({repositoryId: repoId}).disableAuthz().list()
-        )
-        const evAfterCreate = Array.from(
-            ec.entity
-                .find("pass.smithy.ReportEvidence")
-                .condition({siteId: SITE, repositoryId: repoId, source: "monitor", operationId: clientIncId})
-                .disableAuthz()
-                .list()
-        )
-        const recLinks = Array.from(
-            ec.entity
-                .find("mantle.request.RequestRecord")
-                .condition({recordEntityName: "moqui.monitor.MonitorIncident", recordId: clientIncId})
-                .disableAuthz()
-                .list()
-        )
-        const reqInitial = recLinks[0]
-            ? ec.entity.find("mantle.request.Request").condition("requestId", recLinks[0].requestId).disableAuthz().one()
-            : null
-        const initialTags = reqInitial ? tagCodesOf(reqInitial.requestId) : []
-
-        // Update incident to MicResolved -> updates Request & WorkEffort status, no duplicate issue
-        ec.service
-            .sync()
-            .name("update#moqui.monitor.MonitorIncident")
-            .parameters({monitorIncidentId: clientIncId, statusId: "MicResolved"})
-            .disableAuthz()
-            .call()
-        const reqResolved = reqInitial
-            ? ec.entity.find("mantle.request.Request").condition("requestId", reqInitial.requestId).disableAuthz().one()
-            : null
-        const taskResolved = issuesAfterCreate[0]
-            ? ec.entity
-                  .find("mantle.work.effort.WorkEffort")
-                  .condition("workEffortId", issuesAfterCreate[0].workEffortId)
-                  .disableAuthz()
-                  .one()
-            : null
-
-        // Reopen incident -> Request and WorkEffort reopen, still only 1 issue and 1 ReportEvidence
-        ec.service
-            .sync()
-            .name("update#moqui.monitor.MonitorIncident")
-            .parameters({monitorIncidentId: clientIncId, statusId: "MicReopened"})
-            .disableAuthz()
-            .call()
-        const issuesAfterUpdates = Array.from(
-            ec.entity.find("mantle.smithy.SmithyIssue").condition({repositoryId: repoId}).disableAuthz().list()
-        )
-        const evAfterUpdates = Array.from(
-            ec.entity
-                .find("pass.smithy.ReportEvidence")
-                .condition({siteId: SITE, repositoryId: repoId, source: "monitor", operationId: clientIncId})
-                .disableAuthz()
-                .list()
-        )
-        const reqReopened = reqInitial
-            ? ec.entity.find("mantle.request.Request").condition("requestId", reqInitial.requestId).disableAuthz().one()
-            : null
-        const taskReopened = issuesAfterCreate[0]
-            ? ec.entity
-                  .find("mantle.work.effort.WorkEffort")
-                  .condition("workEffortId", issuesAfterCreate[0].workEffortId)
-                  .disableAuthz()
-                  .one()
-            : null
 
         // one of a service that no project of the setting has: kept, and filed nowhere
-        const otherIncId = "INC_OTH_" + ec.user.randomString(6)
-        ec.service
-            .sync()
-            .name("create#moqui.monitor.MonitorIncident")
-            .parameters({
-                monitorIncidentId: otherIncId,
-                title: "Slow start",
-                severity: "minor",
-                statusId: "MicOpen",
-                source: "client",
-                serviceName: "demo-manual",
-                detectedDate: ec.user.nowTimestamp
-            })
-            .disableAuthz()
-            .call()
-        const other = {
-            kept: ec.entity.find("moqui.monitor.MonitorIncident").condition("monitorIncidentId", otherIncId).disableAuthz().count(),
-            filed: ec.entity.find("pass.smithy.ReportEvidence").condition("operationId", otherIncId).disableAuthz().count()
-        }
-
+        const otherId = newIncident({title: "Slow start", serviceName: "demo-manual"})
         return {
-            other,
             afterServer,
-            issueCountCreate: issuesAfterCreate.length,
-            confidential: issuesAfterCreate[0]?.confidential || null,
-            evCountCreate: evAfterCreate.length,
-            evIssueMatch: evAfterCreate[0]?.issueNumber === issuesAfterCreate[0]?.issueNumber,
-            recLinkCount: recLinks.length,
-            reqType: reqInitial?.requestTypeEnumId || null,
-            reqStatusInitial: reqInitial?.statusId || null,
-            initialTags,
-            reqStatusResolved: reqResolved?.statusId || null,
-            taskStatusResolved: taskResolved?.statusId || null,
-            issueCountFinal: issuesAfterUpdates.length,
-            evCountFinal: evAfterUpdates.length,
-            reqStatusReopened: reqReopened?.statusId || null,
-            taskStatusReopened: taskReopened?.statusId || null
+            first,
+            links: links.map(link => link.requestId),
+            requestType: request.requestTypeEnumId,
+            named: request.requestName === title,
+            tags,
+            steps,
+            last: {issues: issuesIn("demo-auto"), requests: requestLinks(id).length},
+            other: {
+                kept: rowsOf("moqui.monitor.MonitorIncident", {monitorIncidentId: otherId}).length,
+                filed: rowsOf("pass.smithy.IncidentFiling", {monitorIncidentId: otherId}).length
+            }
         }
     },
-    then({
-        other,
-        afterServer,
-        issueCountCreate,
-        confidential,
-        evCountCreate,
-        evIssueMatch,
-        recLinkCount,
-        reqType,
-        reqStatusInitial,
-        initialTags,
-        reqStatusResolved,
-        taskStatusResolved,
-        issueCountFinal,
-        evCountFinal,
-        reqStatusReopened,
-        taskStatusReopened
-    }) {
-        other.kept === 1 && other.filed === 0
+    then({afterServer, first, links, requestType, named, tags, steps, last, other}) {
         afterServer === 0
-        issueCountCreate === 1
-        confidential === "Y"
-        evCountCreate === 1
-        evIssueMatch === true
-        recLinkCount === 1
-        reqType === "RqtBugFix"
-        reqStatusInitial === "ReqSubmitted"
-        initialTags.includes("auto")
-        initialTags.includes("completion")
-        initialTags.includes("demo-auto")
-        reqStatusResolved === "ReqCompleted"
-        taskStatusResolved === "WeComplete"
-        issueCountFinal === 1
-        evCountFinal === 1
-        reqStatusReopened === "ReqInProgress"
-        taskStatusReopened === "WeInProgress"
+        first.confidential === "Y"
+        first.request === "ReqSubmitted"
+        links == [first.requestId]
+        requestType === "RqtBugFix"
+        named === true
+        tags == ["auto", "completion", "demo-auto"]
+        steps.MicMonitoring === first.task + " ReqInProgress"
+        steps.MicResolved === "WeComplete ReqCompleted"
+        /^We(?!Complete|Closed|Cancelled)\w+ ReqInProgress$/.test(steps.MicReopened)
+        last == {issues: 1, requests: 1}
+        other == {kept: 1, filed: 0}
     }
 })
 
-feature("P4: manual reports link to open client incidents by evidence first, else product+version, without merging or leaking text", {
+feature("P3: what people do with an incident's issue stands, and an incident is saved whatever becomes of its issue", {
+    when() {
+        // closed by somebody: the incident goes on, ends and comes back
+        const byHand = newIncident({title: "Stall in ExampleList", serviceName: "demo-auto"})
+        setTask({workEffortId: filed(byHand).workEffortId, statusId: "WeCancelled"})
+        const closed = [states(byHand)]
+        for (const statusId of ["MicMitigating", "MicResolved", "MicReopened"]) {
+            incident("update", {monitorIncidentId: byHand, statusId})
+            closed.push(states(byHand))
+        }
+
+        // closed at the incident's end, opened again and closed by somebody (by a form of the task, which leaves its completion
+        // date as it was), and the incident comes back
+        const again = newIncident({title: "Stall in ExampleTree", serviceName: "demo-auto"})
+        incident("update", {monitorIncidentId: again, statusId: "MicResolved"})
+        const {workEffortId} = filed(again)
+        const {transitionList} = ec.service.sync().name("mantle.work.TaskServices.get#TaskStatusFlow").parameters({workEffortId}).disableAuthz().call()
+        const open = Array.from(transitionList).find(({toStatusId}) => !toStatusId.startsWith("WeC"))
+        setTask({workEffortId, statusId: open.toStatusId}, "update#Task")
+        const opened = states(again)
+        setTask({workEffortId, statusId: "WeComplete"}, "update#Task")
+        incident("update", {monitorIncidentId: again, statusId: "MicReopened"})
+        const closedAgain = states(again)
+
+        // work under it is still open: it is not completed, and the incident ends all the same
+        const above = newIncident({title: "Stall in ExampleTable", serviceName: "demo-auto"})
+        const task = rowsOf("mantle.work.effort.WorkEffort", {workEffortId: filed(above).workEffortId})[0]
+        ec.service
+            .sync()
+            .name("create#mantle.work.effort.WorkEffort")
+            .parameters({
+                parentWorkEffortId: task.workEffortId,
+                rootWorkEffortId: task.rootWorkEffortId,
+                workEffortTypeEnumId: "WetTask",
+                workEffortName: "Find the cause",
+                statusId: "WeInProgress"
+            })
+            .disableAuthz()
+            .call()
+        const before = states(above)
+        incident("update", {monitorIncidentId: above, statusId: "MicResolved"})
+        const ended = rowsOf("moqui.monitor.MonitorIncident", {monitorIncidentId: above})[0].statusId
+
+        // in one transaction with the incident nothing is filed yet
+        const within = ec.transaction.runRequireNew(null, "Could not make an incident", () => {
+            const monitorIncidentId = "INC_" + ec.user.randomString(8)
+            ec.service
+                .sync()
+                .name("create#moqui.monitor.MonitorIncident")
+                .parameters({monitorIncidentId, statusId: "MicOpen", source: "client", serviceName: "demo-auto", title: "Stall in ExampleChart"})
+                .disableAuthz()
+                .call()
+            return {monitorIncidentId, filed: rowsOf("pass.smithy.IncidentFiling", {monitorIncidentId}).length}
+        })
+        ec.factory.waitWorkerPoolEmpty(50)
+        return {
+            closed,
+            opened,
+            closedAgain,
+            before,
+            after: states(above),
+            ended,
+            within: within.filed,
+            // the project is taken out of the setting: the issue is followed no more
+            removed: withConf("pass@anonymous-reports", JSON.stringify({enabled: true, projects: {}}), () => {
+                incident("update", {monitorIncidentId: within.monitorIncidentId, statusId: "MicMitigating"})
+                return states(within.monitorIncidentId)
+            }),
+            later: rowsOf("pass.smithy.IncidentFiling", {monitorIncidentId: within.monitorIncidentId}).length
+        }
+    },
+    then({closed, opened, closedAgain, before, after, ended, within, removed, later}) {
+        closed.every(state => state === "WeCancelled ReqCompleted")
+        opened.endsWith(" ReqInProgress")
+        closedAgain === "WeComplete ReqCompleted"
+        after === before
+        ended === "MicResolved"
+        within === 0
+        removed.endsWith(" ReqSubmitted")
+        later === 1
+    }
+})
+
+feature("P4: manual reports link to open client incidents by evidence first, else version, without merging or leaking text", {
     when() {
         const repoId = projects["demo-match"].id
         const incA = "INC_MA_" + ec.user.randomString(6)
         const incB = "INC_MB_" + ec.user.randomString(6)
 
         // Incident A (version 2.0.0) has evidence matching ui.list.load / data / failed
-        ec.service
-            .sync()
-            .name("create#moqui.monitor.MonitorIncident")
-            .parameters({
+        incident("create", {
                 monitorIncidentId: incA,
                 title: "List load failures in demo-match",
                 severity: "major",
                 statusId: "MicOpen",
                 source: "client",
-                serviceName: "demo-match",
+                serviceName: "match-app",
                 version: "2.0.0",
                 detectedDate: new Date(Date.now() - 120000)
             })
-            .disableAuthz()
-            .call()
         ec.service
             .sync()
             .name("create#moqui.monitor.MonitorIncidentEvidence")
@@ -463,7 +431,7 @@ feature("P4: manual reports link to open client incidents by evidence first, els
             .call()
         const regAParams = {
             monitorRegressionId: "REG_MA_" + ec.user.randomString(6),
-            serviceName: "demo-match",
+            serviceName: "match-app",
             metric: "completion",
             baselineVersion: "1.9.0",
             candidateVersion: "2.0.0",
@@ -479,21 +447,16 @@ feature("P4: manual reports link to open client incidents by evidence first, els
         ec.service.sync().name("create#moqui.monitor.MonitorRegression").parameters(regAParams).disableAuthz().call()
 
         // Incident B (version 2.1.0) is for a different action
-        ec.service
-            .sync()
-            .name("create#moqui.monitor.MonitorIncident")
-            .parameters({
+        incident("create", {
                 monitorIncidentId: incB,
                 title: "Media play stall in demo-match",
                 severity: "major",
                 statusId: "MicOpen",
                 source: "client",
-                serviceName: "demo-match",
+                serviceName: "match-app",
                 version: "2.1.0",
                 detectedDate: ec.user.nowTimestamp
             })
-            .disableAuthz()
-            .call()
         ec.service
             .sync()
             .name("create#moqui.monitor.MonitorIncidentEvidence")
@@ -534,12 +497,7 @@ feature("P4: manual reports link to open client incidents by evidence first, els
         ).map(l => l.requestId)
 
         // Check no confidential text leaked into Incident A's issue, task, or incident record
-        const incAEv = ec.entity
-            .find("pass.smithy.ReportEvidence")
-            .condition({siteId: SITE, repositoryId: repoId, source: "monitor", operationId: incA})
-            .disableAuthz()
-            .one()
-        const incAIssue = requestForIssue(repoId, incAEv.issueNumber)
+        const incAIssue = requestForIssue(repoId, filed(incA).issueNumber)
         const incAComm = ec.entity
             .find("mantle.party.communication.CommunicationEvent")
             .condition("communicationEventId", incAIssue.issue.rootCommEventId)
@@ -576,12 +534,7 @@ feature("P4: manual reports link to open client incidents by evidence first, els
         ).map(l => l.requestId)
 
         // Resolve Incident B and verify a new manual report on 2.1.0 does NOT link to the resolved incident
-        ec.service
-            .sync()
-            .name("update#moqui.monitor.MonitorIncident")
-            .parameters({monitorIncidentId: incB, statusId: "MicResolved"})
-            .disableAuthz()
-            .call()
+        incident("update", {monitorIncidentId: incB, statusId: "MicResolved"})
         const op3 = "20000003-bbbb-4000-8000-eeeeeeeeeeee"
         sendManual("demo-match", {
             operationId: op3,
@@ -614,8 +567,7 @@ feature("P4: manual reports link to open client incidents by evidence first, els
             linksA,
             leaked1:
                 String(incAComm?.body || "").includes(canary1) ||
-                String(incARow?.summary || "").includes(canary1) ||
-                String(incAEv?.evidenceJson || "").includes(canary1),
+                String(incARow?.summary || "").includes(canary1),
             manual2ReqId: manual2.req.requestId,
             linksB,
             links3Count: links3.length

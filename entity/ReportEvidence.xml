@@ -8,6 +8,20 @@
         <field name="operationId" type="id-long" is-pk="true"/>
         <field name="payloadHash" type="text-medium"/>
     </entity>
+    <!-- The issue that a client incident was filed as, for good, and its request. Written by AppIssues.js alone. The issue is a
+        mantle.smithy.SmithyIssue, with no relationship to it, as a PASS server may run without Mantle. -->
+    <entity package="pass.smithy" entity-name="IncidentFiling" cache="never">
+        <field name="monitorIncidentId" type="id" is-pk="true"/>
+        <field name="siteId" type="id"/>
+        <field name="repositoryId" type="id"/>
+        <field name="issueNumber" type="number-integer"/>
+        <field name="requestId" type="id"/>
+        <field name="incidentStatusId" type="id"><description>The incident's status that the issue last followed</description></field>
+        <field name="closedDate" type="date-time"><description>When the incident's end closed the issue (its task's
+            actualCompletionDate): its return opens the issue again while that is still so. None when somebody else closed it.</description></field>
+        <relationship type="one-nofk" related="moqui.monitor.MonitorIncident"/>
+        <index name="PASS_INC_FILING_ISS"><index-field name="repositoryId"/><index-field name="issueNumber"/></index>
+    </entity>
     <!-- Separate from issue text. No user, device, session, account, URL or request data. -->
     <entity package="pass.smithy" entity-name="ReportEvidence" cache="never">
         <field name="siteId" type="id" is-pk="true"/>

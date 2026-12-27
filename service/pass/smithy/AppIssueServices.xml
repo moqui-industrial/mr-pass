@@ -19,7 +19,7 @@
     <!-- hemp: mr-pass:process/TakeAnonymousReport -->
     <service verb="follow" noun="ReportIssue" authenticate="anonymous-all" allow-remote="false">
         <description>Internal, queued by the ReportRequestFollowsIssue rule of entity/AppIssues.eecas.xml: the request of a
-            report's issue is completed when the issue's task is closed, with its resolution, and in progress again when that is
+            report's or an incident's issue is completed when the issue's task is closed, with its resolution, and in progress again when that is
             opened again.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -27,11 +27,19 @@
         </in-parameters>
         <actions><script>ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js").followIssue(workEffortId, wasClosed)</script></actions>
     </service>
-    <service verb="file" noun="Incident" authenticate="anonymous-all" allow-remote="false">
-        <description>Create or update a confidential SmithyIssue, linked Request, RequestRecord, RequestWorkEffort,
-            RecordTag rows and ReportEvidence (source=monitor, operationId=monitorIncidentId) for a client
-            MonitorIncident, in the repository of the project of pass@anonymous-reports that has its service. With the inbox on
-            and no such project, nothing is filed and an error in the log names the incident and its service. Deduplicates by ReportEvidence so updates update status without creating duplicate issues.</description>
+    <service verb="queue" noun="Incident" authenticate="anonymous-all" allow-remote="false">
+        <description>Internal, of the AppIssueOnClientIncident rule (entity/AppIssues.eecas.xml): a client MonitorIncident was made or
+            changed, so file#Incident runs after the commit. Nothing while the inbox (pass@anonymous-reports) is off.</description>
+        <in-parameters><parameter name="monitorIncidentId" required="true"/></in-parameters>
+        <actions><script>ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js").queueIncident(monitorIncidentId)</script></actions>
+    </service>
+    <service verb="file" noun="Incident" authenticate="anonymous-all" allow-remote="false" transaction="ignore">
+        <description>Internal, queued for after the commit of each change of a client MonitorIncident (queue#Incident): files it once as a confidential SmithyIssue with a Request, RequestRecord,
+            RequestWorkEffort and RecordTag rows (IncidentFiling says so for good), in the repository of the project of
+            pass@anonymous-reports that has its service. Each step is in a transaction of its own.
+            When the incident goes to another status the issue follows: closed at its end, unless it may not be, and opened again
+            when the incident comes back and its end had closed it. With the inbox on and no such project, nothing is filed and
+            an error in the log names the incident and its service.</description>
         <in-parameters>
             <parameter name="monitorIncidentId" required="true"/>
         </in-parameters>
@@ -42,8 +50,6 @@
             <parameter name="repositoryId"/>
             <parameter name="issueNumber" type="Integer"/>
             <parameter name="requestId"/>
-            <parameter name="workEffortId"/>
-            <parameter name="statusId"/>
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js").fileIncident(monitorIncidentId))</script>

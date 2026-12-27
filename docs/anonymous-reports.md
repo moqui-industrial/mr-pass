@@ -55,9 +55,10 @@ Each report also makes a request (`mantle.request.Request`) that follows its con
 
 The request is made after the report is saved. If that fails, the log has an error and the report stays.
 The forum holds the first posts of a reporter for review. Such a report gets its request when it is approved.
+Its reason is kept for seven days. When it is approved later, its request is a bug fix with the tag `manual` only.
 
-**Upgrading.** `pass.smithy.ReportEvidence` has a new column `version`, which the server adds when it starts, unless that is
-turned off. Reports need it.
+**Upgrading.** `pass.smithy.ReportEvidence` has a new column `version`, and `pass.smithy.IncidentFiling` is a new table.
+The server adds both when it starts, unless that is turned off. Reports need both.
 Requests that an earlier build made for reports (their `filedByPartyId` starts with `Report`) keep the form they had.
 Give each the name and project (`rootWorkEffortId`, the repository's `confidentialWorkEffortId`) of a new one, delete its
 `RequestCommEvent` row, and index requests again.
@@ -70,7 +71,16 @@ Nothing makes such incidents yet.
 - The inbox must be on. The issue goes to the project of `pass@anonymous-reports` that has the incident's service:
   its `serviceName` or `product`, its path, or the last part of its path.
 - If no project has the service, or its repository does not take reports, nothing is filed. An error in the log names the
-  incident and the service. The incident itself is saved.
+  incident and the service.
+- It is filed after the incident is saved. If that fails, the log has an error and the incident stays.
+  The next change of the incident tries again.
+- An incident whose project is taken out of the setting is followed no more.
+- It is filed once, however long it lasts. `pass.smithy.IncidentFiling` keeps the issue and the request of each incident for good.
+- The issue is closed when the incident is resolved. With open work under it, or a status flow that has no way there, it stays
+  open and the log has a warning.
+- If the incident comes back, the issue is opened again only when the incident had closed it. An issue that somebody closed, or
+  gave another resolution, stays closed.
+- The request follows the issue, as that of a report does. It is in progress once the incident is mitigated or watched.
 
 ```json
 {"enabled":true,"projects":{"group/project":{"repositoryId":"repository-id","serviceName":"phone-app"}}}

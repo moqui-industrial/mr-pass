@@ -4,13 +4,14 @@
 //   linked to the task of its confidential issue (RequestWorkEffort), with tags. It says that there is a report and no more: its
 //   name is a number, and it is in the repository's confidential project, so it is its Owners' to see (RequestScope.js in
 //   mr-mantle). It is done when its issue is (followIssue).
-// - A client incident (fileIncident): one confidential SmithyIssue, its Request, RequestRecord, RequestWorkEffort, tags and
-//   ReportEvidence (source=monitor, operationId=monitorIncidentId), in the repository that pass@anonymous-reports names for its
-//   service.
-// - Matching: a manual report's request is linked (RequestRecord) to an open client incident, by the attached evidence first, else
-//   by product and version. Nothing of the report's text goes to the incident.
+// - A client incident (fileIncident, after each change of it is saved): one confidential SmithyIssue with its Request, RequestRecord,
+//   RequestWorkEffort and tags, in the repository that pass@anonymous-reports names for its service. The IncidentFiling row says
+//   that it was filed and where, for good. The issue is closed when the incident is resolved, and opened again when that comes back,
+//   but what people did with the issue stands.
+// - Matching: a manual report's request is linked (RequestRecord) to an open client incident filed in the same repository, by the
+//   attached evidence first, else by version. Nothing of the report's text goes to the incident.
 // hemp: mr-pass:process/TakeAnonymousReport
-const {blank, call, find, json, one, rows, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, call, find, json, one, rows, text, uncheckedCall} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const EVIDENCE = "pass.smithy.ReportEvidence"
 const REQUEST = "mantle.request.Request"
 const REQUEST_WORK = "mantle.request.RequestWorkEffort"
@@ -24,6 +25,7 @@ const OPEN_INCIDENT_STATUSES = ["MicOpen", "MicMitigating", "MicMonitoring", "Mi
 const CLOSED_WORK_STATUSES = ["WeComplete", "WeClosed", "WeCancelled"]
 const ISSUE = "mantle.smithy.SmithyIssue"
 const REPOSITORY = "mantle.smithy.SmithyRepository"
+const FILING = "pass.smithy.IncidentFiling"
 const WORK = "mantle.work.effort.WorkEffort"
 
 const lower = value => text(value).toLowerCase()
@@ -107,17 +109,9 @@ function tagRequest(requestId, organizationPartyId, rawTags) {
             }
         }
         if (!def || def.retiredDate != null) continue
-        const existing = ec.entity
-            .find(RECORD_TAG)
-            .condition({
-                recordEntityName: REQUEST,
-                recordId: requestId,
-                recordTagDefinitionId: def.recordTagDefinitionId,
-                thruDate: null
-            })
-            .disableAuthz()
-            .one()
-        if (!existing) {
+        // one that somebody took off stays off
+        const {recordTagDefinitionId} = def
+        if (!find(RECORD_TAG, {recordEntityName: REQUEST, recordId: requestId, recordTagDefinitionId}).count()) {
             ec.entity
                 .makeValue(RECORD_TAG)
                 .setFields(
@@ -164,13 +158,6 @@ function ensureRequestRecord(requestId, recordEntityName, recordId) {
 }
 
 // ===== match manual report to open client MonitorIncident =====
-function serviceMatchesProduct(serviceName, repo, project) {
-    const svc = lower(serviceName)
-    if (!svc) return false
-    const candidates = [repo?.componentName, repo?.slug, repo?.repositoryPath, project].map(lower).filter(Boolean)
-    return candidates.some(name => name === svc || name.endsWith("/" + svc))
-}
-
 function subjectTokens(value) {
     return lower(value)
         .split(/[:/,\s]+/)
@@ -186,8 +173,8 @@ function regressionSubject(row) {
 }
 
 function matchOpenIncident(o) {
-    const {repo, project, version, reason, evidence, groupCode} = o
-    const openIncidents = Array.from(
+    const {repo, version, reason, evidence, groupCode} = o
+    const open = Array.from(
         ec.entity
             .find(INCIDENT)
             .condition("source", "client")
@@ -196,7 +183,12 @@ function matchOpenIncident(o) {
             .limit(200)
             .disableAuthz()
             .list()
-    ).filter(inc => serviceMatchesProduct(inc.serviceName, repo, project))
+    )
+    if (!open.length) return null
+    // those that are filed in this repository, by whichever name the setting gives it
+    const filings = find(FILING, {repositoryId: repo.repositoryId}).condition("monitorIncidentId", "in", open.map(inc => inc.monitorIncidentId))
+    const here = new Set(Array.from(filings.list(), filing => filing.monitorIncidentId))
+    const openIncidents = open.filter(inc => here.has(inc.monitorIncidentId))
     if (!openIncidents.length) return null
 
     const events = Array.isArray(evidence?.events) ? evidence.events : []
@@ -289,14 +281,14 @@ function matchOpenIncident(o) {
                 best = inc
             }
         }
-        if (best) return {incident: best, matchKind: "evidence"}
+        if (best) return {incident: best}
     }
 
-    // Priority 2: fallback to app/product and version
+    // Priority 2: the version
     const wantedVersion = lower(version)
     if (wantedVersion) {
         for (const inc of openIncidents) {
-            if (lower(inc.version) === wantedVersion) return {incident: inc, matchKind: "product_version"}
+            if (lower(inc.version) === wantedVersion) return {incident: inc}
             const regressions = Array.from(
                 ec.entity
                     .find(REGRESSION)
@@ -305,21 +297,44 @@ function matchOpenIncident(o) {
                     .list()
             )
             if (regressions.some(reg => lower(reg.candidateVersion) === wantedVersion)) {
-                return {incident: inc, matchKind: "product_version"}
+                return {incident: inc}
             }
         }
     }
     return null
 }
 
-// ===== the request of a manual report =====
-// The party that stands for all who report to a repository (AnonymousReports.js file)
+// ===== the request of a confidential issue made here =====
+// The parties that stand for all who report to a repository (AnonymousReports.js file) and for the monitor
 const reporterOf = repositoryId => "Report" + core().forum.hash(repositoryId).slice(0, 22)
+const monitorOf = repositoryId => "Monitor" + core().forum.hash(repositoryId).slice(0, 21)
 const requestsOf = (workEffortId, filedByPartyId) =>
     rows(REQUEST_WORK, {workEffortId})
         .map(link => one(REQUEST, {requestId: link.requestId}))
         .filter(request => request?.filedByPartyId === filedByPartyId)
 
+// Its request, in the project of the repository's confidential issues, whose members are its Owners, for the organization whose site
+// it is. Without that project there is none.
+function makeRequest(repositoryId, workEffortId, fields, tags) {
+    const {siteId, confidentialWorkEffortId} = one(REPOSITORY, {repositoryId})
+    if (!confidentialWorkEffortId) return null
+    const organizationPartyId = siteOrganization(siteId)
+    const {requestName, ...others} = fields
+    const {requestId} = call("mantle.request.RequestServices.create#Request", {
+        organizationPartyId,
+        rootWorkEffortId: confidentialWorkEffortId,
+        statusId: "ReqSubmitted",
+        requestName: "Confidential issue",
+        ...others
+    })
+    // as the row's value: a client's words may have a '<', which a service parameter does not take
+    one(REQUEST, {requestId}).set("requestName", requestName).update()
+    call("create#" + REQUEST_WORK, {requestId, workEffortId})
+    tagRequest(requestId, organizationPartyId, tags)
+    return requestId
+}
+
+// ===== a manual report =====
 function queueReportRequest(repositoryId, issueNumber) {
     ec.service
         .special()
@@ -337,27 +352,24 @@ function reportRequest(repositoryId, issueNumber) {
     // locked, as in followReportIssue: one of the two at a time, each with what the other did
     const issue = find(ISSUE, {repositoryId, issueNumber}).forUpdate(true).one()
     const filedByPartyId = reporterOf(repositoryId)
-    // the project of the repository's confidential issues, whose members are its Owners: with none there is no request
-    const rootWorkEffortId = repo?.confidentialWorkEffortId
-    if (issue?.reporterPartyId !== filedByPartyId || issue.confidential !== "Y" || !rootWorkEffortId) return {}
+    if (!repo || issue?.reporterPartyId !== filedByPartyId || issue.confidential !== "Y") return {}
     // what was reported in codes, kept for seven days: a report approved later has none
     const report = rows(EVIDENCE, {siteId: repo.siteId, repositoryId, source: "manual", issueNumber})[0] || {}
     const made = requestsOf(issue.workEffortId, filedByPartyId)[0]
     if (made) return {requestId: made.requestId}
-    const organizationPartyId = siteOrganization(repo.siteId)
-    const {requestId} = call("mantle.request.RequestServices.create#Request", {
-        organizationPartyId,
-        rootWorkEffortId,
-        requestTypeEnumId: requestTypeForReason(report.reasonCode),
-        statusId: "ReqSubmitted",
-        requestName: "Confidential report #" + Number(issue.issueNumber),
-        filedByPartyId
-    })
-    call("create#" + REQUEST_WORK, {requestId, workEffortId: issue.workEffortId})
-    tagRequest(requestId, organizationPartyId, ["manual", report.reasonCode])
+    const requestId = makeRequest(
+        repositoryId,
+        issue.workEffortId,
+        {
+            requestTypeEnumId: requestTypeForReason(report.reasonCode),
+            requestName: "Confidential report #" + Number(issue.issueNumber),
+            filedByPartyId
+        },
+        ["manual", report.reasonCode]
+    )
+    if (!requestId) return {}
     const matched = matchOpenIncident({
         repo,
-        project: repo.repositoryPath,
         version: report.version,
         reason: report.reasonCode,
         evidence: json(report.evidenceJson),
@@ -370,7 +382,7 @@ function reportRequest(repositoryId, issueNumber) {
 }
 const recordReportRequest = (repositoryId, issueNumber) => ec.artifactExecution.runAsSystem(() => reportRequest(repositoryId, issueNumber))
 
-// ===== a report's request follows its issue =====
+// ===== the request of a report or an incident follows its issue =====
 const closedStatus = statusId => CLOSED_WORK_STATUSES.includes(statusId)
 const RESOLUTIONS = {
     WerDuplicate: "RrDuplicate",
@@ -380,11 +392,13 @@ const RESOLUTIONS = {
     WerInsufficient: "RrInsufficient"
 }
 
-// The task of a report's issue was closed or opened again: its request follows after the commit (followIssue), so a failure there
+const filedHere = issue => [reporterOf(issue.repositoryId), monitorOf(issue.repositoryId)].includes(issue.reporterPartyId)
+
+// The task of such an issue was closed or opened again: its request follows after the commit (followIssue), so a failure there
 // never undoes the change of the issue. Asked of every task that closes, so it goes by one read for any other.
 function queueFollowIssue(workEffortId, fromStatusId) {
     const issue = one(ISSUE, {workEffortId})
-    if (!issue || issue.reporterPartyId !== reporterOf(issue.repositoryId)) return
+    if (!issue || !filedHere(issue)) return
     ec.service
         .special()
         .name("pass.smithy.AppIssueServices.follow#ReportIssue")
@@ -392,11 +406,18 @@ function queueFollowIssue(workEffortId, fromStatusId) {
         .registerOnCommit()
 }
 function followReportIssue(workEffortId, wasClosed) {
-    const issue = find(ISSUE, {workEffortId}).forUpdate(true).one()
+    const {repositoryId, issueNumber} = one(ISSUE, {workEffortId}) || {}
+    if (!repositoryId) return
+    // of an incident: its row is locked before the issue's, as in followStatus
+    const filing = find(FILING, {repositoryId, issueNumber}).forUpdate(true).one()
+    const issue = find(ISSUE, {repositoryId, issueNumber}).forUpdate(true).one()
     const task = one(WORK, {workEffortId})
-    if (!issue || !task) return
+    if (!issue || !task || !filedHere(issue)) return
     const closed = closedStatus(task.statusId)
-    for (const request of requestsOf(workEffortId, reporterOf(issue.repositoryId))) {
+    // opened again: whoever closes it next, it is not by the end that closed it before
+    if (!closed && wasClosed && filing?.closedDate != null)
+        call("update#" + FILING, {monitorIncidentId: filing.monitorIncidentId, closedDate: null})
+    for (const request of requestsOf(workEffortId, issue.reporterPartyId)) {
         const done = ["ReqCompleted", "ReqCancelled"].includes(request.statusId)
         if (closed && !done)
             call("update#" + REQUEST, {
@@ -429,12 +450,15 @@ function validPrivateTracker(repo) {
     return {repo, git}
 }
 
-// The repository that takes a client incident: that of the project of pass@anonymous-reports whose serviceName or product is the
-// incident's service or whose path is, else the first whose path ends with it. No other repository is looked for: its Owners would read what the server
-// monitors. With the inbox off there is nothing to file; with it on, an incident no project takes is an error in the log.
-function resolveRepositoryForIncident(incident) {
+// The setting of the inbox, when it is on and here (not in remote mode)
+function inbox() {
     const config = json(ec.factory.getConfValue("pass@anonymous-reports"))
-    if (config?.enabled !== true) return null
+    return config?.enabled === true && blank(ec.factory.getConfValue("pass@backend-url")) ? config : null
+}
+// The repository that takes a client incident: that of the project of pass@anonymous-reports whose serviceName or product is the
+// incident's service or whose path is, else the first whose path ends with it. No other repository is looked for: its Owners would
+// read what the server monitors. An incident no project takes is an error in the log.
+function resolveRepositoryForIncident(incident, config) {
     const service = lower(incident.serviceName)
     const refused = why => {
         ec.logger.error(
@@ -454,14 +478,6 @@ function resolveRepositoryForIncident(incident) {
         tracker ||
         refused("the repository of project " + path + " is not there, or is not a private one that is not archived, with its issues on")
     )
-}
-
-function requestStatusForIncident(incidentStatusId, currentStatusId) {
-    if (incidentStatusId === "MicResolved") return "ReqCompleted"
-    if (incidentStatusId === "MicMitigating" || incidentStatusId === "MicMonitoring") return "ReqInProgress"
-    if (incidentStatusId === "MicReopened") return currentStatusId === "ReqCompleted" ? "ReqInProgress" : currentStatusId || "ReqSubmitted"
-    if (currentStatusId === "ReqCompleted") return "ReqInProgress"
-    return currentStatusId || "ReqSubmitted"
 }
 
 function buildIncidentBody(incident, regressions) {
@@ -494,185 +510,51 @@ function buildIncidentBody(incident, regressions) {
     return lines.join("\n")
 }
 
-function syncExistingStatus(incident, existingEvidence, repo, regressions) {
-    const issue = ec.entity
-        .find("mantle.smithy.SmithyIssue")
-        .condition({repositoryId: repo.repositoryId, issueNumber: existingEvidence.issueNumber})
-        .disableAuthz()
-        .one()
-    const links = Array.from(
-        ec.entity
-            .find(REQUEST_RECORD)
-            .condition({recordEntityName: INCIDENT, recordId: incident.monitorIncidentId})
-            .disableAuthz()
-            .list()
+// An incident was made or changed. What is filed of it follows after the commit (file#Incident): a failure there is logged and never
+// costs the incident. Queued as the system, so that nothing of the session of who changed it is asked, as their active organization.
+function queueIncident(monitorIncidentId) {
+    if (!inbox()) return
+    ec.artifactExecution.runAsSystem(() =>
+        ec.service.special().name("pass.smithy.AppIssueServices.file#Incident").parameters({monitorIncidentId}).registerOnCommit()
     )
-    let incRequest = null
-    if (issue?.workEffortId) {
-        for (const link of links) {
-            const matchesWork = ec.entity
-                .find(REQUEST_WORK)
-                .condition({requestId: link.requestId, workEffortId: issue.workEffortId})
-                .disableAuthz()
-                .one()
-            if (matchesWork) {
-                incRequest = ec.entity.find(REQUEST).condition("requestId", link.requestId).disableAuthz().one()
-                break
-            }
-        }
-    }
-    let reqStatus = incRequest?.statusId || null
-    if (incRequest) {
-        const targetReqStatus = requestStatusForIncident(incident.statusId, incRequest.statusId)
-        if (targetReqStatus && targetReqStatus !== incRequest.statusId) {
-            incRequest.set("statusId", targetReqStatus)
-            incRequest.update()
-            reqStatus = targetReqStatus
-        }
-        const primaryMetric = regressions[0]?.metric || null
-        if (primaryMetric && incRequest.organizationPartyId) {
-            tagRequest(incRequest.requestId, incRequest.organizationPartyId, ["auto", primaryMetric, productCodeOf(repo, incident.serviceName)])
-        }
-    }
-    if (issue?.workEffortId) {
-        const task = ec.entity
-            .find("mantle.work.effort.WorkEffort")
-            .condition("workEffortId", issue.workEffortId)
-            .disableAuthz()
-            .one()
-        if (task) {
-            const isClosed = CLOSED_WORK_STATUSES.includes(task.statusId)
-            if (incident.statusId === "MicResolved" && !isClosed) {
-                task.set("statusId", "WeComplete")
-                task.update()
-            } else if (incident.statusId !== "MicResolved" && isClosed) {
-                task.set("statusId", "WeInProgress")
-                task.update()
-            }
-        }
-    }
-    return {
-        requestId: incRequest?.requestId || null,
-        workEffortId: issue?.workEffortId || null,
-        statusId: reqStatus
+}
+
+const regressionsOf = monitorIncidentId =>
+    Array.from(find(REGRESSION, {monitorIncidentId}).orderBy("monitorRegressionId").list())
+
+// A step of the filing in a transaction of its own, with its own messages: what one step did stays when a later one fails
+function apart(body) {
+    ec.message.pushErrors()
+    try {
+        return ec.transaction.runRequireNew(null, "Error filing a client incident", body)
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
     }
 }
 
-function fileIncidentSystem(monitorIncidentId) {
-    const empty = {
-        filed: false,
-        created: false,
-        siteId: null,
-        repositoryId: null,
-        issueNumber: null,
-        requestId: null,
-        workEffortId: null,
-        statusId: null
-    }
-    const incident = monitorIncidentId
-        ? ec.entity.find(INCIDENT).condition("monitorIncidentId", monitorIncidentId).disableAuthz().one()
-        : null
-    if (!incident || incident.source !== "client") return empty
-    const target = resolveRepositoryForIncident(incident)
-    if (!target) return empty
-    const {repo, git} = target
-    const c = core()
-    const {hash, now} = c.forum
-    // Lock the repository row to serialize concurrent incident updates for the same repository.
-    const lockedRepo = ec.entity
-        .find("mantle.smithy.SmithyRepository")
-        .condition("repositoryId", repo.repositoryId)
-        .forUpdate(true)
-        .disableAuthz()
-        .one()
-    if (!lockedRepo) return empty
-
-    const regressions = Array.from(
-        ec.entity
-            .find(REGRESSION)
-            .condition("monitorIncidentId", monitorIncidentId)
-            .orderBy("monitorRegressionId")
-            .disableAuthz()
-            .list()
-    )
-    const primaryReg = regressions[0] || null
-    const primarySubject = primaryReg ? regressionSubject(primaryReg) : ""
-    const evidencePayload = {
-        monitorIncidentId,
-        serviceName: incident.serviceName || null,
-        version: incident.version || null,
-        severity: incident.severity || null,
-        statusId: incident.statusId || null,
-        regressions: regressions.map(reg => ({
-            monitorRegressionId: reg.monitorRegressionId,
-            metric: reg.metric || null,
-            subject: regressionSubject(reg) || null,
-            baselineVersion: reg.baselineVersion || null,
-            candidateVersion: reg.candidateVersion || null,
-            baselineValue: reg.baselineValue ?? null,
-            candidateValue: reg.candidateValue ?? null,
-            baselineSamples: reg.baselineSamples ?? null,
-            candidateSamples: reg.candidateSamples ?? null,
-            confidence: reg.confidence ?? null,
-            magnitude: reg.magnitude ?? null,
-            severity: reg.severity || null,
-            statusId: reg.statusId || null
-        }))
-    }
-    const key = {
-        siteId: lockedRepo.siteId,
-        repositoryId: lockedRepo.repositoryId,
-        source: "monitor",
-        operationId: monitorIncidentId
-    }
-    const existing = ec.entity.find(EVIDENCE).condition(key).disableAuthz().one()
-    if (existing) {
-        existing.setFields(
-            {
-                reasonCode: primaryReg?.metric || existing.reasonCode || null,
-                groupCode: primarySubject || existing.groupCode || incident.serviceName || "monitor",
-                evidenceJson: JSON.stringify(evidencePayload)
-            },
-            true,
-            null,
-            null
-        )
-        existing.update()
-        const synced = syncExistingStatus(incident, existing, lockedRepo, regressions)
-        return {
-            filed: true,
-            created: false,
-            siteId: lockedRepo.siteId,
-            repositoryId: lockedRepo.repositoryId,
-            issueNumber: Number(existing.issueNumber),
-            requestId: synced.requestId,
-            workEffortId: synced.workEffortId,
-            statusId: synced.statusId
-        }
-    }
-
-    const partyId = "Monitor" + hash(lockedRepo.repositoryId).slice(0, 21)
-    if (!ec.entity.find("mantle.party.Party").condition("partyId", partyId).disableAuthz().one()) {
-        ec.entity
-            .makeValue("mantle.party.Party")
-            .setFields({partyId, partyTypeEnumId: "PtyOrganization"}, true, null, null)
-            .create()
-    }
-    const title = text(
-        incident.title ||
-            "Client incident: " + (primarySubject || incident.serviceName || monitorIncidentId)
-    )
+// The confidential issue of an incident with its request, and the row that says so: whether this made them, as another call may have
+// while this one waited for the repository
+function makeIncidentIssue(monitorIncidentId, repositoryId, git) {
+    const repo = find(REPOSITORY, {repositoryId}).forUpdate(true).one()
+    if (one(FILING, {monitorIncidentId})) return false
+    const incident = one(INCIDENT, {monitorIncidentId})
+    const regressions = regressionsOf(monitorIncidentId)
+    const partyId = monitorOf(repositoryId)
+    if (!one("mantle.party.Party", {partyId})) call("create#mantle.party.Party", {partyId, partyTypeEnumId: "PtyOrganization"})
+    const first = regressions[0]
+    const subject = (first && regressionSubject(first)) || incident.serviceName || monitorIncidentId
+    const title = text(incident.title || "Client incident: " + subject)
         .replace(/[\r\n]+/g, " ")
-        .trim()
         .slice(0, 200)
     const issues = ec.resource.script("component://mr-mantle/service/mantle/smithy/SmithyIssues.js")({
-        core: c,
+        core: core(),
         methods: {},
         text,
         flag: x => x === true || x === "Y"
     })
-    const filed = issues.fileIssue({
-        r: {repo: lockedRepo, git},
+    const {issueNumber, workEffortId} = issues.fileIssue({
+        r: {repo, git},
         partyId,
         title,
         source: buildIncidentBody(incident, regressions),
@@ -680,74 +562,107 @@ function fileIncidentSystem(monitorIncidentId) {
         confirmed: true,
         canModerate: true
     })
-
-    const workEffort = ec.entity
-        .find("mantle.work.effort.WorkEffort")
-        .condition("workEffortId", filed.workEffortId)
-        .disableAuthz()
-        .one()
-    const organizationPartyId = siteOrganization(lockedRepo.siteId)
-    const requestId = ec.entity.sequencedIdPrimary(REQUEST)
-    const statusId = requestStatusForIncident(incident.statusId, null)
-    ec.entity
-        .makeValue(REQUEST)
-        .setFields(
-            {
-                requestId,
-                organizationPartyId,
-                // seen by who sees the task: the repository's Owners
-                rootWorkEffortId: workEffort?.rootWorkEffortId || null,
-                requestTypeEnumId: "RqtBugFix",
-                statusId,
-                requestName: title,
-                requestDate: incident.detectedDate || now(),
-                filedByPartyId: partyId
-            },
-            true,
-            null,
-            null
-        )
-        .create()
+    const requestId = makeRequest(
+        repositoryId,
+        workEffortId,
+        {
+            requestTypeEnumId: "RqtBugFix",
+            requestName: title,
+            requestDate: incident.detectedDate || core().forum.now(),
+            filedByPartyId: partyId
+        },
+        ["auto", first?.metric, productCodeOf(repo, incident.serviceName)]
+    )
     ensureRequestRecord(requestId, INCIDENT, monitorIncidentId)
-    ec.entity
-        .makeValue(REQUEST_WORK)
-        .setFields({requestId, workEffortId: filed.workEffortId}, true, null, null)
-        .create()
-    tagRequest(requestId, organizationPartyId, [
-        "auto",
-        primaryReg?.metric || null,
-        productCodeOf(lockedRepo, incident.serviceName)
-    ])
-
-    const evRow = {
-        ...key,
-        issueNumber: filed.issueNumber,
-        reasonCode: primaryReg?.metric || null,
-        groupCode: primarySubject || incident.serviceName || "monitor",
-        evidenceJson: JSON.stringify(evidencePayload),
-        receivedDate: now()
-    }
-    ec.entity.makeValue(EVIDENCE).setFields(evRow, true, null, null).create()
-
-    if (incident.statusId === "MicResolved" && workEffort && !CLOSED_WORK_STATUSES.includes(workEffort.statusId)) {
-        workEffort.set("statusId", "WeComplete")
-        workEffort.update()
-    }
-
-    return {
-        filed: true,
-        created: true,
-        siteId: lockedRepo.siteId,
-        repositoryId: lockedRepo.repositoryId,
-        issueNumber: Number(filed.issueNumber),
+    call("create#" + FILING, {
+        monitorIncidentId,
+        siteId: repo.siteId,
+        repositoryId,
+        issueNumber,
         requestId,
-        workEffortId: filed.workEffortId,
-        statusId
+        incidentStatusId: "MicOpen"
+    })
+    return true
+}
+
+// Whether the issue's task is still closed as the incident's end left it: not opened and closed since, nor given another resolution
+const closedByEnd = (task, closedDate) =>
+    closedDate != null &&
+    task.statusId === "WeComplete" &&
+    task.resolutionEnumId === "WerCompleted" &&
+    task.actualCompletionDate != null &&
+    ec.user.timestampMillis(task.actualCompletionDate) === ec.user.timestampMillis(closedDate)
+
+// What is filed follows the incident when that goes to another status, and only then: any other change of it leaves the issue and the
+// request as people have them. Its end closes an open issue, and its return opens the issue again that its end closed. The task and
+// the row that says who closed it change together. moves false: the status is noted alone.
+function followStatus(monitorIncidentId, moves) {
+    // the row first: one change of an incident at a time, each by what the incident is then
+    const filing = find(FILING, {monitorIncidentId}).forUpdate(true).one()
+    const {statusId} = one(INCIDENT, {monitorIncidentId})
+    if (filing.incidentStatusId === statusId) return
+    const {repositoryId, issueNumber, requestId} = filing
+    // then the issue's, as Smithy's own close and followReportIssue have it
+    const workEffortId = find(ISSUE, {repositoryId, issueNumber}).forUpdate(true).one()?.workEffortId
+    const task = workEffortId ? one(WORK, {workEffortId}) : null
+    const move = to => uncheckedCall("mantle.work.TaskServices.set#TaskStatus", {workEffortId, statusId: to}).statusChanged
+    let {closedDate} = filing
+    if (task && moves && statusId === "MicResolved") {
+        if (!closedStatus(task.statusId)) closedDate = move("WeComplete") ? one(WORK, {workEffortId}).actualCompletionDate : null
+    } else if (task && moves && closedDate != null) {
+        if (closedByEnd(task, closedDate)) {
+            const {transitionList} = call("mantle.work.TaskServices.get#TaskStatusFlow", {workEffortId})
+            const open = Array.from(transitionList || []).find(({toStatusId}) => !closedStatus(toStatusId))
+            if (!open) throw Object.assign(new Error("its status flow has no way there"), {moquiRefusal: true})
+            move(open.toStatusId)
+        }
+        closedDate = null
+    }
+    call("update#" + FILING, {monitorIncidentId, incidentStatusId: statusId, closedDate})
+    if (!requestId || !["MicMitigating", "MicMonitoring"].includes(statusId)) return
+    // locked, as the request may just be completed with its issue
+    const request = find(REQUEST, {requestId}).forUpdate(true).one()
+    if (["ReqSubmitted", "ReqReviewed"].includes(request?.statusId)) call("update#" + REQUEST, {requestId, statusId: "ReqInProgress"})
+}
+function followIncident(monitorIncidentId) {
+    try {
+        apart(() => followStatus(monitorIncidentId, true))
+    } catch (error) {
+        // a fault is tried again at the incident's next change. A task that may not go there, as one with open work under it may
+        // not be completed, stays as it is, for people to decide.
+        if (ec.message.isFault(error)) throw error
+        ec.logger.warn("The issue of client incident " + monitorIncidentId + " does not follow its status: " + error.message)
+        apart(() => followStatus(monitorIncidentId, false))
     }
 }
 
-function fileIncident(monitorIncidentId) {
-    return ec.artifactExecution.runAsSystem(() => fileIncidentSystem(monitorIncidentId))
+// The tag of the incident's metric, which a regression that joined it later may bring
+function tagMetric(monitorIncidentId) {
+    const {requestId} = find(FILING, {monitorIncidentId}).forUpdate(true).one()
+    if (requestId) tagRequest(requestId, one(REQUEST, {requestId})?.organizationPartyId, [regressionsOf(monitorIncidentId)[0]?.metric])
 }
 
-;({queueReportRequest, queueApprovedReport, recordReportRequest, queueFollowIssue, followIssue, fileIncident})
+function fileIncidentSystem(monitorIncidentId) {
+    const nothing = {filed: false, created: false}
+    const config = inbox()
+    const incident = config && one(INCIDENT, {monitorIncidentId})
+    if (incident?.source !== "client") return nothing
+    let filing = one(FILING, {monitorIncidentId})
+    let created = false
+    if (!filing) {
+        const target = resolveRepositoryForIncident(incident, config)
+        if (!target) return nothing
+        created = apart(() => makeIncidentIssue(monitorIncidentId, target.repo.repositoryId, target.git))
+        filing = one(FILING, {monitorIncidentId})
+    }
+    // a repository that was taken out of the setting gets no more of it
+    else if (!Object.values(config.projects || {}).some(project => project?.repositoryId === filing.repositoryId)) return nothing
+    followIncident(monitorIncidentId)
+    apart(() => tagMetric(monitorIncidentId))
+    const {siteId, repositoryId, issueNumber, requestId} = filing
+    return {filed: true, created, siteId, repositoryId, issueNumber: Number(issueNumber), requestId}
+}
+
+const fileIncident = monitorIncidentId => ec.artifactExecution.runAsSystem(() => fileIncidentSystem(monitorIncidentId))
+
+;({queueReportRequest, queueApprovedReport, recordReportRequest, queueFollowIssue, followIssue, queueIncident, fileIncident})

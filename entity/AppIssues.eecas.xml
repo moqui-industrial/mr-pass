@@ -2,13 +2,10 @@
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <!-- The requests of manual reports, and automatic issue filing for client MonitorIncidents. -->
 <eecas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-entity-eca.xsd">
-    <eeca id="AppIssueOnClientIncident" entity="moqui.monitor.MonitorIncident" on-create="true" on-update="true"
-            get-entire-entity="true" run-on-error="false">
-        <condition><expression>source == 'client' &amp;&amp; monitorIncidentId</expression></condition>
-        <actions>
-            <service-call name="pass.smithy.AppIssueServices.file#Incident"
-                    in-map="{monitorIncidentId:monitorIncidentId}" ignore-error="true" disable-authz="true"/>
-        </actions>
+    <!-- after the commit, so that a failure to file never costs the incident -->
+    <eeca id="AppIssueOnClientIncident" entity="moqui.monitor.MonitorIncident" on-create="true" on-update="true" get-entire-entity="true">
+        <condition><expression>source === 'client'</expression></condition>
+        <actions><service-call name="pass.smithy.AppIssueServices.queue#Incident" in-map="{monitorIncidentId:monitorIncidentId}"/></actions>
     </eeca>
     <!-- a manual report that the forum held for review gets its request when its post is approved -->
     <!-- hemp: mr-pass:process/TakeAnonymousReport -->
@@ -18,7 +15,7 @@
             &amp;&amp; communicationEventId === rootCommEventId</expression></condition>
         <actions><script>ec.resource.script('component://mr-pass/service/pass/smithy/AppIssues.js').queueApprovedReport(rootCommEventId)</script></actions>
     </eeca>
-    <!-- the request of a manual report follows its issue's task when that is closed or opened again -->
+    <!-- the request of a manual report or an incident follows its issue's task when that is closed or opened again -->
     <!-- hemp: mr-pass:process/TakeAnonymousReport -->
     <eeca id="ReportRequestFollowsIssue" entity="mantle.work.effort.WorkEffort" on-update="true" get-entire-entity="true"
             get-original-value="true">
