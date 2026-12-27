@@ -787,6 +787,25 @@ feature("raw serves a file as plain text or a download, never as a page: its typ
         devSessionCache === "no-store"
     }
 })
+feature("the page of a failed request is kept by no cache, for a visitor and on an address whose own page may be", {
+    when() {
+        const f = fixtures()
+        logout()
+        try {
+            const path = "/code/pass-smg/web/-/tree/main/no-such-directory"
+            const page = f.render(SITE, HOST, path, "error/NotFound", {errorCode: 404, errorMessage: "Not found"})
+            return {page, cache: page.header("Cache-Control"),
+                own: ec.resource.script("component://mr-pass/screen/Shared/Headers.js").policyOf("smithy", path.slice("/code".length), true).cacheControl}
+        } finally {
+            login("john.doe")
+        }
+    },
+    then({page, cache, own}) {
+        page.html.includes("<h1>Page not found</h1>")
+        own === "public, max-age=60"
+        cache === "no-store"
+    }
+})
 feature("raw serves a video inline with its own type and a CSP that lets it play, and answers one byte range", {
     when() {
         const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")

@@ -4,6 +4,8 @@
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-include="false">
   <actions>
     <script><![CDATA[
+        // whatever the address allows a cache to keep: it may be there in a moment, or for the next who asks
+        ec.web.response.setHeader('Cache-Control','no-store')
         // asked for by its own address there is no error to tell of: it is a page that is not there
         const code=Number(ec.context.get('errorCode') || 404), text=(value)=>ec.l10n.localize(value)
         if(!ec.context.get('errorCode'))ec.web.response.setStatus(404)
