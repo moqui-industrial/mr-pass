@@ -17,6 +17,7 @@
         <field name="payloadHash" type="text-medium"/>
         <field name="issueNumber" type="number-integer"/>
         <field name="reasonCode" type="id"/>
+        <field name="version" type="text-medium"><description>The program's, as its report gave it</description></field>
         <field name="groupCode" type="text-medium"/>
         <field name="evidenceJson" type="text-very-long"/>
         <field name="receivedDate" type="date-time"/>

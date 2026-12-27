@@ -427,3 +427,8 @@ test("app operation names from the report editor are accepted as evidence", () =
     }
     assert.deepEqual(a.logs, [])
 })
+
+test("a version is optional: an empty one is left out, and one that is no short line is refused", () => {
+    for (const version of ["1.4.2", " 1.4.2 ", "", " ", null]) assert.equal(app(config).send({...draft, version}).accepted, true)
+    for (const version of ["1\n2", 14, "9".repeat(65)]) assert.equal(app(config).send({...draft, version}).accepted, false)
+})

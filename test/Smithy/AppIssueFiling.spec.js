@@ -1,10 +1,11 @@
 // CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md.
 // Regression spec for confidential report Requests, client MonitorIncident EECA filing, and incident linking:
-// - Manual reports create confidential SmithyIssue + CommunicationEvent + typed Request +
-//   RequestCommEvent + RequestWorkEffort + RecordTag rows.
+// - Manual reports create a confidential SmithyIssue + CommunicationEvent and, once the forum does not hold them, a typed
+//   Request + RequestWorkEffort + RecordTag rows, which follows its issue when that is closed and opened again.
 // - EECA on MonitorIncident (source='client') files one confidential SmithyIssue + Request +
 //   RequestRecord + RequestWorkEffort + RecordTag rows + ReportEvidence (source='monitor');
-//   subsequent updates sync status without duplicating; non-client incidents are ignored.
+//   subsequent updates sync status without duplicating; non-client incidents are ignored, and so is one whose service no
+//   project of pass@anonymous-reports has.
 // - Manual reports match open client incidents by attached evidence first, else product+version,
 //   and link via RequestRecord without merging or leaking confidential report text.
 // Run: ./moq test mr-pass --spec AppIssueFiling
@@ -23,17 +24,35 @@ spec({
             fixture.issuesOn(SITE, repo.repositoryId)
             projects[slug] = {id: repo.repositoryId, path: repo.repositoryPath, slug}
         }
+        // the incidents' repositories are those of this setting
+        const named = ["demo-auto", "demo-match"].map(slug => [projects[slug].path, {repositoryId: projects[slug].id}])
+        setConf("pass@anonymous-reports", JSON.stringify({enabled: true, projects: Object.fromEntries(named)}))
     }
 })
 
-function sendManual(slug, packet) {
+const change = (entity, fields) => ec.service.sync().name("update#" + entity).parameters(fields).disableAuthz().call()
+// The forum holds a reporter's first posts for review: approved here, as its moderator does
+function approveHeld(repositoryId) {
+    for (const issue of ec.entity.find("mantle.smithy.SmithyIssue").condition({repositoryId}).disableAuthz().list()) {
+        const state = ec.entity
+            .find("mantle.forum.ForumPostState")
+            .condition("communicationEventId", issue.rootCommEventId)
+            .disableAuthz()
+            .one()
+        if (state?.statusId === "FpsPending")
+            change("mantle.forum.ForumPostState", {communicationEventId: issue.rootCommEventId, statusId: "FpsApproved"})
+    }
+    ec.factory.waitWorkerPoolEmpty(50)
+}
+
+function sendManual(slug, packet, approve = true) {
     const repo = projects[slug]
-    // Clear the per-reporter forum post cooldown between back-to-back test reports (no sleeps).
+    // Clear the per-reporter forum post cooldown and daily count between back-to-back test reports (no sleeps).
     ec.entity
         .find("mantle.forum.ForumMemberState")
         .condition("siteId", SITE)
         .disableAuthz()
-        .updateAll({lastPostedDate: null})
+        .updateAll({lastPostedDate: null, dayKey: null})
     const config = JSON.stringify({enabled: true, projects: {[repo.path]: {repositoryId: repo.id}}})
     const results = parallel(
         1,
@@ -54,15 +73,7 @@ function sendManual(slug, packet) {
                         response = data
                     }
                 },
-                resource: {
-                    getLocationText: path => {
-                        if (path !== "component://mr-pass/conf/anonymous-reports.json") {
-                            throw new Error("Unexpected config path: " + path)
-                        }
-                        return input.config
-                    },
-                    script: path => ec.resource.script(path)
-                }
+                resource: ec.resource
             }
             const source = ec.resource.getLocationText("component://mr-pass/screen/Smithy/AnonymousReports.js")
             const submit = new Function("ec", source + "\nreturn submit")(context)
@@ -72,6 +83,8 @@ function sendManual(slug, packet) {
         {siteId: SITE, config, packet: JSON.stringify({project: repo.path, confidential: true, format: "local.issue.v1", ...packet})},
         {transaction: true, timeout: 30}
     )
+    ec.factory.waitWorkerPoolEmpty(50)
+    if (approve) approveHeld(repo.id)
     return results[0]
 }
 
@@ -111,17 +124,10 @@ function requestForIssue(repositoryId, issueNumber) {
     const req = rw
         ? ec.entity.find("mantle.request.Request").condition("requestId", rw.requestId).disableAuthz().one()
         : null
-    const rce = rw
-        ? ec.entity
-              .find("mantle.request.RequestCommEvent")
-              .condition({requestId: rw.requestId, communicationEventId: issue.rootCommEventId})
-              .disableAuthz()
-              .one()
-        : null
-    return {issue, req, rw, rce, tags: req ? tagCodesOf(req.requestId) : []}
+    return {issue, req, rw, tags: req ? tagCodesOf(req.requestId) : []}
 }
 
-feature("P2: manual reports create a confidential issue, typed Request, comm/work links and tags", {
+feature("P2: manual reports create a confidential issue, typed Request, work link and tags; the Request follows its issue", {
     when() {
         const repoId = projects["demo-manual"].id
         const cases = [
@@ -129,13 +135,23 @@ feature("P2: manual reports create a confidential issue, typed Request, comm/wor
             {reason: "missing", expectedType: "RqtNewFeature", op: "10000002-bbbb-4000-8000-eeeeeeeeeeee", title: "Missing filter"},
             {reason: "other", expectedType: "RqtSupport", op: "10000003-bbbb-4000-8000-eeeeeeeeeeee", title: "Need guidance"}
         ]
-        const results = cases.map((c, idx) => {
-            const reply = sendManual("demo-manual", {
-                operationId: c.op,
-                reason: c.reason,
-                title: c.title,
-                body: "Private report body " + c.reason
-            })
+        const held = []
+        const results = cases.map(c => {
+            const packet = {operationId: c.op, reason: c.reason, title: c.title, body: "Private report body " + c.reason}
+            const reply = sendManual("demo-manual", packet, false)
+            const filed = ec.entity
+                .find("mantle.smithy.SmithyIssue")
+                .condition({repositoryId: repoId})
+                .orderBy("-issueNumber")
+                .disableAuthz()
+                .list()[0]
+            const state = ec.entity
+                .find("mantle.forum.ForumPostState")
+                .condition("communicationEventId", filed.rootCommEventId)
+                .disableAuthz()
+                .one()
+            if (state.statusId === "FpsPending") held.push(requestForIssue(repoId, filed.issueNumber).req)
+            approveHeld(repoId)
             const ev = ec.entity
                 .find("pass.smithy.ReportEvidence")
                 .condition({siteId: SITE, repositoryId: repoId, source: "manual", operationId: c.op})
@@ -150,23 +166,50 @@ feature("P2: manual reports create a confidential issue, typed Request, comm/wor
                 requestTypeEnumId: linked?.req?.requestTypeEnumId || null,
                 requestStatusId: linked?.req?.statusId || null,
                 requestDescription: linked?.req?.description || null,
-                hasCommLink: !!linked?.rce,
                 hasWorkLink: !!linked?.rw,
                 tags: linked?.tags || []
             }
         })
-        return {results}
+        // the issue of the first report closed, opened again and closed as a duplicate
+        const statusOf = issueNumber => {
+            const {req} = requestForIssue(repoId, issueNumber)
+            return req && [req.statusId, req.requestResolutionEnumId].join()
+        }
+        const issueStatus = (statusId, resolutionEnumId, issueNumber = 1) => {
+            const {workEffortId} = requestForIssue(repoId, issueNumber).issue
+            change("mantle.work.effort.WorkEffort", {workEffortId, statusId, resolutionEnumId})
+            ec.factory.waitWorkerPoolEmpty(50)
+            return statusOf(issueNumber)
+        }
+        const followed = [
+            issueStatus("WeComplete", "WerCompleted"),
+            issueStatus("WeInProgress", null),
+            issueStatus("WeCancelled", "WerDuplicate")
+        ]
+        // one closed while it was held, and one of a reporter whose posts are held no more
+        const report = operationId => ({operationId, reason: "slow", title: "Slow list", body: "Private report body"})
+        sendManual("demo-manual", report("10000004-bbbb-4000-8000-eeeeeeeeeeee"), false)
+        issueStatus("WeCancelled", "WerCannotReproduce", 4)
+        approveHeld(repoId)
+        const closedWhileHeld = statusOf(4)
+        ec.entity.find("mantle.forum.ForumMemberState").condition("siteId", SITE).disableAuthz().updateAll({approvedContributions: 2})
+        sendManual("demo-manual", report("10000005-bbbb-4000-8000-eeeeeeeeeeee"), false)
+        return {results, held, followed, closedWhileHeld, notHeld: statusOf(5)}
     },
-    then({results}) {
+    then({results, held, followed, closedWhileHeld, notHeld}) {
+        // the first posts of a reporter are held, and have no Request until they are approved
+        held.length > 0 && held.every(req => req == null)
+        followed.join(" ") === "ReqCompleted,RrFixed ReqInProgress,RrUnresolved ReqCompleted,RrDuplicate"
+        closedWhileHeld === "ReqCompleted,RrCantReproduce"
+        notHeld === "ReqSubmitted,RrUnresolved"
         results.length === 3
         results.every(r => r.reply?.accepted === true)
         results.every(r => r.confidential === "Y")
         results.every(r => r.requestTypeEnumId === r.expectedType)
         results.every(r => r.requestStatusId === "ReqSubmitted")
         results.every(r => r.requestDescription == null)
-        results.every(r => r.hasCommLink === true)
         results.every(r => r.hasWorkLink === true)
-        results.every(r => r.tags.includes("manual") && r.tags.includes(r.reason) && r.tags.includes("demo-manual"))
+        results.every(r => r.tags.includes("manual") && r.tags.includes(r.reason))
     }
 })
 
@@ -304,7 +347,29 @@ feature("P3: client MonitorIncident triggers EECA filing, deduplicates on update
                   .one()
             : null
 
+        // one of a service that no project of the setting has: kept, and filed nowhere
+        const otherIncId = "INC_OTH_" + ec.user.randomString(6)
+        ec.service
+            .sync()
+            .name("create#moqui.monitor.MonitorIncident")
+            .parameters({
+                monitorIncidentId: otherIncId,
+                title: "Slow start",
+                severity: "minor",
+                statusId: "MicOpen",
+                source: "client",
+                serviceName: "demo-manual",
+                detectedDate: ec.user.nowTimestamp
+            })
+            .disableAuthz()
+            .call()
+        const other = {
+            kept: ec.entity.find("moqui.monitor.MonitorIncident").condition("monitorIncidentId", otherIncId).disableAuthz().count(),
+            filed: ec.entity.find("pass.smithy.ReportEvidence").condition("operationId", otherIncId).disableAuthz().count()
+        }
+
         return {
+            other,
             afterServer,
             issueCountCreate: issuesAfterCreate.length,
             confidential: issuesAfterCreate[0]?.confidential || null,
@@ -323,6 +388,7 @@ feature("P3: client MonitorIncident triggers EECA filing, deduplicates on update
         }
     },
     then({
+        other,
         afterServer,
         issueCountCreate,
         confidential,
@@ -339,6 +405,7 @@ feature("P3: client MonitorIncident triggers EECA filing, deduplicates on update
         reqStatusReopened,
         taskStatusReopened
     }) {
+        other.kept === 1 && other.filed === 0
         afterServer === 0
         issueCountCreate === 1
         confidential === "Y"

@@ -1,11 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
-    <!-- Automatic issue filing from client MonitorIncidents and linking of manual reports. -->
+    <!-- The requests of manual reports, and the filing of client MonitorIncidents (AppIssues.js) -->
+    <!-- hemp: mr-pass:process/TakeAnonymousReport -->
+    <service verb="record" noun="ReportRequest" authenticate="anonymous-all" allow-remote="false">
+        <description>Internal, queued for after the commit of a manual report (AnonymousReports.js) or of its approval, when the
+            forum held it (the ReportRequestOnApproval rule of entity/AppIssues.eecas.xml): the request of its confidential issue, in
+            the repository's confidential project, named by the issue's number only, for the organization whose site it is. A repeat
+            answers the one there is; none is made for an issue that is no report's.</description>
+        <in-parameters>
+            <parameter name="repositoryId" required="true"/>
+            <parameter name="issueNumber" type="Integer" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="requestId"/></out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js")
+            .recordReportRequest(repositoryId, issueNumber))</script></actions>
+    </service>
+    <!-- hemp: mr-pass:process/TakeAnonymousReport -->
+    <service verb="follow" noun="ReportIssue" authenticate="anonymous-all" allow-remote="false">
+        <description>Internal, queued by the ReportRequestFollowsIssue rule of entity/AppIssues.eecas.xml: the request of a
+            report's issue is completed when the issue's task is closed, with its resolution, and in progress again when that is
+            opened again.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="wasClosed" type="Boolean" required="true"/>
+        </in-parameters>
+        <actions><script>ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js").followIssue(workEffortId, wasClosed)</script></actions>
+    </service>
     <service verb="file" noun="Incident" authenticate="anonymous-all" allow-remote="false">
         <description>Create or update a confidential SmithyIssue, linked Request, RequestRecord, RequestWorkEffort,
             RecordTag rows and ReportEvidence (source=monitor, operationId=monitorIncidentId) for a client
-            MonitorIncident. Deduplicates by ReportEvidence so updates update status without creating duplicate issues.</description>
+            MonitorIncident, in the repository of the project of pass@anonymous-reports that has its service. With the inbox on
+            and no such project, nothing is filed and an error in the log names the incident and its service. Deduplicates by ReportEvidence so updates update status without creating duplicate issues.</description>
         <in-parameters>
             <parameter name="monitorIncidentId" required="true"/>
         </in-parameters>

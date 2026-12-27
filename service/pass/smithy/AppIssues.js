@@ -1,14 +1,18 @@
 // CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md.
-// App issue filing and manual-report linking:
-// - Manual reports: create a typed mantle.request.Request linked to the issue's CommunicationEvent
-//   (RequestCommEvent) and WorkEffort (RequestWorkEffort), with RecordTag rows.
-// - Client incidents: file or update one confidential SmithyIssue + Request + RequestRecord +
-//   RequestWorkEffort + RecordTag rows + ReportEvidence (source=monitor, operationId=monitorIncidentId).
-// - Matching: link a manual report to an open client MonitorIncident by attached evidence first,
-//   else by product and version, via RequestRecord without merging or exposing report text.
+// The requests of app reports and of client incidents:
+// - A manual report (recordReportRequest, once the report is saved and the forum does not hold its post): a mantle.request.Request
+//   linked to the task of its confidential issue (RequestWorkEffort), with tags. It says that there is a report and no more: its
+//   name is a number, and it is in the repository's confidential project, so it is its Owners' to see (RequestScope.js in
+//   mr-mantle). It is done when its issue is (followIssue).
+// - A client incident (fileIncident): one confidential SmithyIssue, its Request, RequestRecord, RequestWorkEffort, tags and
+//   ReportEvidence (source=monitor, operationId=monitorIncidentId), in the repository that pass@anonymous-reports names for its
+//   service.
+// - Matching: a manual report's request is linked (RequestRecord) to an open client incident, by the attached evidence first, else
+//   by product and version. Nothing of the report's text goes to the incident.
+// hemp: mr-pass:process/TakeAnonymousReport
+const {blank, call, find, json, one, rows, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const EVIDENCE = "pass.smithy.ReportEvidence"
 const REQUEST = "mantle.request.Request"
-const REQUEST_COMM = "mantle.request.RequestCommEvent"
 const REQUEST_WORK = "mantle.request.RequestWorkEffort"
 const REQUEST_RECORD = "mantle.request.RequestRecord"
 const TAG_DEF = "mantle.record.RecordTagDefinition"
@@ -18,10 +22,11 @@ const REGRESSION = "moqui.monitor.MonitorRegression"
 const INCIDENT_EVIDENCE = "moqui.monitor.MonitorIncidentEvidence"
 const OPEN_INCIDENT_STATUSES = ["MicOpen", "MicMitigating", "MicMonitoring", "MicReopened"]
 const CLOSED_WORK_STATUSES = ["WeComplete", "WeClosed", "WeCancelled"]
-const DEFAULT_ORG_ID = "PassReportOrg"
+const ISSUE = "mantle.smithy.SmithyIssue"
+const REPOSITORY = "mantle.smithy.SmithyRepository"
+const WORK = "mantle.work.effort.WorkEffort"
 
-const text = value => (value == null ? "" : String(value))
-const lower = value => text(value).trim().toLowerCase()
+const lower = value => text(value).toLowerCase()
 
 function core() {
     return ec.resource.script("component://mr-mantle/service/mantle/smithy/SmithyCore.js")
@@ -36,63 +41,22 @@ function requestTypeForReason(reason) {
 
 function productCodeOf(repo, fallback) {
     return (
-        text(repo?.componentName).trim() ||
-        text(repo?.slug).trim() ||
-        text(fallback).trim().split("/").pop() ||
+        text(repo?.componentName) ||
+        text(repo?.slug) ||
+        text(fallback).split("/").pop() ||
         null
     )
 }
 
-function isInternalOrg(partyId) {
-    if (!partyId) return false
-    return !!ec.entity
-        .find("mantle.party.PartyRole")
-        .condition({partyId, roleTypeId: "OrgInternal"})
-        .disableAuthz()
-        .one()
-}
-
-function resolveOrganizationPartyId(workEffort) {
-    if (workEffort?.rootWorkEffortId) {
-        const root = ec.entity
-            .find("mantle.work.effort.WorkEffort")
-            .condition("workEffortId", workEffort.rootWorkEffortId)
-            .disableAuthz()
-            .one()
-        if (isInternalOrg(root?.organizationPartyId)) return root.organizationPartyId
-    }
-    if (isInternalOrg(workEffort?.organizationPartyId)) return workEffort.organizationPartyId
-    const existing = Array.from(
-        ec.entity
-            .find("mantle.party.PartyRole")
-            .condition("roleTypeId", "OrgInternal")
-            .orderBy("partyId")
-            .limit(1)
-            .disableAuthz()
-            .list()
-    )[0]
-    if (existing?.partyId) return existing.partyId
-    if (!ec.entity.find("mantle.party.Party").condition("partyId", DEFAULT_ORG_ID).disableAuthz().one()) {
-        ec.entity
-            .makeValue("mantle.party.Party")
-            .setFields({partyId: DEFAULT_ORG_ID, partyTypeEnumId: "PtyOrganization"}, true, null, null)
-            .create()
-        ec.entity
-            .makeValue("mantle.party.Organization")
-            .setFields({partyId: DEFAULT_ORG_ID, organizationName: "Report Organization"}, true, null, null)
-            .create()
-    }
-    ec.entity
-        .makeValue("mantle.party.PartyRole")
-        .setFields({partyId: DEFAULT_ORG_ID, roleTypeId: "OrgInternal"}, true, null, null)
-        .create()
-    return DEFAULT_ORG_ID
+// The organization whose site it is, when it is an internal one, else none. Never another in its place: a request is its
+// organization's people's to read, and keeps its organization for good.
+function siteOrganization(siteId) {
+    const partyId = one("mantle.public.PublicSite", {siteId})?.ownerPartyId
+    return partyId && one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"}) ? partyId : null
 }
 
 function cleanTagCode(value) {
-    const cleaned = text(value)
-        .trim()
-        .toLowerCase()
+    const cleaned = lower(value)
         .replace(/[^a-z0-9._:/-]+/g, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 60)
@@ -106,11 +70,12 @@ function tagRequest(requestId, organizationPartyId, rawTags) {
     const codes = Array.from(new Set((rawTags || []).map(cleanTagCode).filter(Boolean)))
     const applied = []
     for (const tagCode of codes) {
-        let def = ec.entity
-            .find(TAG_DEF)
-            .condition({organizationPartyId, tagCode})
-            .disableAuthz()
-            .one()
+        let def = one(TAG_DEF, {organizationPartyId, tagCode})
+        if (!def) {
+            // one at a time in an organization, as two first reports would both make the same tag
+            find("mantle.party.Party", {partyId: organizationPartyId}).forNoKeyUpdate(true).one()
+            def = one(TAG_DEF, {organizationPartyId, tagCode})
+        }
         if (!def) {
             const recordTagDefinitionId =
                 "RT" + forum.hash(JSON.stringify([organizationPartyId, tagCode])).slice(0, 32)
@@ -347,87 +312,112 @@ function matchOpenIncident(o) {
     return null
 }
 
-// ===== manual report Request, links, tags, and open incident link =====
-function recordManualReport(o) {
-    const {siteId, repo, partyId, filed, item, evidence, groupCode} = o
-    if (!filed?.workEffortId || !filed?.rootCommEventId) return null
-    const workEffort = ec.entity
-        .find("mantle.work.effort.WorkEffort")
-        .condition("workEffortId", filed.workEffortId)
-        .disableAuthz()
-        .one()
-    const organizationPartyId = resolveOrganizationPartyId(workEffort)
-    const requestId = ec.entity.sequencedIdPrimary(REQUEST)
-    const requestTypeEnumId = requestTypeForReason(item?.reason)
-    // Keep manual report body exclusively in the confidential CommunicationEvent / WorkEffort.
-    const requestName = text(item?.title || "App report #" + filed.issueNumber).slice(0, 250)
-    ec.entity
-        .makeValue(REQUEST)
-        .setFields(
-            {
-                requestId,
-                organizationPartyId,
-                requestTypeEnumId,
-                statusId: "ReqSubmitted",
-                requestName,
-                requestDate: core().forum.now(),
-                filedByPartyId: partyId || null
-            },
-            true,
-            null,
-            null
-        )
-        .create()
-    ec.entity
-        .makeValue(REQUEST_COMM)
-        .setFields({requestId, communicationEventId: filed.rootCommEventId}, true, null, null)
-        .create()
-    ec.entity
-        .makeValue(REQUEST_WORK)
-        .setFields({requestId, workEffortId: filed.workEffortId}, true, null, null)
-        .create()
+// ===== the request of a manual report =====
+// The party that stands for all who report to a repository (AnonymousReports.js file)
+const reporterOf = repositoryId => "Report" + core().forum.hash(repositoryId).slice(0, 22)
+const requestsOf = (workEffortId, filedByPartyId) =>
+    rows(REQUEST_WORK, {workEffortId})
+        .map(link => one(REQUEST, {requestId: link.requestId}))
+        .filter(request => request?.filedByPartyId === filedByPartyId)
 
-    const signalTag = text(item?.reason).trim() || null
-    const productTag = productCodeOf(repo, item?.project)
-    tagRequest(requestId, organizationPartyId, ["manual", signalTag, productTag])
-
+function queueReportRequest(repositoryId, issueNumber) {
+    ec.service
+        .special()
+        .name("pass.smithy.AppIssueServices.record#ReportRequest")
+        .parameters({repositoryId, issueNumber})
+        .registerOnCommit()
+}
+// A report that the forum held for review (a reporter's first posts are) was approved: its request is made now
+function queueApprovedReport(rootCommEventId) {
+    const issue = one(ISSUE, {rootCommEventId})
+    if (issue && issue.reporterPartyId === reporterOf(issue.repositoryId)) queueReportRequest(issue.repositoryId, issue.issueNumber)
+}
+function reportRequest(repositoryId, issueNumber) {
+    const repo = one(REPOSITORY, {repositoryId})
+    // locked, as in followReportIssue: one of the two at a time, each with what the other did
+    const issue = find(ISSUE, {repositoryId, issueNumber}).forUpdate(true).one()
+    const filedByPartyId = reporterOf(repositoryId)
+    // the project of the repository's confidential issues, whose members are its Owners: with none there is no request
+    const rootWorkEffortId = repo?.confidentialWorkEffortId
+    if (issue?.reporterPartyId !== filedByPartyId || issue.confidential !== "Y" || !rootWorkEffortId) return {}
+    // what was reported in codes, kept for seven days: a report approved later has none
+    const report = rows(EVIDENCE, {siteId: repo.siteId, repositoryId, source: "manual", issueNumber})[0] || {}
+    const made = requestsOf(issue.workEffortId, filedByPartyId)[0]
+    if (made) return {requestId: made.requestId}
+    const organizationPartyId = siteOrganization(repo.siteId)
+    const {requestId} = call("mantle.request.RequestServices.create#Request", {
+        organizationPartyId,
+        rootWorkEffortId,
+        requestTypeEnumId: requestTypeForReason(report.reasonCode),
+        statusId: "ReqSubmitted",
+        requestName: "Confidential report #" + Number(issue.issueNumber),
+        filedByPartyId
+    })
+    call("create#" + REQUEST_WORK, {requestId, workEffortId: issue.workEffortId})
+    tagRequest(requestId, organizationPartyId, ["manual", report.reasonCode])
     const matched = matchOpenIncident({
         repo,
-        project: item?.project,
-        version: item?.version,
-        reason: item?.reason,
-        evidence,
-        groupCode
+        project: repo.repositoryPath,
+        version: report.version,
+        reason: report.reasonCode,
+        evidence: json(report.evidenceJson),
+        groupCode: report.groupCode
     })
-    if (matched?.incident?.monitorIncidentId) {
-        // Link, never merge: keep manual report text isolated in its confidential issue.
-        ensureRequestRecord(requestId, INCIDENT, matched.incident.monitorIncidentId)
-    }
-    return {
-        requestId,
-        requestTypeEnumId,
-        matchedIncidentId: matched?.incident?.monitorIncidentId || null,
-        matchKind: matched?.matchKind || null
+    if (matched) ensureRequestRecord(requestId, INCIDENT, matched.incident.monitorIncidentId)
+    // the issue may be closed by now, as one closed while its post was held
+    followReportIssue(issue.workEffortId, false)
+    return {requestId}
+}
+const recordReportRequest = (repositoryId, issueNumber) => ec.artifactExecution.runAsSystem(() => reportRequest(repositoryId, issueNumber))
+
+// ===== a report's request follows its issue =====
+const closedStatus = statusId => CLOSED_WORK_STATUSES.includes(statusId)
+const RESOLUTIONS = {
+    WerDuplicate: "RrDuplicate",
+    WerWontComplete: "RrWontFix",
+    WerIncomplete: "RrWontFix",
+    WerCannotReproduce: "RrCantReproduce",
+    WerInsufficient: "RrInsufficient"
+}
+
+// The task of a report's issue was closed or opened again: its request follows after the commit (followIssue), so a failure there
+// never undoes the change of the issue. Asked of every task that closes, so it goes by one read for any other.
+function queueFollowIssue(workEffortId, fromStatusId) {
+    const issue = one(ISSUE, {workEffortId})
+    if (!issue || issue.reporterPartyId !== reporterOf(issue.repositoryId)) return
+    ec.service
+        .special()
+        .name("pass.smithy.AppIssueServices.follow#ReportIssue")
+        .parameters({workEffortId, wasClosed: closedStatus(fromStatusId)})
+        .registerOnCommit()
+}
+function followReportIssue(workEffortId, wasClosed) {
+    const issue = find(ISSUE, {workEffortId}).forUpdate(true).one()
+    const task = one(WORK, {workEffortId})
+    if (!issue || !task) return
+    const closed = closedStatus(task.statusId)
+    for (const request of requestsOf(workEffortId, reporterOf(issue.repositoryId))) {
+        const done = ["ReqCompleted", "ReqCancelled"].includes(request.statusId)
+        if (closed && !done)
+            call("update#" + REQUEST, {
+                requestId: request.requestId,
+                statusId: "ReqCompleted",
+                requestResolutionEnumId:
+                    RESOLUTIONS[task.resolutionEnumId] ||
+                    (task.statusId === "WeCancelled" ? "RrWontFix" : request.requestTypeEnumId === "RqtBugFix" ? "RrFixed" : "RrCompleted")
+            })
+        // open again with its issue; one that somebody completed while the issue was open stays completed
+        else if (!closed && wasClosed && request.statusId === "ReqCompleted")
+            call("update#" + REQUEST, {
+                requestId: request.requestId,
+                statusId: "ReqInProgress",
+                requestResolutionEnumId: "RrUnresolved"
+            })
     }
 }
+const followIssue = (workEffortId, wasClosed) => ec.artifactExecution.runAsSystem(() => followReportIssue(workEffortId, wasClosed))
 
 // ===== automatic confidential issue + Request for client MonitorIncident =====
-function readReportConfig() {
-    try {
-        const raw = ec.resource.getLocationText("component://mr-pass/conf/anonymous-reports.json", false)
-        if (raw) return JSON.parse(raw)
-    } catch {
-        // Optional config file; fall back to repository lookup.
-    }
-    try {
-        const confVal = ec.factory.getConfValue("pass@anonymous-reports")
-        if (confVal) return JSON.parse(confVal)
-    } catch {
-        // Ignore invalid conf value.
-    }
-    return null
-}
-
 function validPrivateTracker(repo) {
     if (!repo || repo.issuesEnabled !== "Y" || repo.visibilityEnumId !== "SmvPrivate") return null
     const git = ec.entity
@@ -439,46 +429,31 @@ function validPrivateTracker(repo) {
     return {repo, git}
 }
 
+// The repository that takes a client incident: that of the project of pass@anonymous-reports whose serviceName or product is the
+// incident's service or whose path is, else the first whose path ends with it. No other repository is looked for: its Owners would read what the server
+// monitors. With the inbox off there is nothing to file; with it on, an incident no project takes is an error in the log.
 function resolveRepositoryForIncident(incident) {
-    const serviceName = text(incident.serviceName).trim()
-    if (!serviceName) return null
-    const svcLower = serviceName.toLowerCase()
-    const config = readReportConfig()
-    if (config?.projects && typeof config.projects === "object") {
-        for (const [projectPath, target] of Object.entries(config.projects)) {
-            if (!target?.repositoryId) continue
-            const matches =
-                lower(target.serviceName) === svcLower ||
-                lower(target.product) === svcLower ||
-                lower(projectPath) === svcLower ||
-                lower(projectPath).endsWith("/" + svcLower)
-            if (!matches) continue
-            const repo = ec.entity
-                .find("mantle.smithy.SmithyRepository")
-                .condition("repositoryId", target.repositoryId)
-                .disableAuthz()
-                .one()
-            const valid = validPrivateTracker(repo)
-            if (valid) return valid
-        }
+    const config = json(ec.factory.getConfValue("pass@anonymous-reports"))
+    if (config?.enabled !== true) return null
+    const service = lower(incident.serviceName)
+    const refused = why => {
+        ec.logger.error(
+            "Client incident " + incident.monitorIncidentId + " of service " + (service || "(none)") + " was not filed: " + why
+        )
+        return null
     }
-    const candidates = Array.from(
-        ec.entity
-            .find("mantle.smithy.SmithyRepository")
-            .condition({visibilityEnumId: "SmvPrivate", issuesEnabled: "Y"})
-            .disableAuthz()
-            .list()
+    const projects = service ? Object.entries(config.projects || {}).filter(([, target]) => !blank(target?.repositoryId)) : []
+    const [path, target] =
+        projects.find(([path, target]) => [target.serviceName, target.product, path].map(lower).includes(service)) ||
+        projects.find(([path]) => lower(path).endsWith("/" + service)) ||
+        []
+    if (!path) return refused("no project of pass@anonymous-reports has this service")
+    const repo = one(REPOSITORY, {repositoryId: target.repositoryId})
+    const tracker = repo?.repositoryPath === path ? validPrivateTracker(repo) : null
+    return (
+        tracker ||
+        refused("the repository of project " + path + " is not there, or is not a private one that is not archived, with its issues on")
     )
-    for (const matcher of [
-        r => lower(r.componentName) === svcLower,
-        r => lower(r.slug) === svcLower,
-        r => lower(r.repositoryPath) === svcLower || lower(r.repositoryPath).endsWith("/" + svcLower)
-    ]) {
-        const found = candidates.find(matcher)
-        const valid = validPrivateTracker(found)
-        if (valid) return valid
-    }
-    return null
 }
 
 function requestStatusForIncident(incidentStatusId, currentStatusId) {
@@ -711,7 +686,7 @@ function fileIncidentSystem(monitorIncidentId) {
         .condition("workEffortId", filed.workEffortId)
         .disableAuthz()
         .one()
-    const organizationPartyId = resolveOrganizationPartyId(workEffort)
+    const organizationPartyId = siteOrganization(lockedRepo.siteId)
     const requestId = ec.entity.sequencedIdPrimary(REQUEST)
     const statusId = requestStatusForIncident(incident.statusId, null)
     ec.entity
@@ -720,6 +695,8 @@ function fileIncidentSystem(monitorIncidentId) {
             {
                 requestId,
                 organizationPartyId,
+                // seen by who sees the task: the repository's Owners
+                rootWorkEffortId: workEffort?.rootWorkEffortId || null,
                 requestTypeEnumId: "RqtBugFix",
                 statusId,
                 requestName: title,
@@ -773,4 +750,4 @@ function fileIncident(monitorIncidentId) {
     return ec.artifactExecution.runAsSystem(() => fileIncidentSystem(monitorIncidentId))
 }
 
-;({recordManualReport, fileIncident, matchOpenIncident, requestTypeForReason})
+;({queueReportRequest, queueApprovedReport, recordReportRequest, queueFollowIssue, followIssue, fileIncident})

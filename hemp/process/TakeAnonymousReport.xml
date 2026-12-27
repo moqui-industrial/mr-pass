@@ -21,7 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="designs" ref="mr-mantle:story/HostCode#agfu4" pin="b62384a5"/>
     <link type="implements" artifact="service:pass.ReportEvidenceServices.review#ReportEvidence"/>
     <link type="implements" artifact="service:pass.ReportEvidenceServices.expire#ReportEvidence"/>
+    <link type="implements" artifact="service:pass.smithy.AppIssueServices.record#ReportRequest"/>
+    <link type="implements" artifact="service:pass.smithy.AppIssueServices.follow#ReportIssue"/>
+    <link type="implements" artifact="eeca:component://mr-pass/entity/AppIssues.eecas.xml#ReportRequestOnApproval"/>
+    <link type="implements" artifact="eeca:component://mr-pass/entity/AppIssues.eecas.xml#ReportRequestFollowsIssue"/>
     <link type="code" file="screen/Smithy/AnonymousReports.js"/>
+    <link type="code" file="service/pass/smithy/AppIssues.js"/>
     <link type="code" file="service/pass/ReportEvidence.js"/>
     <trigger>A program sends a report for its user, or, where that was agreed to, a batch of coded events without
         one.</trigger>
@@ -36,6 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
     <step id="tyhug"><text>Take at most ten new reports a minute for a repository, and 120 batches.</text></step>
     <step id="tkwgs"><text>File the report as a confidential issue in the name of the repository's own reporter,
         which stands for all who report.</text></step>
+    <step id="tq7rk"><text>Once the forum does not hold the report, make a request for the organization whose site it is, of the
+        kind the reason says. It says only that report so and so is there, and is the repository's Owners' to see.</text></step>
+    <step id="tm3dz"><text>Complete the request when the issue is closed, with its outcome, and take it up again when the
+        issue is opened again.</text></step>
     <step id="two8w"><text>Keep the coded events apart from the issue, with its number and without anything that
         names a person or device. A batch of events makes no issue.</text></step>
     <step id="tia4o"><text>Answer only whether it was accepted, never the number or a way to read it.</text></step>

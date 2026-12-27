@@ -46,6 +46,9 @@ The Forum is the PASS app `forum`: pages under `mr-pass/screen/Forum/`, operatio
 configured project against the site and a private repository before filing a confidential issue. A repository lock
 serializes retries and rate checks. The permanent receipt holds a scoped operation ID and hash. Only administrators
 can review coded evidence, which expires after seven days. Standalone batches require separate opt-in.
+A report's request (`AppIssues.js` `reportRequest`) is made after the commit, or when a held report is approved. It has the
+issue's number and no text, and is in the repository's confidential project for the organization that owns the site. A client
+incident is filed only to a project of the same setting (`resolveRepositoryForIncident`).
 
 Smithy is the PASS app `smithy`: pages under `mr-pass/screen/Smithy/`, operations under `mr-mantle/service/mantle/smithy/`, in the pattern described under [Forum](#forum). The git server, its REST, webhooks, mirrors and the pipeline engine are the framework's ([Git](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface-Git.md)).
 

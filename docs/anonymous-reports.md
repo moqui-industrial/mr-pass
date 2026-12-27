@@ -22,19 +22,65 @@ Use one field named `packet` with this JSON value.
 Use a random UUID per report. Reuse it only for an identical retry.
 Check for `accepted: true` and a matching operation ID. A 200 alone does not confirm receipt.
 The server returns no issue number or read access. It limits each repository to ten new reports per minute.
+All reports to a repository have one reporter, so the forum's limits for one member hold for them together: at its first trust
+level three issues a day, ten seconds apart.
 Apply request limits at the edge too. Anonymous means no account is required.
 Network infrastructure can still process addresses. Keep personal data out of reports.
 
 Run `node --test test/Smithy/anonymous-reports.cjs` to check access, validation, rate limits and retries.
 
 Each refusal writes one WARN line with a reason code and, if known, the configured project id.
-The codes are `header`, `config`, `project`, `packet` and `file`. The line never contains report text, headers or addresses.
+The line never contains report text, headers or addresses.
+
+| Code | Meaning |
+| --- | --- |
+| `header` | A session, a credential, a browser origin, or no `X-App-Report: 1` |
+| `config` | The inbox is off, its setting is not JSON, or PASS is in remote mode |
+| `project` | The setting does not name the project |
+| `packet` | The report has another form than the one above |
+| `file` | The repository does not take reports, or the operation ID was used for another report |
+| `busy` | More than ten reports in a minute |
+| `error` | The forum refused the post, as one too soon after the last, or filing failed. Nothing is kept |
+
+## The request of a report
+
+Each report also makes a request (`mantle.request.Request`) that follows its confidential issue.
+
+- Its name is "Confidential report #" with the issue's number. The title and text stay in the issue.
+- It is in the repository's confidential project, so the repository's Owners see it.
+- Its organization is the site's owner when that is an internal organization. Otherwise it has none.
+- Its type comes from the reason: `missing` is a new feature, `other` is support, anything else is a bug fix.
+- In an organization it gets the tag `manual` and the reason as a tag.
+- It is completed when the issue is closed, and in progress again when the issue is opened again.
+
+The request is made after the report is saved. If that fails, the log has an error and the report stays.
+The forum holds the first posts of a reporter for review. Such a report gets its request when it is approved.
+
+**Upgrading.** `pass.smithy.ReportEvidence` has a new column `version`, which the server adds when it starts, unless that is
+turned off. Reports need it.
+Requests that an earlier build made for reports (their `filedByPartyId` starts with `Report`) keep the form they had.
+Give each the name and project (`rootWorkEffortId`, the repository's `confidentialWorkEffortId`) of a new one, delete its
+`RequestCommEvent` row, and index requests again.
+
+## Client incidents
+
+A client incident of the monitor (`MonitorIncident` with source `client`) is filed as a confidential issue with a request.
+Nothing makes such incidents yet.
+
+- The inbox must be on. The issue goes to the project of `pass@anonymous-reports` that has the incident's service:
+  its `serviceName` or `product`, its path, or the last part of its path.
+- If no project has the service, or its repository does not take reports, nothing is filed. An error in the log names the
+  incident and the service. The incident itself is saved.
+
+```json
+{"enabled":true,"projects":{"group/project":{"repositoryId":"repository-id","serviceName":"phone-app"}}}
+```
 
 ## Optional evidence
 
 Require the reporter to review coded events before attaching them. Do not record by default.
 A report can include a reason instead of text. Supported values are `incorrect`, `unresponsive`,
-`missing`, `slow`, `unexpected` and `other`.
+`missing`, `slow`, `unexpected` and `other`. It can include the program's `version` too, at most 64 characters.
 
 ```json
 {"format":"local.issue.v1","project":"group/project","reason":"missing","operationId":"00000000-0000-4000-8000-000000000002","confidential":true,"evidence":{"mode":"once","events":[{"action":"ui.list.load","step":"data","outcome":"failed","ms":50}]}}

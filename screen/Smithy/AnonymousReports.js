@@ -131,9 +131,11 @@ function inputOf(raw, config, why = {}) {
                 })
             }
         if (d.reason) item.reason = d.reason
-        if (d.version !== undefined) {
-            if (!valid(d.version, 64) || /[\r\n]/.test(d.version)) return null
-            item.version = d.version.trim()
+        // left out when it is empty, as the title and text are
+        const version = typeof d.version === "string" ? d.version.trim() : (d.version ?? "")
+        if (version !== "") {
+            if (!valid(version, 64) || /[\r\n]/.test(version)) return null
+            item.version = version
         }
     }
     if (automatic || d.evidence !== undefined) {
@@ -214,14 +216,15 @@ function file(siteId, parsed) {
     const row = {...key, receivedDate, groupCode, reasonCode: d.reason || null}
     if (automatic) row.payloadHash = payloadHash
     else row.issueNumber = issueNumber
+    if (d.version) row.version = d.version
     if (evidence) row.evidenceJson = JSON.stringify(evidence)
     create(ENTITY, row)
-    if (!automatic && filed != null) {
-        const appIssues = ec.resource.script("component://mr-pass/service/pass/smithy/AppIssues.js")
-        if (typeof appIssues?.recordManualReport === "function") {
-            appIssues.recordManualReport({siteId, repo, partyId, filed, item: d, evidence, groupCode})
-        }
-    }
+    // The report's request is made once the report is saved: a failure there is logged and never costs the report. One that the
+    // forum holds for review gets its request when it is approved (entity/AppIssues.eecas.xml).
+    if (filed?.state === "published")
+        ec.resource
+            .script("component://mr-pass/service/pass/smithy/AppIssues.js")
+            .queueReportRequest(repositoryId, issueNumber)
     return accepted
 }
 
@@ -258,10 +261,14 @@ function submit(siteId) {
     let result
     try {
         result = file(siteId, parsed)
+    } catch (error) {
+        // the forum's refusal of a post (too soon after the last, not taken by its rules), or a failure: nothing is kept
+        warn("error", parsed.item.project)
+        throw error
     } finally {
         if (!was) ec.artifactExecution.enableAuthz()
     }
-    if (result.accepted !== true) warn("file", parsed.item.project)
+    if (result.accepted !== true) warn(result.busy ? "busy" : "file", parsed.item.project)
     web.sendJsonResponse(result)
 }
 ;({submit})
