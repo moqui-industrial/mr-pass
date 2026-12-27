@@ -9,7 +9,7 @@
         if(saved?.sentBack)return
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
         if (ec.web.request.getHeader('accept')?.includes('application/json')) ec.web.sendJsonResponse(saved)
-        else ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?saved=true')
+        else ec.web.response.sendRedirect(ec.resource.script('component://mr-pass/screen/Shared/View.js').savedPath('ReviewDetail',publicPath,ec.web.parameters))
     ]]></script>
     </actions>
     <default-response type="none"/>

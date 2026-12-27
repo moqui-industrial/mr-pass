@@ -1220,6 +1220,9 @@ function ownPath(path, area, page) {
         ? area + '/' + page
         : path
 }
+/* A date and time of an answer (milliseconds or its text), as a page shows it. */
+const dateText = (value) =>
+    ec.l10n.format(new Date(Number.isFinite(Number(value)) ? Number(value) : String(value)), 'MMM d, yyyy h:mm a')
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
@@ -1503,14 +1506,21 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
         // an appeal: the page says what approving it does
         view.appeal =
             name === 'ReviewDetail' && detail?.reasonFamily === 'appeal'
-        view.notes = name === 'ReviewDetail' ? data.notes : []
+        view.notes =
+            name === 'ReviewDetail'
+                ? (data.notes || []).map((note) => ({ ...note, createdDate: dateText(note.createdDate) }))
+                : []
         if (name === 'ReviewDetail') {
+            for (const item of view.details) if (item[0].endsWith('Date')) item[1] = dateText(item[1])
+            // the review as it is shown is what its forms change
+            for (const op of ['claimReview', 'decideReview'])
+                view.formValues[op] = { expectedRevision: detail?.revision }
             // the reports, each with its reporter only for the site's staff (null for a scope's moderator: "a member")
             view.reports = (data.reports || []).map((report) => ({
                 reason: report.reason || '',
                 evidence: report.evidence || '',
                 reporterPartyId: report.reporterPartyId || null,
-                createdAt: report.createdDate,
+                createdAt: report.createdDate ? dateText(report.createdDate) : null,
             }))
             // a reported group or repository (its path and whether it is hidden), for what a scope's page adds
             view.target = data.target || null
@@ -1903,14 +1913,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                     encodeURIComponent(row.reviewId)
             if (def.link === 'site') row.href = bases.sites + '/SiteDetail'
             if (row.entryDate)
-                row.dateText = ec.l10n.format(
-                    new Date(
-                        Number.isFinite(Number(row.entryDate))
-                            ? Number(row.entryDate)
-                            : String(row.entryDate),
-                    ),
-                    'MMM d, yyyy h:mm a',
-                )
+                row.dateText = dateText(row.entryDate)
             row.label =
                 row.title ||
                 row.name ||
@@ -2029,6 +2032,15 @@ function sendBack(name, parameters, error) {
         safeReturnPath((from || '').replace(/([?&])saved=true(?:&|$)/, '$1').replace(/[?&]$/, '')) ||
             String(ec.context.get('publicPath') || '').replace(/\/save$/, ''),
     )
+}
+/* Where a saved form goes: the page it was on, which the record in its query names, and the message that it was saved. */
+const pageRecord = ['contactListId', 'handle', 'postId', 'reviewId', 'targetPartyId']
+function savedPath(name, publicPath, parameters) {
+    const ids = { ...parameters, handle: parameters.handle || parameters.targetHandle }
+    const query = (definitions[name].params || [])
+        .filter((k) => pageRecord.includes(k) && ids[k])
+        .map((k) => k + '=' + encodeURIComponent(ids[k]))
+    return publicPath.replace(/\/save$/, '') + '?' + [...query, 'saved=true'].join('&')
 }
 function withRefusal(name, view) {
     const attrs = ec.web?.sessionAttributes
@@ -2306,6 +2318,7 @@ function invitationResult(result, bases, origin) {
     requireInScope,
     load,
     save,
+    savedPath,
     inputFor,
     preview,
     caseReplyPreview,
