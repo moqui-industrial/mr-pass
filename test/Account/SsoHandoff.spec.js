@@ -159,6 +159,10 @@ feature("a local site's sign-in page starts a provider sign-in that comes back t
             if (!wasDisabled) ec.artifactExecution.enableAuthz()
         }
         logout()
+        // the page offers a provider by its name, not its id
+        const offered = Array.from(
+            call('pass.Facade.call#Operation', { operation: 'getSiteInfo', input: { siteId } }).result.ssoFlows,
+        ).find((flow) => flow.flowId == 'PASS_TEST_SSO')?.name
         const start = (parameters) => {
             const out = ec.screen
                 .makeTest()
@@ -186,6 +190,7 @@ feature("a local site's sign-in page starts a provider sign-in that comes back t
             }
         }
         const outcome = {
+            offered,
             topic: start({ returnTo: '/talk/t/12/a-topic' }),
             plain: start({}),
             elsewhere: start({ returnTo: 'https://other.example.test/' }),
@@ -193,7 +198,8 @@ feature("a local site's sign-in page starts a provider sign-in that comes back t
         login('john.doe')
         return outcome
     },
-    then({ topic, plain, elsewhere }) {
+    then({ offered, topic, plain, elsewhere }) {
+        offered == 'Proof provider'
         topic == { errors: '', asks: true, returnTo: '/talk/t/12/a-topic', left: null }
         plain == { errors: '', asks: true, returnTo: '/talk', left: null }
         elsewhere == { errors: '', asks: true, returnTo: '/talk', left: null }

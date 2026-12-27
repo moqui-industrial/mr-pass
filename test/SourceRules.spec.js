@@ -333,10 +333,12 @@ feature('v5.0.0-3.5.3 and v5.0.0-4.1.4: each PASS transition declares its method
 
 // v5.0.0-14.2.1: the session's anti-forgery token goes in a form's body or a request's header, never in an address, which
 // logs and the browser's history keep: no source of a PASS screen writes one into an address, or into a form that is not a POST.
-// The control: the reader finds both ways.
+// Nor does a page's script post to an address with its page's query: the server refuses a write with a parameter there.
+// The control: the reader finds each way.
 // Does not prove: an address put together from the names of a map.
 const TOKEN_IN_ADDRESS =
     /[?&]moquiSessionToken=|<form(?=[\s>])(?![^>]*\bmethod=["']post["'])[^>]*>(?:(?!<\/form>)[\s\S])*?moquiSessionToken/g
+const POST_WITH_QUERY = /fetch\(\s*[^,;]*location\.search[^,;]*,\s*\{\s*method:\s*["']POST/g
 feature("v5.0.0-14.2.1: no PASS screen puts the session's token in an address", {
     when() {
         const found = []
@@ -349,7 +351,8 @@ feature("v5.0.0-14.2.1: no PASS screen puts the session's token in an address", 
                     const text = entry.getText()
                     if (!text.includes('moquiSessionToken')) continue
                     holding++
-                    for (const match of text.matchAll(TOKEN_IN_ADDRESS)) found.push(name + ':' + lineOf(text, match.index))
+                    for (const pattern of [TOKEN_IN_ADDRESS, POST_WITH_QUERY])
+                        for (const match of text.matchAll(pattern)) found.push(name + ':' + lineOf(text, match.index))
                 }
             }
         }
@@ -362,9 +365,14 @@ feature("v5.0.0-14.2.1: no PASS screen puts the session's token in an address", 
                 '<form action="/a"><input name="moquiSessionToken"></form>',
                 '<form method="post" action="/a"><input name="moquiSessionToken"></form>',
             ].map((text) => Array.from(text.matchAll(TOKEN_IN_ADDRESS)).length),
+            posts: [
+                "fetch(\n  this.base + '/read' + location.search,\n  {\n    method: 'POST',",
+                "fetch(this.base + '/state' + location.search, { headers",
+            ].map((text) => Array.from(text.matchAll(POST_WITH_QUERY)).length),
         }
     },
-    then({ found, holding, made }) {
+    then({ found, holding, made, posts }) {
+        posts.join() === '1,0'
         found.join('\n') == ''
         holding > 30
         made.join() === '1,1,0'

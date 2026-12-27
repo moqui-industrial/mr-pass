@@ -13,6 +13,7 @@
     <actions>
       <script><![CDATA[
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Activity',resolvedSiteId,ec.web.parameters)
+        if(saved?.sentBack)return
         if(saved.exportId && ec.web.response && !ec.web.request.getHeader('accept')?.includes('application/json')){ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '')+'/downloadExport?exportId='+encodeURIComponent(saved.exportId));return}
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
         if (ec.web.request.getHeader('accept')?.includes('application/json')) ec.web.sendJsonResponse(saved)

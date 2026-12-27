@@ -5,6 +5,8 @@
   <always-actions>
     <script><![CDATA[
         if (!resolvedSiteId) { const e=new Error('Site not found');e.moquiErrorKind='NotFound';throw e }
+        // the page of a failed request (Error.xml): the error is in errorMessage, and one still held would stop this render too
+        if (sri?.getScreenUrlInfo()?.fullPathNameList?.[0]==='error') ec.message.clearErrors()
         // the forum's pages inside a group's or a repository's shell (Dogfood §6.1) have a scope and a link base, which
         // that shell sets; everywhere else there is none
         forumScope=null
@@ -55,6 +57,8 @@
     <subscreens-item name="Shop" location="component://mr-pass/screen/Shop.xml"/>
     <!-- Smithy (Dogfood DG1; plan/design-smithy.md): public git hosting -->
     <subscreens-item name="Smithy" location="component://mr-pass/screen/Smithy.xml"/>
+    <!-- the page of a failed request, rendered in this shell by the server alone -->
+    <subscreens-item name="error" location="component://mr-pass/screen/Error.xml" menu-include="false"/>
     <!-- Commerce P5 (F54): the theme preview host's render, reached only through resolve#Route on a preview host -->
     <subscreens-item name="ShopPreview" location="component://mr-pass/screen/ShopPreview.xml" menu-include="false"/>
   </subscreens>

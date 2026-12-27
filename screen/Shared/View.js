@@ -1220,10 +1220,18 @@ function ownPath(path, area, page) {
         ? area + '/' + page
         : path
 }
+/* A date and time of an answer (milliseconds or its text), as a page shows it. */
+const dateText = (value) =>
+    ec.l10n.format(new Date(Number.isFinite(Number(value)) ? Number(value) : String(value)), 'MMM d, yyyy h:mm a')
+/* A field of a record as a page lists it: a date as a date. */
+const shown = ([name, value]) => [name, name.endsWith('Date') ? dateText(value) : value]
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
 function load(name, siteId, parameters, bases, identity, scope) {
+    return withRefusal(name, loadPage(name, siteId, parameters, bases, identity, scope))
+}
+function loadPage(name, siteId, parameters, bases, identity, scope) {
     if (!definitions[name]) throw new Error(ec.l10n.localize('Unknown PASS screen'))
     const forumBase = scope ? scope.base : bases.forum
     const moderationBase = scope
@@ -1362,7 +1370,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
             view.participantsText = (metadata.participants || [])
                 .map(
                     (p) =>
-                        (p.displayName || p.handle) +
+                        (p.displayName || p.handle || ec.l10n.localize('Community member')) +
                         (p.role === 'owner' ? ' (owner)' : ''),
                 )
                 .join(', ')
@@ -1485,7 +1493,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                       v != null &&
                       typeof v !== 'object' &&
                       !['ownPost', 'ownPostReason'].includes(k),
-              )
+              ).map(shown)
             : []
         // a review of the reader's own post: who decides it, in place of the forms
         if (name === 'ReviewDetail' && detail?.ownPost) {
@@ -1500,14 +1508,20 @@ function load(name, siteId, parameters, bases, identity, scope) {
         // an appeal: the page says what approving it does
         view.appeal =
             name === 'ReviewDetail' && detail?.reasonFamily === 'appeal'
-        view.notes = name === 'ReviewDetail' ? data.notes : []
+        view.notes =
+            name === 'ReviewDetail'
+                ? (data.notes || []).map((note) => ({ ...note, createdDate: dateText(note.createdDate) }))
+                : []
         if (name === 'ReviewDetail') {
+            // the review as it is shown is what its forms change
+            for (const op of ['claimReview', 'decideReview'])
+                view.formValues[op] = { expectedRevision: detail?.revision }
             // the reports, each with its reporter only for the site's staff (null for a scope's moderator: "a member")
             view.reports = (data.reports || []).map((report) => ({
                 reason: report.reason || '',
                 evidence: report.evidence || '',
                 reporterPartyId: report.reporterPartyId || null,
-                createdAt: report.createdDate,
+                createdAt: report.createdDate ? dateText(report.createdDate) : null,
             }))
             // a reported group or repository (its path and whether it is hidden), for what a scope's page adds
             view.target = data.target || null
@@ -1644,7 +1658,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                 (action) => ({
                     action: action.action,
                     reason: action.reason || '',
-                    createdAt: action.createdDate,
+                    createdAt: dateText(action.createdDate),
                 }),
             )
             view.forms = view.forms.filter((f) => f.op !== 'setTrust')
@@ -1662,7 +1676,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
             view.details = view.details.concat(
                 Object.entries(data.memberState).filter(
                     ([k, v]) => v != null && k !== 'revision',
-                ),
+                ).map(shown),
             )
         }
         if (name === 'Members') {
@@ -1900,14 +1914,7 @@ function load(name, siteId, parameters, bases, identity, scope) {
                     encodeURIComponent(row.reviewId)
             if (def.link === 'site') row.href = bases.sites + '/SiteDetail'
             if (row.entryDate)
-                row.dateText = ec.l10n.format(
-                    new Date(
-                        Number.isFinite(Number(row.entryDate))
-                            ? Number(row.entryDate)
-                            : String(row.entryDate),
-                    ),
-                    'MMM d, yyyy h:mm a',
-                )
+                row.dateText = dateText(row.entryDate)
             row.label =
                 row.title ||
                 row.name ||
@@ -1993,7 +2000,72 @@ function coreMounts(siteId, parameters) {
         return path ? [{ app, pathPrefix: path }] : []
     })
 }
+/* A form a browser sent by itself (it asks for a page: Accept names text/html) and the authority refused goes back to its page,
+ * which says why and has what was typed again, once: save answers {sentBack: true}, and the page's transition is done. The
+ * session keeps it for that: never a password, a token or a code, nor what the page fills in itself. A program's request, and
+ * one a script of the page sends, keeps the error as its answer, a fault gets the error page (Error.xml), and a refused
+ * sign-in gets the one answer of the Login screen. */
+const REFUSED = 'passRefusedForm'
+const refusedMillis = 120000
+const keptTypes = ['text', 'textarea', 'select', 'number', 'checkbox']
+const keptLength = 60000
+const asksForPage = () =>
+    !!ec.web?.request?.getHeader('accept')?.includes('text/html')
+function sendBack(name, parameters, error) {
+    const fields = definitions[name].forms?.find((f) => f.op === parameters.formAction)?.fields || []
+    const values = Object.fromEntries(
+        fields
+            .filter((f) => keptTypes.includes(f.type) && !/password|token|code$/i.test(f.name))
+            .map((f) => [f.name, parameters[f.name]])
+            .filter(([, value]) => typeof value === 'string' && value && value.length <= keptLength),
+    )
+    ec.web.sessionAttributes[REFUSED] = JSON.stringify({
+        name,
+        op: parameters.formAction,
+        message: ec.resource.script('component://mr-pass/screen/Shared/Portal.js').answerOf(error).message,
+        values,
+        at: Date.now(),
+    })
+    // the page the form is on, with its query, as the browser names it; else the page of the save's own address
+    const from = /^https?:\/\/[^/]+(\/[^#]*)$/.exec(ec.web.request.getHeader('referer') || '')?.[1]
+    const { safeReturnPath } = ec.resource.script('component://mr-pass/service/pass/Account.js')
+    ec.web.response.sendRedirect(
+        safeReturnPath((from || '').replace(/([?&])saved=true(?:&|$)/, '$1').replace(/[?&]$/, '')) ||
+            String(ec.context.get('publicPath') || '').replace(/\/save$/, ''),
+    )
+}
+/* Where a saved form goes: the page it was on, which the record in its query names, and the message that it was saved. */
+const pageRecord = ['contactListId', 'handle', 'postId', 'reviewId', 'targetPartyId']
+function savedPath(name, publicPath, parameters) {
+    const ids = { ...parameters, handle: parameters.handle || parameters.targetHandle }
+    const query = (definitions[name].params || [])
+        .filter((k) => pageRecord.includes(k) && ids[k])
+        .map((k) => k + '=' + encodeURIComponent(ids[k]))
+    return publicPath.replace(/\/save$/, '') + '?' + [...query, 'saved=true'].join('&')
+}
+function withRefusal(name, view) {
+    const attrs = ec.web?.sessionAttributes
+    const kept = attrs?.[REFUSED] ? JSON.parse(attrs[REFUSED]) : null
+    if (kept?.name !== name) return view
+    attrs.remove(REFUSED)
+    if (!(Date.now() - kept.at < refusedMillis)) return view
+    view.refusal = kept.message
+    view.formValues[kept.op] = { ...(view.formValues[kept.op] || {}), ...kept.values }
+    return view
+}
 function save(name, siteId, parameters) {
+    if (!asksForPage() || parameters.formAction === 'startSession') return saveForm(name, siteId, parameters)
+    try {
+        // its own transaction: a refusal rolls back only this, so the way back can commit
+        return ec.transaction.runRequireNew(null, 'Save a form', () => saveForm(name, siteId, parameters))
+    } catch (error) {
+        if (ec.message.isFault(error)) throw error
+        ec.message.clearErrors()
+        sendBack(name, parameters, error)
+        return { sentBack: true }
+    }
+}
+function saveForm(name, siteId, parameters) {
     const def = definitions[name]
     if (parameters.formAction === 'storeMounts')
         parameters = {
@@ -2247,6 +2319,7 @@ function invitationResult(result, bases, origin) {
     requireInScope,
     load,
     save,
+    savedPath,
     inputFor,
     preview,
     caseReplyPreview,

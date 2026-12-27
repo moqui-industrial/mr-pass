@@ -22,6 +22,52 @@ const transport = () =>
 function remoteAccount(action, input, siteId) {
     return transport().ssoAccount(action, input, siteId)
 }
+/* A browser holds the redirects of a form's post to the page's form-action too, which is 'self' on every page here
+   (Shared/Headers.js), so a post cannot be answered with a redirect to a provider or to the authority. A post the browser says
+   comes from this site is answered with a page that goes on by itself (goOnPage): to Login's `provider`, for which the session
+   keeps what was chosen, once and for a minute, or to the authority. Any other post starts as it always did, which asks first
+   (askFirst), so another site's stays another site's. */
+const ownPost = () =>
+    ec.web.request?.getHeader('sec-fetch-site') === 'same-origin'
+const startMillis = 60000
+function goOnPage(url, name) {
+    const encode = (value) => WebUtilities.encodeHtml(String(value ?? ''))
+    const title = encode(ec.l10n.localize('Sign in with your provider'))
+    const onward = encode(ec.l10n.localize('Continue with') + ' ' + name)
+    ec.web.response.setContentType('text/html;charset=UTF-8')
+    ec.web.response.write(
+        `<!DOCTYPE html><html lang="${encode(ec.user.locale).replace('_', '-')}"><head><meta charset="utf-8">` +
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">' +
+            `<meta http-equiv="refresh" content="0;url=${encode(url)}"><title>${title}</title>` +
+            '<style>body{font:1rem/1.5 system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head>' +
+            `<body><h1>${title}</h1><p><a href="${encode(url)}">${onward}</a></p></body></html>`,
+    )
+}
+function startProvider({ authFlowId, returnTo }) {
+    // an account already signed in that starts a provider sign-in is signing in again (Smithy's "Sign in again" before
+    // a git credential, SEC-PFS-63): asked as a re-authentication, an OpenID provider signs the user in afresh
+    // (prompt=login) and an OAuth provider's sign-in counts as recent (check#RecentAuth)
+    ec.service
+        .sync()
+        .throwOnError(true)
+        .name('org.moqui.sso.AuthServices.login#User')
+        .parameters({
+            authFlowId,
+            returnTo,
+            askFirst: true,
+            ...(ec.user.userId ? { reauth: true } : {}),
+        })
+        .call()
+}
+/* Login's `provider`: the start the user's own post left in the session; false with none, or an old one. */
+function continueSso() {
+    const attrs = ec.web.sessionAttributes
+    const start = JSON.parse(attrs.passProviderStart || 'null')
+    attrs.remove('passProviderStart')
+    if (!start || !(Date.now() - start.at < startMillis)) return false
+    startProvider(start)
+    return true
+}
 function startSso(parameters, siteId) {
     if (transport().isLocal(siteId)) {
         if (
@@ -43,20 +89,15 @@ function startSso(parameters, siteId) {
             safeReturnPath(ec.web.sessionAttributes.passReturnTo) ||
             landing(info)
         ec.web.sessionAttributes.remove('passReturnTo')
-        // an account already signed in that starts a provider sign-in is signing in again (Smithy's "Sign in again" before
-        // a git credential, SEC-PFS-63): asked as a re-authentication, an OpenID provider signs the user in afresh
-        // (prompt=login) and an OAuth provider's sign-in counts as recent (check#RecentAuth)
-        ec.service
-            .sync()
-            .throwOnError(true)
-            .name('org.moqui.sso.AuthServices.login#User')
-            .parameters({
-                authFlowId: parameters.authFlowId,
-                returnTo,
-                askFirst: true,
-                ...(ec.user.userId ? { reauth: true } : {}),
+        const start = { authFlowId: parameters.authFlowId, returnTo }
+        if (ownPost()) {
+            ec.web.sessionAttributes.passProviderStart = JSON.stringify({
+                ...start,
+                at: Date.now(),
             })
-            .call()
+            return { externalRedirect: true, goesOn: true }
+        }
+        startProvider(start)
         return { externalRedirect: true }
     }
     const state = ec.user.randomString(32),
@@ -370,6 +411,9 @@ function landing(siteInfo) {
 ;({
     call,
     finishSso,
+    continueSso,
+    goOnPage,
+    ownPost,
     safeReturnPath,
     pageReturn,
     landing,

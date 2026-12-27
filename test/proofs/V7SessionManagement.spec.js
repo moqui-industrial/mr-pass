@@ -146,8 +146,13 @@ feature("v5.0.0-7.6.2: a sign-in at a provider that another site starts goes to 
         const local = (site) => {
             const s = session({ headers: peerHeaders() })
             if (site == "same-origin") s.get(`${ACCOUNT}/Login`)
-            return outcome(s.post(`${ACCOUNT}/Login/save`,
-                { form: { formAction: "startSso", authFlowId: "PASS_TEST_SSO" }, headers: { "Sec-Fetch-Site": site } }))
+            const posted = s.post(`${ACCOUNT}/Login/save`,
+                { form: { formAction: "startSso", authFlowId: "PASS_TEST_SSO" }, headers: { "Sec-Fetch-Site": site } })
+            // the site's own form gets a page that goes on by itself, as a browser does here: to a step of this session, once
+            const onward = /http-equiv="refresh" content="0;url=(\/[^"]+)"/.exec(posted.text)?.[1]
+            if (!onward) return outcome(posted)
+            const step = () => outcome(s.get(onward, { headers: { "Sec-Fetch-Site": "same-origin" } }))
+            return [step(), step()].join(", then ")
         }
         const remote = (site) => {
             const prepared = session({ headers: Object.assign(peerHeaders(), { "x-pass-client": CLIENT.id, "x-pass-client-secret": CLIENT.secret }) })
@@ -158,12 +163,14 @@ feature("v5.0.0-7.6.2: a sign-in at a provider that another site starts goes to 
                 .get(`${authority()}/account/sso?handoffId=${prepared.json().handoffId}`, { headers: { "Sec-Fetch-Site": site } }))
         }
         return {
+            // the step alone, with nothing the visitor chose before it
+            bareStep: outcome(session({ headers: peerHeaders() }).get(`${ACCOUNT}/Login/provider`, { headers: { "Sec-Fetch-Site": "same-origin" } })),
             localOwn: local("same-origin"), localOther: ["cross-site", "same-site"].map(local),
             remoteOwn: remote("none"), remoteOther: ["cross-site", "same-site"].map(remote),
         }
     },
-    then({ localOwn, localOther, remoteOwn, remoteOther }) {
-        localOwn == "provider"
+    then({ bareStep, localOwn, localOther, remoteOwn, remoteOther }) {
+        localOwn == "provider, then HTTP 302" && bareStep == "HTTP 302"
         remoteOwn == "provider"
         localOther.every((what) => ["asks", "refused"].includes(what))
         remoteOther.every((what) => what == "asks")

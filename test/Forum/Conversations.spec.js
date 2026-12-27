@@ -542,19 +542,54 @@ feature(
                     )
                 return { html: out.output, errors: out.errorMessages }
             }
+            // where a browser's post of a form of a page goes
+            const post = (page, values) =>
+                ec.screen
+                    .makeTest()
+                    .rootScreen('component://mr-pass/screen/Pass.xml')
+                    .header('Accept', 'text/html,application/xhtml+xml')
+                    .render(
+                        'Forum/' + page + '/save',
+                        {
+                            resolvedSiteId: siteId,
+                            publicHost: 'pm.example.test',
+                            publicPath: '/forum/' + page + '/save',
+                            moquiSessionToken: ec.web.sessionToken,
+                            ...values,
+                        },
+                        'post',
+                    ).header('Location')
             const reviewId = list('mantle.forum.ForumReviewItem', {
                 siteId,
                 targetRecordId: secondReply,
             })[0].forumReviewItemId
             const review = render('Forum/Moderation/ReviewDetail', { reviewId })
+            const noted = post('Moderation/ReviewDetail', {
+                formAction: 'addReviewNote',
+                reviewId,
+                body: 'Read it',
+                operationId: 'conversation-note-1',
+            })
             login('pass.pm.ann', 'Lantern-quartz-41!')
             return {
                 review,
+                reviewId,
+                noted,
                 messages: render('Forum/Messages/List', { view: 'archived' }),
                 detail: render('Forum/Messages/ConversationDetail', {
                     rootCommEventId: rootId,
                 }),
                 profile: render('Members/MemberDetail', { handle: 'dee' }),
+                // a browser's form with a name nobody has, the page it goes back to, and that page once more
+                refused: post('Messages/List', {
+                    formAction: 'createConversation',
+                    participantHandles: 'nobody-here',
+                    title: 'A kept title',
+                    body: 'A kept message',
+                    operationId: 'conversation-refused-1',
+                }),
+                back: render('Forum/Messages/List', {}),
+                again: render('Forum/Messages/List', {}),
                 saved: ec.screen
                     .makeTest()
                     .rootScreen('component://mr-pass/screen/Pass.xml')
@@ -575,9 +610,19 @@ feature(
                     ).header('Location'),
             }
         },
-        then({ review, messages, detail, profile, saved }) {
+        then({ review, reviewId, noted, messages, detail, profile, saved, refused, back, again }) {
+            // a refused form goes back to its page, which says why and has what was typed, once
+            refused == '/forum/Messages/List'
+            back.html.includes('<p role="alert">One or more recipients cannot receive private messages</p>')
+            back.html.includes('value="nobody-here"')
+            back.html.includes('A kept message')
+            !again.html.includes('A kept message')
+            !again.html.includes('role="alert"')
             review.errors.length === 0
             review.html.includes('Context shown for this report')
+            // a decision names the review as the page shows it, and a saved form comes back to the same review
+            (review.html.match(/name="expectedRevision" value="[1-9]\d*"/g) || []).length === 2
+            noted == '/forum/Moderation/ReviewDetail?reviewId=' + reviewId + '&saved=true'
             messages.errors.length === 0
             messages.html.includes('Our secret plan')
             detail.errors.length === 0

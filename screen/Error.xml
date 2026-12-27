@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- The page of a failed request, in the site's own shell: the server renders error/<kind> under a request's root screen
+    (webapp-list/webapp/error-screen) for a browser, with errorCode and errorMessage; a program keeps the JSON answer. Asked for by its
+    own address it is a page not found. -->
+<!-- hemp: mr-pass:outline/PublicShell -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-include="false">
+  <subscreens>
+    <subscreens-item name="NotFound" location="component://mr-pass/screen/Error/ErrorPage.xml"/>
+    <subscreens-item name="Forbidden" location="component://mr-pass/screen/Error/ErrorPage.xml"/>
+    <subscreens-item name="Unauthorized" location="component://mr-pass/screen/Error/ErrorPage.xml"/>
+    <subscreens-item name="TooMany" location="component://mr-pass/screen/Error/ErrorPage.xml"/>
+    <subscreens-item name="InternalError" location="component://mr-pass/screen/Error/ErrorPage.xml"/>
+  </subscreens>
+  <widgets>
+    <subscreens-active/>
+  </widgets>
+</screen>

@@ -20,6 +20,7 @@
         const passwordChange = ec.web.parameters.formAction === 'manageAccount'
         if (passwordChange) ec.web.sessionAttributes.passEndCredentials = String(ec.web.parameters.endCredentials === 'true')
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Settings',resolvedSiteId,ec.web.parameters)
+        if(saved?.sentBack)return
         if (passwordChange) ec.web.sessionAttributes.remove('passEndCredentials')
         // for the page the sign-out lands on, once, in the session that follows it
         if(ec.web.parameters.formAction === 'endSession')ec.web.sessionAttributes.passSignedOut='true'
