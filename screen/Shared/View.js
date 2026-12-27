@@ -1224,6 +1224,9 @@ function ownPath(path, area, page) {
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
 function load(name, siteId, parameters, bases, identity, scope) {
+    return withRefusal(name, loadPage(name, siteId, parameters, bases, identity, scope))
+}
+function loadPage(name, siteId, parameters, bases, identity, scope) {
     if (!definitions[name]) throw new Error(ec.l10n.localize('Unknown PASS screen'))
     const forumBase = scope ? scope.base : bases.forum
     const moderationBase = scope
@@ -1993,7 +1996,63 @@ function coreMounts(siteId, parameters) {
         return path ? [{ app, pathPrefix: path }] : []
     })
 }
+/* A form a browser sent by itself (it asks for a page: Accept names text/html) and the authority refused goes back to its page,
+ * which says why and has what was typed again, once: save answers {sentBack: true}, and the page's transition is done. The
+ * session keeps it for that: never a password, a token or a code, nor what the page fills in itself. A program's request, and
+ * one a script of the page sends, keeps the error as its answer, a fault gets the error page (Error.xml), and a refused
+ * sign-in gets the one answer of the Login screen. */
+const REFUSED = 'passRefusedForm'
+const refusedMillis = 120000
+const keptTypes = ['text', 'textarea', 'select', 'number', 'checkbox']
+const keptLength = 60000
+const asksForPage = () =>
+    !!ec.web?.request?.getHeader('accept')?.includes('text/html')
+function sendBack(name, parameters, error) {
+    const fields = definitions[name].forms?.find((f) => f.op === parameters.formAction)?.fields || []
+    const values = Object.fromEntries(
+        fields
+            .filter((f) => keptTypes.includes(f.type) && !/password|token|code$/i.test(f.name))
+            .map((f) => [f.name, parameters[f.name]])
+            .filter(([, value]) => typeof value === 'string' && value && value.length <= keptLength),
+    )
+    ec.web.sessionAttributes[REFUSED] = JSON.stringify({
+        name,
+        op: parameters.formAction,
+        message: ec.resource.script('component://mr-pass/screen/Shared/Portal.js').answerOf(error).message,
+        values,
+        at: Date.now(),
+    })
+    // the page the form is on, with its query, as the browser names it; else the page of the save's own address
+    const from = /^https?:\/\/[^/]+(\/[^#]*)$/.exec(ec.web.request.getHeader('referer') || '')?.[1]
+    const { safeReturnPath } = ec.resource.script('component://mr-pass/service/pass/Account.js')
+    ec.web.response.sendRedirect(
+        safeReturnPath((from || '').replace(/([?&])saved=true(?:&|$)/, '$1').replace(/[?&]$/, '')) ||
+            String(ec.context.get('publicPath') || '').replace(/\/save$/, ''),
+    )
+}
+function withRefusal(name, view) {
+    const attrs = ec.web?.sessionAttributes
+    const kept = attrs?.[REFUSED] ? JSON.parse(attrs[REFUSED]) : null
+    if (kept?.name !== name) return view
+    attrs.remove(REFUSED)
+    if (!(Date.now() - kept.at < refusedMillis)) return view
+    view.refusal = kept.message
+    view.formValues[kept.op] = { ...(view.formValues[kept.op] || {}), ...kept.values }
+    return view
+}
 function save(name, siteId, parameters) {
+    if (!asksForPage() || parameters.formAction === 'startSession') return saveForm(name, siteId, parameters)
+    try {
+        // its own transaction: a refusal rolls back only this, so the way back can commit
+        return ec.transaction.runRequireNew(null, 'Save a form', () => saveForm(name, siteId, parameters))
+    } catch (error) {
+        if (ec.message.isFault(error)) throw error
+        ec.message.clearErrors()
+        sendBack(name, parameters, error)
+        return { sentBack: true }
+    }
+}
+function saveForm(name, siteId, parameters) {
     const def = definitions[name]
     if (parameters.formAction === 'storeMounts')
         parameters = {

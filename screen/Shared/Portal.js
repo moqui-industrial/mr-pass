@@ -16,6 +16,7 @@ const messages = {
     NotFound:
         ec.l10n.localize('This page is not available. The link may have expired or been replaced.'),
     AuthenticationRequired: ec.l10n.localize('Sign in to continue.'),
+    Unauthorized: ec.l10n.localize('You do not have access to this.'),
     Tarpit: ec.l10n.localize('Too many attempts. Wait a few minutes and try again.'),
     Unavailable: ec.l10n.localize('This is not available right now. Try again later.'),
 }
@@ -25,7 +26,7 @@ const reasons = {
     // the refusal's kind gives the text (a Not Found's is the Not Found text); a refusal of another kind shows its own
     notAvailable: null,
     signInRequired: messages.AuthenticationRequired,
-    accessDenied: ec.l10n.localize('You do not have access to this.'),
+    accessDenied: messages.Unauthorized,
     staleRevision:
         ec.l10n.localize('This changed since you opened it. Reload the page and try again.'),
     reviewRequired: ec.l10n.localize('Something changed. Review the details and try again.'),
@@ -104,35 +105,36 @@ const internal = (text) =>
     /:\/\/|\w#\w|\b(?:sql|database|constraint|exception|TypeError|ReferenceError|SyntaxError|RangeError|InternalError)\b|is not a function|is not defined|cannot read propert/i.test(
         text,
     ) || /\b[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+\.[A-Z]\w*/.test(text)
-/* An operation's result, or {error: {kind, reason, message, fieldErrors}}: a NotFound or a sign-in says nothing of the
+/* What a page says of a caught error: {kind, reason, message, fieldErrors}. A NotFound or a sign-in says nothing of the
  * record; the same refusal reads the same through a remote frontend. */
+function answerOf(error) {
+    // a refusal with no kind of its own (Mantle's denied(), mr-moqui MD5-5) is a Conflict, not Unavailable
+    const kind = error.moquiErrorKind || (error.moquiRefusal ? 'Conflict' : 'Unavailable')
+    const { reason, field, text } = refusal(error.message)
+    const own =
+        ['Unprocessable', 'Conflict'].includes(kind) &&
+        text &&
+        !internal(text)
+    return {
+        kind,
+        reason,
+        message:
+            (reason && reasons[reason]) ||
+            messages[kind] ||
+            (own ? text : messages.Unavailable),
+        fieldErrors:
+            field && own ? [{ field, reason, message: text }] : [],
+    }
+}
+/* An operation's result, or {error: answerOf(what it threw)}. */
 function attempt(operation, input, options) {
     try {
         return { result: call(operation, input, !!options?.newTransaction) }
     } catch (error) {
         ec.message.clearErrors()
-        // a refusal with no kind of its own (Mantle's denied(), mr-moqui MD5-5) is a Conflict, not Unavailable
-        const kind = error.moquiErrorKind || (error.moquiRefusal ? 'Conflict' : 'Unavailable')
-        const { reason, field, text } = refusal(error.message)
-        const own =
-            ['Unprocessable', 'Conflict'].includes(kind) &&
-            text &&
-            !internal(text)
-        return {
-            error: {
-                kind,
-                reason,
-                message:
-                    (reason && reasons[reason]) ||
-                    messages[kind] ||
-                    (own ? text : messages.Unavailable),
-                fieldErrors:
-                    field && own ? [{ field, reason, message: text }] : [],
-                
-            },
-        }
+        return { error: answerOf(error) }
     }
 }
 /* A short random id for a request that must not run twice. */
 const operationId = () => ec.user.randomString(32)
-;({ call, attempt, refusal, reasons, operationId })
+;({ call, attempt, answerOf, refusal, reasons, operationId })

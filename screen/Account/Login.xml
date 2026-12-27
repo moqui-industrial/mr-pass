@@ -22,6 +22,7 @@
             ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?failed=true' + (returnTo ? '&returnTo=' + encodeURIComponent(returnTo) : ''))
             return
         }
+        if(saved?.sentBack)return
         const account = ec.resource.script('component://mr-pass/service/pass/Account.js'), providerName = provider?.name || provider?.flowId
         // a page that goes on, not a redirect: the browser holds a form's redirects to form-action 'self' (Account.js)
         if(saved.goesOn){account.goOnPage(passBases.account+'/Login/provider',providerName);return}

@@ -542,6 +542,26 @@ feature(
                     )
                 return { html: out.output, errors: out.errorMessages }
             }
+            const refuse = (accept, participantHandles) =>
+                ec.screen
+                    .makeTest()
+                    .rootScreen('component://mr-pass/screen/Pass.xml')
+                    .header('Accept', accept)
+                    .render(
+                        'Forum/Messages/List/save',
+                        {
+                            resolvedSiteId: siteId,
+                            publicHost: 'pm.example.test',
+                            publicPath: '/forum/Messages/List/save',
+                            moquiSessionToken: ec.web.sessionToken,
+                            formAction: 'createConversation',
+                            participantHandles,
+                            title: 'A kept title',
+                            body: 'A kept message',
+                            operationId: 'conversation-refused-1',
+                        },
+                        'post',
+                    ).header('Location')
             const reviewId = list('mantle.forum.ForumReviewItem', {
                 siteId,
                 targetRecordId: secondReply,
@@ -555,6 +575,10 @@ feature(
                     rootCommEventId: rootId,
                 }),
                 profile: render('Members/MemberDetail', { handle: 'dee' }),
+                // a browser's form with a name nobody has, the page it goes back to, and that page once more
+                refused: refuse('text/html,application/xhtml+xml', 'nobody-here'),
+                back: render('Forum/Messages/List', {}),
+                again: render('Forum/Messages/List', {}),
                 saved: ec.screen
                     .makeTest()
                     .rootScreen('component://mr-pass/screen/Pass.xml')
@@ -575,7 +599,14 @@ feature(
                     ).header('Location'),
             }
         },
-        then({ review, messages, detail, profile, saved }) {
+        then({ review, messages, detail, profile, saved, refused, back, again }) {
+            // a refused form goes back to its page, which says why and has what was typed, once
+            refused == '/forum/Messages/List'
+            back.html.includes('<p role="alert">One or more recipients cannot receive private messages</p>')
+            back.html.includes('value="nobody-here"')
+            back.html.includes('A kept message')
+            !again.html.includes('A kept message')
+            !again.html.includes('role="alert"')
             review.errors.length === 0
             review.html.includes('Context shown for this report')
             messages.errors.length === 0

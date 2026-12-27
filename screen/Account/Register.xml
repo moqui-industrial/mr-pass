@@ -7,6 +7,7 @@
       <script><![CDATA[
         if(ec.web.parameters.formAction==='beginRegistration' && ec.resource.script('component://mr-pass/screen/Shared/FormTime.js').tooSoon('register',publicPath))return
         const saved=ec.resource.script('component://mr-pass/screen/Shared/View.js').save('Register',resolvedSiteId,ec.web.parameters)
+        if(saved?.sentBack)return
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}
         if(saved.authenticated || saved.state==='active'){ec.web.response.sendRedirect(ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo));return}
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}

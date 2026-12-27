@@ -12,6 +12,7 @@
             return
         }
         const saved=view.save('SecondFactor',resolvedSiteId,ec.web.parameters)
+        if(saved?.sentBack)return
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}
         if(saved.authenticated || saved.state==='active'){const destination=ec.web.sessionAttributes.passReturnTo || ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo);ec.web.sessionAttributes.remove('passReturnTo');ec.web.response.sendRedirect(destination);return}
         if(ec.web.parameters.formAction?.startsWith('preview') && ec.web.response){ec.web.response.setContentType('text/html;charset=UTF-8');ec.web.response.write(ec.resource.script('component://mr-pass/screen/Shared/View.js').preview(saved,publicPath.replace(/\/save$/, '')));return}
