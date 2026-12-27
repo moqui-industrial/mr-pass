@@ -18,6 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
         around its catalog, cart and checkout. Where the server asks before a link leaves for another site, so does each
         page here and of a themed shop: it names the site, and the visitor leaves or stays.</description>
     <link type="implements" artifact="screen:component://mr-pass/screen/Pass.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Error.xml"/>
+    <link type="implements" artifact="screen:component://mr-pass/screen/Error/ErrorPage.xml"/>
     <section id="sz1bp" title="Header">
         <element id="ehb6w" kind="link" label="Shop, Cart, Your purchases, Help, My quotes, My orders, Invoices, Supplier documents">
             <shows>the name or logo of the site, and links to those of its applications this visitor may use</shows>

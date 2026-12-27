@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- hemp: mr-pass:outline/PublicShell -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" require-authentication="false" default-menu-include="false">
+  <actions>
+    <script><![CDATA[
+        // asked for by its own address there is no error to tell of: it is a page that is not there
+        const code=Number(ec.context.get('errorCode') || 404), text=(value)=>ec.l10n.localize(value)
+        if(!ec.context.get('errorCode'))ec.web.response.setStatus(404)
+        errorTitle=code===404 ? text('Page not found') : code===401 || code===403 ? text('You may not open this page')
+            : code===429 ? text('Too many requests') : code===503 ? text('Not available now') : code<500 ? text('This could not be done') : text('Something went wrong')
+        // the message is the server's text for a client: a fault's is its id on a production instance
+        errorReason=code===404 ? text('It may have been removed or moved, or be for members only.')
+            : ec.resource.script('component://mr-pass/screen/Shared/Portal.js').refusal(errorMessage).text
+        startHref=ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo)
+    ]]></script>
+  </actions>
+  <widgets>
+    <render-mode>
+      <text type="html"><![CDATA[
+<h1>${errorTitle}</h1>
+<p role="alert">${errorReason}</p>
+<p><a href="${startHref}">${ec.l10n.localize('Go to the start page')}</a></p>
+      ]]></text>
+    </render-mode>
+  </widgets>
+</screen>
