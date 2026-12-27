@@ -182,7 +182,7 @@
     <section name="PassTopicDetailFlagPostSection" condition="view.forms.some(form =&gt; form.op === 'flagPost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#eqtmc -->
         <form-single name="PassTopicDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -255,7 +255,7 @@
     <section name="PassTopicDetailStoreBookmarkSection" condition="view.forms.some(form =&gt; form.op === 'storeBookmark')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#e51t8 -->
         <form-single name="PassTopicDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -333,7 +333,7 @@
     <section name="PassTopicDetailAcceptAnswerSection" condition="view.forms.some(form =&gt; form.op === 'acceptAnswer')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailAcceptAnswer" action="${publicPath}/save"><h2>${ec.l10n.localize(view.post.accepted ? "Clear the accepted answer" : "Accept an answer")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailAcceptAnswer" action="${publicPath}/save"><h2>${ec.l10n.localize(view.post.accepted ? "Clear the accepted answer" : "Accept an answer")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#et8ar -->
         <form-single name="PassTopicDetailAcceptAnswer" transition="save" map="Object.assign({},view.formValues['acceptAnswer'] || {},ec.web.parameters,view.set['acceptAnswer'])" skip-start="true" skip-end="true">
@@ -406,7 +406,7 @@
     <section name="PassTopicDetailDeletePostSection" condition="view.forms.some(form =&gt; form.op === 'deletePost')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><p>${view.post.label}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDeletePost" action="${publicPath}/save"><h2>${ec.l10n.localize("Delete a post")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#e28b1 -->
         <form-single name="PassTopicDetailDeletePost" transition="save" map="Object.assign({},view.formValues['deletePost'] || {},ec.web.parameters,view.set['deletePost'])" skip-start="true" skip-end="true">

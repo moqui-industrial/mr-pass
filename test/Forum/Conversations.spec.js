@@ -638,6 +638,7 @@ feature(
             detail.html.includes('id="PassConversationDetailStoreBookmark"')
             // which name the message chosen, and ask for no id and no revision
             detail.html.match(new RegExp('<input type="hidden" name="postId"[^>]*value="' + secondReply + '"', 'g')).length >= 2
+            /<h2>Report a post<\/h2><p>Post \d+ · [^<]*Second reply with the secret word<\/p>/.test(detail.html)
             !/<label[^>]*>(Post|Post revision|Conversation revision)</.test(detail.html)
             !detail.html.includes('#PassTopicDetail')
             detail.html.includes('"conversationId":"' + rootId + '"')
