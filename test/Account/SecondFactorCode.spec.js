@@ -385,8 +385,15 @@ feature("a customer asks for the replacement of a lost factor: the mailed link o
 feature("a code for a new account that is refused goes back to its form, in the look of a site with code", {
     when() {
         logout()
-        const refused = post(SMITHY, "Register", "verifyRegistration", {token: "not-a-code", newPassword: PASSWORD})
-        return {refused, form: page(SMITHY, "Register").html}
+        // a requester of its own, as the other specs of a run try codes too
+        const requester = ec.user.context.passRequester
+        ec.user.context.passRequester = "spec-second-factor-" + Date.now()
+        try {
+            const refused = post(SMITHY, "Register", "verifyRegistration", {token: "not-a-code", newPassword: PASSWORD})
+            return {refused, form: page(SMITHY, "Register").html}
+        } finally {
+            ec.user.context.passRequester = requester
+        }
     },
     then({refused, form}) {
         refused.location == "/account/Register"
