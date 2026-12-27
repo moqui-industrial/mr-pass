@@ -47,6 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="s87s7" title="Links to records">
         <element id="ere8a" kind="form" label="Link a product or article, Detach a linked discussion">
+            <interaction>a new link by what it is; Detach beside a product or article that is linked opens its
+                form</interaction>
             <link type="designs" ref="mr-mantle:story/ModerateForum#apbgt"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailLinkDiscussion"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailDetachDiscussion"/>

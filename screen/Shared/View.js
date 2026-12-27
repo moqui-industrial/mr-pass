@@ -1509,11 +1509,13 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 rootCommEventId: parameters.rootCommEventId,
             })
             view.links = (links.linkList || []).map(linkCard)
+            view.canDetach = links.capabilities.canLinkDiscussion
             const linkForms = {
                 createCaseFromTopic: links.capabilities.canCreateCase,
                 previewCaseReply: links.capabilities.canReplyFromCase,
                 publishCaseReply: false,
                 linkDiscussion: links.capabilities.canLinkDiscussion,
+                // for the link that is chosen, by the word beside it
                 detachDiscussion: links.capabilities.canLinkDiscussion && !!parameters.linkId,
                 draftArticleFromTopic: links.capabilities.canDraftArticle,
             }

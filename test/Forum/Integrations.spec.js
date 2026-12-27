@@ -503,9 +503,23 @@ feature('a product is linked and shown only while it is the site store\'s, and t
                 productId: 'PASS_PRINTER',
             }),
         )
-        return { notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks }
+        // the word beside a linked record that opens the form to detach it, for staff alone
+        const view = (parameters) =>
+            ec.resource.script('component://mr-pass/screen/Shared/View.js')
+                .load('TopicDetail', siteId, { rootCommEventId: rootId, ...parameters }, { forum: '/forum', members: '/members', account: '/account' },
+                    { authenticated: true, membershipState: 'active' }, null)
+        const detach = {
+            page: ec.resource.template('component://mr-pass/screen/Shared/Page.html.fancy', { view: view({}), screenName: 'TopicDetail',
+                forumScope: null, passBases: { forum: '/forum' }, publicPath: '/forum', siteInfo: { authenticated: true, site: {} } }),
+            forms: view({ linkId: linked.linkId }).forms.map((form) => form.op),
+            member: as('ana', () => !!view({}).canDetach),
+        }
+        return { notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks, detach }
     },
-    then({ notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks }) {
+    then({ notSold, linked, again, hidden, staffSees, staffSeesEnded, shown, joins, memberLinks, detach }) {
+        detach.page.includes('<a href="?linkId=' + linked.linkId + '#PassTopicDetailDetachDiscussion">')
+        detach.forms.includes('detachDiscussion')
+        !detach.member
         !staffSeesEnded
         notSold.includes('not found')
         again.linkId === linked.linkId
