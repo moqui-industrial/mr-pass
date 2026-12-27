@@ -382,7 +382,8 @@
               <hidden/>
             </default-field>
           </field>
-          <field name="postId">
+          <!-- of an answer that is accepted none is sent, which clears it: with an empty map value the address's would be -->
+          <field name="postId" from="view.post.accepted ? '' : view.post.postId">
             <default-field>
               <hidden/>
             </default-field>

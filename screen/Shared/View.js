@@ -1357,7 +1357,8 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             details: [],
             forms: def.forms || [],
             formValues: {},
-            // by form, what is the page's to say and not the address's or the reader's
+            // by form, what goes over the address's parameters: every form's map ends with it. A value that is empty here
+            // does not: the field takes the context's, which has the address's; such a field has a `from` of its own
             set: {},
             next: null,
         }
@@ -1467,7 +1468,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
         view.set = {
             applyTopicAction: { postIds: chosenIds(parameters.postIds) },
             previewTopicAction: { postIds: chosenIds(parameters.postIds) },
-            acceptAnswer: { expectedRevision: metadata.revision, postId: post?.accepted ? '' : post?.postId },
+            acceptAnswer: { expectedRevision: metadata.revision },
             deletePost: { expectedRevision: post?.revision },
         }
         if (name === 'ConversationDetail') {

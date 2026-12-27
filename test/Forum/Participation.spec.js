@@ -595,6 +595,14 @@ function bookmarkEdited(siteId, postId) {
         sent: new Date(values.remindDate).getTime(),
     }
 }
+// what a form of a page sends, by its id
+const formOf = (html, id) =>
+    Object.fromEntries(
+        Array.from(html.split('id="' + id + '"')[1].split('</form>')[0].matchAll(/<input[^>]*>/g), ([input]) => [
+            /name="([^"]*)"/.exec(input)?.[1],
+            /value="([^"]*)"/.exec(input)?.[1] || '',
+        ]),
+    )
 feature('server pages show tags, polls, reactions, history and bookmarks', {
     when() {
         login('john.doe')
@@ -625,15 +633,41 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
                 )
             return { html: out.output, errors: out.errorMessages }
         }
-        const slug = run(F + 'get#Topic', { siteId, rootCommEventId: rootId })
-            .topic.slug
+        const topicNow = () => run(F + 'get#Topic', { siteId, rootCommEventId: rootId }).topic
+        // the question's author chooses the answer that is accepted, and its form is sent
+        login('pass.part.ana', 'Lantern-quartz-41!')
+        const { slug, revision } = topicNow()
+        run(F + 'accept#Answer', { siteId, rootCommEventId: rootId, postId: otherReplyId, expectedRevision: revision })
+        const topic = render('Forum/Topics/TopicDetail', { rootCommEventId: rootId, requestedTopicSlug: slug, postId: otherReplyId })
+        const accepted = topicNow().acceptedAnswerId
+        const cleared = ec.screen
+            .makeTest()
+            .rootScreen('component://mr-pass/screen/Pass.xml')
+            .header('Accept', 'text/html,application/xhtml+xml')
+            .render(
+                'Forum/Topics/TopicDetail/save',
+                {
+                    resolvedSiteId: siteId,
+                    publicHost: 'part.example.test',
+                    publicPath: '/forum/t/' + rootId + '/' + slug + '/save',
+                    ...formOf(topic.html, 'PassTopicDetailAcceptAnswer'),
+                },
+                'post',
+            )
+            .header('Location')
+        const after = topicNow().acceptedAnswerId
+        const unchosen = ec.resource.script('component://mr-pass/screen/Shared/View.js')
+            .load('TopicDetail', siteId, { rootCommEventId: rootId }, { forum: '/forum', members: '/members', account: '/account' },
+                { authenticated: true, membershipState: 'active' }, null)
+            .forms.map((form) => form.op)
         login('pass.part.cy', 'Lantern-quartz-41!')
         return {
             tags: render('Forum/Tags', {}),
-            topic: render('Forum/Topics/TopicDetail', {
-                rootCommEventId: rootId,
-                requestedTopicSlug: slug,
-            }),
+            topic,
+            accepted,
+            cleared,
+            after,
+            unchosen,
             history: render('Forum/Topics/PostHistory', {
                 postId: otherReplyId,
                 fromRevision: '1',
@@ -643,7 +677,7 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
             edited: bookmarkEdited(siteId, rootId),
         }
     },
-    then({ tags, topic, history, bookmarks, edited }) {
+    then({ tags, topic, accepted, cleared, after, unchosen, history, bookmarks, edited }) {
         tags.errors.length === 0
         tags.html.includes('/forum?tag=Install%20Help')
         topic.errors.length === 0
@@ -651,7 +685,13 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
         topic.html.includes('name="formAction" value="setReaction"')
         topic.html.includes('Wiki post')
         // a post's own forms are shown once the post is chosen
-        topic.html.includes('#PassTopicDetailStoreBookmark') && !topic.html.includes('id="PassTopicDetailStoreBookmark"')
+        topic.html.includes('#PassTopicDetailStoreBookmark') && topic.html.includes('id="PassTopicDetailStoreBookmark"')
+        !unchosen.some((op) => ['storeBookmark', 'flagPost', 'acceptAnswer', 'deletePost'].includes(op))
+        // the answer that is accepted has the form that clears it, which does so
+        topic.html.includes('<h2>Clear the accepted answer</h2>')
+        accepted === otherReplyId
+        cleared.endsWith('?saved=true')
+        after == null
         history.errors.length === 0
         history.html.includes('moqui-diff')
         history.html.includes('make')
