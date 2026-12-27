@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<!-- MarketingRegistration.spec's page: answers as a form's post that goes on to a payment provider's page (Account.js goOnToPayment). -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        require-authentication="false">
+  <parameter name="url"/>
+  <transition name="pay" method="post" require-session-token="false">
+    <actions><script>ec.resource.script('component://mr-pass/service/pass/Account.js').goOnToPayment(ec.web.parameters.url)</script></actions>
+    <default-response type="none"/>
+  </transition>
+</screen>

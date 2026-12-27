@@ -30,10 +30,15 @@ function remoteAccount(action, input, siteId) {
 const ownPost = () =>
     ec.web.request?.getHeader('sec-fetch-site') === 'same-origin'
 const startMillis = 60000
-function goOnPage(url, name) {
+/* `name` is the sign-in provider's; `words`, of another page to go on to, take the place of both texts. */
+function goOnPage(url, name, words) {
     const encode = (value) => WebUtilities.encodeHtml(String(value ?? ''))
-    const title = encode(ec.l10n.localize('Sign in with your provider'))
-    const onward = encode(ec.l10n.localize('Continue with') + ' ' + name)
+    const title = encode(
+        words || ec.l10n.localize('Sign in with your provider'),
+    )
+    const onward = encode(
+        words || ec.l10n.localize('Continue with') + ' ' + name,
+    )
     ec.web.response.setContentType('text/html;charset=UTF-8')
     ec.web.response.write(
         `<!DOCTYPE html><html lang="${encode(ec.user.locale).replace('_', '-')}"><head><meta charset="utf-8">` +
@@ -41,6 +46,15 @@ function goOnPage(url, name) {
             `<meta http-equiv="refresh" content="0;url=${encode(url)}"><title>${title}</title>` +
             '<style>body{font:1rem/1.5 system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head>' +
             `<body><h1>${title}</h1><p><a href="${encode(url)}">${onward}</a></p></body></html>`,
+    )
+}
+/* The answer of a form's post that goes on to a payment provider's page: one of another site by goOnPage, a path here by a redirect. */
+function goOnToPayment(url) {
+    if (String(url).startsWith('/')) return ec.web.response.sendRedirect(url)
+    goOnPage(
+        url,
+        null,
+        ec.l10n.localize("Go on to the payment provider's page"),
     )
 }
 function startProvider({ authFlowId, returnTo }) {
@@ -413,6 +427,7 @@ function landing(siteInfo) {
     finishSso,
     continueSso,
     goOnPage,
+    goOnToPayment,
     ownPost,
     safeReturnPath,
     pageReturn,

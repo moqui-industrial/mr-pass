@@ -86,7 +86,7 @@
         const redirectUrl=out.result?.payment?.provider?.redirectUrl
         // the provider's own page (an https address or a path of this site); a page that takes a posted form (Accept Hosted) through
         // the relay (RegistrationRelay, the user's call Nov 15); anything else stays here with the state
-        if(redirectUrl && /^(https:\/\/|\/(?!\/))/.test(redirectUrl))ec.web.response.sendRedirect(redirectUrl)
+        if(redirectUrl && /^(https:\/\/|\/(?!\/))/.test(redirectUrl))ec.resource.script('component://mr-pass/service/pass/Account.js').goOnToPayment(redirectUrl)
         else if(out.result?.payment?.provider?.form)ec.web.response.sendRedirect(String(publicPath).replace(/\/Register$/,'/RegistrationRelay')+marketing.query({ref}))
         else reg.back(page,{ref},out.error || null)
     ]]></script>
