@@ -35,6 +35,7 @@
             else view=found.result
         }
         confirmOperationId=marketing.portal.operationId()
+        subscribePath=marketing.base(publicPath,'VerifySubscription')+'/Subscribe'
     ]]></script>
   </actions>
   <widgets>

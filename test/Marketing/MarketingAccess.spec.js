@@ -49,19 +49,21 @@ feature("Subscribe offers the site's lists unchecked with the consent box; a con
         const receipt = request(ids.siteId, address, [ids.garden])
         const token = fx.tokenTo(capture, address)
         const verify = render("Marketing/VerifySubscription", {token})
-        return {subscribe, receipt, token, verify, status: fx.membership(ids.garden, fx.partyOf(address))}
+        const gone = render("Marketing/VerifySubscription", {token: "x".repeat(40)})
+        return {subscribe, receipt, token, verify, gone, status: fx.membership(ids.garden, fx.partyOf(address))}
     },
-    then({subscribe, receipt, token, verify, status}) {
+    then({subscribe, receipt, token, verify, gone, status}) {
         subscribe.errors.length === 0
         subscribe.html.includes('id="SubscriptionRequest"')
         subscribe.html.includes("Garden news") &&
             subscribe.html.includes("Kitchen news") &&
             !subscribe.html.includes("Hidden news")
         subscribe.html.includes('value="' + ids.garden + '">') && !subscribe.html.includes("checked")
-        subscribe.html.includes('name="consent"') && subscribe.html.includes("Yes, send me Garden news")
+        subscribe.html.includes('name="consent"') && subscribe.html.includes("Garden news: Yes, send me Garden news")
         receipt.receipt.message.includes("open the link")
         token != null
         verify.errors.length === 0
+        gone.html.includes('href="/marketing/Subscribe"')
         verify.html.includes('id="VerifyForm"') && verify.html.includes("v***@example.test")
         !verify.html.includes(run + "@example.test")
         status === "CLPT_PENDING"
