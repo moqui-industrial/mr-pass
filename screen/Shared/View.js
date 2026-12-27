@@ -2264,7 +2264,9 @@ function sendBack(name, parameters, error) {
     })
     // the page the form is on, as the browser names it (one that a save answered with is at the save's address), else the page
     // of the save's own address; its query goes along, but for what the form has its own value of
-    const [, path, query] = /^https?:\/\/[^/]+(\/[^?#]*)\??([^#]*)/.exec(ec.web.request.getHeader('referer') || '') || []
+    const { addressOf, WEB } = ec.resource.script('component://mr-pass/service/pass/WebAddress.js')
+    const from = addressOf(ec.web.request.getHeader('referer'), WEB)
+    const [, path, query] = /^([^?#]*)\??([^#]*)/.exec(from?.tail || '')
     const page = (value) => String(value || '').replace(/\/save$/, '')
     const read = addressNames(name)
     const kept = String(query || '')
