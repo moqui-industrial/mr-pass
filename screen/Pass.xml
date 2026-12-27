@@ -5,8 +5,6 @@
   <always-actions>
     <script><![CDATA[
         if (!resolvedSiteId) { const e=new Error('Site not found');e.moquiErrorKind='NotFound';throw e }
-        // the page of a failed request (Error.xml): the error is in errorMessage, and one still held would stop this render too
-        if (sri?.getScreenUrlInfo()?.fullPathNameList?.[0]==='error') ec.message.clearErrors()
         // the forum's pages inside a group's or a repository's shell (Dogfood §6.1) have a scope and a link base, which
         // that shell sets; everywhere else there is none
         forumScope=null
