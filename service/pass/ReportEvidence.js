@@ -5,7 +5,8 @@ const cutoff = () => new Date(ec.user.timestampMillis(ec.user.nowTimestamp) - 7 
 
 // Local only. Never join client evidence to a user, infer impact from reporters, or dispatch repairs.
 function review(siteId, repositoryId) {
-    if (!ec.user.isInGroup("ADMIN") || !siteId || !repositoryId) throw new Error("Review denied")
+    const {systemAdmin} = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
+    if (!systemAdmin() || !siteId || !repositoryId) throw new Error("Review denied")
     const repo = ec.entity.find("mantle.smithy.SmithyRepository").condition({repositoryId}).one()
     if (repo?.siteId !== siteId || repo.visibilityEnumId !== "SmvPrivate") throw new Error("Review denied")
     const groups = new Map()

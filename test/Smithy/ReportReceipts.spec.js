@@ -155,10 +155,30 @@ feature("different submissions racing for one identifier preserve only the winni
             .name("pass.ReportEvidenceServices.review#ReportEvidence")
             .parameters({siteId, repositoryId})
             .call().summary
+        // only a system administrator reviews
+        login("joe.developer")
+        ec.message.pushErrors()
+        let refused = ""
+        try {
+            ec.service
+                .sync()
+                .name("pass.ReportEvidenceServices.review#ReportEvidence")
+                .parameters({siteId, repositoryId})
+                .disableAuthz()
+                .call()
+            refused = ec.message.getErrorsString()
+        } catch (error) {
+            refused = String(error.message)
+        } finally {
+            ec.message.clearErrors()
+            ec.message.popErrors()
+            login("john.doe")
+        }
         const matches = reviewed.groups.flatMap(g => g.reports).filter(r => r.issueNumber === row?.issueNumber)
-        return {before, after, replies, replay, accepted, matches, reason: row?.reasonCode, finalState: persisted()}
+        return {before, after, replies, replay, accepted, matches, refused, reason: row?.reasonCode, finalState: persisted()}
     },
-    then({before, after, replies, replay, accepted, matches, reason, finalState}) {
+    then({before, after, replies, replay, accepted, matches, refused, reason, finalState}) {
+        refused.includes("Review denied")
         accepted.length === 1
         accepted[0]?.reason === reason
         replies.filter(r => r.accepted === false).length === 1
