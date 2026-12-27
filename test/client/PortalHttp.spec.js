@@ -116,8 +116,9 @@ feature('a bad link says unavailable, and a signed-in contact sees its invoices 
     when() {
         const bad = session().get('/billing/InvoicePay', { params: { token: 'x'.repeat(48) } })
         // an address with no page: a browser gets the site's own page, a program the JSON answer
-        const nowhere = (accept) => session().get('/billing/NoSuchPage', { headers: { Accept: accept } })
-        const missing = nowhere('text/html'), missingData = nowhere('application/json')
+        const nowhere = (path, accept) => session().get(path, { headers: { Accept: accept } })
+        const missing = ['/billing/NoSuchPage', '/forum/Topics/PostHistory?postId=none'].map((path) => nowhere(path, 'text/html'))
+        const missingData = nowhere('/billing/NoSuchPage', 'application/json')
         const page = browser.newPage({ viewport: { width: 1200, height: 900 } })
         // the account app's own address shows the sign-in page, whose form posts to that page's path (it was a 404)
         page.goto('/account')
@@ -129,9 +130,8 @@ feature('a bad link says unavailable, and a signed-in contact sees its invoices 
         return { bad, missing, missingData, text: page.text() }
     },
     then({ bad, missing, missingData, text }) {
-        missing.status === 404
-        missing.text.includes('<h1>Page not found</h1>')
-        missing.text.includes('Go to the start page')
+        missing.map((page) => page.status).join() === '404,404'
+        missing.every((page) => page.text.includes('<h1>Page not found</h1>') && page.text.includes('Go to the start page'))
         missingData.status === 404
         missingData.text.includes('"errorCode"')
         bad.status === 200
