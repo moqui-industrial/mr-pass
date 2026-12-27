@@ -1125,6 +1125,8 @@ const rowActions = {
         key: 'ruleId',
         label: ec.l10n.localize('Edit rule'),
         form: 'PassPoliciesStoreRule',
+        // the form has it from the rule: in the address it would be that of the policy's form too
+        noRevision: true,
     },
     Drafts: {
         key: 'draftId',
@@ -1782,8 +1784,21 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 ),
                 expectedRevision: data.revision,
             }
-            view.formValues.storeRule = { active: true, sequenceNum: 0 }
-            view.rows = call('findRules', { siteId }).ruleList.map((rule) => ({
+            const rules = call('findRules', { siteId }).ruleList
+            // the rule chosen as it is: what the form leaves empty or unticked is stored so
+            const chosen = parameters.ruleId && rules.find((rule) => rule.ruleId === parameters.ruleId)
+            view.formValues.storeRule = chosen
+                ? {
+                      ruleType: chosen.ruleType,
+                      pattern: chosen.pattern,
+                      action: chosen.action,
+                      contactListId: chosen.contactListId,
+                      sequenceNum: String(chosen.priority ?? 0),
+                      active: chosen.enabled === 'Y',
+                      expectedRevision: String(chosen.revision),
+                  }
+                : { active: true, sequenceNum: 0 }
+            view.rows = rules.map((rule) => ({
                 ...rule,
                 title:
                     rule.ruleType +
@@ -1928,7 +1943,16 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 siteId,
                 limit: 30,
             }).receiptList
-            view.formValues.storeRoute = { active: true, expectedRevision: 0 }
+            // the route chosen as it is: what the form leaves empty or unticked is stored so
+            const route = parameters.routeId && view.routes.find((r) => r.routeId === parameters.routeId)
+            view.formValues.storeRoute = route
+                ? {
+                      address: route.address,
+                      contactListId: route.contactListId,
+                      active: route.enabled === 'Y',
+                      expectedRevision: route.revision,
+                  }
+                : { active: true, expectedRevision: 0 }
         }
         if (name === 'Notifications') {
             view.outcomes = call('findMyReviews', { siteId }).reviewList
@@ -2033,7 +2057,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                         action.key +
                         '=' +
                         encodeURIComponent(row[action.key]) +
-                        (row.revision != null
+                        (row.revision != null && !action.noRevision
                             ? '&expectedRevision=' +
                               encodeURIComponent(row.revision)
                             : '') +

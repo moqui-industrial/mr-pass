@@ -557,8 +557,14 @@ feature('hard bounces for three of the forum notices to an address stop email to
         blocksAfterThird === 1
     },
 })
-feature('the mail screen shows routes and masked inbound outcomes', {
+feature('the mail screen shows routes and masked inbound outcomes, and the route to edit as it is', {
     when() {
+        const { routeId } = run(D + 'store#Route', {
+            siteId,
+            address: 'paused@lists.example.test',
+            contactListId: categoryId,
+            active: false,
+        })
         const render = () =>
             ec.screen
                 .makeTest()
@@ -566,6 +572,7 @@ feature('the mail screen shows routes and masked inbound outcomes', {
                 .render(
                     'Forum/Settings/Mail',
                     {
+                        routeId,
                         resolvedSiteId: siteId,
                         publicHost: 'inbound.example.test',
                         publicPath: '/forum',
@@ -575,9 +582,16 @@ feature('the mail screen shows routes and masked inbound outcomes', {
         const out = withConf('mantle@forum-inbound-accounts', '', render)
         // with an inbound account named, no notice that routes take no mail (SEC-PFS-85)
         const named = withConf('mantle@forum-inbound-accounts', 'SOME_ACCOUNT', render)
-        return { html: out.output, errors: out.errorMessages, namedHtml: named.output }
+        const form = out.output.split('id="PassMailStoreRoute"')[1].split('</form>')[0]
+        const input = (name) => (form.match(new RegExp(`<input[^>]* name="${name}"[^>]*>`, 'g')) || []).join()
+        return { html: out.output, errors: out.errorMessages, namedHtml: named.output, routeId, input }
     },
-    then({ html, errors, namedHtml }) {
+    then({ html, errors, namedHtml, routeId, input }) {
+        input('routeId').includes(`value="${routeId}"`)
+        input('address').includes('value="paused@lists.example.test"')
+        input('contactListId').includes(`value="${categoryId}"`)
+        input('expectedRevision').includes('value="1"')
+        input('active') !== '' && !/ checked/.test(input('active'))
         html.includes('PassMailNoInboundAccount')
         !namedHtml.includes('PassMailNoInboundAccount')
         errors.length === 0

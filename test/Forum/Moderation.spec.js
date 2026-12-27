@@ -818,6 +818,19 @@ feature(
                 ...Object.fromEntries(Array.from(endForm.matchAll(/<input[^>]* name="([^"]*)"[^>]* value="([^"]*)"/g), ([, key, value]) => [key, value])),
                 reason: 'It was a mistake',
             })
+            // a rule opened to edit is in the form as it is
+            const { ruleId } = run(M + 'store#Rule', {
+                siteId,
+                ruleType: 'link',
+                pattern: 'paused.example',
+                action: 'flag',
+                contactListId: otherId,
+                sequenceNum: 7,
+                active: false,
+                reason: 'Not now',
+            })
+            const chosen = load('Policies', { ruleId })
+            const rule = { values: chosen.formValues.storeRule, href: chosen.rows.find((row) => row.ruleId === ruleId).action.href }
             // the policy, from a page that a save answered, after another owner changed it: a number changed, one emptied, a box unticked
             const policyBack = post('Settings/Policies', '/save', {
                 formAction: 'storePolicy',
@@ -832,6 +845,8 @@ feature(
                 grant: { refusal: grant.refusal, values: grant.set.setAccessGrant },
                 decision: { refusal: decision.refusal, values: decision.set.decideReviews },
                 policyBack,
+                ruleId,
+                rule,
                 longTopic: {
                     shown: longTopic.rows.length,
                     offered: longTopic.postOptions.map((option) => option.postId),
@@ -855,7 +870,7 @@ feature(
             login('pass.mod.ann', 'Lantern-quartz-41!')
             return { ...staff, notices: render('Account/Notifications', {}) }
         },
-        then({ grantBack, grant, decision, policyBack, longTopic, posts, ownReview, ownDetail, policies, queue, member, sanctionId, sanctionBack, ended, endedNow, topic, notices }) {
+        then({ grantBack, grant, decision, policyBack, ruleId, rule, longTopic, posts, ownReview, ownDetail, policies, queue, member, sanctionId, sanctionBack, ended, endedNow, topic, notices }) {
             // a refused form has what was sent, over what its page's address says, which loses only what the form has itself
             grantBack == '/forum/Settings/Members?contactListId=' + mainId
             grant.refusal == 'What this form names was not found. Check it and try again.'
@@ -864,6 +879,10 @@ feature(
             decision.refusal == 'Select at least one review'
             decision.values == { reviewIds: [], decision: 'dismissed', reason: 'Old ones' }
             policyBack == '/forum/Settings/Policies'
+            rule.values == { ruleType: 'link', pattern: 'paused.example', action: 'flag', contactListId: otherId, sequenceNum: '7',
+                active: false, expectedRevision: '1' }
+            // with no revision, which the policy's form would take
+            rule.href == `?ruleId=${ruleId}#PassPoliciesStoreRule`
             policies.errors.length === 0
             policies.html.includes('<p role="alert">State changed; reload and compare before saving</p>')
             /<input[^>]*name="flagHideCount"[^>]*value="9"/.test(policies.html)
