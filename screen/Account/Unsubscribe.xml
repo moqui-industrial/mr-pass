@@ -40,7 +40,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassUnsubscribeApplyOptOut" action="${publicPath}/save"><h2>${ec.l10n.localize('Stop forum email')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/EmailPreferences#ekvz7 -->
-        <form-single name="PassUnsubscribeApplyOptOut" transition="save" map="Object.assign({},view.formValues['applyOptOut'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassUnsubscribeApplyOptOut" transition="save" map="Object.assign({},view.formValues['applyOptOut'] || {},ec.web.parameters,view.set['applyOptOut'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="applyOptOut"/>

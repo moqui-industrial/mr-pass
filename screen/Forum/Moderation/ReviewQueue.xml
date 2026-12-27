@@ -54,7 +54,7 @@
           </widgets>
         </section>
         <!-- hemp: mr-pass:outline/ReviewQueue#exabf -->
-        <form-single name="PassReviewQueueDecideReviews" transition="save" skip-start="true" skip-end="true">
+        <form-single name="PassReviewQueueDecideReviews" transition="save" map="view.set['decideReviews'] || {}" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="decideReviews"/>

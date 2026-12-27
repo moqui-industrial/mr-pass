@@ -38,7 +38,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassActivityExportReport" action="${publicPath}/save"><h2>${ec.l10n.localize("Export a report as CSV")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumHealth#ed4wc -->
-        <form-single name="PassActivityExportReport" transition="save" map="Object.assign({},view.formValues['exportReport'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassActivityExportReport" transition="save" map="Object.assign({},view.formValues['exportReport'] || {},ec.web.parameters,view.set['exportReport'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="exportReport"/>

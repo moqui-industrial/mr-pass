@@ -40,7 +40,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailAddReviewNote" action="${publicPath}/save"><h2>${ec.l10n.localize("Add a private staff note")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ReviewQueue#e72sm -->
-        <form-single name="PassReviewDetailAddReviewNote" transition="save" map="Object.assign({},view.formValues['addReviewNote'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassReviewDetailAddReviewNote" transition="save" map="Object.assign({},view.formValues['addReviewNote'] || {},ec.web.parameters,view.set['addReviewNote'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="addReviewNote"/>
@@ -176,7 +176,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassReviewDetailEscalateReview" action="${publicPath}/save"><h2>${ec.l10n.localize("Private context escalation")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ReviewQueue#eofqx -->
-        <form-single name="PassReviewDetailEscalateReview" transition="save" map="Object.assign({},view.formValues['escalateReview'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassReviewDetailEscalateReview" transition="save" map="Object.assign({},view.formValues['escalateReview'] || {},ec.web.parameters,view.set['escalateReview'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="escalateReview"/>

@@ -49,7 +49,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassSecondFactorCompleteSession" action="${publicPath}/save"><h2>Verify</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/SignInPage#e48gr -->
-        <form-single name="PassSecondFactorCompleteSession" transition="save" map="Object.assign({},view.formValues['completeSession'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassSecondFactorCompleteSession" transition="save" map="Object.assign({},view.formValues['completeSession'] || {},ec.web.parameters,view.set['completeSession'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="completeSession"/>

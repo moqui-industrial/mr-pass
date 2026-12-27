@@ -571,7 +571,17 @@ const definitions = {
         read: 'findReviews',
         list: 'reviewList',
         link: 'review',
-        forms: [form('decideReviews', 'Decide selected reviews', [])],
+        forms: [
+            form('decideReviews', 'Decide selected reviews', [
+                field('reviewIds', 'Reviews', 'checkboxes'),
+                field('decision', 'Decision', 'select', [
+                    'approved',
+                    'rejected',
+                    'dismissed',
+                ]),
+                text('reason', 'Reason'),
+            ]),
+        ],
     },
     ReviewDetail: {
         title: ec.l10n.localize('Review decision'),
@@ -2159,37 +2169,89 @@ function coreMounts(siteId, parameters) {
     })
 }
 /* A form a browser sent by itself (it asks for a page: Accept names text/html) and the authority refused goes back to its page,
- * which says why and has what was typed again, once: save answers {sentBack: true}, and the page's transition is done. The
- * session keeps it for that: never a password, a token or a code, nor what the page fills in itself. A program's request, and
+ * which says why and has the form as it was sent, once: save answers {sentBack: true}, and the page's transition is done. The
+ * session keeps it for that: what was typed, chosen and ticked, an emptied field and an unticked box too; never a password, a
+ * token or a code, nor what the page fills in itself (a hidden field, the generation a preview gave). A program's request, and
  * one a script of the page sends, keeps the error as its answer, a fault gets the error page (Error.xml), and a refused
- * sign-in gets the one answer of the Login screen. */
+ * sign-in gets the one answer of the Login screen.
+ * A revision that is a field the reader sees is kept too, as it was sent. The forms of a policy, a site or a category write the
+ * whole record: with the revision of now, the next try would undo the change that the refusal told of, and nobody would see it.
+ * The others have it from a link or by hand, and the page knows no newer one, but for the approval of an import, which is of
+ * the reconciliation the page shows. */
 const REFUSED = 'passRefusedForm'
 const refusedMillis = 120000
-const keptTypes = ['text', 'textarea', 'select', 'number', 'checkbox']
+const keptTypes = ['text', 'textarea', 'select', 'number', 'email', 'datetime', 'checkbox', 'checkboxes']
 const keptLength = 60000
+const ofThePage = (op, fieldName) =>
+    fieldName === 'expectedGeneration' || (op === 'approveImport' && fieldName === 'expectedRevision')
 const asksForPage = () =>
     !!ec.web?.request?.getHeader('accept')?.includes('text/html')
+function sentValues(name, parameters) {
+    const op = parameters.formAction
+    const values = {}
+    for (const { name: key, type } of definitions[name].forms?.find((f) => f.op === op)?.fields || []) {
+        if (!keptTypes.includes(type) || /password|token|code$/i.test(key) || ofThePage(op, key)) continue
+        const value = parameters[key]
+        // a box that is not ticked is not sent
+        if (type === 'checkbox') values[key] = String(['true', 'on', true].includes(value))
+        else if (type === 'checkboxes') values[key] = [value ?? []].flat().map(String)
+        else if (typeof value === 'string' && value.length <= keptLength) values[key] = value
+    }
+    return values
+}
+/* What the page says to whoever sent the form: what the authority said, where a page that is asked for says only that it may not
+ * be opened (Portal.js answerOf): these are for the sender to act on. The framework's own denial and a text that is not one for
+ * a reader keep the general words, and a name that was not found is not told from one the sender may not see. */
+function refusalText(op, error) {
+    const portal = ec.resource.script('component://mr-pass/screen/Shared/Portal.js')
+    const kind = error.moquiErrorKind
+    if (op === 'completeSession' && kind === 'AuthenticationRequired')
+        return ec.l10n.localize('The code was not accepted. Check it and try again, or sign in again.')
+    if (kind === 'NotFound')
+        return op === 'verifyRegistration'
+            ? ec.l10n.localize('That code is not valid, was already used or has expired')
+            : ec.l10n.localize('What this form names was not found. Check it and try again.')
+    const { reason, text } = portal.refusal(error.message)
+    const own =
+        ['Unauthorized', 'AuthenticationRequired', 'Tarpit'].includes(kind) &&
+        !error.moquiDenied &&
+        text &&
+        !portal.internal(text) &&
+        // the page's words for a reason say more than the authority's, but for these
+        (!portal.reasons[reason] || ['accessDenied', 'signInRequired', 'rateLimited'].includes(reason))
+    return ec.l10n.localize(own ? text : portal.answerOf(error).message)
+}
+/* The names a page reads from its own address: what its list or its record is of, and the row or the post its forms are for. */
+const addressNames = (name) => [
+    ...(definitions[name].params || []),
+    ...(ec.resource.script('component://mr-pass/service/pass/Schema.js')[definitions[name].read]?.fields || []),
+    'contactListId',
+    'importId',
+    'postId',
+]
 function sendBack(name, parameters, error) {
-    const fields = definitions[name].forms?.find((f) => f.op === parameters.formAction)?.fields || []
-    const values = Object.fromEntries(
-        fields
-            .filter((f) => keptTypes.includes(f.type) && !/password|token|code$/i.test(f.name))
-            .map((f) => [f.name, parameters[f.name]])
-            .filter(([, value]) => typeof value === 'string' && value && value.length <= keptLength),
-    )
+    const values = sentValues(name, parameters)
     ec.web.sessionAttributes[REFUSED] = JSON.stringify({
         name,
         op: parameters.formAction,
-        message: ec.resource.script('component://mr-pass/screen/Shared/Portal.js').answerOf(error).message,
+        message: refusalText(parameters.formAction, error),
         values,
         at: Date.now(),
     })
-    // the page the form is on, with its query, as the browser names it; else the page of the save's own address
-    const from = /^https?:\/\/[^/]+(\/[^#]*)$/.exec(ec.web.request.getHeader('referer') || '')?.[1]
+    // the page the form is on, as the browser names it (one that a save answered with is at the save's address), else the page
+    // of the save's own address; its query goes along, but for what the form has its own value of
+    const [, path, query] = /^https?:\/\/[^/]+(\/[^?#]*)\??([^#]*)/.exec(ec.web.request.getHeader('referer') || '') || []
+    const page = (value) => String(value || '').replace(/\/save$/, '')
+    const read = addressNames(name)
+    const kept = String(query || '')
+        .split('&')
+        .filter((pair) => {
+            const key = pair.split('=')[0]
+            return key && pair !== 'saved=true' && (read.includes(key) || !Object.hasOwn(values, key))
+        })
     const { safeReturnPath } = ec.resource.script('component://mr-pass/service/pass/Account.js')
     ec.web.response.sendRedirect(
-        safeReturnPath((from || '').replace(/([?&])saved=true(?:&|$)/, '$1').replace(/[?&]$/, '')) ||
-            String(ec.context.get('publicPath') || '').replace(/\/save$/, ''),
+        safeReturnPath(page(path) + (kept.length ? '?' + kept.join('&') : '')) || page(ec.context.get('publicPath')),
     )
 }
 /* Where a saved form goes: the page it was on, which the record in its query names, and the message that it was saved. */
@@ -2201,14 +2263,18 @@ function savedPath(name, publicPath, parameters) {
         .map((k) => k + '=' + encodeURIComponent(ids[k]))
     return publicPath.replace(/\/save$/, '') + '?' + [...query, 'saved=true'].join('&')
 }
-function withRefusal(name, view) {
+function withRefusal(name, view, parameters) {
     const attrs = ec.web?.sessionAttributes
     const kept = attrs?.[REFUSED] ? JSON.parse(attrs[REFUSED]) : null
     if (kept?.name !== name) return view
     attrs.remove(REFUSED)
     if (!(Date.now() - kept.at < refusedMillis)) return view
     view.refusal = kept.message
-    view.formValues[kept.op] = { ...(view.formValues[kept.op] || {}), ...kept.values }
+    view.refusedOp = kept.op
+    view.set[kept.op] = { ...view.set[kept.op], ...kept.values }
+    // an emptied field stays empty: it would take the context's value, which has the address's; the other forms' maps have that
+    for (const [key, value] of Object.entries(kept.values))
+        if (!value.length && parameters[key] != null) ec.context.put(key, '')
     return view
 }
 function save(name, siteId, parameters) {
@@ -2217,7 +2283,8 @@ function save(name, siteId, parameters) {
         // its own transaction: a refusal rolls back only this, so the way back can commit
         return ec.transaction.runRequireNew(null, 'Save a form', () => saveForm(name, siteId, parameters))
     } catch (error) {
-        if (ec.message.isFault(error)) throw error
+        // a limit says how long to wait, and the form is sent again after it
+        if (error.moquiErrorKind !== 'Tarpit' && ec.message.isFault(error)) throw error
         ec.message.clearErrors()
         sendBack(name, parameters, error)
         return { sentBack: true }

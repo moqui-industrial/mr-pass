@@ -137,4 +137,4 @@ function attempt(operation, input, options) {
 }
 /* A short random id for a request that must not run twice. */
 const operationId = () => ec.user.randomString(32)
-;({ call, attempt, answerOf, refusal, reasons, operationId })
+;({ call, attempt, answerOf, refusal, reasons, internal, operationId })

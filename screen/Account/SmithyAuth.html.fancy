@@ -15,7 +15,7 @@
         <input type="hidden" name="operationId" value="${ec.user.randomString(32)}">
         <input type="hidden" name="returnTo" value="${returnPath}">
         <label for="PassLoginRequestRecovery_emailAddress">${ec.l10n.localize('Email')}</label>
-        <input type="email" id="PassLoginRequestRecovery_emailAddress" name="emailAddress" autocomplete="email" required>
+        <input type="email" id="PassLoginRequestRecovery_emailAddress" name="emailAddress" value="${view.set.requestRecovery?.emailAddress || ''}" autocomplete="email" required>
         <button type="submit">${ec.l10n.localize('Send recovery instructions')}</button>
       </form>
       <p><a href="${loginHref}">${ec.l10n.localize('Back to sign in')}</a></p>
@@ -76,7 +76,7 @@
         <input type="hidden" name="formAction" value="joinSite">
         <button type="submit">${ec.l10n.localize('Join this site')}</button>
       </form>
-    <#elseif ec.web.parameters.saved || ec.web.parameters.token || ec.web.parameters.verify == '1'>
+    <#elseif ec.web.parameters.saved || ec.web.parameters.token || ec.web.parameters.verify == '1' || view.refusedOp == 'verifyRegistration'>
       <h1>${ec.l10n.localize('Verify your email')}</h1>
       <p>${ec.l10n.localize('Enter the code from your email and choose a password.')}</p>
       <form method="post" id="PassRegisterVerifyRegistration" action="${publicPath}/save">
@@ -99,7 +99,7 @@
         <input type="hidden" name="formAction" value="beginRegistration">
         <input type="hidden" name="returnTo" value="${returnPath}">
         <label for="PassRegisterBeginRegistration_emailAddress">${ec.l10n.localize('Email')}</label>
-        <input type="email" id="PassRegisterBeginRegistration_emailAddress" name="emailAddress" autocomplete="email" required>
+        <input type="email" id="PassRegisterBeginRegistration_emailAddress" name="emailAddress" value="${view.set.beginRegistration?.emailAddress || ''}" autocomplete="email" required>
         <#if ec.web.parameters.invitationToken || siteInfo.site.registrationMode != 'open'>
           <label for="PassRegisterBeginRegistration_invitationToken">${ec.l10n.localize('Invitation code')}</label>
           <input type="text" name="invitationToken" id="PassRegisterBeginRegistration_invitationToken" value="${ec.web.parameters.invitationToken || ''}">

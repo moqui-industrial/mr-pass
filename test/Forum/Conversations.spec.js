@@ -504,6 +504,21 @@ feature(
         },
     },
 )
+// a private message of the signed-in member who posted a moment ago, and what the page then has for its form
+function limited(post) {
+    sys(() => {
+        const state = ec.entity.find('mantle.forum.ForumMemberState')
+            .condition({ siteId, partyId: ec.user.userAccount.partyId }).one()
+        state.set('lastPostedDate', Date.now())
+        state.update()
+    })
+    const values = { participantHandles: 'dee', title: 'Too soon', body: 'A message to send again' }
+    const location = post('Messages/List', { formAction: 'createConversation', ...values, operationId: 'conversation-limited-1' })
+    const view = ec.resource.script('component://mr-pass/screen/Shared/View.js')
+        .load('Conversations', siteId, {}, { forum: '/forum', members: '/members', account: '/account' },
+            { authenticated: true, membershipState: 'active' }, null)
+    return { location, refusal: view.refusal, values: view.set.createConversation }
+}
 feature(
     'message screens show conversations, participants, profile actions and report context',
     {
@@ -543,11 +558,12 @@ feature(
                 return { html: out.output, errors: out.errorMessages }
             }
             // where a browser's post of a form of a page goes
-            const post = (page, values) =>
+            const post = (page, values, query = '') =>
                 ec.screen
                     .makeTest()
                     .rootScreen('component://mr-pass/screen/Pass.xml')
                     .header('Accept', 'text/html,application/xhtml+xml')
+                    .header('Referer', 'https://pm.example.test/forum/' + page + query)
                     .render(
                         'Forum/' + page + '/save',
                         {
@@ -582,16 +598,19 @@ feature(
                 }),
                 secondReply,
                 profile: render('Members/MemberDetail', { handle: 'dee' }),
-                // a browser's form with a name nobody has, the page it goes back to, and that page once more
+                // a browser's form with a name nobody has, from the link of a profile that filled in another; the page it
+                // goes back to, and that page once more
                 refused: post('Messages/List', {
                     formAction: 'createConversation',
                     participantHandles: 'nobody-here',
                     title: 'A kept title',
                     body: 'A kept message',
                     operationId: 'conversation-refused-1',
-                }),
-                back: render('Forum/Messages/List', {}),
+                }, '?view=archived&participantHandles=dee'),
+                back: render('Forum/Messages/List', { view: 'archived' }),
                 again: render('Forum/Messages/List', {}),
+                // one sent sooner than the forum lets a member post again
+                limited: limited(post),
                 saved: ec.screen
                     .makeTest()
                     .rootScreen('component://mr-pass/screen/Pass.xml')
@@ -612,14 +631,17 @@ feature(
                     ).header('Location'),
             }
         },
-        then({ review, reviewId, noted, messages, detail, secondReply, profile, saved, refused, back, again }) {
+        then({ review, reviewId, noted, messages, detail, secondReply, profile, saved, refused, back, again, limited }) {
             // a refused form goes back to its page, which says why and has what was typed, once
-            refused == '/forum/Messages/List'
+            refused == '/forum/Messages/List?view=archived'
             back.html.includes('<p role="alert">One or more recipients cannot receive private messages</p>')
             back.html.includes('value="nobody-here"')
             back.html.includes('A kept message')
             !again.html.includes('A kept message')
             !again.html.includes('role="alert"')
+            limited.location == '/forum/Messages/List'
+            limited.refusal == 'Wait 10 seconds between posts'
+            limited.values == { participantHandles: 'dee', title: 'Too soon', body: 'A message to send again' }
             review.errors.length === 0
             review.html.includes('Context shown for this report')
             // titles and the reported text, not names of fields and markup

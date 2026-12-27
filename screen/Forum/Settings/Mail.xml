@@ -30,7 +30,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassMailResolveDelivery" action="${publicPath}/save"><h2>${ec.l10n.localize("Reconcile a failed or uncertain delivery")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMail#ei36n -->
-        <form-single name="PassMailResolveDelivery" transition="save" map="Object.assign({},view.formValues['resolveDelivery'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassMailResolveDelivery" transition="save" map="Object.assign({},view.formValues['resolveDelivery'] || {},ec.web.parameters,view.set['resolveDelivery'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="resolveDelivery"/>
@@ -117,7 +117,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassMailStoreMailSettings" action="${publicPath}/save"><h2>${ec.l10n.localize("Save outbound mail")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMail#eaj6b -->
-        <form-single name="PassMailStoreMailSettings" transition="save" map="Object.assign({},view.formValues['storeMailSettings'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassMailStoreMailSettings" transition="save" map="Object.assign({},view.formValues['storeMailSettings'] || {},ec.web.parameters,view.set['storeMailSettings'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="storeMailSettings"/>
@@ -209,7 +209,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassMailStoreRoute" action="${publicPath}/save"><h2>${ec.l10n.localize("Save an inbound route")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMail#eibpl -->
-        <form-single name="PassMailStoreRoute" transition="save" map="Object.assign({},view.formValues['storeRoute'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassMailStoreRoute" transition="save" map="Object.assign({},view.formValues['storeRoute'] || {},ec.web.parameters,view.set['storeRoute'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="storeRoute"/>
@@ -294,7 +294,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassMailTestRoute" action="${publicPath}/save"><h2>${ec.l10n.localize("Send a route test to my own address")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMail#eo61m -->
-        <form-single name="PassMailTestRoute" transition="save" map="Object.assign({},view.formValues['testRoute'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassMailTestRoute" transition="save" map="Object.assign({},view.formValues['testRoute'] || {},ec.web.parameters,view.set['testRoute'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="testRoute"/>
@@ -362,7 +362,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassMailRetryInbound" action="${publicPath}/save"><h2>${ec.l10n.localize("Retry a failed inbound message")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMail#ecv7u -->
-        <form-single name="PassMailRetryInbound" transition="save" map="Object.assign({},view.formValues['retryInbound'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassMailRetryInbound" transition="save" map="Object.assign({},view.formValues['retryInbound'] || {},ec.web.parameters,view.set['retryInbound'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="retryInbound"/>

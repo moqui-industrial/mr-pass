@@ -43,7 +43,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassRegisterBeginRegistration" action="${publicPath}/save"><h2>${ec.l10n.localize('Send verification')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/SignInPage#e9q0h -->
-        <form-single name="PassRegisterBeginRegistration" transition="save" map="Object.assign({},view.formValues['beginRegistration'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassRegisterBeginRegistration" transition="save" map="Object.assign({},view.formValues['beginRegistration'] || {},ec.web.parameters,view.set['beginRegistration'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="beginRegistration"/>
@@ -116,7 +116,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassRegisterVerifyRegistration" action="${publicPath}/save"><h2>${ec.l10n.localize('Verify address')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/SignInPage#emosz -->
-        <form-single name="PassRegisterVerifyRegistration" transition="save" map="Object.assign({},view.formValues['verifyRegistration'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassRegisterVerifyRegistration" transition="save" map="Object.assign({},view.formValues['verifyRegistration'] || {},ec.web.parameters,view.set['verifyRegistration'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="verifyRegistration"/>
@@ -184,7 +184,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassRegisterJoinSite" action="${publicPath}/save"><h2>${ec.l10n.localize('Join this site')}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/SignInPage#eeoae -->
-        <form-single name="PassRegisterJoinSite" transition="save" map="Object.assign({},view.formValues['joinSite'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassRegisterJoinSite" transition="save" map="Object.assign({},view.formValues['joinSite'] || {},ec.web.parameters,view.set['joinSite'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="joinSite"/>

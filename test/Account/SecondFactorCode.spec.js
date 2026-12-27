@@ -158,6 +158,8 @@ feature("each kind of second factor in date signs in on PASS's pages (#name)", {
         const userId = "PASS_SFC_" + name.toUpperCase()
         logout()
         const started = signIn(PLAIN, "sfc." + name)
+        // a code that is not the one leaves the sign-in waiting, and the page says so
+        const wrong = name === "email" ? post(PLAIN, "SecondFactor", "completeSession", {code: "000000"}) : null
         // one render of the page for each kind that differs on it
         const form = ["totp", "email"].includes(name) ? page(PLAIN, "SecondFactor").html : null
         const offered = JSON.parse(ec.web.sessionAttributes.passSendableFactors || "[]")
@@ -167,11 +169,12 @@ feature("each kind of second factor in date signs in on PASS's pages (#name)", {
             : mailedCode()
         const before = ec.user.userId
         const done = post(PLAIN, "SecondFactor", "completeSession", {code})
-        return {started, form, offered, sent, before, done, after: ec.user.userId, userId,
+        return {started, wrong, form, offered, sent, before, done, after: ec.user.userId, userId,
             left: ec.web.sessionAttributes.passSendableFactors ?? null}
     },
-    then({name, shown, from, started, form, offered, sent, before, done, after, userId, left}) {
+    then({name, shown, from, started, wrong, form, offered, sent, before, done, after, userId, left}) {
         started.location == "/account/SecondFactor"
+        !wrong || (wrong.location == "/account/SecondFactor" && alertOf(form) == "The code was not accepted. Check it and try again, or sign in again.")
         offered.map(factor => factor.factorId) == (from ? [from] : [])
         offered.every(factor => factor.address === shown)
         name != "totp" || !form.includes("PassSecondFactorSendSessionCode")
@@ -376,5 +379,20 @@ feature("a customer asks for the replacement of a lost factor: the mailed link o
     },
     cleanup() {
         logout()
+    }
+})
+
+feature("a code for a new account that is refused goes back to its form, in the look of a site with code", {
+    when() {
+        logout()
+        const refused = post(SMITHY, "Register", "verifyRegistration", {token: "not-a-code", newPassword: PASSWORD})
+        return {refused, form: page(SMITHY, "Register").html}
+    },
+    then({refused, form}) {
+        refused.location == "/account/Register"
+        form.includes('id="PassRegisterVerifyRegistration"') && !form.includes('id="PassRegisterBeginRegistration"')
+        alertOf(form) == "That code is not valid, was already used or has expired"
+        // what was typed for the code and the password is not kept
+        !form.includes("not-a-code") && !form.includes(PASSWORD)
     }
 })

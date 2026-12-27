@@ -758,14 +758,95 @@ feature(
             const ownDetail = ec.resource.script('component://mr-pass/screen/Shared/View.js')
                 .load('ReviewDetail', siteId, { reviewId: ownReview }, { forum: '/forum', members: '/members', account: '/account' },
                     { authenticated: true, membershipState: 'active' }, null)
+            // forms a browser sends that are refused, each with the page it is on
+            const post = (page, from, values) =>
+                ec.screen
+                    .makeTest()
+                    .rootScreen('component://mr-pass/screen/Pass.xml')
+                    .header('Accept', 'text/html,application/xhtml+xml')
+                    .header('Referer', 'https://mod.example.test/forum/' + page + from)
+                    .render(
+                        'Forum/' + page + '/save',
+                        {
+                            resolvedSiteId: siteId,
+                            publicHost: 'mod.example.test',
+                            publicPath: '/forum/' + page + '/save',
+                            moquiSessionToken: ec.web.sessionToken,
+                            ...values,
+                        },
+                        'post',
+                    )
+                    .header('Location')
+            const load = (name, parameters) =>
+                ec.resource.script('component://mr-pass/screen/Shared/View.js')
+                    .load(name, siteId, parameters, { forum: '/forum', members: '/members', account: '/account' },
+                        { authenticated: true, membershipState: 'active' }, null)
+            // a grant for a category other than the one the page is of, to a member there is not, until a day
+            const grantBack = post('Settings/Members', '?contactListId=' + mainId + '&handle=dee', {
+                formAction: 'setAccessGrant',
+                handle: 'nobody-here',
+                targetType: 'category',
+                contactListId: otherId,
+                fromDate: '',
+                thruDate: '2031-01-31T10:00',
+                reason: 'A trial',
+            })
+            const grant = load('Members', { contactListId: mainId })
+            // reviews: a decision with none ticked
+            post('Moderation/ReviewQueue', '', { formAction: 'decideReviews', decision: 'dismissed', reason: 'Old ones' })
+            const decision = load('ReviewQueue', {})
+            // a sanction for the whole site with no reason, on the page of a member in one category, who has a sanction there
+            const at = '?targetPartyId=' + party.dee + '&contactListId=' + mainId
+            const { sanctionId } = run(M + 'set#Sanction', {
+                siteId,
+                contactListId: mainId,
+                targetPartyId: party.dee,
+                kind: 'silence',
+                reason: 'Noise',
+                operationId: 'moderation-sanction-1',
+            })
+            const sanctionBack = post('Moderation/MemberDetail', at + '&sanctionId=' + sanctionId, {
+                formAction: 'setSanction',
+                targetPartyId: party.dee,
+                contactListId: '',
+                kind: 'suspend',
+                reason: '',
+            })
+            const member = render('Forum/Moderation/MemberDetail', { targetPartyId: party.dee, contactListId: mainId, sanctionId })
+            const endForm = member.html.split('id="PassEndSanctionForm"')[1].split('</form>')[0]
+            const ended = post('Moderation/MemberDetail', at, {
+                ...Object.fromEntries(Array.from(endForm.matchAll(/<input[^>]* name="([^"]*)"[^>]* value="([^"]*)"/g), ([, key, value]) => [key, value])),
+                reason: 'It was a mistake',
+            })
+            // the policy, from a page that a save answered, after another owner changed it: a number changed, one emptied, a box unticked
+            const policyBack = post('Settings/Policies', '/save', {
+                formAction: 'storePolicy',
+                flagHideCount: '9',
+                maxPostLength: '',
+                reason: 'Fewer reports',
+                expectedRevision: '1',
+            })
+            const longTopic = load('TopicDetail', { rootCommEventId: rootId, limit: 1 })
             const staff = {
+                grantBack,
+                grant: { refusal: grant.refusal, values: grant.set.setAccessGrant },
+                decision: { refusal: decision.refusal, values: decision.set.decideReviews },
+                policyBack,
+                longTopic: {
+                    shown: longTopic.rows.length,
+                    offered: longTopic.postOptions.map((option) => option.postId),
+                    more: longTopic.morePosts ?? null,
+                },
+                posts: run(F + 'get#Posts', { siteId, rootCommEventId: rootId, limit: 100 }).postList.map((v) => v.postId),
                 ownReview,
                 ownDetail: { forms: ownDetail.forms.map((f) => f.op), details: ownDetail.details },
                 policies: render('Forum/Settings/Policies', {}),
                 queue: render('Forum/Moderation/ReviewQueue', {}),
-                member: render('Forum/Moderation/MemberDetail', {
-                    targetPartyId: party.dee,
-                }),
+                member,
+                sanctionId,
+                sanctionBack,
+                ended,
+                endedNow: !!entity('mantle.forum.ForumSanction', { forumSanctionId: sanctionId }).thruDate,
                 topic: render('Forum/Topics/TopicDetail', {
                     rootCommEventId: rootId,
                     requestedTopicSlug: slug,
@@ -774,9 +855,28 @@ feature(
             login('pass.mod.ann', 'Lantern-quartz-41!')
             return { ...staff, notices: render('Account/Notifications', {}) }
         },
-        then({ ownReview, ownDetail, policies, queue, member, topic, notices }) {
+        then({ grantBack, grant, decision, policyBack, longTopic, posts, ownReview, ownDetail, policies, queue, member, sanctionId, sanctionBack, ended, endedNow, topic, notices }) {
+            // a refused form has what was sent, over what its page's address says, which loses only what the form has itself
+            grantBack == '/forum/Settings/Members?contactListId=' + mainId
+            grant.refusal == 'What this form names was not found. Check it and try again.'
+            grant.values == { handle: 'nobody-here', targetType: 'category', contactListId: otherId, fromDate: '',
+                thruDate: '2031-01-31T10:00', reason: 'A trial' }
+            decision.refusal == 'Select at least one review'
+            decision.values == { reviewIds: [], decision: 'dismissed', reason: 'Old ones' }
+            policyBack == '/forum/Settings/Policies'
             policies.errors.length === 0
-            policies.html.includes('name="flagHideCount"')
+            policies.html.includes('<p role="alert">State changed; reload and compare before saving</p>')
+            /<input[^>]*name="flagHideCount"[^>]*value="9"/.test(policies.html)
+            /<input[^>]*name="maxPostLength"[^>]*value=""/.test(policies.html)
+            // the box unticked stays so, though the policy has it ticked; that of another form is as it was
+            policies.html.includes('name="classifierEnabled"') && !/<input[^>]*name="classifierEnabled"[^>]*checked/.test(policies.html)
+            /<input[^>]*name="active"[^>]*checked/.test(policies.html)
+            // the revision it was sent with: this form writes the whole policy, and would undo the other's change
+            /<input[^>]*name="expectedRevision"[^>]*value="1"/.test(policies.html)
+            // the forms for posts offer those of every page of the topic
+            longTopic.shown === 1 && posts.length > 1
+            longTopic.offered == posts
+            longTopic.more == null
             policies.html.includes('word “forbidden” → block')
             queue.errors.length === 0
             // the page says who decides, and offers no choice of it
@@ -790,6 +890,13 @@ feature(
             ownDetail.details.some((row) => String(row[1]).includes('This is your own post'))
             member.errors.length === 0
             member.html.includes('PassMemberModerationSetTrust')
+            // the category that was emptied stays empty, though the page's address has one
+            sanctionBack == '/forum/Moderation/MemberDetail?targetPartyId=' + party.dee + '&contactListId=' + mainId + '&sanctionId=' + sanctionId
+            member.html.includes('<p role="alert">Sanction kind and reason required</p>')
+            /<input[^>]*name="contactListId"[^>]*value=""/.test(member.html.split('id="PassMemberModerationSetSanction"')[1].split('</form>')[0])
+            // the form that ends the sanction says which category the page is of, and the save goes back there
+            ended == '/forum/Moderation/MemberDetail?targetPartyId=' + party.dee + '&contactListId=' + mainId + '&saved=true'
+            endedNow
             member.html.includes('<dt>Topics entered</dt>') && !/topicsEntered|\[object Object\]/.test(member.html)
             topic.errors.length === 0
             topic.html.includes('value="merge"')

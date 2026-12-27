@@ -164,7 +164,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailSetConversationState" action="${publicPath}/save"><h2>${ec.l10n.localize("Archive or leave")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#emp6t -->
-        <form-single name="PassConversationDetailSetConversationState" transition="save" map="Object.assign({},view.formValues['setConversationState'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassConversationDetailSetConversationState" transition="save" map="Object.assign({},view.formValues['setConversationState'] || {},ec.web.parameters,view.set['setConversationState'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="setConversationState"/>
@@ -236,7 +236,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailFlagPost" action="${publicPath}/save"><h2>${ec.l10n.localize("Report a post")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
-        <form-single name="PassConversationDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassConversationDetailFlagPost" transition="save" map="Object.assign({},view.formValues['flagPost'] || {},ec.web.parameters,view.set['flagPost'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="flagPost"/>
@@ -309,7 +309,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassConversationDetailStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Bookmark a post")}</h2><p>${html(view.post.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumMessages#e4hww -->
-        <form-single name="PassConversationDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassConversationDetailStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters,view.set['storeBookmark'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="storeBookmark"/>

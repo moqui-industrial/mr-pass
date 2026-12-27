@@ -30,7 +30,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassCategoryDetailJoinCategory" action="${publicPath}/save"><h2>${ec.l10n.localize("Join category")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumCategories#e3xer -->
-        <form-single name="PassCategoryDetailJoinCategory" transition="save" map="Object.assign({},view.formValues['joinCategory'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassCategoryDetailJoinCategory" transition="save" map="Object.assign({},view.formValues['joinCategory'] || {},ec.web.parameters,view.set['joinCategory'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="joinCategory"/>
@@ -93,7 +93,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassCategoryDetailLeaveCategory" action="${publicPath}/save"><h2>${ec.l10n.localize("Leave category")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumCategories#e3xer -->
-        <form-single name="PassCategoryDetailLeaveCategory" transition="save" map="Object.assign({},view.formValues['leaveCategory'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassCategoryDetailLeaveCategory" transition="save" map="Object.assign({},view.formValues['leaveCategory'] || {},ec.web.parameters,view.set['leaveCategory'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="leaveCategory"/>
@@ -156,7 +156,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassCategoryDetailSetPreferences" action="${publicPath}/save"><h2>${ec.l10n.localize("Category notifications")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumCategories#eygk8 -->
-        <form-single name="PassCategoryDetailSetPreferences" transition="save" map="Object.assign({},view.formValues['setPreferences'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassCategoryDetailSetPreferences" transition="save" map="Object.assign({},view.formValues['setPreferences'] || {},ec.web.parameters,view.set['setPreferences'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="setPreferences"/>
