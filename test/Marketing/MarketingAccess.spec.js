@@ -12,7 +12,7 @@ let ids
 const run = Date.now().toString(36)
 const fresh = name => name + "." + run + "@example.test"
 const operationId = () => "pmk" + ec.user.randomString(16).replace(/[^A-Za-z0-9]/g, "")
-const render = (path, parameters) => {
+const render = (path, parameters, method = null) => {
     const rendered = ec.screen
         .makeTest()
         .rootScreen("component://mr-pass/screen/Pass.xml")
@@ -24,7 +24,7 @@ const render = (path, parameters) => {
                 publicPath: "/" + path.replace(/^Marketing/, "marketing"),
                 ...parameters
             },
-            null
+            method
         )
     return {html: rendered.output, errors: rendered.errorMessages}
 }
@@ -50,9 +50,12 @@ feature("Subscribe offers the site's lists unchecked with the consent box; a con
         const token = fx.tokenTo(capture, address)
         const verify = render("Marketing/VerifySubscription", {token})
         const gone = render("Marketing/VerifySubscription", {token: "x".repeat(40)})
-        return {subscribe, receipt, token, verify, gone, status: fx.membership(ids.garden, fx.partyOf(address))}
+        const form = {emailAddress: address, consent: "Y", operationId: ec.user.randomString(32)}
+        const sent = render("Marketing/Subscribe/request", form, "post")
+        const none = {errors: sent.errors, html: render("Marketing/Subscribe", {}).html}
+        return {subscribe, receipt, token, verify, gone, none, status: fx.membership(ids.garden, fx.partyOf(address))}
     },
-    then({subscribe, receipt, token, verify, gone, status}) {
+    then({subscribe, receipt, token, verify, gone, none, status}) {
         subscribe.errors.length === 0
         subscribe.html.includes('id="SubscriptionRequest"')
         subscribe.html.includes("Garden news") &&
@@ -64,6 +67,9 @@ feature("Subscribe offers the site's lists unchecked with the consent box; a con
         token != null
         verify.errors.length === 0
         gone.html.includes('href="/marketing/Subscribe"')
+        // no list chosen: the page again, with the words
+        none.errors.length === 0
+        none.html.includes('id="SubscribeError">Choose what you want to receive</p>')
         verify.html.includes('id="VerifyForm"') && verify.html.includes("v***@example.test")
         !verify.html.includes(run + "@example.test")
         status === "CLPT_PENDING"

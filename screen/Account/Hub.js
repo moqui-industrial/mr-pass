@@ -415,7 +415,7 @@ function save(siteId, publicPath) {
             choices: JSON.stringify({
                 confirm: param('confirmNow') === 'true',
             }),
-        })
+        }, { newTransaction: true })
         ec.web.sessionAttributes.passAccountNotice = confirmed.error
             ? confirmed.error.message
             : 'Your choices are confirmed.'
@@ -463,7 +463,7 @@ function save(siteId, publicPath) {
                   }
                 : {}),
         }),
-    })
+    }, { newTransaction: true })
     ec.web.sessionAttributes.passAccountNotice = found.error
         ? found.error.message
         : 'Your preferences are saved.'
@@ -476,7 +476,7 @@ function oneClick(siteId) {
     const found = portal().attempt('applyOneClickUnsubscribe', {
         siteId,
         token: tokenParam(),
-    })
+    }, { newTransaction: true })
     ec.web.response.setStatus(found.error ? 404 : 200)
     ec.web.response.setContentType('application/json;charset=UTF-8')
     ec.web.response.write(
