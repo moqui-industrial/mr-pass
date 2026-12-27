@@ -212,7 +212,7 @@
           </field>
           <field name="action">
             <default-field title="Action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="archive" text="archive"/>
                 <option key="unarchive" text="unarchive"/>
                 <option key="leave" text="leave"/>

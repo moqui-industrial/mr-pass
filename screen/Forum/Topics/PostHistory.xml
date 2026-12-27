@@ -83,7 +83,7 @@
           </field>
           <field name="revision">
             <default-field title="Revision to restore">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <list-options list="view.rows.filter(row =&gt; !row.current)" key="${revision}" text="${label}"/>
               </drop-down>
             </default-field>

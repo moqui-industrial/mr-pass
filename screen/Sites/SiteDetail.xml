@@ -176,7 +176,7 @@
           </field>
           <field name="role">
             <default-field title="Role">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="member" text="member"/>
                 <option key="moderator" text="moderator"/>
                 <option key="owner" text="owner"/>
@@ -258,7 +258,7 @@
           </field>
           <field name="pageRole">
             <default-field title="Page">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="guidelines" text="guidelines"/>
                 <option key="about" text="about"/>
               </drop-down>
@@ -376,7 +376,7 @@
           </field>
           <field name="state">
             <default-field title="Publication">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="disabled" text="disabled"/>
                 <option key="published" text="published"/>
               </drop-down>
@@ -452,7 +452,7 @@
           </field>
           <field name="registrationMode">
             <default-field title="Registration">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="closed" text="closed"/>
                 <option key="invitation" text="invitation"/>
                 <option key="open" text="open"/>
@@ -536,7 +536,7 @@
           </field>
           <field name="targetType">
             <default-field title="Scope">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="site" text="site"/>
                 <option key="category" text="category"/>
               </drop-down>

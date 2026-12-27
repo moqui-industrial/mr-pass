@@ -83,7 +83,7 @@
           </field>
           <field name="scopeType">
             <default-field title="Stop">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="" text="Only what this email was about"/>
                 <option key="site" text="All forum email from this site"/>
               </drop-down>

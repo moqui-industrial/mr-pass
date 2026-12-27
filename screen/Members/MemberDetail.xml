@@ -90,7 +90,7 @@
           </field>
           <field name="preference">
             <default-field title="Preference">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="none" text="none"/>
                 <option key="mute" text="mute"/>
                 <option key="block" text="block"/>

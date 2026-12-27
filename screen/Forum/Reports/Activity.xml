@@ -81,7 +81,7 @@
           </field>
           <field name="report">
             <default-field title="Report">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="activity" text="activity"/>
                 <option key="moderation" text="moderation"/>
                 <option key="deliveries" text="deliveries"/>

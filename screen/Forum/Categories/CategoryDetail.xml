@@ -204,7 +204,7 @@
           </field>
           <field name="watchLevel">
             <default-field title="Notifications">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Normal" text="Normal"/>
                 <option key="Muted" text="Muted"/>
                 <option key="Tracking" text="Tracking"/>
@@ -215,7 +215,7 @@
           </field>
           <field name="emailMode">
             <default-field title="Email">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Notifications" text="Notifications"/>
                 <option key="None" text="None"/>
                 <option key="Digest" text="Digest"/>

@@ -188,7 +188,7 @@
           </field>
           <field name="privateMinTrust">
             <default-field title="Private messages: minimum trust to start">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="new" text="new"/>
                 <option key="basic" text="basic"/>
                 <option key="member" text="member"/>
@@ -300,7 +300,7 @@
           </field>
           <field name="ruleType">
             <default-field title="Match">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="word" text="word"/>
                 <option key="regex" text="regex"/>
                 <option key="link" text="link"/>
@@ -314,7 +314,7 @@
           </field>
           <field name="action">
             <default-field title="Action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="block" text="block"/>
                 <option key="approve" text="approve"/>
                 <option key="flag" text="flag"/>
@@ -414,7 +414,7 @@
           </field>
           <field name="ruleType">
             <default-field title="Match">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="word" text="word"/>
                 <option key="regex" text="regex"/>
                 <option key="link" text="link"/>

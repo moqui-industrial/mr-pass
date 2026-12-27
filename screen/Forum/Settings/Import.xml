@@ -236,7 +236,7 @@
           </field>
           <field name="mappingType">
             <default-field title="Decision about">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="identity" text="identity"/>
                 <option key="staff" text="staff"/>
                 <option key="group" text="group"/>
@@ -252,7 +252,7 @@
           </field>
           <field name="decision">
             <default-field title="Decision">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="map" text="map"/>
                 <option key="create" text="create"/>
                 <option key="inactive" text="inactive"/>
@@ -490,7 +490,7 @@
           </field>
           <field name="role">
             <default-field title="Approve as">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="operator" text="operator"/>
                 <option key="owner" text="owner"/>
               </drop-down>

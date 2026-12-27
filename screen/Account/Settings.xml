@@ -126,7 +126,7 @@
           </field>
           <field name="action">
             <default-field title="Security action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="password" text="password"/>
               </drop-down>
             </default-field>
@@ -304,7 +304,7 @@
           </field>
           <field name="discoverability">
             <default-field title="Profile visibility">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="members" text="members"/>
                 <option key="public" text="public"/>
                 <option key="hidden" text="hidden"/>
@@ -391,7 +391,7 @@
           </field>
           <field name="watchLevel">
             <default-field title="Notifications">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Normal" text="Normal"/>
                 <option key="Muted" text="Muted"/>
                 <option key="Tracking" text="Tracking"/>
@@ -402,7 +402,7 @@
           </field>
           <field name="emailMode">
             <default-field title="Email">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Notifications" text="Notifications"/>
                 <option key="None" text="None"/>
                 <option key="Digest" text="Digest"/>
@@ -412,7 +412,7 @@
           </field>
           <field name="digestPeriod">
             <default-field title="Digest frequency">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="daily" text="daily"/>
                 <option key="weekly" text="weekly"/>
               </drop-down>
@@ -629,7 +629,7 @@
           </field>
           <field name="kind">
             <default-field title="Request">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="export" text="export"/>
                 <option key="erasure" text="erasure"/>
               </drop-down>

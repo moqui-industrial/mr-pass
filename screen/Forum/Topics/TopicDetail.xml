@@ -146,7 +146,7 @@
           </field>
           <field name="watchLevel">
             <default-field title="Notifications">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Normal" text="Normal"/>
                 <option key="Muted" text="Muted"/>
                 <option key="Tracking" text="Tracking"/>
@@ -156,7 +156,7 @@
           </field>
           <field name="emailMode">
             <default-field title="Email">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="Notifications" text="Notifications"/>
                 <option key="None" text="None"/>
                 <option key="Digest" text="Digest"/>
@@ -536,7 +536,7 @@
           </field>
           <field name="action">
             <default-field title="Change">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="category" text="category"/>
                 <option key="move-posts" text="move-posts"/>
                 <option key="split" text="split"/>
@@ -626,7 +626,7 @@
           </field>
           <field name="action">
             <default-field title="Action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="close" text="close"/>
                 <option key="reopen" text="reopen"/>
                 <option key="title" text="title"/>
@@ -684,7 +684,7 @@
           </field>
           <field name="timerAction">
             <default-field title="Timer action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="close" text="close"/>
                 <option key="reopen" text="reopen"/>
                 <option key="unpin" text="unpin"/>
@@ -944,7 +944,7 @@
           </field>
           <field name="sourceType">
             <default-field title="Source">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="product" text="product"/>
                 <option key="article" text="article"/>
               </drop-down>
@@ -957,7 +957,7 @@
           </field>
           <field name="gate">
             <default-field title="Article access">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="narrow" text="narrow"/>
                 <option key="none" text="none"/>
               </drop-down>

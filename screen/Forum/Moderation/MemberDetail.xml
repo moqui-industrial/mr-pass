@@ -83,7 +83,7 @@
           </field>
           <field name="trustLevel">
             <default-field title="Trust level">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="new" text="new"/>
                 <option key="basic" text="basic"/>
                 <option key="member" text="member"/>
@@ -178,7 +178,7 @@
           </field>
           <field name="kind">
             <default-field title="Sanction">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="silence" text="silence"/>
                 <option key="suspend" text="suspend"/>
               </drop-down>

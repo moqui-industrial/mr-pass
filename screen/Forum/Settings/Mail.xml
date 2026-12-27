@@ -88,7 +88,7 @@
           </field>
           <field name="decision">
             <default-field title="Confirmed provider outcome">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="retry" text="retry"/>
                 <option key="confirmed-sent" text="confirmed-sent"/>
                 <option key="confirmed-not-sent" text="confirmed-not-sent"/>

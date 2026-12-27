@@ -87,7 +87,7 @@
           </field>
           <field name="state">
             <default-field title="Membership">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="active" text="active"/>
                 <option key="pending" text="pending"/>
                 <option key="suspended" text="suspended"/>
@@ -246,7 +246,7 @@
           </field>
           <field name="state">
             <default-field title="Membership">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="active" text="active"/>
                 <option key="ended" text="ended"/>
               </drop-down>
@@ -254,7 +254,7 @@
           </field>
           <field name="roleTypeId">
             <default-field title="Category role">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="" text=""/>
                 <option key="ListModerator" text="ListModerator"/>
                 <option key="ListOwner" text="ListOwner"/>
@@ -336,7 +336,7 @@
           </field>
           <field name="targetType">
             <default-field title="Scope">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="site" text="site"/>
                 <option key="category" text="category"/>
               </drop-down>

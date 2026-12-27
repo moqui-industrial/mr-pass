@@ -91,7 +91,7 @@
           </field>
           <field name="action">
             <default-field title="Action">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="retry" text="retry"/>
                 <option key="cancel" text="cancel"/>
                 <option key="resume" text="resume"/>
@@ -163,7 +163,7 @@
           </field>
           <field name="operation">
             <default-field title="Operation">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="rebuild-counters" text="rebuild-counters"/>
                 <option key="retry-deliveries" text="retry-deliveries"/>
                 <option key="retention" text="retention"/>
@@ -236,7 +236,7 @@
           </field>
           <field name="operation">
             <default-field title="Operation">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="rebuild-counters" text="rebuild-counters"/>
                 <option key="retry-deliveries" text="retry-deliveries"/>
                 <option key="retention" text="retention"/>
@@ -251,7 +251,7 @@
           </field>
           <field name="dryRun">
             <default-field title="Retention dry run">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="true" text="true"/>
                 <option key="false" text="false"/>
               </drop-down>
@@ -337,7 +337,7 @@
           </field>
           <field name="decision">
             <default-field title="Decision">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="approved" text="approved"/>
                 <option key="rejected" text="rejected"/>
               </drop-down>

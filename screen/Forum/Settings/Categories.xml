@@ -254,7 +254,7 @@
           </field>
           <field name="visibility">
             <default-field title="Audience">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="public" text="public"/>
                 <option key="members" text="members"/>
                 <option key="category" text="category"/>
@@ -332,7 +332,7 @@
           </field>
           <field name="visibility">
             <default-field title="Audience">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="public" text="public"/>
                 <option key="members" text="members"/>
                 <option key="category" text="category"/>
@@ -342,7 +342,7 @@
           </field>
           <field name="publicationState">
             <default-field title="Publication">
-              <drop-down allow-empty="false">
+              <drop-down>
                 <option key="disabled" text="disabled"/>
                 <option key="published" text="published"/>
               </drop-down>
