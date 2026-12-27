@@ -578,7 +578,9 @@ feature(
                 messages: render('Forum/Messages/List', { view: 'archived' }),
                 detail: render('Forum/Messages/ConversationDetail', {
                     rootCommEventId: rootId,
+                    postId: secondReply,
                 }),
+                secondReply,
                 profile: render('Members/MemberDetail', { handle: 'dee' }),
                 // a browser's form with a name nobody has, the page it goes back to, and that page once more
                 refused: post('Messages/List', {
@@ -610,7 +612,7 @@ feature(
                     ).header('Location'),
             }
         },
-        then({ review, reviewId, noted, messages, detail, profile, saved, refused, back, again }) {
+        then({ review, reviewId, noted, messages, detail, secondReply, profile, saved, refused, back, again }) {
             // a refused form goes back to its page, which says why and has what was typed, once
             refused == '/forum/Messages/List'
             back.html.includes('<p role="alert">One or more recipients cannot receive private messages</p>')
@@ -620,8 +622,11 @@ feature(
             !again.html.includes('role="alert"')
             review.errors.length === 0
             review.html.includes('Context shown for this report')
+            // titles and the reported text, not names of fields and markup
+            !/targetRevision|&lt;p|&quot;escalation/.test(review.html)
+            review.html.includes('<dt>More context asked for</dt><dd>Need earlier messages</dd>')
             // a decision names the review as the page shows it, and a saved form comes back to the same review
-            (review.html.match(/name="expectedRevision" value="[1-9]\d*"/g) || []).length === 2
+            (review.html.match(/<input type="hidden" name="expectedRevision"[^>]* value="[1-9]\d*"/g) || []).length === 2
             noted == '/forum/Moderation/ReviewDetail?reviewId=' + reviewId + '&saved=true'
             messages.errors.length === 0
             messages.html.includes('Our secret plan')
@@ -631,6 +636,10 @@ feature(
             // a message's actions open the conversation's own forms, on the conversation
             detail.html.includes('?rootCommEventId=' + rootId + '&amp;postId=' + secondReply + '#PassConversationDetailStoreBookmark')
             detail.html.includes('id="PassConversationDetailStoreBookmark"')
+            // which name the message chosen, and ask for no id and no revision
+            detail.html.match(new RegExp('<input type="hidden" name="postId"[^>]*value="' + secondReply + '"', 'g')).length >= 2
+            /<h2>Report a post<\/h2><p>Post \d+ · [^<]*Second reply with the secret word<\/p>/.test(detail.html)
+            !/<label[^>]*>(Post|Post revision|Conversation revision)</.test(detail.html)
             !detail.html.includes('#PassTopicDetail')
             detail.html.includes('"conversationId":"' + rootId + '"')
             saved == '/forum/Messages/ConversationDetail?rootCommEventId=' + rootId + '&saved=true'

@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="su5ro" title="One conversation">
         <element id="ed11b" kind="table" label="Conversation">
             <shows>the messages, for those who take part only; one that came by mail and looked like spam is held
-                until it is released</shows>
+                until it is released; to its author, that a refused one is not seen by the others</shows>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
             <link type="target" ref="outline/WritePost"/>
@@ -49,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailSetConversationState"/>
         </element>
         <element id="e4hww" kind="form" label="Report a post, Bookmark a post, Delete a post">
+            <shows>for the message chosen by the link on it, by its number, author and first words</shows>
             <response>a report shows moderators the one message; more of the conversation only when an owner of the
                 site, other than who asked, agrees</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>

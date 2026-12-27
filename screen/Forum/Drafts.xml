@@ -27,7 +27,7 @@
     <section name="PassDraftsDiscardDraftSection" condition="view.forms.some(form =&gt; form.op === 'discardDraft')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassDraftsDiscardDraft" action="${publicPath}/save"><h2>${ec.l10n.localize("Discard draft")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassDraftsDiscardDraft" action="${publicPath}/save"><h2>${ec.l10n.localize("Discard draft")}</h2><p>${html(view.chosen.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/MemberLists#e474l -->
         <form-single name="PassDraftsDiscardDraft" transition="save" map="Object.assign({},view.formValues['discardDraft'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -77,13 +77,13 @@
             </default-field>
           </field>
           <field name="draftId">
-            <default-field title="Draft">
-              <text-line input-type="text"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">

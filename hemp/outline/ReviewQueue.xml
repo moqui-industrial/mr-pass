@@ -39,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailAddReviewNote"/>
         </element>
         <element id="egg8i" kind="form" label="Record decision">
+            <shows>until the review is decided</shows>
             <interaction>approved, rejected or dismissed, with the reason</interaction>
             <response>a post is published or hidden and its author told; an appeal that is approved shows its post
                 again; a group or repository that is rejected is hidden</response>
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sgmlp" title="The member">
         <element id="ejsec" kind="form" label="Apply sanction, End a sanction">
+            <shows>the member's sanctions, each with its reason and until when; one in force has a link to end it</shows>
             <interaction>silenced or suspended, on the site or in one category, until when and why</interaction>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassMemberModerationSetSanction"/>

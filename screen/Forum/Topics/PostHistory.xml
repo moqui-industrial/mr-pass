@@ -30,7 +30,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassPostHistoryRestorePostRevision" action="${publicPath}/save"><h2>${ec.l10n.localize("Restore this revision")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/ForumTopic#eirrb -->
-        <form-single name="PassPostHistoryRestorePostRevision" transition="save" map="Object.assign({},view.formValues['restorePostRevision'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassPostHistoryRestorePostRevision" transition="save" map="Object.assign({},view.formValues['restorePostRevision'] || {},ec.web.parameters,view.set['restorePostRevision'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="restorePostRevision"/>
@@ -83,7 +83,9 @@
           </field>
           <field name="revision">
             <default-field title="Revision to restore">
-              <text-line input-type="number"/>
+              <drop-down allow-empty="false">
+                <list-options list="view.rows.filter(row =&gt; !row.current)" key="${revision}" text="${label}"/>
+              </drop-down>
             </default-field>
           </field>
           <field name="reason">
@@ -92,8 +94,8 @@
             </default-field>
           </field>
           <field name="expectedRevision">
-            <default-field title="Current revision">
-              <text-line input-type="number"/>
+            <default-field>
+              <hidden/>
             </default-field>
           </field>
           <field name="submitAction">

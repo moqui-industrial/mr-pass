@@ -20,8 +20,10 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-pass/screen/Forum/Topics/PostHistory.xml"/>
     <section id="sss1z" title="Posts">
         <element id="e51yz" kind="table" label="Posts">
-            <shows>each post with its author, day, files and reactions, the accepted answer marked</shows>
-            <response>for a member, what was read is remembered</response>
+            <shows>each post with its author, day, files and reactions, the accepted answer marked; to its author, on a
+                post that waits for a moderator or was refused, that the others do not see it</shows>
+            <interaction>a post chosen, by a link on it, to report, bookmark, accept or delete it</interaction>
+            <response>for a member, what was read is remembered; the form for the chosen post opens and names it</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
             <link type="designs" ref="story/TakePartInForum#ae96z"/>
             <link type="designs" ref="story/TakePartInForum#ara6s"/>
@@ -39,14 +41,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#save:post"/>
         </element>
         <element id="et8ar" kind="form" label="Accept an answer">
-            <shows>in a category for questions, for who asked and for moderators</shows>
+            <shows>for a chosen reply, in a category for questions, for who asked and for moderators</shows>
             <response>the reply is marked as the answer, and the topic as solved</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#advio"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailAcceptAnswer"/>
         </element>
         <element id="e28b1" kind="form" label="Delete a post">
-            <shows>for its author while it can still be edited and nobody replied; for a moderator any time, with a
-                reason</shows>
+            <shows>for a chosen post, to its author while it can still be edited and nobody replied; to a moderator any
+                time, with a reason</shows>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailDeletePost"/>
         </element>
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sxyvf" title="What the reader can do">
         <element id="eqtmc" kind="form" label="Report a post">
+            <shows>the chosen post, by its number, author and first words</shows>
             <interaction>what is wrong with it</interaction>
             <response>moderators find it in their queue</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>

@@ -103,13 +103,13 @@ const definitions = {
         link: 'post',
         forms: [
             form('storeBookmark', 'Edit bookmark', [
-                text('bookmarkId', 'Bookmark'),
+                field('bookmarkId', 'Bookmark', 'hidden'),
                 text('note', 'Note'),
                 field('remindDate', 'Remind me at', 'datetime'),
-                field('expectedRevision', 'Bookmark revision', 'number'),
+                field('expectedRevision', 'Bookmark revision', 'hidden'),
             ]),
             form('removeBookmark', 'Remove bookmark', [
-                text('bookmarkId', 'Bookmark'),
+                field('bookmarkId', 'Bookmark', 'hidden'),
             ]),
         ],
     },
@@ -120,9 +120,9 @@ const definitions = {
         params: ['postId'],
         forms: [
             form('restorePostRevision', 'Restore this revision', [
-                field('revision', 'Revision to restore', 'number'),
+                field('revision', 'Revision to restore', 'select'),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Current revision', 'number'),
+                field('expectedRevision', 'Current revision', 'hidden'),
             ]),
             form('setPostHistory', ec.l10n.localize('Hide or show the earlier versions'), [
                 field('history', 'Earlier versions are', 'select', [
@@ -203,24 +203,24 @@ const definitions = {
                 field('expectedRevision', 'Preference revision', 'hidden'),
             ]),
             form('flagPost', 'Report a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('reason', 'Reason'),
             ]),
             form('setReaction', 'React', []),
             form('votePoll', 'Vote', []),
             form('storeBookmark', 'Bookmark a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('note', 'Note'),
                 field('remindDate', 'Remind me at', 'datetime'),
             ]),
             form('acceptAnswer', 'Accept an answer', [
-                text('postId', 'Answer (empty to clear)'),
-                field('expectedRevision', 'Topic revision', 'number'),
+                field('postId', 'Answer', 'hidden'),
+                field('expectedRevision', 'Topic revision', 'hidden'),
             ]),
             form('deletePost', 'Delete a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Post revision', 'number'),
+                field('expectedRevision', 'Post revision', 'hidden'),
             ]),
             form('previewTopicAction', 'Preview a move, split or merge', [
                 field('action', 'Change', 'select', [
@@ -229,7 +229,7 @@ const definitions = {
                     'split',
                     'merge',
                 ]),
-                text('postIds', 'Selected posts (comma separated)'),
+                field('postIds', 'Posts to move', 'checkboxes'),
                 text('targetRootCommEventId', 'Destination topic'),
                 text('targetContactListId', 'Destination category'),
             ]),
@@ -254,8 +254,8 @@ const definitions = {
                 ]),
                 text('targetContactListId', 'Destination category'),
                 text('targetRootCommEventId', 'Destination topic'),
-                text('postIds', 'Selected posts (comma separated)'),
-                text('postId', 'Post (wiki, delete or restore)'),
+                field('postIds', 'Posts to move', 'checkboxes'),
+                field('postId', 'Post (wiki, delete or restore)', 'select'),
                 field('active', 'Wiki mode on', 'checkbox'),
                 field(
                     'slowIntervalSeconds',
@@ -283,13 +283,10 @@ const definitions = {
                 ),
                 text('title', 'Title'),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Current topic revision', 'number'),
+                field('expectedRevision', 'Topic revision', 'hidden'),
             ]),
             form('createCaseFromTopic', 'Escalate to a support case', [
-                text(
-                    'postIds',
-                    'Posts to copy into the case (comma separated)',
-                ),
+                field('postIds', 'Posts to copy into the case', 'checkboxes'),
                 text('requestCategoryId', 'Support queue (optional)'),
                 text('reason', 'Reason'),
             ]),
@@ -315,7 +312,7 @@ const definitions = {
             ]),
             form('draftArticleFromTopic', 'Draft an article from this topic', [
                 text('title', 'Article title'),
-                text('postIds', 'Posts to include (comma separated)'),
+                field('postIds', 'Posts to include', 'checkboxes'),
                 text('reviewerUsername', 'Reviewer username'),
                 text('reason', 'Note for the reviewer'),
             ]),
@@ -358,7 +355,7 @@ const definitions = {
                 ),
                 text('targetHandles', 'Remove members (handles)'),
                 text('ownerHandles', 'Make owners (handles)'),
-                field('expectedRevision', 'Conversation revision', 'number'),
+                field('expectedRevision', 'Conversation revision', 'hidden'),
             ]),
             form('setConversationState', 'Archive or leave', [
                 field('action', 'Action', 'select', [
@@ -368,21 +365,21 @@ const definitions = {
                 ]),
             ]),
             form('flagPost', 'Report a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('reason', 'Reason'),
             ]),
             form('setReaction', 'React', []),
             form('releaseHeldMessage', ec.l10n.localize('Release a held message'), []),
             form('votePoll', 'Vote', []),
             form('storeBookmark', 'Bookmark a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('note', 'Note'),
                 field('remindDate', 'Remind me at', 'datetime'),
             ]),
             form('deletePost', 'Delete a post', [
-                text('postId', 'Post'),
+                field('postId', 'Post', 'hidden'),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Post revision', 'number'),
+                field('expectedRevision', 'Post revision', 'hidden'),
             ]),
         ],
     },
@@ -393,8 +390,8 @@ const definitions = {
         link: 'draft',
         forms: [
             form('discardDraft', 'Discard draft', [
-                text('draftId', 'Draft'),
-                field('expectedRevision', 'Revision', 'number'),
+                field('draftId', 'Draft', 'hidden'),
+                field('expectedRevision', 'Revision', 'hidden'),
             ]),
         ],
     },
@@ -444,7 +441,7 @@ const definitions = {
                 ]),
                 text('locale', 'Locale'),
                 text('timeZone', 'Time zone'),
-                field('expectedRevision', ec.l10n.localize('Profile revision'), 'number'),
+                field('expectedRevision', ec.l10n.localize('Profile revision'), 'hidden'),
             ]),
             form('setPreferences', ec.l10n.localize('Save delivery preferences'), [
                 field('watchLevel', 'Notifications', 'select', [
@@ -469,10 +466,10 @@ const definitions = {
                     ec.l10n.localize('Include my own posts in mailing-list email'),
                     'checkbox',
                 ),
-                field('expectedRevision', 'Preference revision', 'number'),
+                field('expectedRevision', 'Preference revision', 'hidden'),
             ]),
             form('leaveSite', ec.l10n.localize('Leave this site'), [
-                field('expectedRevision', ec.l10n.localize('Membership revision'), 'number'),
+                field('expectedRevision', ec.l10n.localize('Membership revision'), 'hidden'),
             ]),
             form('requestPersonalDataAction', ec.l10n.localize('Export or erase my data'), [
                 field('kind', 'Request', 'select', ['export', 'erasure']),
@@ -586,7 +583,7 @@ const definitions = {
                 field('body', 'Staff note', 'textarea'),
             ]),
             form('claimReview', 'Claim review', [
-                field('expectedRevision', 'Review revision', 'number'),
+                field('expectedRevision', 'Review revision', 'hidden'),
             ]),
             form('escalateReview', 'Private context escalation', [
                 text('reason', 'Reason'),
@@ -603,7 +600,7 @@ const definitions = {
                     'dismissed',
                 ]),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Review revision', 'number'),
+                field('expectedRevision', 'Review revision', 'hidden'),
             ]),
         ],
     },
@@ -616,8 +613,10 @@ const definitions = {
         optional: 'targetPartyId',
         forms: [
             form('endSanction', ec.l10n.localize('End a sanction'), [
-                text('sanctionId', 'Sanction'),
-                field('expectedRevision', 'Sanction revision', 'number'),
+                // the member's page, which a save goes back to
+                field('targetPartyId', 'Member', 'hidden'),
+                field('sanctionId', 'Sanction', 'hidden'),
+                field('expectedRevision', 'Sanction revision', 'hidden'),
                 text('reason', 'Reason'),
             ]),
             form('setTrust', 'Set or lock trust level', [
@@ -630,7 +629,7 @@ const definitions = {
                 ]),
                 field('locked', 'Lock this level', 'checkbox'),
                 text('reason', 'Reason'),
-                field('expectedRevision', 'Member state revision', 'number'),
+                field('expectedRevision', 'Member state revision', 'hidden'),
             ]),
             form('setSanction', 'Apply sanction', [
                 text('targetPartyId', 'Member'),
@@ -1137,6 +1136,11 @@ const rowActions = {
         form: 'PassMailResolveDelivery',
     },
 }
+const ROW_FORMS = {
+    Bookmarks: { key: 'bookmarkId', ops: ['storeBookmark', 'removeBookmark'] },
+    Drafts: { key: 'draftId', ops: ['discardDraft'] },
+    MemberModeration: { key: 'sanctionId', ops: ['endSanction'] },
+}
 function inputFor(op, siteId, parameters) {
     const schema = ec.resource.script(
         'component://mr-pass/service/pass/Schema.js',
@@ -1223,8 +1227,99 @@ function ownPath(path, area, page) {
 /* A date and time of an answer (milliseconds or its text), as a page shows it. */
 const dateText = (value) =>
     ec.l10n.format(new Date(Number.isFinite(Number(value)) ? Number(value) : String(value)), 'MMM d, yyyy h:mm a')
-/* A field of a record as a page lists it: a date as a date. */
-const shown = ([name, value]) => [name, name.endsWith('Date') ? dateText(value) : value]
+/* The fields of a record as a page lists them, each with its title, a date as a date; not what only a form or a request
+ * needs (a record's id and revision). */
+const TITLES = {
+    reasonFamily: 'Reason',
+    targetType: 'About',
+    targetId: 'Member',
+    createdDate: 'Created',
+    claimedByPartyId: 'Claimed by',
+    claimExpireDate: 'Claimed until',
+    linkedReviewId: 'Appeal of review',
+    detail: 'Text',
+    joinedDate: 'Joined',
+    trustLocked: 'Trust level locked',
+    lastPostedDate: 'Last post',
+    readingSeconds: 'Reading time in seconds',
+    ownerOrganizationName: 'Owner organization',
+}
+const UNLISTED = ['reviewId', 'siteId', 'revision', 'targetRevision', 'policyRevision', 'generation', 'ownerOrganizationId']
+const listed = (record) =>
+    Object.entries(record || {})
+        .filter(
+            ([name, value]) =>
+                value != null &&
+                typeof value !== 'object' &&
+                !UNLISTED.includes(name) &&
+                // a review names the member it is about; a post, a group or a repository is shown itself
+                (name !== 'targetId' || record.targetType === 'account'),
+        )
+        .map(([name, value]) => [titleOf(name), name.endsWith('Date') ? dateText(value) : value])
+const titleOf = (name) =>
+    ec.l10n.localize(
+        TITLES[name] || name.charAt(0).toUpperCase() + name.slice(1).replace(/[A-Z]/g, (c) => ' ' + c.toLowerCase()),
+    )
+const ENTITIES = { nbsp: ' ', lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' }
+/* A time as a datetime-local input holds it, which inputFor reads back. */
+function localInput(value) {
+    const date = new Date(Number(value)),
+        two = (n) => String(n).padStart(2, '0')
+    return (
+        [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join('-') +
+        'T' + two(date.getHours()) + ':' + two(date.getMinutes())
+    )
+}
+/* A draft without a title, by what it is a draft of and when it was last written. */
+const draftLabel = (draft) =>
+    ec.l10n.localize(draft.postId ? 'Edit post' : draft.rootCommEventId ? 'Reply' : 'New topic') +
+    (draft.updatedDate ? ' · ' + dateText(draft.updatedDate) : '')
+/* What was asked of the context of a reported private message, which its review keeps in its detail; null for another detail. */
+function escalationOf(detail) {
+    try {
+        return JSON.parse(detail || 'null')?.escalation || null
+    } catch (error) {
+        return null
+    }
+}
+/* A post as a form names it: its number, its author and its first words. */
+const postLabel = (post) => {
+    const words = StringUtilities.stripTags(String(post.body || ''), ' ')
+        .replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (_, name) => ENTITIES[name])
+        .replace(/\s+/g, ' ')
+        .trim()
+    const author = post.author?.displayName || post.author?.handle || ec.l10n.localize('Community member')
+    return [
+        ec.resource.expand('Post ${item.ordinal}', '', { item: post }),
+        author,
+        words.length > 80 ? words.slice(0, 80) + '…' : words,
+    ].filter(Boolean).join(' · ')
+}
+/* The post of a topic or a conversation that the page's address chooses (postId) and its reader may read, or null. */
+function chosenPost(siteId, parameters) {
+    if (!parameters.postId) return null
+    try {
+        const { postList } = call('getPosts', {
+            siteId,
+            rootCommEventId: parameters.rootCommEventId,
+            around: parameters.postId,
+        })
+        const post = postList.find((row) => row.postId === parameters.postId)
+        return post ? { ...post, label: postLabel(post) } : null
+    } catch (error) {
+        if (ec.message.isFault(error)) throw error
+        ec.message.clearErrors()
+        return null
+    }
+}
+/* The posts a moderator's form offers: the page's, and those chosen before that are on another page. */
+function postOptions(view) {
+    const options = view.rows.map((post) => ({ postId: post.postId, label: postLabel(post) }))
+    for (const postId of view.set?.applyTopicAction?.postIds || [])
+        if (!options.some((option) => option.postId === postId))
+            options.push({ postId, label: ec.l10n.localize('A post on another page') })
+    return options
+}
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
@@ -1262,6 +1357,8 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             details: [],
             forms: def.forms || [],
             formValues: {},
+            // by form, what is the page's to say and not the address's or the reader's
+            set: {},
             next: null,
         }
     if (name === 'Members') {
@@ -1362,10 +1459,17 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
         view.canFlag = metadata.capabilities.canFlag
         view.canAccept = metadata.capabilities.canAccept
         view.signedIn = !!identity?.authenticated
-        view.formValues.applyTopicAction = {
-            expectedRevision: metadata.revision,
+        // of the previewed revision when the address has one
+        view.formValues.applyTopicAction = { expectedRevision: metadata.revision }
+        // a form for a post is shown for the one that is chosen (?postId=), whose id and revision it has by itself
+        const post = (view.post = chosenPost(siteId, parameters))
+        const chosenIds = (value) => (Array.isArray(value) ? value : String(value || '').split(',')).filter(Boolean)
+        view.set = {
+            applyTopicAction: { postIds: chosenIds(parameters.postIds) },
+            previewTopicAction: { postIds: chosenIds(parameters.postIds) },
+            acceptAnswer: { expectedRevision: metadata.revision, postId: post?.accepted ? '' : post?.postId },
+            deletePost: { expectedRevision: post?.revision },
         }
-        view.formValues.acceptAnswer = { expectedRevision: metadata.revision }
         if (name === 'ConversationDetail') {
             view.participantsText = (metadata.participants || [])
                 .map(
@@ -1374,26 +1478,28 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                         (p.role === 'owner' ? ' (owner)' : ''),
                 )
                 .join(', ')
-            view.formValues.updateParticipants = {
-                expectedRevision: metadata.revision,
-            }
+            view.set.updateParticipants = { expectedRevision: metadata.revision }
+        }
+        const chosen = {
+            flagPost: metadata.capabilities.canFlag,
+            storeBookmark: !!identity?.authenticated,
+            deletePost: post?.capabilities?.canDelete,
+            acceptAnswer:
+                metadata.capabilities.canAccept &&
+                (post?.accepted || (post?.postId !== post?.rootCommEventId && post?.visibility === 'approved')),
         }
         view.forms = view.forms.filter((form) =>
-            form.op === 'updateParticipants'
+            form.op in chosen
+                ? !!post && !!chosen[form.op]
+                : form.op === 'updateParticipants'
                 ? metadata.capabilities.canManageParticipants
                 : form.op === 'setConversationState'
                   ? true
                   : form.op === 'setPreferences'
                     ? identity?.membershipState === 'active'
-                    : form.op === 'flagPost'
-                      ? metadata.capabilities.canFlag
-                      : ['storeBookmark', 'deletePost'].includes(form.op)
-                        ? !!identity?.authenticated
-                        : form.op === 'acceptAnswer'
-                          ? metadata.capabilities.canAccept
-                          : ['setReaction', 'votePoll', 'releaseHeldMessage'].includes(form.op)
-                            ? false
-                            : metadata.capabilities.canModerate,
+                    : ['setReaction', 'votePoll', 'releaseHeldMessage'].includes(form.op)
+                      ? false
+                      : metadata.capabilities.canModerate,
         )
         if (name === 'TopicDetail') {
             // Related records: public product and article cards; case links only for internal staff.
@@ -1407,7 +1513,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 previewCaseReply: links.capabilities.canReplyFromCase,
                 publishCaseReply: false,
                 linkDiscussion: links.capabilities.canLinkDiscussion,
-                detachDiscussion: links.capabilities.canLinkDiscussion,
+                detachDiscussion: links.capabilities.canLinkDiscussion && !!parameters.linkId,
                 draftArticleFromTopic: links.capabilities.canDraftArticle,
             }
             view.forms = definitions.TopicDetail.forms.filter((form) =>
@@ -1480,6 +1586,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             inputFor(def.read, siteId, { ...def.defaults, ...parameters }),
         )
         view.rows = data[def.list] || []
+        if (def.stream) view.postOptions = postOptions(view)
         const detail = data[def.detail] || (name === 'Operations' ? data : null)
         if (name === 'MemberDetail' && detail?.avatarId)
             view.avatarHref =
@@ -1487,14 +1594,13 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 '/MemberDetail/download?attachmentId=' +
                 encodeURIComponent(detail.avatarId) +
                 '&variant=thumbnail'
-        view.details = detail
-            ? Object.entries(detail).filter(
-                  ([k, v]) =>
-                      v != null &&
-                      typeof v !== 'object' &&
-                      !['ownPost', 'ownPostReason'].includes(k),
-              ).map(shown)
-            : []
+        const { ownPost, ownPostReason, bio, avatarId, ...record } = detail || {}
+        // what was asked of a private message's context is kept in the review's detail
+        const asked = name === 'ReviewDetail' && record.targetType === 'post' ? escalationOf(record.detail) : null
+        if (asked) delete record.detail
+        view.details = listed(record)
+        if (asked?.reason) view.details.push([ec.l10n.localize('More context asked for'), asked.reason])
+        if (asked?.approvedAt) view.details.push([ec.l10n.localize('Agreed to'), asked.approvalReason || dateText(asked.approvedAt)])
         // a review of the reader's own post: who decides it, in place of the forms
         if (name === 'ReviewDetail' && detail?.ownPost) {
             view.details.push([
@@ -1515,11 +1621,15 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
         if (name === 'ReviewDetail') {
             // the review as it is shown is what its forms change
             for (const op of ['claimReview', 'decideReview'])
-                view.formValues[op] = { expectedRevision: detail?.revision }
+                view.set[op] = { expectedRevision: detail?.revision }
+            // one that is decided is not decided again
+            if (detail && !['pending', 'claimed'].includes(detail.state))
+                view.forms = view.forms.filter((f) => !['claimReview', 'decideReview', 'escalateReview'].includes(f.op))
             // the reports, each with its reporter only for the site's staff (null for a scope's moderator: "a member")
             view.reports = (data.reports || []).map((report) => ({
                 reason: report.reason || '',
-                evidence: report.evidence || '',
+                // the reported text, clean: a post's is html
+                evidence: StringUtilities.cleanHtml(String(report.evidence || '')),
                 reporterPartyId: report.reporterPartyId || null,
                 createdAt: report.createdDate ? dateText(report.createdDate) : null,
             }))
@@ -1584,9 +1694,6 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                     '#PassConversationsCreateConversation'
             } else view.forms = []
             // The bio is member-written rich text: show it sanitized, and list the member's visible topics.
-            view.details = view.details.filter(
-                ([k]) => !['bio', 'avatarId', 'revision'].includes(k),
-            )
             view.body = detail.bio
                 ? StringUtilities.cleanHtml(detail.bio)
                 : null
@@ -1671,13 +1778,10 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             view.formValues.setTrust = {
                 targetPartyId: parameters.targetPartyId,
                 trustLevel: data.memberState.trustLevel || 'new',
-                expectedRevision: data.memberState.revision ?? 0,
             }
-            view.details = view.details.concat(
-                Object.entries(data.memberState).filter(
-                    ([k, v]) => v != null && k !== 'revision',
-                ).map(shown),
-            )
+            // not the revision in the address, which is of the sanction chosen
+            view.set.setTrust = { expectedRevision: data.memberState.revision ?? 0 }
+            view.details = view.details.concat(listed(data.memberState))
         }
         if (name === 'Members') {
             view.grants = call('findAccessGrants', {
@@ -1796,9 +1900,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             view.forms = view.forms.filter((f) =>
                 f.op === 'setPostHistory' ? data.canSetHistory : data.canRestore,
             )
-            view.formValues.restorePostRevision = {
-                expectedRevision: data.revision,
-            }
+            view.set.restorePostRevision = { expectedRevision: data.revision }
             view.backHref = forumBase + '/p/' + encodeURIComponent(data.postId)
             if (parameters.fromRevision && parameters.toRevision)
                 view.diffHtml = call('comparePostRevisions', {
@@ -1875,11 +1977,16 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                         '#PassMembersSetCategoryMember',
                 }
             const action = rowActions[name]
-            if (action && row[action.key])
+            // a sanction that ended is not ended again
+            if (action && row[action.key] && !(row.sanctionId && row.thruDate && Number(row.thruDate) <= Date.now()))
                 row.action = {
                     label: action.label,
                     href:
                         '?' +
+                        // the page of one member stays that member's
+                        (name === 'MemberModeration'
+                            ? 'targetPartyId=' + encodeURIComponent(parameters.targetPartyId) + '&'
+                            : '') +
                         action.key +
                         '=' +
                         encodeURIComponent(row[action.key]) +
@@ -1922,14 +2029,26 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                 row.reviewId ||
                 row.siteId ||
                 row.deliveryId ||
-                row.action ||
-                row.draftId ||
+                (typeof row.action === 'string' && row.action) ||
+                (row.draftId && draftLabel(row)) ||
                 row.partyId ||
                 row.runId ||
-                row.sanctionId ||
+                (row.sanctionId && ec.l10n.localize(row.kind)) ||
                 row.postId
         }
     }
+    // a form for one row of the list is shown for the row that is chosen, and names it
+    const rowForms = ROW_FORMS[name]
+    if (rowForms) {
+        view.chosen = view.rows.find((row) => row[rowForms.key] && row[rowForms.key] === parameters[rowForms.key]) || null
+        if (!view.chosen) view.forms = view.forms.filter((f) => !rowForms.ops.includes(f.op))
+    }
+    // as the bookmark is: what is left as it was is kept
+    if (name === 'Bookmarks' && view.chosen)
+        view.formValues.storeBookmark = {
+            note: view.chosen.note,
+            remindDate: Number(view.chosen.remindDate) > Date.now() ? localInput(view.chosen.remindDate) : '',
+        }
     return view
 }
 /* The categories of a scope's subtree (findCategories with the scope), by id. */

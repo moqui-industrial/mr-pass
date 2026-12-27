@@ -790,7 +790,7 @@ feature(
             ownDetail.details.some((row) => String(row[1]).includes('This is your own post'))
             member.errors.length === 0
             member.html.includes('PassMemberModerationSetTrust')
-            member.html.includes('topicsEntered')
+            member.html.includes('<dt>Topics entered</dt>') && !/topicsEntered|\[object Object\]/.test(member.html)
             topic.errors.length === 0
             topic.html.includes('value="merge"')
             notices.errors.length === 0
