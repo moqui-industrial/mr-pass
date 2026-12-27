@@ -820,12 +820,29 @@ feature('category moderators cannot sanction themselves or higher-ranked staff',
             reason: 'Ordinary member',
             operationId: 'access-rank-003',
         })
-        return { owner, self, member }
+        // the member's page in the moderator's category: the link of the sanction and the page after a save stay there
+        const view = ec.resource.script('component://mr-pass/screen/Shared/View.js')
+        const page = (parameters) =>
+            view.load('MemberModeration', siteId, parameters, { forum: '/forum', members: '/members', account: '/account' },
+                { authenticated: true, membershipState: 'active' }, null)
+        const query = (path) => Object.fromEntries(path.replace(/^[^?]*\?|#.*$/g, '').split('&').map((pair) => pair.split('=')))
+        const row = page({ targetPartyId: party.bob, contactListId: helpId }).rows.find((v) => v.sanctionId === member.sanctionId)
+        const link = query(row.action.href)
+        const opened = page(link)
+        const sent = { formAction: 'endSanction', ...link, ...opened.set.endSanction, reason: 'Served' }
+        view.save('MemberModeration', siteId, sent)
+        const back = query(view.savedPath('MemberModeration', '/forum/Moderation/MemberDetail/save', sent))
+        const ended = page(back).rows.find((v) => v.sanctionId === member.sanctionId)
+        return { owner, self, member, link, chosen: opened.chosen, forms: opened.forms.map((form) => form.op), back, ended }
     },
-    then({ owner, self, member }) {
+    then({ owner, self, member, link, chosen, forms, back, ended }) {
         owner.includes('higher-ranked')
         self.includes('themselves')
         !!member.sanctionId
+        link.contactListId === helpId && link.targetPartyId === party.bob
+        chosen.sanctionId === member.sanctionId && forms.includes('endSanction')
+        back.contactListId === helpId && back.targetPartyId === party.bob
+        Number(ended.thruDate) <= Date.now() && !ended.action
     },
 })
 feature('only an operator or an internal list owner binds an existing mailbox', {

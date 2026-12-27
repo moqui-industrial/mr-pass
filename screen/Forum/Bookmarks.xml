@@ -30,7 +30,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassBookmarksStoreBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Edit bookmark")}</h2><p>${html(view.chosen.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/MemberLists#egq9j -->
-        <form-single name="PassBookmarksStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassBookmarksStoreBookmark" transition="save" map="Object.assign({},view.formValues['storeBookmark'] || {},ec.web.parameters,view.set['storeBookmark'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="storeBookmark"/>
@@ -113,7 +113,7 @@
           <text type="html"><![CDATA[<form method="post" id="PassBookmarksRemoveBookmark" action="${publicPath}/save"><h2>${ec.l10n.localize("Remove bookmark")}</h2><p>${html(view.chosen.label)}</p><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/MemberLists#egq9j -->
-        <form-single name="PassBookmarksRemoveBookmark" transition="save" map="Object.assign({},view.formValues['removeBookmark'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
+        <form-single name="PassBookmarksRemoveBookmark" transition="save" map="Object.assign({},view.formValues['removeBookmark'] || {},ec.web.parameters,view.set['removeBookmark'])" skip-start="true" skip-end="true">
           <field name="formAction">
             <default-field>
               <hidden default-value="removeBookmark"/>

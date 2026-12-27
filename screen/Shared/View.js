@@ -615,6 +615,7 @@ const definitions = {
             form('endSanction', ec.l10n.localize('End a sanction'), [
                 // the member's page, which a save goes back to
                 field('targetPartyId', 'Member', 'hidden'),
+                field('contactListId', 'Category', 'hidden'),
                 field('sanctionId', 'Sanction', 'hidden'),
                 field('expectedRevision', 'Sanction revision', 'hidden'),
                 text('reason', 'Reason'),
@@ -1986,9 +1987,12 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                     label: action.label,
                     href:
                         '?' +
-                        // the page of one member stays that member's
+                        // the page of one member stays that member's, and in the category it is moderated in
                         (name === 'MemberModeration'
-                            ? 'targetPartyId=' + encodeURIComponent(parameters.targetPartyId) + '&'
+                            ? 'targetPartyId=' + encodeURIComponent(parameters.targetPartyId) + '&' +
+                              (parameters.contactListId
+                                  ? 'contactListId=' + encodeURIComponent(parameters.contactListId) + '&'
+                                  : '')
                             : '') +
                         action.key +
                         '=' +
@@ -1996,6 +2000,10 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
                         (row.revision != null
                             ? '&expectedRevision=' +
                               encodeURIComponent(row.revision)
+                            : '') +
+                        // the page of the list that the row is on
+                        (ROW_FORMS[name] && parameters.cursor
+                            ? '&cursor=' + encodeURIComponent(parameters.cursor)
                             : '') +
                         '#' +
                         action.form,
@@ -2045,6 +2053,8 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
     if (rowForms) {
         view.chosen = view.rows.find((row) => row[rowForms.key] && row[rowForms.key] === parameters[rowForms.key]) || null
         if (!view.chosen) view.forms = view.forms.filter((f) => !rowForms.ops.includes(f.op))
+        // at its revision now, not the one in the address
+        else for (const op of rowForms.ops) view.set[op] = { expectedRevision: view.chosen.revision }
     }
     // as the bookmark is: what is left as it was is kept
     if (name === 'Bookmarks' && view.chosen)
@@ -2270,13 +2280,13 @@ function saveForm(name, siteId, parameters) {
         return ec.resource
             .script('component://mr-pass/service/pass/Account.js')
             .call(form.op, parameters, siteId)
-    return call(
-        form.op,
-        inputFor(form.op, siteId, {
-            ...parameters,
-            operationId: parameters.operationId || ec.user.randomString(32),
-        }),
-    )
+    const input = inputFor(form.op, siteId, {
+        ...parameters,
+        operationId: parameters.operationId || ec.user.randomString(32),
+    })
+    // the form of a chosen bookmark shows its note, so an emptied one is taken away; elsewhere no note leaves the note there is
+    if (name === 'Bookmarks' && form.op === 'storeBookmark' && parameters.note === '') input.note = ''
+    return call(form.op, input)
 }
 function preview(result, back) {
     const encode = (value) => WebUtilities.encodeHtml(String(value ?? ''))

@@ -585,14 +585,27 @@ function bookmarkEdited(siteId, postId) {
         ec.resource.script('component://mr-pass/screen/Shared/View.js')
             .load('Bookmarks', siteId, parameters, { forum: '/forum', members: '/members', account: '/account' },
                 { authenticated: true, membershipState: 'active' }, null)
-    const chosen = page({ bookmarkId })
+    // from an address that is older than the bookmark
+    const chosen = page({ bookmarkId, expectedRevision: '99' })
     const values = chosen.formValues.storeBookmark
+    // on a later page of the list: the link of its row leads back to that page, where its form is
+    const next = page({ limit: 1 }).next
+    const later = page({ limit: 1, cursor: next })
+    const link = Object.fromEntries(later.rows[0].action.href.replace(/^\?|#.*$/g, '').split('&').map((pair) => pair.split('=')))
+    const opened = page({ limit: 1, ...link })
+    const { revision } = run(F + 'find#Bookmarks', { siteId }).bookmarkList.find((row) => row.bookmarkId === bookmarkId)
+    // the note emptied and saved, as the page's form sends it
+    ec.resource.script('component://mr-pass/screen/Shared/View.js')
+        .save('Bookmarks', siteId, { formAction: 'storeBookmark', bookmarkId, note: '', remindDate: values.remindDate, expectedRevision: revision })
     return {
         remindDate,
         none: page({}).forms,
         forms: chosen.forms.map((form) => form.op),
         values,
         sent: new Date(values.remindDate).getTime(),
+        revisions: [chosen.set.storeBookmark.expectedRevision, revision],
+        later: { cursor: link.cursor === next, bookmarkId: later.rows[0].bookmarkId, chosen: opened.chosen?.bookmarkId, forms: opened.forms.length },
+        emptied: run(F + 'find#Bookmarks', { siteId }).bookmarkList.find((row) => row.bookmarkId === bookmarkId),
     }
 }
 // what a form of a page sends, by its id
@@ -700,5 +713,9 @@ feature('server pages show tags, polls, reactions, history and bookmarks', {
         // the form of the bookmark chosen has its note and its reminder, which a save of it alone keeps
         edited.none.length === 0 && edited.forms.length === 2
         edited.values.note === 'Again' && edited.sent === edited.remindDate
+        // at the bookmark's revision now
+        edited.revisions[0] === edited.revisions[1]
+        edited.later.cursor && edited.later.chosen === edited.later.bookmarkId && edited.later.forms === 2
+        !edited.emptied.note && Number(edited.emptied.remindDate) === edited.remindDate
     },
 })
