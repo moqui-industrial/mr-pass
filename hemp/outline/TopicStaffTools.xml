@@ -17,8 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     <description>On the page of a topic, below the conversation, for those whose role allows it.</description>
     <section id="souyh" title="Keep order">
         <element id="epv6h" kind="form" label="Preview a move, split or merge">
-            <interaction>the change, the posts checked in the list of the page's posts, and the topic or category they
-                go to</interaction>
+            <shows>the posts of the topic to choose from, on whichever of its pages; of a very long topic its first ones
+                and those of the page, and that there are more</shows>
+            <interaction>the change, the posts checked in the list, and the topic or category they go to</interaction>
             <response>who could read the posts before and after, how many posts and files move; nothing has changed
                 yet</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#a9w0p"/>

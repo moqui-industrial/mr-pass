@@ -485,7 +485,7 @@
     <section name="PassTopicDetailPreviewTopicActionSection" condition="view.forms.some(form =&gt; form.op === 'previewTopicAction')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailPreviewTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview a move, split or merge")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailPreviewTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Preview a move, split or merge")}</h2><#if view.morePosts><p>${html(view.morePosts)}</p></#if><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#epv6h -->
         <form-single name="PassTopicDetailPreviewTopicAction" transition="save" map="Object.assign({},view.formValues['previewTopicAction'] || {},ec.web.parameters,view.set['previewTopicAction'])" skip-start="true" skip-end="true">
@@ -575,7 +575,7 @@
     <section name="PassTopicDetailApplyTopicActionSection" condition="view.forms.some(form =&gt; form.op === 'applyTopicAction')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailApplyTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Moderate topic")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailApplyTopicAction" action="${publicPath}/save"><h2>${ec.l10n.localize("Moderate topic")}</h2><#if view.morePosts><p>${html(view.morePosts)}</p></#if><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#eai92 -->
         <form-single name="PassTopicDetailApplyTopicAction" transition="save" map="Object.assign({},view.formValues['applyTopicAction'] || {},ec.web.parameters,view.set['applyTopicAction'])" skip-start="true" skip-end="true">
@@ -740,7 +740,7 @@
     <section name="PassTopicDetailCreateCaseFromTopicSection" condition="view.forms.some(form =&gt; form.op === 'createCaseFromTopic')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailCreateCaseFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Escalate to a support case")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailCreateCaseFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Escalate to a support case")}</h2><#if view.morePosts><p>${html(view.morePosts)}</p></#if><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#ennjc -->
         <form-single name="PassTopicDetailCreateCaseFromTopic" transition="save" map="Object.assign({},view.formValues['createCaseFromTopic'] || {},ec.web.parameters)" skip-start="true" skip-end="true">
@@ -1062,7 +1062,7 @@
     <section name="PassTopicDetailDraftArticleFromTopicSection" condition="view.forms.some(form =&gt; form.op === 'draftArticleFromTopic')">
       <widgets>
         <render-mode>
-          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDraftArticleFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Draft an article from this topic")}</h2><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
+          <text type="html"><![CDATA[<form method="post" id="PassTopicDetailDraftArticleFromTopic" action="${publicPath}/save"><h2>${ec.l10n.localize("Draft an article from this topic")}</h2><#if view.morePosts><p>${html(view.morePosts)}</p></#if><input type="hidden" name="moquiSessionToken" value="${ec.web.sessionToken}">]]></text>
         </render-mode>
         <!-- hemp: mr-pass:outline/TopicStaffTools#eek7l -->
         <form-single name="PassTopicDetailDraftArticleFromTopic" transition="save" map="Object.assign({},view.formValues['draftArticleFromTopic'] || {},ec.web.parameters)" skip-start="true" skip-end="true">

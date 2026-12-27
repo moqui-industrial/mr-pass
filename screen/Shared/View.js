@@ -1313,19 +1313,46 @@ function chosenPost(siteId, parameters) {
         return null
     }
 }
-/* The posts a moderator's form offers: the page's, and those chosen before that are on another page. */
-function postOptions(view) {
-    const options = view.rows.map((post) => ({ postId: post.postId, label: postLabel(post) }))
-    for (const postId of view.set?.applyTopicAction?.postIds || [])
-        if (!options.some((option) => option.postId === postId))
-            options.push({ postId, label: ec.l10n.localize('A post on another page') })
-    return options
+/* The posts a moderator's form offers, in the order of the topic: those of all its pages up to a limit, those of the page shown,
+ * and those chosen before. A topic with more has the words that say so (morePosts). */
+const POST_FORMS = ['previewTopicAction', 'applyTopicAction', 'createCaseFromTopic', 'draftArticleFromTopic']
+const offeredPosts = 200
+function offerPosts(view, siteId, parameters) {
+    const forms = view.forms.filter((f) => POST_FORMS.includes(f.op))
+    if (!forms.length) return
+    const posts = new Map([...view.rows, ...(view.post ? [view.post] : [])].map((post) => [post.postId, post]))
+    const onePage = !view.next && !['cursor', 'around', 'before', 'after'].some((k) => parameters[k])
+    let cursor = null
+    for (let read = 0; !onePage && read < offeredPosts && (cursor || !read); read += 100) {
+        const found = call('getPosts', {
+            siteId,
+            rootCommEventId: parameters.rootCommEventId,
+            limit: 100,
+            ...(cursor ? { cursor } : {}),
+        })
+        for (const post of found.postList) if (!posts.has(post.postId)) posts.set(post.postId, post)
+        cursor = found.nextCursor
+    }
+    view.postOptions = [...posts.values()]
+        .sort((a, b) => a.ordinal - b.ordinal)
+        .map((post) => ({ postId: post.postId, label: postLabel(post) }))
+    for (const postId of Object.values(view.set).flatMap((values) => values.postIds || []))
+        if (!view.postOptions.some((option) => option.postId === postId))
+            view.postOptions.push({ postId, label: ec.l10n.localize('A post on another page') })
+    if (cursor)
+        view.morePosts = ec.resource.expand(
+            'This topic has more posts than are listed: here are its first ${count} and those of this page.',
+            '',
+            { count: offeredPosts },
+        )
 }
 /* scope (Dogfood §6.1, design-smithy §12.5): null on the site's own forum; inside a group's or a repository's shell the
  * category whose subtree the page is limited to (contactListId), the link base that takes the forum base's place (base) and
  * the base of the scope's moderation pages (moderationBase). */
 function load(name, siteId, parameters, bases, identity, scope) {
-    return withRefusal(name, loadPage(name, siteId, parameters, bases, identity, scope))
+    const view = withRefusal(name, loadPage(name, siteId, parameters, bases, identity, scope), parameters)
+    offerPosts(view, siteId, parameters)
+    return view
 }
 function loadPage(name, siteId, parameters, bases, identity, scope) {
     if (!definitions[name]) throw new Error(ec.l10n.localize('Unknown PASS screen'))
@@ -1590,7 +1617,6 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             inputFor(def.read, siteId, { ...def.defaults, ...parameters }),
         )
         view.rows = data[def.list] || []
-        if (def.stream) view.postOptions = postOptions(view)
         const detail = data[def.detail] || (name === 'Operations' ? data : null)
         if (name === 'MemberDetail' && detail?.avatarId)
             view.avatarHref =
