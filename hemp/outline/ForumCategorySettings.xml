@@ -21,14 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, the category it belongs to, its rules, and whether it is for discussion, for
                 questions with answers or a mailing list</interaction>
             <response>a new category is not published yet</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp" pin="15039dbd"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsStoreCategory"/>
         </element>
         <element id="enrkq" kind="form" label="Preview publication, Confirm publication">
             <interaction>who the category is for: anyone, members, those given access, or people asking for help who
                 see their own topics only</interaction>
             <response>first who could read the topics before and after, then the change</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp" pin="15039dbd"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsPreviewCategoryAccess"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsSetCategoryAccess"/>
         </element>
@@ -36,13 +36,13 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for an administrator or the owner of the mailbox</shows>
             <response>what was written in the mailbox becomes the category's topics, without a mail to anyone; the
                 category stays closed until it was looked over</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp" pin="15039dbd"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsBindMailbox"/>
         </element>
     </section>
     <section id="sci6c" title="Tags">
         <element id="e1jct" kind="form" label="Save tag, Merge tags">
-            <link type="designs" ref="mr-mantle:story/ModerateForum#a0y34"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a0y34" pin="02c2d206"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsStoreTag"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Categories.xml#PassCategorySettingsMergeTag"/>
         </element>

@@ -27,25 +27,25 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>email or username, and password</interaction>
             <response>the member goes on where they were, with what they had in the cart; a wrong password brings
                 the page back with a message</response>
-            <link type="designs" ref="story/JoinSite#a3h82"/>
-            <link type="designs" ref="mr-mantle:story/ShopOnline#al7i0"/>
-            <link type="designs" ref="framework:story/SignIn#avwwp"/>
+            <link type="designs" ref="story/JoinSite#a3h82" pin="a954cf5b"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#al7i0" pin="4cb64f4c"/>
+            <link type="designs" ref="framework:story/SignIn#avwwp" pin="c7aefa00"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginStartSession"/>
         </element>
         <element id="eh3uv" kind="form" label="Sign in with your provider">
             <shows>the identity providers of the site</shows>
             <response>the provider's page opens, and brings the member back signed in; what was imported from GitHub
                 under their name becomes theirs</response>
-            <link type="designs" ref="story/JoinSite#a3h82"/>
-            <link type="designs" ref="framework:story/SignIn#avwwp"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#agtnr"/>
+            <link type="designs" ref="story/JoinSite#a3h82" pin="a954cf5b"/>
+            <link type="designs" ref="framework:story/SignIn#avwwp" pin="c7aefa00"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#agtnr" pin="3b4ac67b"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginStartSso"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/Login.xml#provider:get"/>
         </element>
         <element id="e6cw0" kind="form" label="Send recovery instructions">
             <interaction>an email address</interaction>
             <response>the answer is the same whether an account has that address or not</response>
-            <link type="designs" ref="framework:story/SignIn#atkjj"/>
+            <link type="designs" ref="framework:story/SignIn#atkjj" pin="605924e4"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Login.xml#PassLoginRequestRecovery"/>
         </element>
         <element id="e48gr" kind="form" label="Verify sign-in">
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 part</interaction>
             <response>a code that is sent is good for this sign-in only, for a few minutes; asking again and again
                 is refused with a message</response>
-            <link type="designs" ref="framework:story/SignIn#alcwy"/>
+            <link type="designs" ref="framework:story/SignIn#alcwy" pin="420c9675"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/SecondFactor.xml#PassSecondFactorCompleteSession"/>
         </element>
         <element id="e2lsf" kind="label" label="Lost second factor">
@@ -64,30 +64,30 @@ along with this software (see the LICENSE.md file). If not, see
             <response>every address of the account is told at the start and again a day before the code, each with a link
                 that cancels without a sign-in; an account with access to the applications is sent to an
                 administrator, and the page answers the same for every account</response>
-            <link type="designs" ref="framework:story/SignIn#ax6sv"/>
+            <link type="designs" ref="framework:story/SignIn#ax6sv" pin="0dcb0eea"/>
         </element>
     </section>
     <section id="ste89" title="Register">
         <element id="e9q0h" kind="form" label="Send verification">
             <interaction>an email address, with the invitation code where the site asks for one</interaction>
             <response>a code goes to the address; a site that is closed takes nobody</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
-            <link type="designs" ref="framework:story/SignIn#a75ic"/>
-            <link type="designs" ref="story/DealAsCustomer#axaul"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
+            <link type="designs" ref="framework:story/SignIn#a75ic" pin="eb8d9959"/>
+            <link type="designs" ref="story/DealAsCustomer#axaul" pin="8348db52"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterBeginRegistration"/>
         </element>
         <element id="emosz" kind="form" label="Verify address">
             <interaction>the code from the mail, and a password of their choice</interaction>
             <response>the account opens, and an order placed as a guest with this address becomes the
                 account's</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
-            <link type="designs" ref="framework:story/SignIn#a75ic"/>
-            <link type="designs" ref="story/DealAsCustomer#axaul"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
+            <link type="designs" ref="framework:story/SignIn#a75ic" pin="eb8d9959"/>
+            <link type="designs" ref="story/DealAsCustomer#axaul" pin="8348db52"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterVerifyRegistration"/>
         </element>
         <element id="eeoae" kind="form" label="Join this site">
             <response>the account becomes a member of the site, at once or after a moderator admitted it</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Register.xml#PassRegisterJoinSite"/>
         </element>
     </section>
@@ -97,8 +97,8 @@ along with this software (see the LICENSE.md file). If not, see
                 not done so</shows>
             <response>the member gets what the invitation is for: the site, the list, or the records of the customer
                 or supplier they act for</response>
-            <link type="designs" ref="story/JoinSite#axuys"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="story/JoinSite#axuys" pin="2a9d58c4"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Invitation.xml#PassInvitationRedeemInvitation"/>
         </element>
     </section>

@@ -16,13 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>PASS keeps no business records of its own. The server that does is the authority.
         docs/Deployment.md, Components and authority.</description>
-    <link type="designs" ref="story/SetUpSites#atz6d"/>
-    <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
-    <link type="designs" ref="story/DealAsSupplier#as0fs"/>
-    <link type="designs" ref="story/GetHelp#afyl0"/>
-    <link type="designs" ref="story/FindInShop#arq9a"/>
-    <link type="designs" ref="framework:story/ClientsAndEdge#a9jqc"/>
-    <link type="designs" ref="framework:story/SignIn#a8udi"/>
+    <link type="designs" ref="story/SetUpSites#atz6d" pin="e1529af8"/>
+    <link type="designs" ref="story/DealAsCustomer#ah5bp" pin="eac090f6"/>
+    <link type="designs" ref="story/DealAsSupplier#as0fs" pin="cb108fa7"/>
+    <link type="designs" ref="story/GetHelp#afyl0" pin="e2d3b6c9"/>
+    <link type="designs" ref="story/FindInShop#arq9a" pin="38c1b718"/>
+    <link type="designs" ref="framework:story/ClientsAndEdge#a9jqc" pin="30eb8e21"/>
+    <link type="designs" ref="framework:story/SignIn#a8udi" pin="fc4a3156"/>
     <link type="implements" artifact="service:pass.Facade.call#Operation"/>
     <link type="code" file="service/pass/Facade.js"/>
     <link type="code" file="service/pass/Transport.js"/>

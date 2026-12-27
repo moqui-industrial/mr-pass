@@ -15,14 +15,14 @@ along with this software (see the LICENSE.md file). If not, see
 <process-outline title="Find the site, application and page of a request" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>docs/Deployment.md, Host and mount bindings.</description>
-    <link type="designs" ref="story/SetUpSites#a1kau"/>
-    <link type="designs" ref="story/SetUpSites#ac8ou"/>
-    <link type="designs" ref="story/FindInShop#arq9a"/>
-    <link type="designs" ref="story/FindInShop#alt04"/>
-    <link type="designs" ref="story/DevelopInPublic#a011k"/>
-    <link type="designs" ref="story/TakePartInForum#azlh4"/>
-    <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
-    <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+    <link type="designs" ref="story/SetUpSites#a1kau" pin="61991257"/>
+    <link type="designs" ref="story/SetUpSites#ac8ou" pin="727b7058"/>
+    <link type="designs" ref="story/FindInShop#arq9a" pin="38c1b718"/>
+    <link type="designs" ref="story/FindInShop#alt04" pin="c73ac27e"/>
+    <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
+    <link type="designs" ref="story/TakePartInForum#azlh4" pin="f77ea3ab"/>
+    <link type="designs" ref="mr-mantle:story/PublishSite#aik4a" pin="a2726424"/>
+    <link type="designs" ref="mr-mantle:story/PublishSite#axwa8" pin="ea7f5ea1"/>
     <link type="implements" artifact="service:pass.RouteServices.resolve#Route"/>
     <link type="code" file="service/pass/Apps.js"/>
     <link type="code" file="service/pass/SmithyRoutes.js"/>

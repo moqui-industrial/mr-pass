@@ -20,23 +20,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="excij" kind="form" label="Settings">
             <interaction>who may create groups and repositories, who sees a new one, the group the site opens with,
                 the limits for everyone, and when a pipeline run from outside waits</interaction>
-            <link type="designs" ref="mr-mantle:story/HostCode#aud6e"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aud6e" pin="57ba3f6c"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeSmithySettings:post"/>
         </element>
         <element id="ei28a" kind="form" label="Group requests">
             <shows>each group asked for, by whom and what for</shows>
             <interaction>Approve, or Refuse with a reason</interaction>
-            <link type="designs" ref="mr-mantle:story/HostCode#apc6p"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#apc6p" pin="65280dea"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#decideGroupRequest:post"/>
         </element>
         <element id="essul" kind="form" label="Quotas">
             <interaction>an account or group, and limits of its own</interaction>
-            <link type="designs" ref="mr-mantle:story/HostCode#aud6e"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aud6e" pin="57ba3f6c"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setQuota:post"/>
         </element>
         <element id="eg81a" kind="form" label="Redirects">
             <interaction>an old address and where it leads, one by one or from a file</interaction>
-            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8" pin="ea7f5ea1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRedirect:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteRedirect:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#importRedirects:post"/>

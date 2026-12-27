@@ -24,33 +24,33 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the text, in an editor where scripts run</shows>
             <interaction>the text changed, a new file named, or one uploaded or deleted; Preview</interaction>
             <response>if someone else changed the file since, both texts are shown</response>
-            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2" pin="9f5d6656"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#editFile:post"/>
         </element>
         <element id="ew947" kind="form" label="Save">
             <interaction>a message, and where it goes: to the branch, to a new branch with a merge request, or as a
                 proposal, by what the member may do</interaction>
             <response>the commit is made; a proposal is a merge request that needs no fork</response>
-            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2" pin="9f5d6656"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb" pin="1cc0f36c"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#commitFile:post"/>
         </element>
         <element id="ea28o" kind="label" label="Contributor agreement">
             <shows>what to sign and how, where the repository asks for it</shows>
-            <link type="designs" ref="mr-mantle:story/HostCode#ad3j8"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#ad3j8" pin="f8b91f5e"/>
         </element>
     </section>
     <section id="smog9" title="Fork">
         <element id="eu84c" kind="form" label="Fork">
             <interaction>where the copy goes and its path</interaction>
             <response>a copy with a link to where it came from</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb"/>
-            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a4cnb" pin="1cc0f36c"/>
+            <link type="designs" ref="framework:story/GitHosting#axwo1" pin="c64dc2bd"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#forkRepository:post"/>
         </element>
         <element id="e3op3" kind="table" label="Forks">
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
         </element>
     </section>
 </screen-outline>

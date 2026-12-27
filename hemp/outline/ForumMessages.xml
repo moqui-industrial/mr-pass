@@ -20,11 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sgc2h" title="Conversations">
         <element id="es2hf" kind="table" label="Messages">
             <shows>the member's conversations</shows>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm" pin="69635bad"/>
         </element>
         <element id="e78gc" kind="form" label="New private message">
             <interaction>the members it goes to, a subject and the message</interaction>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm" pin="69635bad"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/List.xml#PassConversationsCreateConversation"/>
         </element>
     </section>
@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed11b" kind="table" label="Conversation">
             <shows>the messages, for those who take part only; one that came by mail and looked like spam is held
                 until it is released; to its author, that a refused one is not seen by the others</shows>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm" pin="69635bad"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo" pin="95b1c64a"/>
             <link type="target" ref="outline/WritePost"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#state:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#read:post"/>
@@ -41,20 +41,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emujr" kind="form" label="Change participants">
             <shows>for the owner of the conversation; who is added can read what was written before</shows>
             <interaction>members added or taken out, or made owners of the conversation</interaction>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm" pin="69635bad"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailUpdateParticipants"/>
         </element>
         <element id="emp6t" kind="form" label="Archive or leave">
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#auqjm" pin="69635bad"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailSetConversationState"/>
         </element>
         <element id="e4hww" kind="form" label="Report a post, Bookmark a post, Delete a post">
             <shows>for the message chosen by the link on it, by its number, author and first words</shows>
             <response>a report shows moderators the one message; more of the conversation only when an owner of the
                 site, other than who asked, agrees</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni" pin="d0d553aa"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184" pin="0285eba0"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a" pin="674dc443"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailFlagPost"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailStoreBookmark"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Messages/ConversationDetail.xml#PassConversationDetailDeletePost"/>

@@ -26,15 +26,15 @@ along with this software (see the LICENSE.md file). If not, see
                 repositories</shows>
             <interaction>several decided at once</interaction>
             <response>those that could not be decided are named, each with the reason</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#atx15"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#atx15" pin="66ae4609"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewQueue.xml#PassReviewQueueDecideReviews"/>
         </element>
     </section>
     <section id="sh6b1" title="One review">
         <element id="e72sm" kind="form" label="Claim review, Add a private staff note">
             <shows>what is reviewed, who reported it and why, and the notes of other moderators</shows>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailClaimReview"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailAddReviewNote"/>
         </element>
@@ -43,14 +43,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>approved, rejected or dismissed, with the reason</interaction>
             <response>a post is published or hidden and its author told; an appeal that is approved shows its post
                 again; a group or repository that is rejected is hidden</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#abopg"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#abopg" pin="9bf3d2b6"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailDecideReview"/>
         </element>
         <element id="eofqx" kind="form" label="Private context escalation">
             <shows>for a report about a private conversation</shows>
             <response>an owner of the site decides whether the moderator may read what is around the message</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#aeiim"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aeiim" pin="507b7bb5"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/ReviewDetail.xml#PassReviewDetailEscalateReview"/>
         </element>
     </section>
@@ -58,20 +58,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ejsec" kind="form" label="Apply sanction, End a sanction">
             <shows>the member's sanctions, each with its reason and until when; one in force has a link to end it</shows>
             <interaction>silenced or suspended, on the site or in one category, until when and why</interaction>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s" pin="98983cce"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassMemberModerationSetSanction"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassEndSanctionForm"/>
         </element>
         <element id="eb6u3" kind="form" label="Set or lock trust level">
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ag0tb"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ag0tb" pin="7da338d3"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Moderation/MemberDetail.xml#PassMemberModerationSetTrust"/>
         </element>
     </section>
     <section id="ssfsv" title="Log">
         <element id="en8cf" kind="table" label="Moderation log">
             <shows>who decided what, when and why</shows>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ann4s" pin="98983cce"/>
         </element>
     </section>
 </screen-outline>

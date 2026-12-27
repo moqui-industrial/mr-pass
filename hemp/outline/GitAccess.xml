@@ -21,8 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ep92j" kind="table" label="SSH keys">
             <shows>the keys of the member's computers</shows>
             <interaction>a public key added with a name, or one removed</interaction>
-            <link type="designs" ref="framework:story/SignIn#aph84"/>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="framework:story/SignIn#aph84" pin="09d512e1"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#addSshKey:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#removeSshKey:post"/>
         </element>
@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the tokens for programs, with what each may do and until when</shows>
             <interaction>one created or ended</interaction>
             <response>a new token is shown once</response>
-            <link type="designs" ref="framework:story/SignIn#aph84"/>
-            <link type="designs" ref="story/DevelopInPublic#ay9jv"/>
+            <link type="designs" ref="framework:story/SignIn#aph84" pin="09d512e1"/>
+            <link type="designs" ref="story/DevelopInPublic#ay9jv" pin="d709000f"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#createAccessToken:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#revokeAccessToken:post"/>
         </element>

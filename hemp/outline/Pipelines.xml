@@ -23,18 +23,18 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ew8p1" kind="table" label="Pipelines">
             <shows>the runs, newest first</shows>
             <interaction>a branch, event or state chosen</interaction>
-            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb" pin="41c99c76"/>
         </element>
         <element id="ewr16" kind="form" label="Run pipeline">
             <interaction>one of those that may be started by hand, and a branch or tag</interaction>
-            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb" pin="41c99c76"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#runPipeline:post"/>
         </element>
         <element id="ezwhj" kind="form" label="Run">
             <shows>its jobs by stage, with how long each took</shows>
             <interaction>Approve and run, Cancel run, Run again, or Retry this job</interaction>
-            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#a6ngs"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb" pin="41c99c76"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a6ngs" pin="62cca8f2"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#approvePipelineRun:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#cancelPipelineRun:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#rerunPipelineRun:post"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esh5f" kind="table" label="Job">
             <shows>the log, which goes on by itself where scripts run, the tests that failed with their place in the
                 code, and the files the job made</shows>
-            <link type="designs" ref="framework:story/GitHosting#a75tb"/>
+            <link type="designs" ref="framework:story/GitHosting#a75tb" pin="41c99c76"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/PipelineDetail.xml#artifact:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/PipelineDetail.xml#log:get"/>
         </element>
@@ -53,20 +53,20 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>an environment and a branch</interaction>
             <response>it goes on once the pipeline has passed and, where the environment asks for it, a maintainer
                 other than the one who asked approved it</response>
-            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+            <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#requestDeploy:post"/>
         </element>
         <element id="ephw4" kind="table" label="Deployments">
             <shows>what was deployed where, by whom, and how it ended</shows>
-            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+            <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>
         </element>
         <element id="e71rj" kind="form" label="Approve and deploy, Refuse, Cancel">
             <shows>the steps, and why it waits or failed; Approve and Refuse only for a maintainer who did not ask
                 for it</shows>
             <response>where the access to the target is kept in a vault, one who may approve its use opens it for
                 this deployment only</response>
-            <link type="designs" ref="framework:story/GitHosting#atig8"/>
-            <link type="designs" ref="framework:story/Secrets#avl8o"/>
+            <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>
+            <link type="designs" ref="framework:story/Secrets#avl8o" pin="978e72f4"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#decideDeploy:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#cancelDeploy:post"/>
         </element>

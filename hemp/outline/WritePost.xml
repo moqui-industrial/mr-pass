@@ -19,17 +19,17 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sdvec" title="The text">
         <element id="ecc2a" kind="field" label="Category">
             <shows>the category with who can read it</shows>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
         </element>
         <element id="ehb5d" kind="field" label="Title and text">
             <interaction>rich text or Markdown, with tags and a poll</interaction>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo" pin="95b1c64a"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#are5a" pin="674dc443"/>
         </element>
         <element id="enf8q" kind="button" label="Attach a file">
             <response>the file is scanned before the post can be published with it</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#upload:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#removeAttachment:post"/>
         </element>
@@ -37,20 +37,20 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sla0n" title="Finish">
         <element id="eyszb" kind="button" label="Preview">
             <response>the post as others will see it</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#preview:post"/>
         </element>
         <element id="er2v6" kind="button" label="Save draft">
             <response>the draft is also saved while the member writes; a copy in the browser helps if the connection
                 was lost</response>
-            <link type="designs" ref="story/TakePartInForum#a3jq9"/>
+            <link type="designs" ref="story/TakePartInForum#a3jq9" pin="0564c184"/>
             <link type="target" ref="outline/MemberLists"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#save:post"/>
         </element>
         <element id="elvtk" kind="button" label="Publish">
             <response>the post is there, or waits for a moderator, which the member is told</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#alsfo" pin="95b1c64a"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Compose.xml#publish:post"/>
         </element>
     </section>

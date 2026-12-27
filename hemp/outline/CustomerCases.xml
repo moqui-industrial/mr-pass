@@ -24,14 +24,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4pmc" kind="form" label="Email me a code">
             <shows>for an order opened from its mail</shows>
             <response>a code goes to the address of the order; it works once, for fifteen minutes</response>
-            <link type="designs" ref="story/GetHelp#allfq"/>
+            <link type="designs" ref="story/GetHelp#allfq" pin="0b35068d"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/NewCustomerCase.xml#sendCode:post"/>
         </element>
         <element id="eegkj" kind="form" label="Ask to cancel">
             <shows>the lines of the order that are not shipped, and what was asked before</shows>
             <interaction>lines and quantities, and why</interaction>
             <response>customer service confirms what is cancelled, unless the organization cancels at once</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p" pin="fa49df98"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/NewCustomerCase.xml#cancelOrder:post"/>
         </element>
         <element id="erctn" kind="form" label="Your request">
@@ -40,33 +40,33 @@ along with this software (see the LICENSE.md file). If not, see
                 address</interaction>
             <response>the case is opened, or waits to be looked at if the sender is not known; the answer comes by
                 mail, and for who is signed in on the page as well</response>
-            <link type="designs" ref="story/GetHelp#afyl0"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi"/>
+            <link type="designs" ref="story/GetHelp#afyl0" pin="e2d3b6c9"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi" pin="e2032fd0"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/NewCustomerCase.xml#submit:post"/>
         </element>
     </section>
     <section id="ss4ox" title="Follow">
         <element id="ed2ag" kind="table" label="My cases">
             <shows>the customer's own cases; for who looks after a company's requests, those of all its people</shows>
-            <link type="designs" ref="story/GetHelp#ak14t"/>
-            <link type="designs" ref="story/GetHelp#acdqt"/>
+            <link type="designs" ref="story/GetHelp#ak14t" pin="e61e5864"/>
+            <link type="designs" ref="story/GetHelp#acdqt" pin="9f367a8b"/>
         </element>
         <element id="er2rx" kind="form" label="Conversation, Reply">
             <shows>the state, the messages and files meant for the customer, and whether an answer is waited for</shows>
             <interaction>a message, with a file while the case is open</interaction>
             <response>a reply to a case that is closed for good opens a new one</response>
-            <link type="designs" ref="story/GetHelp#ak14t"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="story/GetHelp#ak14t" pin="e61e5864"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerCase.xml#reply:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerCase.xml#file:get"/>
         </element>
         <element id="erxb0" kind="form" label="Ask to reopen">
             <shows>for some days after it was settled, as many as the organization allows</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ar2o0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ar2o0" pin="e16efaca"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerCase.xml#reopen:post"/>
         </element>
         <element id="ek8yn" kind="form" label="Cancel this request">
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0" pin="f2de52b1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerCase.xml#cancel:post"/>
         </element>
     </section>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="equcp" kind="form" label="Feedback">
             <shows>from the mail, the organization's questions, without the case</shows>
             <response>the answer is kept once; who comes again sees that it was received</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#adg6j"/>
-            <link type="designs" ref="story/AnswerInvitations#akdyg"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#adg6j" pin="610c5dd4"/>
+            <link type="designs" ref="story/AnswerInvitations#akdyg" pin="6ee1e1b6"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/Feedback.xml#submit:post"/>
         </element>
     </section>

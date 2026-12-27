@@ -16,9 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>Off until an administrator names the repositories that take reports, and only beside Mantle.
         docs/anonymous-reports.md.</description>
-    <link type="designs" ref="story/DevelopInPublic#a8mbe"/>
-    <link type="designs" ref="story/DevelopInPublic#a5b8z"/>
-    <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+    <link type="designs" ref="story/DevelopInPublic#a8mbe" pin="a04472d1"/>
+    <link type="designs" ref="story/DevelopInPublic#a5b8z" pin="14ab1e88"/>
+    <link type="designs" ref="mr-mantle:story/HostCode#agfu4" pin="b62384a5"/>
     <link type="implements" artifact="service:pass.ReportEvidenceServices.review#ReportEvidence"/>
     <link type="implements" artifact="service:pass.ReportEvidenceServices.expire#ReportEvidence"/>
     <link type="code" file="screen/Smithy/AnonymousReports.js"/>

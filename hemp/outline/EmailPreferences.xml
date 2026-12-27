@@ -25,21 +25,21 @@ along with this software (see the LICENSE.md file). If not, see
                 to say it</interaction>
             <response>what is turned off holds at once; a list turned on begins once it is confirmed from the mail;
                 a list ended from a mail can be taken back within a day</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
-            <link type="designs" ref="story/JoinSite#a1n9j"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt" pin="62441957"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu" pin="ce5897fa"/>
+            <link type="designs" ref="story/JoinSite#a1n9j" pin="347bdaaf"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#save:post"/>
         </element>
         <element id="ezb0d" kind="form" label="Confirm these emails">
             <shows>from the receipt of an order, the optional mails chosen at the checkout</shows>
             <response>only what is confirmed here is sent</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k" pin="2beb4ebd"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#save:post"/>
         </element>
         <element id="etyua" kind="button" label="Unsubscribe in the mail program">
             <response>the mail program ends the subscription without a page</response>
-            <link type="designs" ref="story/JoinSite#a1n9j"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
+            <link type="designs" ref="story/JoinSite#a1n9j" pin="347bdaaf"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu" pin="ce5897fa"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/EmailPreferences.xml#oneClick:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/Unsubscribe.xml#oneClick:post"/>
         </element>
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ekvz7" kind="form" label="Stop forum email">
             <interaction>only what the mail was about, or all forum mail of the site</interaction>
             <response>no mail comes any more; membership and notifications on the site stay</response>
-            <link type="designs" ref="story/JoinSite#a1n9j"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
+            <link type="designs" ref="story/JoinSite#a1n9j" pin="347bdaaf"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i" pin="d9a59f19"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Unsubscribe.xml#PassUnsubscribeApplyOptOut"/>
         </element>
     </section>

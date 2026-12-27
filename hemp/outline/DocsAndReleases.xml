@@ -22,37 +22,37 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>a page of the repository's documentation at a branch, tag or commit, with the contents and the
                 headings of the page</shows>
             <interaction>another version or page</interaction>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
         </element>
         <element id="eb0y7" kind="form" label="Search the docs">
             <response>pages of the default branch that match</response>
-            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h" pin="3a4fedf7"/>
         </element>
         <element id="e9cqj" kind="link" label="Edit this page">
-            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2" pin="9f5d6656"/>
             <link type="target" ref="outline/EditAndFork"/>
         </element>
     </section>
     <section id="sbz76" title="Releases">
         <element id="erxoq" kind="table" label="Releases">
             <shows>the published ones with notes and files; drafts only to maintainers</shows>
-            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1" pin="0dd675a6"/>
         </element>
         <element id="etc20" kind="table" label="Files">
             <shows>each file with its size and checksum, and the source at the tag</shows>
-            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1" pin="0dd675a6"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/ReleaseDetail.xml#asset:get"/>
         </element>
         <element id="es649" kind="form" label="New release">
             <interaction>a tag, a name, notes, and whether it is published and announced now</interaction>
             <response>publishing adds the files the last successful pipeline of the tag made</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#aymlw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aymlw" pin="aa25f1b4"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRelease:post"/>
         </element>
         <element id="ewqs2" kind="form" label="Name and notes, Announce, Attach a file, Withdraw release">
             <response>an announcement is a topic in the news of the nearest group; a release that is withdrawn loses
                 its files and keeps its tag</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#aymlw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aymlw" pin="aa25f1b4"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeRelease:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#addReleaseAsset:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#removeReleaseAsset:post"/>

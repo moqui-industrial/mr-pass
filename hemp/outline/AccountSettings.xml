@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>handle, display name, biography, who may see the profile, language and time zone; a
                 picture</interaction>
             <response>others see it from now on; the picture once it has been scanned</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a6o65"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a6o65" pin="55883d80"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsStoreProfile"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/Settings.xml#avatar:post"/>
         </element>
@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
                 one, which a button has sent to its address or phone; a choice, made unless the
                 person takes it back, to end the account's login keys, app passwords, connected AI clients and mesh radios
                 too; its SSH keys and desk phones stay</interaction>
-            <link type="designs" ref="framework:story/SignIn#aqbd3"/>
+            <link type="designs" ref="framework:story/SignIn#aqbd3" pin="2be5c5df"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsManageAccount"/>
         </element>
         <element id="ett2v" kind="button" label="Sign out">
             <response>the session ends, and the cart stays with the account only</response>
-            <link type="designs" ref="story/JoinSite#ac9sc"/>
+            <link type="designs" ref="story/JoinSite#ac9sc" pin="dfd1b524"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsEndSession"/>
         </element>
         <element id="ewh3r" kind="table" label="Where you are signed in">
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>sign out of one of them, or of all but this one</interaction>
             <response>that session ends at once; one who signed in more than five minutes ago signs in again
                 first</response>
-            <link type="designs" ref="framework:story/SignIn#anb06"/>
+            <link type="designs" ref="framework:story/SignIn#anb06" pin="f4ef6975"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/Sessions.xml#end:post"/>
         </element>
     </section>
@@ -51,9 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ek0sz" kind="form" label="Save delivery preferences">
             <interaction>how much they are notified of, how it is mailed, how often a digest comes, and whether
                 their own posts are mailed to them too</interaction>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
-            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i" pin="d9a59f19"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl" pin="c487c77d"/>
+            <link type="designs" ref="framework:story/Notify#a92f3" pin="c573dd66"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsSetPreferences"/>
         </element>
     </section>
@@ -61,14 +61,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="et6lx" kind="table" label="Access and subscriptions">
             <shows>what the member has access to and until when, with Manage your subscription where the site has a
                 page for it</shows>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#av2yr"/>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#av2yr" pin="4bcf8583"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#arze9" pin="a56eb2fb"/>
             <link type="target" ref="outline/ShopSubscriptions"/>
         </element>
         <element id="er6a0" kind="form" label="Join this community, Leave this site">
             <response>one who left reads what any visitor reads</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav" pin="1c97a1cf"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsJoinSite"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsLeaveSite"/>
         </element>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>earlier requests with their state, and the exports that can be downloaded</shows>
             <response>an export is made ready for download; erasing waits for the decision of the site's
                 owner</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#adnav" pin="1c97a1cf"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Settings.xml#PassSettingsRequestPersonalDataAction"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Account/Settings.xml#downloadExport:get"/>
         </element>

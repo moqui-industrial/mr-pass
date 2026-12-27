@@ -18,14 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sj7f1" title="Outgoing">
         <element id="eaj6b" kind="form" label="Save outbound mail">
             <interaction>the sender and template, among those registered for the site</interaction>
-            <link type="designs" ref="story/SetUpSites#a28es"/>
+            <link type="designs" ref="story/SetUpSites#a28es" pin="535cc491"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailStoreMailSettings"/>
         </element>
         <element id="ei36n" kind="form" label="Reconcile a failed or uncertain delivery">
             <shows>mail that failed, or of which it is not known whether it arrived</shows>
             <interaction>whether it was accepted, and how that is known</interaction>
             <response>one that was not is sent again only to who may still read the post</response>
-            <link type="designs" ref="story/SetUpSites#ayzrq"/>
+            <link type="designs" ref="story/SetUpSites#ayzrq" pin="31c2524b"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailResolveDelivery"/>
         </element>
     </section>
@@ -35,18 +35,18 @@ along with this software (see the LICENSE.md file). If not, see
                 to</shows>
             <interaction>an address, and the category it writes to; without a category it takes replies
                 only</interaction>
-            <link type="designs" ref="story/SetUpSites#a28es"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="designs" ref="story/SetUpSites#a28es" pin="535cc491"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl" pin="c487c77d"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailStoreRoute"/>
         </element>
         <element id="eo61m" kind="form" label="Send a route test to my own address">
-            <link type="designs" ref="story/SetUpSites#a28es"/>
+            <link type="designs" ref="story/SetUpSites#a28es" pin="535cc491"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailTestRoute"/>
         </element>
         <element id="ecv7u" kind="form" label="Retry a failed inbound message">
             <shows>what came by mail and what became of it</shows>
-            <link type="designs" ref="story/SetUpSites#a5h7a"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="designs" ref="story/SetUpSites#a5h7a" pin="f360d138"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl" pin="c487c77d"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Mail.xml#PassMailRetryInbound"/>
         </element>
     </section>

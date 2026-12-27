@@ -16,9 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>The part of Forgejo's interface that its clients use for repositories, issues and pull requests,
         which are merge requests here. Only where the code is at the root of the site's host name.</description>
-    <link type="designs" ref="story/DevelopInPublic#ay9jv"/>
-    <link type="designs" ref="framework:story/GitHosting#apxkp"/>
-    <link type="designs" ref="mr-mantle:story/HostCode#a79yi"/>
+    <link type="designs" ref="story/DevelopInPublic#ay9jv" pin="d709000f"/>
+    <link type="designs" ref="framework:story/GitHosting#apxkp" pin="ccd44b67"/>
+    <link type="designs" ref="mr-mantle:story/HostCode#a79yi" pin="b2f0851c"/>
     <link type="implements" artifact="service:pass.Facade.call#Operation"/>
     <link type="code" file="script/SmithyApi.js"/>
     <trigger>A program calls the address where Forgejo's interface would be.</trigger>

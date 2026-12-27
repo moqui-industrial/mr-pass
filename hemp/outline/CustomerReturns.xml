@@ -23,36 +23,36 @@ along with this software (see the LICENSE.md file). If not, see
                 return</shows>
             <interaction>products and quantities, why, what they want for them, and a photo</interaction>
             <response>the return waits for customer service to authorize it</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#ad7h7"/>
-            <link type="designs" ref="story/GetHelp#afyl0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ad7h7" pin="03360b04"/>
+            <link type="designs" ref="story/GetHelp#afyl0" pin="e2d3b6c9"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/RequestReturn.xml#submit:post"/>
         </element>
         <element id="ehsif" kind="form" label="Email me a code">
             <shows>for an order opened from its mail</shows>
-            <link type="designs" ref="story/GetHelp#allfq"/>
+            <link type="designs" ref="story/GetHelp#allfq" pin="0b35068d"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/RequestReturn.xml#sendCode:post"/>
         </element>
     </section>
     <section id="s7raf" title="Follow">
         <element id="e3egz" kind="table" label="My returns">
-            <link type="designs" ref="story/GetHelp#ak14t"/>
+            <link type="designs" ref="story/GetHelp#ak14t" pin="e61e5864"/>
         </element>
         <element id="eif8q" kind="table" label="Return">
             <shows>from the mail or the list: its state, what to do, until when to send it, what was received and
                 what was given for it</shows>
-            <link type="designs" ref="story/GetHelp#ak14t"/>
+            <link type="designs" ref="story/GetHelp#ak14t" pin="e61e5864"/>
         </element>
         <element id="ezw2u" kind="link" label="Download your return label">
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#avp72"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#avp72" pin="eefdf825"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#label:get"/>
         </element>
         <element id="egac8" kind="form" label="Add a photo or a message">
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#ahw24"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ahw24" pin="1db5d35a"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#evidence:post"/>
         </element>
         <element id="ehzrl" kind="form" label="Withdraw this return">
             <shows>until the products are received; later, how to reach customer service</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#ag637"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ag637" pin="d0e88adc"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Support/CustomerReturn.xml#withdraw:post"/>
         </element>
     </section>

@@ -25,9 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efs49" kind="label" label="Landing page">
             <shows>what the marketer wrote, with a list to sign up for, an event or a form in it</shows>
             <response>the visit counts for the campaign whose link led here</response>
-            <link type="designs" ref="story/AnswerInvitations#a6ppi"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#af2vw"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="story/AnswerInvitations#a6ppi" pin="68b299fc"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#af2vw" pin="76511969"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
         </element>
     </section>
     <section id="s55z3" title="Lists">
@@ -35,13 +35,13 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a list, an email address, a name if they like, and the consent</interaction>
             <response>the same answer whoever asks; a mail goes to the address and nothing more until it is
                 confirmed</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp"/>
-            <link type="designs" ref="story/AnswerInvitations#a6ppi"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp" pin="3ccfbf7b"/>
+            <link type="designs" ref="story/AnswerInvitations#a6ppi" pin="68b299fc"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/Subscribe.xml#request:post"/>
         </element>
         <element id="eye0d" kind="button" label="Confirm">
             <response>the subscription begins; opening the page alone confirms nothing</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k" pin="2beb4ebd"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/VerifySubscription.xml#confirm:post"/>
         </element>
     </section>
@@ -49,14 +49,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eksxy" kind="form" label="Answer">
             <shows>the questions, some only after a certain answer; one for accounts asks the visitor to sign in</shows>
             <interaction>the answers, and a list to sign up for if one is offered</interaction>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#ahd6l"/>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#al6v1"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#ahd6l" pin="9f8516c2"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#al6v1" pin="5e8b6510"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls" pin="96a4e79d"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Marketing/SubmitForm.xml#submit:post"/>
         </element>
         <element id="ea58u" kind="label" label="Receipt">
             <shows>that the answer was received, also for one who comes again by their invitation</shows>
-            <link type="designs" ref="story/AnswerInvitations#akdyg"/>
+            <link type="designs" ref="story/AnswerInvitations#akdyg" pin="6ee1e1b6"/>
         </element>
     </section>
 </screen-outline>

@@ -21,12 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e37ku" kind="table" label="Forum health">
             <shows>how much waits to be sent or scanned and for how long, mail that failed, and each piece of work
                 in the background with how far it came</shows>
-            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+            <link type="designs" ref="story/SetUpSites#a5h7a" pin="f360d138"/>
         </element>
         <element id="eon8p" kind="form" label="Recover a checkpointed job">
             <interaction>resume, start again or stop, with a reason</interaction>
             <response>resumed, it goes on where it stopped</response>
-            <link type="designs" ref="story/SetUpSites#a5h7a"/>
+            <link type="designs" ref="story/SetUpSites#a5h7a" pin="f360d138"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsManageRun"/>
         </element>
         <element id="e1n0m" kind="form" label="Preview an operation, Start an operation">
@@ -34,15 +34,15 @@ along with this software (see the LICENSE.md file). If not, see
                 site</interaction>
             <response>first what it would do, then the work begins; an export can be downloaded for seven
                 days</response>
-            <link type="designs" ref="story/SetUpSites#a5h7a"/>
-            <link type="designs" ref="story/SetUpSites#a50yz"/>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#aprxs"/>
+            <link type="designs" ref="story/SetUpSites#a5h7a" pin="f360d138"/>
+            <link type="designs" ref="story/SetUpSites#a50yz" pin="7a7fe332"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aprxs" pin="1d52e4eb"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsPreviewOperation"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsStartOperation"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Settings/Operations.xml#downloadExport:get"/>
         </element>
         <element id="eehhl" kind="form" label="Decide an erasure request">
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ajtir"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ajtir" pin="0ba04c08"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Settings/Operations.xml#PassOperationsDecideDataRequest"/>
         </element>
     </section>
@@ -50,10 +50,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei904" kind="table" label="Activity">
             <shows>topics, posts and how many wrote them, reviews opened and still waiting, and what moderators did,
                 by day or week</shows>
-            <link type="designs" ref="story/SetUpSites#a8cwq"/>
+            <link type="designs" ref="story/SetUpSites#a8cwq" pin="8ecaf2e5"/>
         </element>
         <element id="ed4wc" kind="form" label="Export a report as CSV">
-            <link type="designs" ref="story/SetUpSites#a8cwq"/>
+            <link type="designs" ref="story/SetUpSites#a8cwq" pin="8ecaf2e5"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Reports/Activity.xml#PassActivityExportReport"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/Reports/Activity.xml#downloadExport:get"/>
         </element>

@@ -16,18 +16,18 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>For an invoice, a quote, an order, a request, a return, a registration or a subscription. Mantle
         makes the link and keeps only a digest of its token.</description>
-    <link type="designs" ref="story/DealAsCustomer#a94l6"/>
-    <link type="designs" ref="story/DealAsCustomer#auhsa"/>
-    <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
-    <link type="designs" ref="story/DealAsCustomer#akv0p"/>
-    <link type="designs" ref="story/DealAsCustomer#aamib"/>
-    <link type="designs" ref="story/DealAsSupplier#azbe3"/>
-    <link type="designs" ref="story/DealAsSupplier#as0fs"/>
-    <link type="designs" ref="story/DealAsSupplier#a4837"/>
-    <link type="designs" ref="story/GetHelp#ak14t"/>
-    <link type="designs" ref="story/GetHelp#allfq"/>
-    <link type="designs" ref="story/AnswerInvitations#au545"/>
-    <link type="designs" ref="story/JoinSite#a1n9j"/>
+    <link type="designs" ref="story/DealAsCustomer#a94l6" pin="bf51c814"/>
+    <link type="designs" ref="story/DealAsCustomer#auhsa" pin="61b208e9"/>
+    <link type="designs" ref="story/DealAsCustomer#ah5bp" pin="eac090f6"/>
+    <link type="designs" ref="story/DealAsCustomer#akv0p" pin="290431da"/>
+    <link type="designs" ref="story/DealAsCustomer#aamib" pin="2eba8c66"/>
+    <link type="designs" ref="story/DealAsSupplier#azbe3" pin="1e02d1f0"/>
+    <link type="designs" ref="story/DealAsSupplier#as0fs" pin="cb108fa7"/>
+    <link type="designs" ref="story/DealAsSupplier#a4837" pin="ac3e9d8c"/>
+    <link type="designs" ref="story/GetHelp#ak14t" pin="e61e5864"/>
+    <link type="designs" ref="story/GetHelp#allfq" pin="0b35068d"/>
+    <link type="designs" ref="story/AnswerInvitations#au545" pin="deed10f0"/>
+    <link type="designs" ref="story/JoinSite#a1n9j" pin="347bdaaf"/>
     <link type="implements" artifact="service:mantle.party.ExternalAccessServices.check#AccessCapability"/>
     <link type="implements" artifact="service:mantle.party.ExternalAccessServices.create#AccessCapability"/>
     <link type="implements" artifact="service:mantle.request.SupportCaseServices.send#OrderChangeCode"/>

@@ -21,11 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5vkc" kind="form" label="General">
             <interaction>description, default branch, which parts the repository has, where its documentation is,
                 and whether the group's page shows it first</interaction>
-            <link type="designs" ref="mr-mantle:story/HostCode#awbld"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#awbld" pin="a1db3656"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#updateRepository:post"/>
         </element>
         <element id="erjly" kind="form" label="Members">
-            <link type="designs" ref="mr-mantle:story/HostCode#a2y1k"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a2y1k" pin="df0f53f3"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setRepositoryMember:post"/>
         </element>
     </section>
@@ -33,20 +33,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="em1tz" kind="form" label="Branch rules">
             <interaction>for a branch or pattern: whether it changes only by a merge request, how many approvals and
                 which checks a merge needs, and whether it may be overwritten or deleted</interaction>
-            <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#af336"/>
+            <link type="designs" ref="framework:story/GitHosting#a3gqi" pin="e190eb7f"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#af336" pin="6a37b1d1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeBranchRule:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteBranchRule:post"/>
         </element>
         <element id="et7yy" kind="form" label="Agreement">
             <interaction>whether those who contribute sign an agreement, which one, and where the signatures are
                 kept</interaction>
-            <link type="designs" ref="mr-mantle:story/HostCode#aizfd"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#aizfd" pin="3674d7f1"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setAgreement:post"/>
         </element>
         <element id="eazma" kind="form" label="Forum">
-            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp"/>
-            <link type="designs" ref="story/TakePartInForum#a8q67"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awojp" pin="15039dbd"/>
+            <link type="designs" ref="story/TakePartInForum#a8q67" pin="a604a713"/>
             <link type="target" ref="outline/GroupSettings"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setScopeForum:post"/>
         </element>
@@ -54,13 +54,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s1qgh" title="Other systems">
         <element id="eif73" kind="form" label="Webhooks">
             <shows>each address with what was sent to it and how it answered</shows>
-            <link type="designs" ref="framework:story/GitHosting#apxkp"/>
+            <link type="designs" ref="framework:story/GitHosting#apxkp" pin="ccd44b67"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeWebhook:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#testWebhook:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteWebhook:post"/>
         </element>
         <element id="e9ri8" kind="form" label="Mirrors">
-            <link type="designs" ref="framework:story/GitHosting#a0tn4"/>
+            <link type="designs" ref="framework:story/GitHosting#a0tn4" pin="2a29447c"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeMirror:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#pushMirror:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteMirror:post"/>
@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4gyo" kind="form" label="Pipelines">
             <shows>which runners its group uses</shows>
             <interaction>secrets that are never shown again, and environments with where they deploy to</interaction>
-            <link type="designs" ref="framework:story/GitHosting#aq58a"/>
-            <link type="designs" ref="framework:story/GitHosting#atig8"/>
+            <link type="designs" ref="framework:story/GitHosting#aq58a" pin="72b39f68"/>
+            <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeCiSecret:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#deleteCiSecret:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#storeCiEnvironment:post"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                 typed</interaction>
             <response>an old path leads to the new one; an archived repository takes no more changes; one with forks
                 is archived, not deleted; only an owner of the group moves it out of the group</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#awbld"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#awbld" pin="a1db3656"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#setRepositoryVisibility:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#renameRepository:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#transferRepository:post"/>

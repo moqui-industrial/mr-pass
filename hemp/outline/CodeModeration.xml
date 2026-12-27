@@ -22,13 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sr3ae" title="Moderation">
         <element id="edgz8" kind="link" label="Moderation">
             <shows>what waits in this group or repository only</shows>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
             <link type="target" ref="outline/ReviewQueue"/>
         </element>
         <element id="ecul6" kind="form" label="Report">
             <interaction>what is wrong, and what moderators should know</interaction>
             <response>the moderators of the group above it and the site's read it; its own owners do not</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni" pin="d0d553aa"/>
             <link type="target" ref="outline/ReviewQueue"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#reportSmithyTarget:post"/>
         </element>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the reason</interaction>
             <response>only its owners and the site's moderators find it any more, also with git; nothing is deleted,
                 and it can be shown again; what the site's moderators hid only they show again</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#abopg"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#abopg" pin="9bf3d2b6"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#hideSmithyTarget:post"/>
         </element>
     </section>

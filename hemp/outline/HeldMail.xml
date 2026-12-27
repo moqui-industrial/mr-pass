@@ -20,14 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sdu82" title="To a mailing list">
         <element id="emiur" kind="link" label="Sign in, Register">
             <shows>that the message is kept, and that the address it came from is needed</shows>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist" pin="1f44b1e8"/>
             <link type="target" ref="outline/SignInPage"/>
         </element>
         <element id="ejmo2" kind="button" label="Post my message">
             <shows>once signed in with that address</shows>
             <response>the message becomes a topic or reply, or waits for a moderator</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#abist" pin="1f44b1e8"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1pbl" pin="c487c77d"/>
             <link type="target" ref="outline/ForumTopic"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Forum/HeldMail.xml#claim:post"/>
         </element>
@@ -35,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="se4ds" title="To a security address">
         <element id="ewh6e" kind="button" label="File my report">
             <response>the report becomes a confidential issue that only its sender and the owners read</response>
-            <link type="designs" ref="story/DevelopInPublic#af2sd"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#agfu4"/>
+            <link type="designs" ref="story/DevelopInPublic#af2sd" pin="9ce2db34"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#agfu4" pin="b62384a5"/>
             <link type="target" ref="outline/IssuePage"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#heldReport:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#claimHeldReport:post"/>

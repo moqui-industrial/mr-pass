@@ -28,23 +28,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebbon" kind="link" label="Home">
             <shows>what the store manager put on the page, such as featured products and categories; Coming soon
                 while nothing is published</shows>
-            <link type="designs" ref="story/FindInShop#arq9a"/>
-            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
+            <link type="designs" ref="story/FindInShop#arq9a" pin="38c1b718"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2" pin="da9aa253"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a" pin="a2726424"/>
             <link type="target" ref="outline/ShopProduct"/>
         </element>
     </section>
     <section id="sn02b" title="Categories">
         <element id="ekgy2" kind="table" label="Categories">
             <shows>the categories of the shop</shows>
-            <link type="designs" ref="story/FindInShop#arq9a"/>
-            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="designs" ref="story/FindInShop#arq9a" pin="38c1b718"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2" pin="da9aa253"/>
         </element>
         <element id="e1h8j" kind="table" label="Category">
             <shows>its subcategories, and its products with picture, price and availability</shows>
             <interaction>another order of the products chosen, or More products</interaction>
-            <link type="designs" ref="story/FindInShop#arq9a"/>
-            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="designs" ref="story/FindInShop#arq9a" pin="38c1b718"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2" pin="da9aa253"/>
             <link type="target" ref="outline/ShopProduct"/>
         </element>
     </section>
@@ -52,26 +52,26 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4m7i" kind="form" label="Search">
             <interaction>words</interaction>
             <response>the products and pages that match, or that nothing does</response>
-            <link type="designs" ref="story/FindInShop#ag6id"/>
-            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2"/>
+            <link type="designs" ref="story/FindInShop#ag6id" pin="900794ae"/>
+            <link type="designs" ref="mr-mantle:story/ShopOnline#a4rr2" pin="da9aa253"/>
             <link type="target" ref="outline/ShopProduct"/>
         </element>
     </section>
     <section id="s15gm" title="Pages and addresses">
         <element id="e3msc" kind="link" label="Terms, delivery, about us">
-            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a" pin="a2726424"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
         </element>
         <element id="ey56s" kind="link" label="Old addresses">
             <response>the visitor is sent to where the product, category or page is now; without such a place the
                 shop's own page says it is not found</response>
-            <link type="designs" ref="story/FindInShop#alt04"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="designs" ref="story/FindInShop#alt04" pin="c73ac27e"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8" pin="ea7f5ea1"/>
         </element>
         <element id="eq4el" kind="link" label="Site map, product feeds">
             <shows>for search engines and other shops, what is public now; search results and carts are kept out</shows>
-            <link type="designs" ref="story/FindInShop#awy8p"/>
-            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="designs" ref="story/FindInShop#awy8p" pin="f6e5a46e"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o" pin="e41dc550"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#sitemap:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#robots:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Shop.xml#feed:get"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 of the shop with the draft's looks; its cart and account are made up, and nobody can buy there</shows>
             <interaction>a part of the page chosen in the editor's frame</interaction>
             <response>the editor opens that part</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1" pin="6d2dd2ed"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/ShopPreview.xml#page:get"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/ShopPreview.xml#asset:get"/>
         </element>

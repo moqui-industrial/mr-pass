@@ -21,22 +21,22 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ekvkm" kind="table" label="Invoices">
             <shows>for a contact of the customer who is signed in, each invoice with dates, total and what is
                 due</shows>
-            <link type="designs" ref="story/DealAsCustomer#atzx9"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr"/>
+            <link type="designs" ref="story/DealAsCustomer#atzx9" pin="26e9492d"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr" pin="76c06c99"/>
         </element>
     </section>
     <section id="srl6m" title="One invoice">
         <element id="eeqvf" kind="table" label="Invoice">
             <shows>from the mail or the list: who it is from, its lines, tax, total and what is left to pay</shows>
-            <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr"/>
+            <link type="designs" ref="story/DealAsCustomer#ah5bp" pin="eac090f6"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#axkcr" pin="76c06c99"/>
         </element>
         <element id="e1aql" kind="form" label="Pay this invoice">
             <shows>where the organization takes payments online</shows>
             <interaction>the authorization of the amount</interaction>
             <response>the payment provider's page opens, and brings the customer back</response>
-            <link type="designs" ref="story/DealAsCustomer#ah5bp"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#acagh"/>
+            <link type="designs" ref="story/DealAsCustomer#ah5bp" pin="eac090f6"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#acagh" pin="fec74877"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Billing/InvoicePay.xml#PayInvoice"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#pay:post"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#return:get"/>
@@ -46,13 +46,13 @@ along with this software (see the LICENSE.md file). If not, see
                 paid another way meanwhile; Check the payment again while it waits, and whom to ask if it waits
                 longer than a day</shows>
             <response>after a decline the invoice can be paid again</response>
-            <link type="designs" ref="story/DealAsCustomer#a1sj7"/>
+            <link type="designs" ref="story/DealAsCustomer#a1sj7" pin="6f57cc9b"/>
         </element>
         <element id="ewqhn" kind="form" label="Share a pay link">
             <shows>only for a contact who is signed in</shows>
             <response>a link to this invoice alone, shown once; the ones shared before it end, the one the
                 organization mailed does not</response>
-            <link type="designs" ref="story/DealAsCustomer#akv0p"/>
+            <link type="designs" ref="story/DealAsCustomer#akv0p" pin="290431da"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Billing/InvoicePay.xml#share:post"/>
         </element>
     </section>

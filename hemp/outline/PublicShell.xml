@@ -26,36 +26,36 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ehb6w" kind="link" label="Shop, Cart, Your purchases, Help, My quotes, My orders, Invoices, Supplier documents">
             <shows>the name or logo of the site, and links to those of its applications this visitor may use</shows>
             <response>the application opens at its own path on the same site</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
-            <link type="designs" ref="story/JoinSite#a21cs"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a" pin="a2726424"/>
+            <link type="designs" ref="story/JoinSite#a21cs" pin="d0ed17cd"/>
             <link type="target" ref="outline/ShopCatalog"/>
         </element>
         <element id="e9jre" kind="link" label="Topics, Categories, Tags, Search, Guidelines, New topic, Drafts, Bookmarks, Messages, Notifications, RSS">
             <shows>the forum's parts; those for writing only to a member who is signed in</shows>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k"/>
-            <link type="designs" ref="story/TakePartInForum#aigbn"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#apqj6" pin="4d4eaa7b"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ajg1k" pin="ded6fea1"/>
+            <link type="designs" ref="story/TakePartInForum#aigbn" pin="11f283a6"/>
             <link type="target" ref="outline/ForumTopics"/>
         </element>
         <element id="erekq" kind="link" label="Explore, Repositories, Search, New, Usage, Git access">
             <shows>New and what is one's own only to a member who is signed in; Imports and Site settings to owners
                 of the site</shows>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
-            <link type="designs" ref="story/DevelopInPublic#a8y8h"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
+            <link type="designs" ref="story/DevelopInPublic#a8y8h" pin="3a4fedf7"/>
             <link type="target" ref="outline/CodeExplore"/>
         </element>
         <element id="eygi8" kind="link" label="Review, Moderation log, Activity, Site settings, Manage categories, Members, Policies, Mail, Operations, Import">
             <shows>the first three to moderators, the rest to owners of the site</shows>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#afb3r"/>
-            <link type="designs" ref="story/SetUpSites#a8cwq"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m" pin="4338732d"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#afb3r" pin="a6398c01"/>
+            <link type="designs" ref="story/SetUpSites#a8cwq" pin="8ecaf2e5"/>
             <link type="target" ref="outline/ReviewQueue"/>
         </element>
         <element id="ehb8p" kind="link" label="Sign in, Register, My account">
             <shows>Register only where anyone may join</shows>
             <response>after signing in the visitor is back on the page they came from</response>
-            <link type="designs" ref="story/JoinSite#a3h82"/>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu"/>
+            <link type="designs" ref="story/JoinSite#a3h82" pin="a954cf5b"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
             <link type="target" ref="outline/SignInPage"/>
         </element>
     </section>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed1jy" kind="label" label="Page not found">
             <shows>the same answer for a page that does not exist and for one the visitor may not see</shows>
             <response>an old address the site knows leads on to the new one instead</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aik4a" pin="a2726424"/>
         </element>
     </section>
 </screen-outline>

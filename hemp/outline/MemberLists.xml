@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what happened in the topics and categories they follow</shows>
             <interaction>one opened, or Mark read</interaction>
             <response>the post opens at its place</response>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i"/>
-            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#ate5i" pin="d9a59f19"/>
+            <link type="designs" ref="framework:story/Notify#aoepi" pin="4c034678"/>
             <link type="target" ref="outline/ForumTopic"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Notifications.xml#PassNotificationSeen"/>
         </element>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what moderators decided about the member's posts, and the posts an appeal brought back</shows>
             <interaction>why a decision should be looked at again</interaction>
             <response>it goes back to the moderators' queue</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#awmge"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#awmge" pin="01e651e4"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Account/Notifications.xml#PassNotificationsAppealReview"/>
         </element>
     </section>
@@ -40,14 +40,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egq9j" kind="table" label="Bookmarks">
             <shows>the posts they saved, with a note</shows>
             <interaction>the note changed, a time to be reminded set, or the bookmark removed</interaction>
-            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184"/>
+            <link type="designs" ref="mr-mantle:story/DiscussInForum#aq184" pin="0285eba0"/>
             <link type="target" ref="outline/ForumTopic"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Bookmarks.xml#PassBookmarksStoreBookmark"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Bookmarks.xml#PassBookmarksRemoveBookmark"/>
         </element>
         <element id="e474l" kind="table" label="Your drafts">
             <interaction>one opened to go on writing, or discarded</interaction>
-            <link type="designs" ref="story/TakePartInForum#a3jq9"/>
+            <link type="designs" ref="story/TakePartInForum#a3jq9" pin="0564c184"/>
             <link type="target" ref="outline/WritePost"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Drafts.xml#PassDraftsDiscardDraft"/>
         </element>

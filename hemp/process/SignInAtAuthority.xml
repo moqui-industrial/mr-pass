@@ -15,12 +15,12 @@ along with this software (see the LICENSE.md file). If not, see
 <process-outline title="Sign in at a site whose records are elsewhere" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>Beside Mantle, the framework's own session is used and none of this is needed.</description>
-    <link type="designs" ref="story/JoinSite#a3h82"/>
-    <link type="designs" ref="story/JoinSite#ac9sc"/>
-    <link type="designs" ref="story/SetUpSites#atz6d"/>
-    <link type="designs" ref="framework:story/SignIn#avwwp"/>
-    <link type="designs" ref="framework:story/SignIn#alcwy"/>
-    <link type="designs" ref="framework:story/SignIn#a8udi"/>
+    <link type="designs" ref="story/JoinSite#a3h82" pin="a954cf5b"/>
+    <link type="designs" ref="story/JoinSite#ac9sc" pin="dfd1b524"/>
+    <link type="designs" ref="story/SetUpSites#atz6d" pin="e1529af8"/>
+    <link type="designs" ref="framework:story/SignIn#avwwp" pin="c7aefa00"/>
+    <link type="designs" ref="framework:story/SignIn#alcwy" pin="420c9675"/>
+    <link type="designs" ref="framework:story/SignIn#a8udi" pin="fc4a3156"/>
     <link type="code" file="service/pass/Account.js"/>
     <link type="code" file="service/pass/Transport.js"/>
     <trigger>A member signs in on a server that keeps no accounts.</trigger>

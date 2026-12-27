@@ -22,27 +22,27 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the change, the posts checked in the list, and the topic or category they go to</interaction>
             <response>who could read the posts before and after, how many posts and files move; nothing has changed
                 yet</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#a9w0p"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9w0p" pin="b703f849"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailPreviewTopicAction"/>
         </element>
         <element id="eai92" kind="form" label="Moderate topic">
             <interaction>close, pin, unlist, slow down, rename, move, split, merge, delete or bring back, with the
                 reason; closing and unlisting also at a set time</interaction>
             <response>the topic changes, and the moderation log says who did it and why</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#a9w0p"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#a9w0p" pin="b703f849"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailApplyTopicAction"/>
         </element>
     </section>
     <section id="sh69i" title="Customer service">
         <element id="ennjc" kind="form" label="Escalate to a support case">
             <response>a case is opened for the topic, seen by staff only</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7" pin="b6acdef8"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailCreateCaseFromTopic"/>
         </element>
         <element id="epo38" kind="form" label="Preview a public reply from a case">
             <response>exactly what will be published and who can read it, then published on a second yes</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7" pin="b6acdef8"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailPreviewCaseReply"/>
         </element>
     </section>
@@ -50,22 +50,22 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ere8a" kind="form" label="Link a product or article, Detach a linked discussion">
             <interaction>a new link by what it is; Detach beside a product or article that is linked opens its
                 form</interaction>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#apbgt"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#apbgt" pin="8f1a1b20"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailLinkDiscussion"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailDetachDiscussion"/>
         </element>
         <element id="eek7l" kind="form" label="Draft an article from this topic">
             <interaction>a title, the posts to use and who reviews it</interaction>
             <response>a draft in the site's wiki space, not published</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw" pin="008e2b56"/>
             <link type="implements" artifact="form:component://mr-pass/screen/Forum/Topics/TopicDetail.xml#PassTopicDetailDraftArticleFromTopic"/>
         </element>
         <element id="ejn5l" kind="form" label="Make an issue">
             <shows>in the forum of a group or repository, for who may sort its issues</shows>
             <interaction>the repository, a title and the posts to quote</interaction>
             <response>the issue is filed, and topic and issue name each other</response>
-            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5"/>
-            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#ai9w5" pin="6a880685"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw" pin="90757a4c"/>
             <link type="target" ref="outline/IssuePage"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#convertTopicToIssue:post"/>
         </element>

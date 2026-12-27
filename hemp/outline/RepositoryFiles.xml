@@ -22,16 +22,16 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sbizh" title="The repository">
         <element id="ep7oq" kind="label" label="Clone">
             <shows>the addresses to clone from; for an empty repository, how to push the first commit</shows>
-            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1" pin="0dd675a6"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
         </element>
         <element id="ee0eh" kind="link" label="Files, Docs, Issues, Merge requests, Pipelines, Releases, Forum, Settings">
             <shows>the parts the repository has turned on and this reader may use</shows>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
             <link type="target" ref="outline/IssueLists"/>
         </element>
         <element id="ecpgh" kind="link" label="Report this repository">
-            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#azvni" pin="d0d553aa"/>
             <link type="target" ref="outline/CodeModeration"/>
         </element>
     </section>
@@ -39,10 +39,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="elgcd" kind="table" label="Files">
             <shows>folders and files at a branch or tag, the last commit, and the README below</shows>
             <interaction>another branch or tag, a folder or a file</interaction>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
         </element>
         <element id="eyb90" kind="link" label="Download as zip or tar.gz">
-            <link type="designs" ref="story/DevelopInPublic#a2cz1"/>
+            <link type="designs" ref="story/DevelopInPublic#a2cz1" pin="0dd675a6"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/RepositoryDetail.xml#archive:get"/>
         </element>
     </section>
@@ -50,16 +50,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="el9s7" kind="label" label="File">
             <shows>the text with numbered lines, a page of Markdown as it reads, or a picture</shows>
             <interaction>Raw, Permalink, or Source for a page of Markdown</interaction>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/RepositoryDetail.xml#raw:get"/>
         </element>
         <element id="epjdf" kind="table" label="Blame">
             <shows>for each line the commit that last changed it</shows>
-            <link type="designs" ref="story/DevelopInPublic#a011k"/>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="story/DevelopInPublic#a011k" pin="d796f56c"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
         </element>
         <element id="esjn8" kind="link" label="Edit, Delete, New file, Upload">
-            <link type="designs" ref="story/DevelopInPublic#a6ef2"/>
+            <link type="designs" ref="story/DevelopInPublic#a6ef2" pin="9f5d6656"/>
             <link type="target" ref="outline/EditAndFork"/>
         </element>
     </section>
