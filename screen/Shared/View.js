@@ -1365,7 +1365,7 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             view.participantsText = (metadata.participants || [])
                 .map(
                     (p) =>
-                        (p.displayName || p.handle) +
+                        (p.displayName || p.handle || ec.l10n.localize('Community member')) +
                         (p.role === 'owner' ? ' (owner)' : ''),
                 )
                 .join(', ')
