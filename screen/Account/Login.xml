@@ -7,7 +7,7 @@
       <script><![CDATA[
         // Login providers come from siteInfo at render time, outside the static form list in View.save.
         const provider = ec.web.parameters.formAction === 'startSso' &&
-            siteInfo.ssoFlows?.some(flow => flow.flowId === ec.web.parameters.authFlowId)
+            siteInfo.ssoFlows?.find(flow => flow.flowId === ec.web.parameters.authFlowId)
         let saved
         try {
             // Its own transaction: a failed sign-in rolls back only this, so the redirect below can commit.
@@ -22,7 +22,11 @@
             ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?failed=true' + (returnTo ? '&returnTo=' + encodeURIComponent(returnTo) : ''))
             return
         }
+        const account = ec.resource.script('component://mr-pass/service/pass/Account.js'), providerName = provider?.name || provider?.flowId
+        // a page that goes on, not a redirect: the browser holds a form's redirects to form-action 'self' (Account.js)
+        if(saved.goesOn){account.goOnPage(passBases.account+'/Login/provider',providerName);return}
         if(saved.externalRedirect)return
+        if(saved.redirectUrl && account.ownPost()){account.goOnPage(saved.redirectUrl,providerName);return}
         if(saved.redirectUrl){ec.web.response.sendRedirect(saved.redirectUrl);return}
         if(saved.secondFactorRequired){ec.web.response.sendRedirect(passBases.account+'/SecondFactor');return}
         if(saved.authenticated || saved.state==='active'){const destination=ec.web.sessionAttributes.passReturnTo || ec.resource.script('component://mr-pass/service/pass/Account.js').landing(siteInfo);ec.web.sessionAttributes.remove('passReturnTo');ec.web.response.sendRedirect(destination);return}
@@ -30,6 +34,16 @@
         if (ec.web.request.getHeader('accept')?.includes('application/json')) ec.web.sendJsonResponse(saved)
         else ec.web.response.sendRedirect(publicPath.replace(/\/save$/, '') + '?saved=true')
     ]]></script>
+    </actions>
+    <default-response type="none"/>
+  </transition>
+  <!-- the step to the provider of a site's own sign-in: only what the user's post above left in the session, once -->
+  <!-- hemp: mr-pass:outline/SignInPage#eh3uv -->
+  <transition name="provider" method="get" read-only="true" require-session-token="false">
+    <actions>
+      <script>
+        if(!ec.resource.script('component://mr-pass/service/pass/Account.js').continueSso())ec.web.response.sendRedirect(passBases.account+'/Login')
+      </script>
     </actions>
     <default-response type="none"/>
   </transition>
@@ -249,7 +263,7 @@
           <field name="authFlowId">
             <default-field title="Provider">
               <drop-down allow-empty="false">
-                <list-options list="siteInfo.ssoFlows" key="${flowId}" text="${flowId}"/>
+                <list-options list="siteInfo.ssoFlows" key="${flowId}" text="${name || flowId}"/>
               </drop-down>
             </default-field>
           </field>
