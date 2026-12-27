@@ -393,7 +393,7 @@
             </default-field>
           </field>
           <field name="submitAction">
-            <default-field title="${view.post.accepted ? 'Clear the accepted answer' : 'Accept an answer'}">
+            <default-field title="${ec.l10n.localize(view.post.accepted ? 'Clear the accepted answer' : 'Accept an answer')}">
               <submit/>
             </default-field>
           </field>
