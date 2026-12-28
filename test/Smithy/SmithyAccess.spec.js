@@ -245,6 +245,54 @@ feature("code needs a Developer, settings a Maintainer and ownership an Owner: o
         ownerVisibility === "done"
     }
 })
+feature("a branch rule's form saves its protected files and shows them again, and an emptied field takes them out", {
+    when() {
+        const f = fixtures()
+        const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
+        const forms = ec.resource.script("component://mr-pass/screen/Smithy/SmithyForms.js")
+        const repositoryId = t.work.repositoryId
+        const tab = "/code/pass-sma/work/-/settings/branch-rules"
+        return as(MAINTAINER, () => {
+            const row = () => ec.entity.find("moqui.resource.GitBranchRule").condition({repositoryId, refPattern: "locked/*"}).disableAuthz().one()
+            const save = (branchRuleId, protectedPaths, operationId) => ({
+                ...f.post(SITE, HOST, "storeBranchRule", {
+                    repositoryId,
+                    branchRuleId,
+                    refPattern: "locked/*",
+                    requireMergeRequest: "true",
+                    protectedPaths,
+                    operationId,
+                    returnTo: tab
+                }),
+                paths: row()?.protectedPaths
+            })
+            const made = save("", "ci.xml, docs/*", "pass-sma-locked-1")
+            const id = row().branchRuleId
+            // the tab's own view, with no screen rendered: this rule's part of it
+            const html = String(
+                forms.repositorySettings(smithy.repositoryShell(SITE, repositoryId, "/code", tab), {smithy: "/code", account: "/account"}, {authenticated: true}, tab, "branch-rules").html
+            )
+            const shown = html.split("<article").find(part => part.includes('id="SmithyRule_' + id + '"')) || ""
+            return {
+                made,
+                line: shown.includes("Protected files: ci.xml, docs/*"),
+                field: (shown.match(/<input[^>]*name="protectedPaths"[^>]*>/) || [""])[0],
+                hint: shown.includes("needs a Maintainer to approve its newest commit"),
+                emptied: save(id, "", "pass-sma-locked-2")
+            }
+        })
+    },
+    then({made, line, field, hint, emptied}) {
+        made.status === 303
+        made.flash.notice === "The branch rule was saved."
+        made.paths === "ci.xml,docs/*"
+        line === true
+        field.includes('value="ci.xml, docs/*"')
+        hint === true
+        emptied.flash.notice === "The branch rule was saved."
+        emptied.paths == null
+    }
+})
 feature("a tab is shown to the role that may use it, and Settings is Not Found for anyone else", {
     when() {
         const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
