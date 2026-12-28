@@ -1061,7 +1061,8 @@ methods. A `SmithyMergeRequest` row beside it holds the site, the conversation t
     `pipeline.rerun` `rerunPipelineRun`, `job.retry` `retryJobRun`, and the rest), so the confirmed address, the gate
     and the roles are the ones a page has. A read is allowed and says Smithy keeps the repository. One write is
     allowed: `commitStatus.create`, an outside CI's status, for which the framework needs the push right and refuses
-    the contexts Smithy reserves;
+    the contexts Smithy reserves. `deployment.approver`, which is no write, asks whether Smithy takes a deployment's
+    decision from an account (§10, Deploy environments);
   - the framework's review threads (REST `git/{id}/mergeRequests/{n}/threads` and `…/resolve`) are Mantle's, through
     `git-server` `review-thread-service` (`mantle.work.GitServices.handle#GitReviewThread`: find, comment, resolve).
     It checks the caller's view first, binds a thread to the merge request its path names (a thread of another one
@@ -1365,11 +1366,16 @@ web address for a remote frontend), where their approval of the lease deploys it
 approves it (`vaultApproverRequired`). An approver group an operator sets on an environment in the server's own tools stays
 through an edit here, and no page or operation of Smithy names it; the framework's git REST (F9) names it to a Maintainer
 and tells any other account that may view the repository that one is set, as with a branch rule's groups (§5.4). Who
-decides a deployment is the git host's answer alone (`find#GitDeploymentDeciders`): with no group a Maintainer who did not
+decides a deployment is the git host's answer (`find#GitDeploymentDeciders`): with no group a Maintainer who did not
 ask, with one its members who view the repository and did not ask, whatever their role here (decided with the user, Dec 28,
-2026), and for managed instances also a member of their environment's group. The same people are told that a deployment
+2026), and for managed instances also a member of their environment's group. The git host counts only those whose writes
+Smithy takes (§5.5: a confirmed address and no suspension on the site), which it asks of Smithy (`check#RestWrite`,
+`deployment.approver`). The same people are told that a deployment
 waits, may read its page (and in Deployments, below a Developer's role, those that wait for them), are offered Approve
-and Refuse, and with a lease go on to the lease dialog where they are the vault's approvers. Anyone else, a Maintainer
+and Refuse, and with a lease go on to the lease dialog where they are the vault's approvers. With pipelines turned off its
+page stays there for them (`decides`), as for the Maintainers. An operator of the site, an Owner on the pages only (§5.2,
+row 5), is not one the git host knows: where the environment has no group they decide on the page as a Maintainer does, and
+are neither told of it nor an opener of its lease. Anyone else, a Maintainer
 too, reads that the site's operators chose who approves (`approversChosen`) and that it waits. Cancel is as without a
 group. Only a member turns off the environment's approval or deletes the environment (`approvalKept` says that the caller is
 none).
@@ -2491,7 +2497,7 @@ Refined in DG10. `storeCiEnvironment` (DG5, 14) takes its target fields from thi
 | # | Operation | Service | Route | Input | Result | Refusals | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `findDeployments` | P `find#Deployments` | GET `r/{id}/deployments` | `repositoryId`, `environmentId`, `limit`, `cursor` | `deploymentList` (`deploymentId`, `environmentName`, `commitId`, `runNum`, `state`, `requestedBy`, `decidedBy`, `createdAt`, `finishedAt`), `nextCursor` | | Developer; one who decides, those that wait for them |
-| 2 | `getDeployment` | P `get#Deployment` | GET `r/{id}/deployments/{deploymentId}` | `repositoryId`, `deploymentId` | the row of 1 with `resultText`, `approversChosen`, `capabilities` (`canDecide`) | | Developer, or who decides it |
+| 2 | `getDeployment` | P `get#Deployment` | GET `r/{id}/deployments/{deploymentId}` | `repositoryId`, `deploymentId` | the row of 1 with `resultText`, `approversChosen`, `capabilities` (`decides`, `canDecide`, `canCancel`) | | Developer, or who decides it |
 | 3 | `requestDeploy` | P `request#Deploy` | POST `r/{id}/deployments` | `repositoryId`, `environmentId`, `commitId` or `refName`, `operationId` | `deploymentId`, `runNum`, `state` | `Unprocessable` for a commit that is not on a protected branch or tag; `quotaExceeded` | Developer |
 | 4 | `decideDeploy` | P `decide#Deploy` | POST `r/{id}/deployments/{deploymentId}/decision` | `repositoryId`, `deploymentId`, `decision` (`approve`, `refuse`), `reason` | `state` | `Conflict` when it does not wait; `checksRequired` when the pipeline has not passed | Maintainer who did not ask, or a member of the approver group an operator set |
 

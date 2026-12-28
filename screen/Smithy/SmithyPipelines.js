@@ -74,8 +74,9 @@ function urlsOf(base, repositoryPath) {
 }
 /* A repository with pipelines turned off has none of their pages (design §1), but for its Maintainers, who still read what
  * has run (canViewPipelines). shell: the repository with the reader's capabilities, as getRepository answers. */
+const showsPipelines = shell => !!(shell.repository.features?.pipelines || shell.capabilities?.canViewPipelines)
 function requirePipelines(shell) {
-    if (!shell.repository.features?.pipelines && !shell.capabilities?.canViewPipelines) fail()
+    if (!showsPipelines(shell)) fail()
 }
 /* A whole number of a query parameter, or the fallback. */
 const whole = (name, fallback) => (/^[0-9]{1,12}$/.test(param(name) || "") ? Number(param(name)) : fallback)
@@ -758,14 +759,16 @@ function deployResult(pu, result) {
  * linked, who asked and who decided, why it failed (only what the authority gives the caller) and the target's result;
  * Approve and Refuse for who decides it (canDecide: a Maintainer who did not ask, or one of those the site's operators
  * chose; anyone else is told which of the two; Refuse with a reason, asked again on ?confirm=refuse), Cancel for who may
- * cancel it (canCancel; asked again on ?confirm=cancel). */
+ * cancel it (canCancel; asked again on ?confirm=cancel). With pipelines turned off it is there for who decides it (decides)
+ * as for the repository's Maintainers, without the links to the pages that are not theirs. */
 function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
-    requirePipelines(shell)
     if (!deploymentId) fail()
+    const listed = showsPipelines(shell)
     const c = contextOf(bases, siteInfo, self, shell.flash)
     const r = shell.repository
     const pu = urlsOf(c.base, r.repositoryPath)
-    const found = need("getDeployment", {siteId: shell.siteId, repositoryId: r.repositoryId, deploymentId})
+    const found = (listed ? need : maybe)("getDeployment", {siteId: shell.siteId, repositoryId: r.repositoryId, deploymentId})
+    if (!listed && !found?.capabilities?.decides) fail()
     const d = found.deployment
     const caps = found.capabilities || {}
     const lease = found.lease || null
@@ -805,7 +808,7 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
         d.refName ? h` · ${refText(d.refName)}` : ""
     }${d.commitId ? h` · <a href="${pu.u.commit(d.commitId)}"><code>${shortId(d.commitId)}</code></a>` : ""}${
         d.componentName ? " · component " + plain(d.componentName) : ""
-    } · <a href="${pu.deployments}">All deployments</a></p>${
+    }${listed ? h` · <a href="${pu.deployments}">All deployments</a>` : ""}</p>${
         d.approvalRequired ? h`<p id="SmithyDeploymentApproval">Needs ${approvalOf(d.approversChosen)}.</p>` : ""
     }${leaseText}${facts.length ? h`<p><small>${facts.join(" · ")}</small></p>` : ""}${
         d.message ? h`<p class="wrap" id="SmithyDeploymentMessage">${messageText(d.message)}</p>` : ""
@@ -842,7 +845,7 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
         step =>
             h`<li class="wrap smithy-step-${step.mark}"${attributes({"aria-current": step.mark === "now" ? "step" : null})}><strong>${step.label}</strong>${
                 step.text ? " · " + step.text : ""
-            }${step.run && d.runNum ? h` · <a href="${pu.run(d.runNum)}" id="SmithyDeploymentRun">run #${d.runNum}</a>` : ""}</li>`
+            }${step.run && d.runNum && listed ? h` · <a href="${pu.run(d.runNum)}" id="SmithyDeploymentRun">run #${d.runNum}</a>` : ""}</li>`
     )}</ol></section>`
     const refuseLink = h`<a href="${page}?confirm=refuse" id="SmithyDeployRefuse">Refuse</a>`
     const approveForm = button =>

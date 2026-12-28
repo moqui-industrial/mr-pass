@@ -6,7 +6,8 @@
 // the run linked, the lease of its target's token and Approve in the lease dialog and Refuse for an approver of the
 // vault, Cancel, the authority's message escaped, a refusal whose form the page does not show); Approve going on to the
 // framework's lease dialog; and Refuse and Cancel refused through Smithy/Do without their confirmation page's answer,
-// Refuse with it; where an operator set an approver group, what a Maintainer outside it reads and is not offered. The
+// Refuse with it; where an operator set an approver group, what a Maintainer outside it reads and is not offered, and
+// the page of one who decides it while pipelines are off. The
 // deployment shown is a row made here, since a spec cannot play the engine's runner; the routes are in
 // Smithy's spec, and Mantle's SmithyDeployments covers the rules behind the operations (who reads, decides and cancels).
 const fixtures = () => ec.resource.script("component://mr-pass/test/Smithy/SmithyFixtures.js")
@@ -307,9 +308,34 @@ feature("where an operator set an approver group a Maintainer outside it reads t
         })
         const detail = pipelines.deploymentPage(smithy.repositoryShell(SITE, s.repo, "/code", self), deploymentId, BASES, INFO, self).html
         const settings = pipelines.repositorySettings(smithy.repositoryShell(SITE, s.repo, "/code", tab), "", BASES, INFO, tab).html
-        return {detail, settings}
+        // pipelines off, to a reader who is no Maintainer: the page is there for a member of the group only
+        const shell = smithy.repositoryShell(SITE, s.repo, "/code", self)
+        const off = {
+            ...shell,
+            repository: {...shell.repository, features: {...shell.repository.features, pipelines: false}},
+            capabilities: {...shell.capabilities, canViewPipelines: false}
+        }
+        const page = () => {
+            try {
+                return pipelines.deploymentPage(off, deploymentId, BASES, INFO, self).html
+            } catch (error) {
+                return error.moquiErrorKind
+            }
+        }
+        const outside = page()
+        committed(() =>
+            system("create#moqui.security.UserGroupMember", {
+                userGroupId: "PSMD_APPROVERS", userId: ec.user.userId, fromDate: ec.user.nowTimestamp - 60000
+            })
+        )
+        login("john.doe")
+        return {detail, settings, outside, member: page()}
     },
-    then({detail, settings}) {
+    then({detail, settings, outside, member}) {
+        outside == "NotFound"
+        member.includes('id="Smithy_decideDeploy_approve"')
+        member.includes('id="SmithyDeployRefuse"')
+        !member.includes("All deployments")
         detail.includes('<p id="SmithyDeploymentApproval">Needs the approval of those the site&#39;s operators chose.</p>')
         detail.includes('id="SmithyDeployWaiting"')
         detail.includes("The site&#39;s operators chose who approves deployments to this environment")
