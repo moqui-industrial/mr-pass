@@ -727,7 +727,13 @@ function ruleFields(f, rule) {
             maxlength: 1000,
             hint: "The names of commit statuses, separated by commas."
         }
-    )}<fieldset><legend>Merge methods allowed (none checked: any)</legend>${METHODS.map(([value, text]) => check("allowedMergeMethods", text, methods.includes(value), value))}</fieldset>`
+    )}<fieldset><legend>Merge methods allowed (none checked: any)</legend>${METHODS.map(([value, text]) => check("allowedMergeMethods", text, methods.includes(value), value))}</fieldset>${input(f, "protectedPaths", ec.l10n.localize("Protected files"), {
+        value: listOf(rule.protectedPaths).join(", "),
+        maxlength: 1000,
+        hint: rule.pathApproversChosen
+            ? ec.l10n.localize("Names or patterns such as ci.xml, docs/*, separated by commas. The site's operators chose who approves a merge request that changes one.")
+            : ec.l10n.localize("Names or patterns such as ci.xml, docs/*, separated by commas. A merge request that changes one needs a Maintainer to approve its newest commit.")
+    })}`
 }
 /* A webhook's fields; its secret is write-only. */
 function hookFields(f, hook) {
@@ -840,6 +846,10 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
                     const f = formOf(c, "storeBranchRule", rule.branchRuleId)
                     const gone = formOf(c, "deleteBranchRule", rule.branchRuleId)
                     return h`<article class="card smithy-row" id="SmithyRule_${rule.branchRuleId}"><h3 class="wrap"><code>${rule.refPattern}</code></h3>${
+                        listOf(rule.protectedPaths).length
+                            ? h`<p class="wrap"><small>${ec.l10n.localize("Protected files")}: ${listOf(rule.protectedPaths).join(", ")}</small></p>`
+                            : ""
+                    }${
                         closed
                             ? ""
                             : h`<details${attributes({open: !!f.error})}><summary>Edit</summary>${open(c, f, {plain: true})}${common}${hidden("branchRuleId", rule.branchRuleId)}${hidden(
@@ -1383,11 +1393,11 @@ const DO = {
         notice: () => "The members were saved."
     },
     storeBranchRule: {
-        fields: ["repositoryId", "branchRuleId", "refPattern", "requiredStatusContexts", "operationId"],
+        fields: ["repositoryId", "branchRuleId", "refPattern", "requiredStatusContexts", "protectedPaths", "operationId"],
         flags: ["allowForcePush", "allowDelete", "requireMergeRequest", "dismissStaleApprovals", "excludePusherApprovals"],
         numbers: ["requiredApprovals"],
         lists: ["allowedMergeMethods"],
-        notice: () => "The branch rule was saved."
+        notice: result => "The branch rule was saved." + (result.warning ? " " + result.warning : "")
     },
     deleteBranchRule: {fields: ["repositoryId", "branchRuleId"], notice: () => "The branch rule was deleted."},
     storeWebhook: {

@@ -606,7 +606,10 @@ when not smithy.known:    the rights today's rule gives by project roles (view, 
   nothing else.
 - `AUTHZT_NONE` lets other grants decide, as today, so `ADMIN` keeps all.
 - Branch rules narrow create, update and delete further in the framework, as today. Smithy leaves
-  `GitBranchRule.pushUserGroupId` empty: public roles are not user groups.
+  `GitBranchRule.pushUserGroupId` and `pathApproverGroupId` empty: public roles are not user groups. A Maintainer (the
+  delete right) then approves a change of a rule's protected files. A group an operator sets in the server's own tools
+  stays through an edit here, and no page or answer names it: the form and a merge request that waits say only that the
+  site's operators chose who approves.
 - A push to `refs/for/*` needs VIEW only (F5). The confirmed address and the limits for it are checked by the
   pre-receive rule of §5.5.
 
@@ -1371,7 +1374,7 @@ does not reach is absent.
 | --- | --- | --- | --- | --- |
 | General | Maintainer | name, description, default branch, default merge method, the features (issues, merge requests, pipelines, forum, docs), the docs directory | `getRepository`, `updateRepository` | DG2 |
 | Members | Maintainer reads, Owner changes | members of the repository and those inherited from its groups; add by handle, role, end date | `findRepositoryMembers`, `setRepositoryMember` | DG2 |
-| Branch rules | Maintainer | each rule: pattern, force push, delete, require a merge request, approvals, dismiss stale approvals, required contexts, merge methods | `getBranchRules`, `storeBranchRule`, `deleteBranchRule` | DG2 |
+| Branch rules | Maintainer | each rule: pattern, force push, delete, require a merge request, approvals, dismiss stale approvals, required contexts, merge methods, protected files (patterns such as `ci.xml, docs/*`: a merge request that changes one needs a Maintainer to approve its newest commit) | `getBranchRules`, `storeBranchRule`, `deleteBranchRule` | DG2 |
 | Webhooks | Maintainer | URL, events, active, the last delivery; Test; deliveries | `findWebhooks`, `storeWebhook`, `deleteWebhook`, `testWebhook`, `findWebhookDeliveries` | DG2 |
 | Mirrors | Maintainer | each push mirror: URL, refs, delete refs, enabled, has a credential, the last push, its result and error, the next attempt; add and edit (an https URL with no credential, username and secret apart, the secret write-only), Delete asked again, Push now. The framework's mirrors (F6), stored as the Maintainer, whose right is checked at each push (a mirror whose giver is no longer a Maintainer pauses); a new destination (scheme, host, port, user, host key) needs the secret again (`secretRequired`); a failure is told to the repository's Maintainers and Owners | `findMirrors`, `storeMirror`, `deleteMirror`, `pushMirror` | DG8 |
 | Pipelines | Maintainer | secrets (names and scopes; a value is write-only), environments, the pools in use | `findCiSecrets`, `storeCiSecret`, `deleteCiSecret`, `findCiEnvironments`, `storeCiEnvironment`, `deleteCiEnvironment`, `getPipelineSettings` | DG5/DG10 |
@@ -2316,8 +2319,8 @@ Notes for DG1:
 | 18 | `deleteRepository` | S `delete#Repository` | DELETE `r/{id}` | `repositoryId`, `confirmPath`, `expectedRevision` | `deleted` (N-DELETE) | `Conflict` with forks or release assets | Owner |
 | 19 | `findRepositoryMembers` | S `find#RepositoryMembers` | GET `r/{id}/members` | `repositoryId`, `limit`, `cursor` | `memberList` of `member` (inherited ones included), `nextCursor` | | Maintainer (reads; an Owner changes, 20) |
 | 20 | `setRepositoryMember` | S `set#RepositoryMember` | PATCH `r/{id}/members/{handle}` | `repositoryId`, `handle`, `role`, `thruDate`, `expectedRevision` | `member` | `Unprocessable` for an unknown handle | Owner |
-| 21 | `getBranchRules` | S `get#BranchRules` | GET `r/{id}/branch-rules` | `repositoryId` | `ruleList` (`branchRuleId`, `refPattern`, `allowForcePush`, `allowDelete`, `requireMergeRequest`, `requiredApprovals`, `dismissStaleApprovals`, `requiredStatusContexts`, `allowedMergeMethods`) | | Maintainer |
-| 22 | `storeBranchRule` | S `store#BranchRule` | POST `r/{id}/branch-rules` | `repositoryId`, `branchRuleId`, the fields of 21, `operationId` | `branchRuleId` | `repositoryArchived` | Maintainer |
+| 21 | `getBranchRules` | S `get#BranchRules` | GET `r/{id}/branch-rules` | `repositoryId` | `ruleList` (`branchRuleId`, `refPattern`, `allowForcePush`, `allowDelete`, `requireMergeRequest`, `requiredApprovals`, `dismissStaleApprovals`, `excludePusherApprovals`, `requiredStatusContexts`, `allowedMergeMethods`, `protectedPaths`, `pathApproversChosen`: an operator set the group that approves these) | | Maintainer |
+| 22 | `storeBranchRule` | S `store#BranchRule` | POST `r/{id}/branch-rules` | `repositoryId`, `branchRuleId`, the fields of 21 but `pathApproversChosen` (`protectedPaths` not named stays, empty is taken out), `operationId` | `branchRuleId`, `warning` (it protects files and does not require a merge request) | `repositoryArchived` | Maintainer |
 | 23 | `deleteBranchRule` | S `delete#BranchRule` | DELETE `r/{id}/branch-rules/{branchRuleId}` | `repositoryId`, `branchRuleId` | `deleted` | | Maintainer |
 | 24 | `findWebhooks` | S `find#Webhooks` | GET `r/{id}/webhooks` | `repositoryId` | `webhookList` (`webhookId`, `url`, `events`, `active`, `description`, `lastDeliveryDate`, `lastDeliveryStatus`, `hasSecret`) | | Maintainer |
 | 25 | `storeWebhook` | S `store#Webhook` | POST `r/{id}/webhooks` | `repositoryId`, `webhookId`, `url`, `events`, `secret`, `active`, `description`, `operationId` | `webhookId` | `Unprocessable` for a URL the outbound rules refuse | Maintainer |
