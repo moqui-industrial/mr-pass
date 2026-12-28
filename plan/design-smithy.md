@@ -608,8 +608,9 @@ when not smithy.known:    the rights today's rule gives by project roles (view, 
 - Branch rules narrow create, update and delete further in the framework, as today. Smithy leaves
   `GitBranchRule.pushUserGroupId` and `pathApproverGroupId` empty: public roles are not user groups. A Maintainer (the
   delete right) then approves a change of a rule's protected files. A group an operator sets in the server's own tools
-  stays through an edit here, and no page or answer names it: the form and a merge request that waits say only that the
-  site's operators chose who approves.
+  stays through an edit here, and no page or operation of Smithy names it: the form and a merge request that waits say
+  only that the site's operators chose who approves. The framework's git REST (F9) names the groups to who has the delete
+  right (a Maintainer) and tells any other account that may view the repository that one is set.
 - A push to `refs/for/*` needs VIEW only (F5). The confirmed address and the limits for it are checked by the
   pre-receive rule of §5.5.
 
