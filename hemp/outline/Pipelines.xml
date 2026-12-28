@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1kd3" kind="form" label="Request deploy">
             <interaction>an environment and a branch</interaction>
             <response>it goes on once the pipeline has passed and, where the environment asks for it, a maintainer
-                other than the one who asked approved it</response>
+                other than the one who asked, or one of those the site's operators chose, approved it</response>
             <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>
             <link type="implements" artifact="transition:component://mr-pass/screen/Smithy/Do.xml#requestDeploy:post"/>
         </element>
@@ -62,7 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e71rj" kind="form" label="Approve and deploy, Refuse, Cancel">
             <shows>the steps, and why it waits or failed; Approve and Refuse only for a maintainer who did not ask
-                for it</shows>
+                for it, or, where the site's operators chose who approves, for one of those; to anyone else, which of the
+                two decides it</shows>
             <response>where the access to the target is kept in a vault, one who may approve its use opens it for
                 this deployment only</response>
             <link type="designs" ref="framework:story/GitHosting#atig8" pin="00692efa"/>

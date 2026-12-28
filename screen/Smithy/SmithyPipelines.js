@@ -627,11 +627,15 @@ const DEPLOY_ENDED = ["deployed", "failed", "refused", "cancelled"]
 const deployStateText = state => DEPLOY_STATE_TEXT[state] || plain(state)
 const deployChip = (state, id) => h`<strong class="smithy-chip"${attributes({id: id || null})}>${deployStateText(state)}</strong>`
 const handleText = handle => (handle ? "@" + plain(handle) : "")
+/* Who approves the deployments to an environment, in a sentence that names no group: a Maintainer, or those the site's
+ * operators chose (chosen, the authority's approversChosen). */
+const approvalOf = chosen => (chosen ? "the approval of those the site's operators chose" : "a Maintainer's approval")
 const DEPLOY_PAGE = 20
 
 /* Deployments (design §10 Deploy environments), at -/pipelines/deployments: a repository's deployments, newest first, a page
  * at a time (?pageIndex=), each with its environment, commit, branch, state, who asked and its dates; Request deploy for a
- * Developer (canDeploy). The read is a Developer's: who may not read it gets the authority's refusal. */
+ * Developer (canDeploy). The read is a Developer's, and theirs who have a deployment here to decide: who may not read it
+ * gets the authority's refusal. */
 function deployments(shell, bases, siteInfo, self) {
     requirePipelines(shell)
     const c = contextOf(bases, siteInfo, self, shell.flash)
@@ -664,7 +668,7 @@ function deployments(shell, bases, siteInfo, self) {
     }
 }
 /* Request deploy (design §10): an environment of the repository and a branch, whose head commit is deployed once the
- * environment's pipeline passed for it (and, where it needs one, a Maintainer approved it), for who may ask (canDeploy). */
+ * environment's pipeline passed for it (and, where it needs one, it was approved), for who may ask (canDeploy). */
 function deployForm(c, shell, pu, found) {
     if (!found.canDeploy) return ""
     const r = shell.repository
@@ -679,7 +683,15 @@ function deployForm(c, shell, pu, found) {
         f,
         "environmentId",
         "Environment",
-        environments.map(env => [env.environmentId, plain(env.name) + (env.approvalFor === "every" ? " (a Maintainer approves each deployment)" : "")])
+        environments.map(env => [
+            env.environmentId,
+            plain(env.name) +
+                (env.approvalFor !== "every"
+                    ? ""
+                    : env.approversChosen
+                      ? " (each deployment is approved by those the site's operators chose)"
+                      : " (a Maintainer approves each deployment)")
+        ])
     )}${input(f, "refName", "Branch", {
         value: r.defaultBranch || "main",
         required: true,
@@ -744,7 +756,8 @@ function deployResult(pu, result) {
 }
 /* DeploymentDetail (design §10), at -/pipelines/deployments/<deploymentId>: the deployment's header and steps with its run
  * linked, who asked and who decided, why it failed (only what the authority gives the caller) and the target's result;
- * Approve and Refuse for an approver (canDecide; Refuse with a reason, asked again on ?confirm=refuse), Cancel for who may
+ * Approve and Refuse for who decides it (canDecide: a Maintainer who did not ask, or one of those the site's operators
+ * chose; anyone else is told which of the two; Refuse with a reason, asked again on ?confirm=refuse), Cancel for who may
  * cancel it (canCancel; asked again on ?confirm=cancel). */
 function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
     requirePipelines(shell)
@@ -773,12 +786,12 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
     const approversText = approvers =>
         approvers.length
             ? approvers.map(handleText).join(", ")
-            : "none of this repository's Maintainers other than who asked is one, until a manager of the vault adds one"
+            : "none of those who may approve this deployment is one, until a manager of the vault adds one"
     const leaseText = lease
         ? h`<p class="wrap" id="SmithyDeploymentLease">Its target's token opens under lease <code>${lease.leaseId}</code>, ${
               lease.state === "waiting"
                   ? "which waits for an approver of the environment's vault" +
-                    // who they are is a Maintainer's to read
+                    // who they are is told to a Maintainer, or to those the site's operators chose where they did
                     (Array.isArray(lease.approvers) ? ": " + approversText(lease.approvers) : "") +
                     "."
                   : lease.state === "open"
@@ -793,7 +806,7 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
     }${d.commitId ? h` · <a href="${pu.u.commit(d.commitId)}"><code>${shortId(d.commitId)}</code></a>` : ""}${
         d.componentName ? " · component " + plain(d.componentName) : ""
     } · <a href="${pu.deployments}">All deployments</a></p>${
-        d.approvalRequired ? h`<p id="SmithyDeploymentApproval">Needs a Maintainer's approval.</p>` : ""
+        d.approvalRequired ? h`<p id="SmithyDeploymentApproval">Needs ${approvalOf(d.approversChosen)}.</p>` : ""
     }${leaseText}${facts.length ? h`<p><small>${facts.join(" · ")}</small></p>` : ""}${
         d.message ? h`<p class="wrap" id="SmithyDeploymentMessage">${messageText(d.message)}</p>` : ""
     }</article>`
@@ -838,7 +851,7 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
             d.deploymentId
         )}${hidden("decision", "approve")}<p><button>${button}</button> ${refuseLink}</p></form>`
     // with a lease waiting: an approver of the vault goes on to the lease dialog (through Smithy/Do on this server, else by
-    // its link), where approving the lease deploys it; another Maintainer is told who approves it
+    // its link), where approving the lease deploys it; another who decides it is told who approves it
     const leaseWaiting = !!lease && lease.state === "waiting"
     const dialog = leaseWaiting && lease.canApprove ? forms.leaseDialog(lease.leaseId) : null
     const leaseApproval = () => {
@@ -852,9 +865,13 @@ function deploymentPage(shell, deploymentId, bases, siteInfo, self) {
             : h`${why}<p><a href="${dialog}" id="SmithyDeployLeaseDialog">Approve in the lease dialog</a> ${refuseLink}</p>`
     }
     const approval = waiting
-        ? h`<section role="status" class="card" id="SmithyDeployWaiting"><p>The pipeline passed. This deployment waits for a Maintainer's approval, never from who asked for it.</p>${
+        ? h`<section role="status" class="card" id="SmithyDeployWaiting"><p>The pipeline passed. This deployment waits for ${approvalOf(d.approversChosen)}, never from who asked for it.</p>${
               !caps.canDecide
-                  ? h`<p><small>A Maintainer of this repository other than who asked decides it.</small></p>`
+                  ? h`<p><small>${
+                        d.approversChosen
+                            ? "The site's operators chose who approves deployments to this environment, and you are not one who decides this one."
+                            : "A Maintainer of this repository other than who asked decides it."
+                    }</small></p>`
                   : leaseWaiting
                     ? leaseApproval()
                     : approveForm("Approve and deploy")
@@ -971,11 +988,16 @@ function environmentsSection(c, o) {
                 maxlength: 1000,
                 hint: "Branch names or patterns such as release/*, separated by spaces. Runs of a protected branch and of these get its secrets, and they deploy to it."
             }
-        )}${check(
-            "approvalRequired",
-            "Every deployment waits for a Maintainer's approval, and only an approved run gets its secrets. Without it only a deployment of a branch no rule protects waits.",
-            !!env?.approvalRequired
-        )}${input(
+        )}${
+            // where the operators chose who approves, turning the approval off is theirs (approvalKept: not the caller's)
+            env?.approvalRequired && env.approvalKept
+                ? h`${hidden("approvalRequired", "true")}<p><small>Every deployment waits for ${approvalOf(true)}, and only an approved run gets its secrets. One of them turns this off.</small></p>`
+                : check(
+                      "approvalRequired",
+                      `Every deployment waits for ${approvalOf(env?.approversChosen)}, and only an approved run gets its secrets. Without it only a deployment of a branch no rule protects waits.`,
+                      !!env?.approvalRequired
+                  )
+        }${input(
             f,
             "targetUrl",
             "Target URL",
@@ -1035,8 +1057,8 @@ function environmentsSection(c, o) {
             env.hasToken ? "In its vault (not shown)" : env.vaultId ? "Not in its vault yet" : "None"
         }</dd><dt>Required pipeline</dt><dd>${env.requiredPipeline ? plain(env.requiredPipeline) : "None"}</dd><dt>Approval</dt><dd>${
             env.approvalFor === "every"
-                ? "Every deployment waits for a Maintainer's approval"
-                : "Only a deployment of a branch no rule protects waits for a Maintainer's approval"
+                ? "Every deployment waits for " + approvalOf(env.approversChosen)
+                : "Only a deployment of a branch no rule protects waits for " + approvalOf(env.approversChosen)
         }</dd><dt>Data types</dt><dd>${
             (env.dataTypes || []).length ? env.dataTypes.map(plain).join(", ") : "The target's defaults"
         }</dd><dt>Branches allowed</dt><dd>${env.allowedRefs ? plain(env.allowedRefs) : "Protected branches only"}</dd><dt>Clone URL</dt><dd>${
@@ -1046,7 +1068,11 @@ function environmentsSection(c, o) {
                 ? h`<details${attributes({open: !!f.error})}><summary>Edit</summary>${open(c, f, {plain: true})}${o.common}${hidden("environmentId", env.environmentId)}${envFields(
                       f,
                       env
-                  )}${submit(ec.l10n.localize("Save environment"))}</details><p><a href="${o.tab}${query({deleteEnvironment: env.environmentId})}" aria-label="${ec.resource.expand("Delete the environment ${name}", "", {name: env.name})}">${ec.l10n.localize("Delete environment")}</a></p>`
+                  )}${submit(ec.l10n.localize("Save environment"))}</details>${
+                      env.approvalKept
+                          ? ""
+                          : h`<p><a href="${o.tab}${query({deleteEnvironment: env.environmentId})}" aria-label="${ec.resource.expand("Delete the environment ${name}", "", {name: env.name})}">${ec.l10n.localize("Delete environment")}</a></p>`
+                  }`
                 : ""
         }</article>`
     })
@@ -1076,7 +1102,7 @@ function groupSettings(shell, head, bases, siteInfo, self) {
     const environments = need("findCiEnvironments", {siteId: shell.siteId, groupId})
     const list = environments.environmentList || []
     const deleting = param("deleteEnvironment")
-    const doomed = deleting ? list.find(env => env.environmentId === deleting) : null
+    const doomed = deleting ? list.find(env => env.environmentId === deleting && !env.approvalKept) : null
     if (doomed && environments.canChange && !closed)
         return {
             html: h`${new Markup(head)}${confirmCard(c, "deleteCiEnvironment", {
@@ -1147,7 +1173,7 @@ function repositorySettings(shell, head, bases, siteInfo, self) {
         )
     const deletingEnv = param("deleteEnvironment")
     // a group's environment is its Owner's to delete, on the group's page
-    const doomedEnv = deletingEnv ? envList.find(env => env.environmentId === deletingEnv && !env.inherited) : null
+    const doomedEnv = deletingEnv ? envList.find(env => env.environmentId === deletingEnv && !env.inherited && !env.approvalKept) : null
     if (doomedEnv && environments.canChange && !closed)
         return page(
             confirmCard(c, "deleteCiEnvironment", {

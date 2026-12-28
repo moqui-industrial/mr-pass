@@ -6,7 +6,8 @@
 // the run linked, the lease of its target's token and Approve in the lease dialog and Refuse for an approver of the
 // vault, Cancel, the authority's message escaped, a refusal whose form the page does not show); Approve going on to the
 // framework's lease dialog; and Refuse and Cancel refused through Smithy/Do without their confirmation page's answer,
-// Refuse with it. The deployment shown is a row made here, since a spec cannot play the engine's runner; the routes are in
+// Refuse with it; where an operator set an approver group, what a Maintainer outside it reads and is not offered. The
+// deployment shown is a row made here, since a spec cannot play the engine's runner; the routes are in
 // Smithy's spec, and Mantle's SmithyDeployments covers the rules behind the operations (who reads, decides and cancels).
 const fixtures = () => ec.resource.script("component://mr-pass/test/Smithy/SmithyFixtures.js")
 const SITE = "PASS_SMITHY_DEPLOY"
@@ -251,7 +252,7 @@ feature("DeploymentDetail shows the steps with the run linked, its lease, the ap
         html.includes("<h2>Deployment to demo</h2>")
         html.includes('id="SmithyDeploymentState">Waiting for approval</strong>')
         html.includes("asked by @smddev")
-        html.includes(`<p id="SmithyDeploymentApproval">Needs a Maintainer's approval.</p>`)
+        html.includes('<p id="SmithyDeploymentApproval">Needs a Maintainer&#39;s approval.</p>')
         // the authority's message escaped; the steps, the pipeline passed with its run linked and the approval now
         html.includes("&lt;script&gt;alert(1)&lt;/script&gt; waits")
         !html.includes("<script>alert(1)")
@@ -278,5 +279,46 @@ feature("DeploymentDetail shows the steps with the run linked, its lease, the ap
         refused.flash.notice === "The deployment was refused."
         after === "refused"
         failed === "done done ended ended"
+    }
+})
+feature("where an operator set an approver group a Maintainer outside it reads that the operators chose who approves, and is offered neither the decision nor the approval's end", {
+    when() {
+        const f = fixtures()
+        const {smithy, pipelines} = scripts()
+        const tab = R + "/-/settings/pipelines"
+        const deploymentId = "PSMD_DEP2"
+        const self = R + "/-/pipelines/deployments/" + deploymentId
+        const system = (name, parameters) => ec.service.sync().name(name).parameters(parameters).disableAuthz().call()
+        committed(() => {
+            system("create#moqui.security.UserGroup", {userGroupId: "PSMD_APPROVERS", description: "PSMD_APPROVERS"})
+            system("update#moqui.resource.GitCiEnvironment", {gitCiEnvironmentId: s.environmentId, approverUserGroupId: "PSMD_APPROVERS"})
+            system("create#moqui.resource.GitDeployment", {
+                deploymentId,
+                repositoryId: s.repo,
+                gitCiEnvironmentId: s.environmentId,
+                environmentName: "demo",
+                commitId: s.commit,
+                refName: "refs/heads/main",
+                statusId: "GdpWaitingApproval",
+                approvalRequired: "Y",
+                requestedByUserId: userIdOf(DEV),
+                createdDate: ec.user.nowTimestamp
+            })
+        })
+        const detail = pipelines.deploymentPage(smithy.repositoryShell(SITE, s.repo, "/code", self), deploymentId, BASES, INFO, self).html
+        const settings = pipelines.repositorySettings(smithy.repositoryShell(SITE, s.repo, "/code", tab), "", BASES, INFO, tab).html
+        return {detail, settings}
+    },
+    then({detail, settings}) {
+        detail.includes('<p id="SmithyDeploymentApproval">Needs the approval of those the site&#39;s operators chose.</p>')
+        detail.includes('id="SmithyDeployWaiting"')
+        detail.includes("The site&#39;s operators chose who approves deployments to this environment")
+        !detail.includes("Smithy_decideDeploy")
+        !detail.includes('id="SmithyDeployRefuse"')
+        detail.includes('id="SmithyDeployCancel"')
+        settings.includes("<dd>Every deployment waits for the approval of those the site&#39;s operators chose</dd>")
+        settings.includes('<input type="hidden" name="approvalRequired" value="true">')
+        !settings.includes("deleteEnvironment=" + s.environmentId)
+        !(detail + settings).includes("PSMD_APPROVERS")
     }
 })

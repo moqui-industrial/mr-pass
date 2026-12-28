@@ -1348,7 +1348,7 @@ commit with no passed run of the pipeline, is the framework's. **Operations** `f
 `cancelDeploy`. Refined in DG10.
 
 **Settings › Pipelines › Environments** (Maintainer): each environment's name, target URL, whether its vault holds its token,
-required pipeline, who waits for a Maintainer's approval (every deployment, or only one of a branch no rule protects), data types, allowed branches, clone URL and last deployment; add and
+required pipeline, what waits for an approval (every deployment, or only one of a branch no rule protects) and whose, data types, allowed branches, clone URL and last deployment; add and
 edit (an https target and a clone URL with no user part, and the vault of the target's token, an operational vault the
 Maintainer is a member of: the token is that vault's item bound to `GitCiEnvironment:<environmentId>:targetToken`,
 made by a member in their client, and no field takes it; plans/archive/Vault-Instances.md §4.6 of mr-moqui), Delete asked
@@ -1359,12 +1359,20 @@ deployments, newest first, a page at a time (environment, commit, branch, state,
 waiting for approval, deploying, the end), who asked and who decided, the authority's message when it gives one, the
 target's result; Approve and Refuse (with a reason, asked again) for an approver (`canDecide`), Cancel (asked again)
 where `canCancel`. A deployment whose environment's vault holds the target's token has a lease (`lease`: waiting for an
-approver of the vault, named; approved and by whom; ended), and approving it is opening the lease: Approve takes a
-Maintainer with the vault's approve role on to the framework's lease dialog (System › Vaults › Lease, at the authority's
-web address for a remote frontend), where their approval of the lease deploys it; any other Maintainer is told who
+approver of the vault, named; approved and by whom; ended), and approving it is opening the lease: Approve takes one
+who decides it and has the vault's approve role on to the framework's lease dialog (System › Vaults › Lease, at the authority's
+web address for a remote frontend), where their approval of the lease deploys it; another who decides it is told who
 approves it (`vaultApproverRequired`). An approver group an operator sets on an environment in the server's own tools stays
 through an edit here, and no page or operation of Smithy names it; the framework's git REST (F9) names it to a Maintainer
-and tells any other account that may view the repository that one is set, as with a branch rule's groups (§5.4).
+and tells any other account that may view the repository that one is set, as with a branch rule's groups (§5.4). Who
+decides a deployment is the git host's answer alone (`find#GitDeploymentDeciders`): with no group a Maintainer who did not
+ask, with one its members who view the repository and did not ask, whatever their role here (decided with the user, Dec 28,
+2026), and for managed instances also a member of their environment's group. The same people are told that a deployment
+waits, may read its page (and in Deployments, below a Developer's role, those that wait for them), are offered Approve
+and Refuse, and with a lease go on to the lease dialog where they are the vault's approvers. Anyone else, a Maintainer
+too, reads that the site's operators chose who approves (`approversChosen`) and that it waits. Cancel is as without a
+group. Only a member turns off the environment's approval or deletes the environment (`approvalKept` says that the caller is
+none).
 **Without JavaScript** all of it.
 
 ## 11. Settings, account and import
@@ -2412,8 +2420,8 @@ Refined in DG5.
 | 10 | `findCiSecrets` | P `find#Secrets` | GET `r/{id}/ci-secrets` | `repositoryId` | `secretList` (`secretId`, `name`, `scope`, `environmentName`, `createdAt`, `lastUsedAt`) | | Maintainer |
 | 11 | `storeCiSecret` | P `store#Secret` | POST `r/{id}/ci-secrets` | `repositoryId`, `secretId`, `name`, `value`, `scope`, `environmentId`, `operationId` | `secretId` | `nameTaken` | Maintainer |
 | 12 | `deleteCiSecret` | P `delete#Secret` | DELETE `r/{id}/ci-secrets/{secretId}` | `repositoryId`, `secretId` | `deleted` | | Maintainer |
-| 13 | `findCiEnvironments` | P `find#Environments` | GET `r/{id}/ci-environments` | `repositoryId` | `environmentList` (`environmentId`, `name`, `targetUrl`, `requiredPipeline`, `approvalRequired`, `vaultId` (a Maintainer's), `hasToken`, `lastCommitId`, `lastDeployAt`) | | Developer |
-| 14 | `storeCiEnvironment` | P `store#Environment` | POST `r/{id}/ci-environments` | `repositoryId`, `environmentId`, `name`, `operationId`, and from DG10 `targetUrl`, `vaultId` (no `token`: the token is an item of that vault), `requiredPipeline`, `approvalRequired` | `environmentId` | `nameTaken` | Maintainer |
+| 13 | `findCiEnvironments` | P `find#Environments` | GET `r/{id}/ci-environments` | `repositoryId` | `environmentList` (`environmentId`, `name`, `targetUrl`, `requiredPipeline`, `approvalRequired`, `approversChosen`, `approvalKept`, `vaultId` (a Maintainer's), `hasToken`, `lastCommitId`, `lastDeployAt`) | | Developer |
+| 14 | `storeCiEnvironment` | P `store#Environment` | POST `r/{id}/ci-environments` | `repositoryId`, `environmentId`, `name`, `operationId`, and from DG10 `targetUrl`, `vaultId` (no `token`: the token is an item of that vault), `requiredPipeline`, `approvalRequired` | `environmentId` | `nameTaken`; `accessDenied` for the approval turned off by one outside the approver group an operator set | Maintainer |
 | 15 | `deleteCiEnvironment` | P `delete#Environment` | DELETE `r/{id}/ci-environments/{environmentId}` | `repositoryId`, `environmentId` | `deleted` | `Conflict` with a secret scoped to it | Maintainer |
 | 16 | `getPipelineSettings` | P `get#Settings` | GET `pipeline-settings` | `repositoryId` or `groupId` | `poolList` (`runnerPoolId`, `description`, `trusted`; the pools an operator allowed), `runnerPoolId`, `outsideRunnerPoolId`, `inheritedFromPath`, `usage` (`minutesUsed`, `runnerMinutesMonthly`, `periodKey`), `revision` | | Maintainer |
 | 17 | `storePipelineSettings` | P `store#Settings` | PATCH `pipeline-settings` | `groupId`, `runnerPoolId`, `outsideRunnerPoolId`, `expectedRevision` | `revision` | `Unprocessable` for a pool the group may not use | Owner |
@@ -2482,10 +2490,10 @@ Refined in DG10. `storeCiEnvironment` (DG5, 14) takes its target fields from thi
 
 | # | Operation | Service | Route | Input | Result | Refusals | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `findDeployments` | P `find#Deployments` | GET `r/{id}/deployments` | `repositoryId`, `environmentId`, `limit`, `cursor` | `deploymentList` (`deploymentId`, `environmentName`, `commitId`, `runNum`, `state`, `requestedBy`, `decidedBy`, `createdAt`, `finishedAt`), `nextCursor` | | Developer |
-| 2 | `getDeployment` | P `get#Deployment` | GET `r/{id}/deployments/{deploymentId}` | `repositoryId`, `deploymentId` | the row of 1 with `resultText`, `capabilities` (`canDecide`) | | Developer |
+| 1 | `findDeployments` | P `find#Deployments` | GET `r/{id}/deployments` | `repositoryId`, `environmentId`, `limit`, `cursor` | `deploymentList` (`deploymentId`, `environmentName`, `commitId`, `runNum`, `state`, `requestedBy`, `decidedBy`, `createdAt`, `finishedAt`), `nextCursor` | | Developer; one who decides, those that wait for them |
+| 2 | `getDeployment` | P `get#Deployment` | GET `r/{id}/deployments/{deploymentId}` | `repositoryId`, `deploymentId` | the row of 1 with `resultText`, `approversChosen`, `capabilities` (`canDecide`) | | Developer, or who decides it |
 | 3 | `requestDeploy` | P `request#Deploy` | POST `r/{id}/deployments` | `repositoryId`, `environmentId`, `commitId` or `refName`, `operationId` | `deploymentId`, `runNum`, `state` | `Unprocessable` for a commit that is not on a protected branch or tag; `quotaExceeded` | Developer |
-| 4 | `decideDeploy` | P `decide#Deploy` | POST `r/{id}/deployments/{deploymentId}/decision` | `repositoryId`, `deploymentId`, `decision` (`approve`, `refuse`), `reason` | `state` | `Conflict` when it does not wait; `checksRequired` when the pipeline has not passed | Maintainer |
+| 4 | `decideDeploy` | P `decide#Deploy` | POST `r/{id}/deployments/{deploymentId}/decision` | `repositoryId`, `deploymentId`, `decision` (`approve`, `refuse`), `reason` | `state` | `Conflict` when it does not wait; `checksRequired` when the pipeline has not passed | Maintainer who did not ask, or a member of the approver group an operator set |
 
 141 operations: 16, 37, 15, 21, 17, 6, 16, 9 and 4.
 
