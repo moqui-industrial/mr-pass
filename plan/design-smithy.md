@@ -1362,7 +1362,10 @@ where `canCancel`. A deployment whose environment's vault holds the target's tok
 approver of the vault, named; approved and by whom; ended), and approving it is opening the lease: Approve takes a
 Maintainer with the vault's approve role on to the framework's lease dialog (System › Vaults › Lease, at the authority's
 web address for a remote frontend), where their approval of the lease deploys it; any other Maintainer is told who
-approves it (`vaultApproverRequired`). **Without JavaScript** all of it.
+approves it (`vaultApproverRequired`). An approver group an operator sets on an environment in the server's own tools stays
+through an edit here, and no page or operation of Smithy names it; the framework's git REST (F9) names it to a Maintainer
+and tells any other account that may view the repository that one is set, as with a branch rule's groups (§5.4).
+**Without JavaScript** all of it.
 
 ## 11. Settings, account and import
 
