@@ -346,7 +346,7 @@ queue and every customer and public knowledge source).
   the receiving facility. The RMA mail's link (`/support/CustomerReturn?token=`) shows the return, its label and tracking,
   takes evidence and a withdrawal before the goods are received.
 - **Help.** SupportHome and CustomerArticle read the published pages of the organization's customer and public knowledge
-  sources (a visitor only public ones); a rating counts once per page view, 30 in ten minutes per requester.
+  sources (a visitor only public ones), found by the words of their titles and texts, 120 searches in ten minutes for an account or, signed out, for an address; a rating counts once per page view, 30 in ten minutes per requester.
 - **Files.** Case files and return evidence are staged under `pass@media-root/support` and scanned as a bill is (PDF, PNG or
   JPEG, at most 10 MB); downloads go through the facade, which a remote frontend streams.
 

@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emosz" kind="form" label="Verify address">
             <interaction>the code from the mail, and a password of their choice</interaction>
             <response>the account opens, and an order placed as a guest with this address becomes the
-                account's</response>
+                account's; the page says that the address is verified and leads to signing in</response>
             <link type="designs" ref="mr-mantle:story/DiscussInForum#a1uiu" pin="77b0ab71"/>
             <link type="designs" ref="framework:story/SignIn#a75ic" pin="eb8d9959"/>
             <link type="designs" ref="story/DealAsCustomer#axaul" pin="8348db52"/>
