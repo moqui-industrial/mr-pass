@@ -462,3 +462,28 @@ feature(
         },
     },
 )
+
+feature("who has searched the help a lot is told to wait, on a page that still leads to Support", {
+    when() {
+        logout()
+        const {requesterKey} = ec.resource.script('component://framework/service/org/moqui/public/Account.js')
+        const search = () => render('Support/SupportHome', { q: 'zebra' })
+        const before = search()
+        for (let at = 0; at < 120; at++)
+            ec.service
+                .sync()
+                .name('org.moqui.public.AccountServices.record#Attempt')
+                .parameters({ input: { key: 'support-search:' + requesterKey(), limit: 120, windowMillis: 600000 } })
+                .disableAuthz()
+                .call()
+        const limited = search()
+        login('john.doe')
+        return { before, limited }
+    },
+    then({ before, limited }) {
+        before.html.includes('No article matches “zebra”') && !before.html.includes('searched a lot')
+        limited.html.includes('You have searched a lot just now. Try again in a few minutes.')
+        !limited.html.includes('No article matches') && !limited.html.includes('role="alert"')
+        limited.html.includes('id="HelpSearch"') && limited.html.includes('Still need help?') && limited.html.includes('Sign in')
+    },
+})

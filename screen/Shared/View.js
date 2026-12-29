@@ -468,6 +468,8 @@ const definitions = {
                 ),
                 field('expectedRevision', 'Preference revision', 'hidden'),
             ]),
+            // for an account that is no member of an open site (load)
+            form('joinSite', ec.l10n.localize('Join this community'), []),
             form('leaveSite', ec.l10n.localize('Leave this site'), [
                 field('expectedRevision', ec.l10n.localize('Membership revision'), 'hidden'),
             ]),
@@ -1580,15 +1582,17 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
             }
         }
     }
+    // the address was just confirmed (Register's save): the page says so, and its forms are done with
+    view.isVerified = name === 'Register' && !!parameters.verified && !identity?.authenticated && wasVerified()
+    if (view.isVerified) view.forms = []
     if (name === 'Settings' && identity?.authenticated) {
         view.formValues.storeProfile = { expectedRevision: 0 }
-        if (!identity.membershipState) {
-            view.forms = view.forms.filter((form) =>
-                ['endSession', 'manageAccount', 'startSso'].includes(form.op),
-            )
-            if (identity.site.registrationMode === 'open')
-                view.forms.push(form('joinSite', ec.l10n.localize('Join this community'), []))
-        }
+        const open = identity.site.registrationMode === 'open'
+        view.forms = view.forms.filter((form) =>
+            identity.membershipState
+                ? form.op !== 'joinSite'
+                : ['endSession', 'manageAccount', 'startSso', ...(open ? ['joinSite'] : [])].includes(form.op),
+        )
         if (identity.profile?.handle) {
             const profile = call('getProfile', {
                 siteId,
@@ -2316,6 +2320,13 @@ function save(name, siteId, parameters) {
         return { sentBack: true }
     }
 }
+/* That a code was accepted in this session, for the page after it: `?verified=true` alone says nothing, as anybody can send
+   a link with it. The page can be loaded again for ten minutes. */
+const VERIFIED = 'passAddressVerified'
+const setVerified = () => {
+    ec.web.sessionAttributes[VERIFIED] = String(Date.now())
+}
+const wasVerified = () => Date.now() - Number(ec.web?.sessionAttributes?.[VERIFIED] || 0) < 600000
 function saveForm(name, siteId, parameters) {
     const def = definitions[name]
     if (parameters.formAction === 'storeMounts')
@@ -2571,6 +2582,7 @@ function invitationResult(result, bases, origin) {
     load,
     save,
     savedPath,
+    setVerified,
     inputFor,
     preview,
     caseReplyPreview,
