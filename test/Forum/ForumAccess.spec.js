@@ -594,6 +594,12 @@ feature("a site owner publishes only a page of the site's publishing space", {
                 publishingWikiSpaceId: 'PASSOWNP',
                 expectedRevision: 1,
             })
+            // the owner is no staff: the wiki lets them into both spaces by rows of their own, so only the site's rule tells the two apart
+            for (const wikiSpaceId of ['PASSWIKI', 'PASSOWNP'])
+                ec.entity
+                    .makeValue('moqui.resource.wiki.WikiSpaceUser')
+                    .setAll({ wikiSpaceId, userId: ec.entity.find('moqui.security.UserAccount').condition('username', 'pass.access.bob').one().userId, allowView: 'Y', allowUpdate: 'Y' })
+                    .createOrUpdate()
             return {
                 other: published('PASSWIKI', 'Elsewhere'),
                 own: published('PASSOWNP', 'Owner guidelines'),
