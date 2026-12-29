@@ -86,27 +86,11 @@ function route(path) {
         screenParameters: { previewToken: parts[1], assetPath },
     }
 }
-/* The BOSS origins that may frame a preview (pass@preview-frame-origins, space or comma separated): https://host[:port],
- * or http on localhost, 127.0.0.1 or a *.localhost name, with :* for any port; anything else is left out. */
-function frameOrigins() {
-    const { addressOf, policyOrigin, WEB } = ec.resource.script(
-        'component://mr-pass/service/pass/WebAddress.js',
-    )
-    return String(ec.factory.getConfValue('pass@preview-frame-origins') || '')
-        .split(/[\s,]+/)
-        .map((origin) => origin.trim().replace(/\/$/, '').toLowerCase())
-        .filter((origin) => {
-            // :* is a policy's way to write any port, not an address's
-            const site = origin.replace(/:\*$/, '')
-            const found = policyOrigin(site, WEB) && addressOf(site, WEB)
-            if (!found || found.tail) return false
-            return (
-                found.scheme === 'https' ||
-                ['localhost', '127.0.0.1'].includes(found.host) ||
-                found.host.endsWith('.localhost')
-            )
-        })
-}
+/* The BOSS origins that may frame a preview (pass@preview-frame-origins). */
+const frameOrigins = () =>
+    ec.resource
+        .script('component://mr-pass/screen/Shared/Headers.js')
+        .frameOrigins('pass@preview-frame-origins')
 /* The preview's response headers: no-store, noindex, no referrer, and its own CSP (a script only by nonce). */
 function headers(response, scriptNonce) {
     const origins = frameOrigins()

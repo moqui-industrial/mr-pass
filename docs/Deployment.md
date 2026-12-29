@@ -158,6 +158,26 @@ single-use exchange code. Configure allowed provider IDs in `pass-authority@sso-
 framework OIDC/OAuth facilities and account/second-factor policy. SAML remains unavailable where
 the framework package does not provide it.
 
+### Pages another site may show in a frame
+
+No PASS page may be shown in a frame, but for six when the frontend's `pass@frame-origins` names who may: Billing's `/Invoices`,
+Sales' `/CustomerQuotes`, Support's `/SupportHome`, `/MyCases` and `/MyReturns`, and Supplier's `/SupplierHome` (`FRAMED` in
+`screen/Shared/Headers.js`). It is for the village of mr-three, whose counters then show them in a window of their own
+(its `three@pass-window`), and is empty as shipped.
+
+- The setting is a list of origins, space or comma separated: `https://host[:port]`, or `http` on `localhost`, `127.0.0.1` or a
+  `*.localhost` name. Anything else in it is left out: a path, a pattern of hosts, `*`. A village on the site's own host is
+  another page to the browser too, so its origin is listed as well. Each frontend sends the headers of its own setting.
+- Every other page keeps `frame-ancestors 'none'`: signing in, the account, an invoice and its payment, checkout, and each of the
+  six whose address has a token. In a frame a link or a form that leads to another page opens a tab
+  (`screen/assets/pass/framed.js`).
+- Any script on a listed origin can show the six pages under content of its own. The one form of theirs that changes anything
+  signs the visitor out. List exact origins that you run.
+- The browser sends the session's cookie (`SameSite=Lax`) into a frame of the same site alone. With PASS and the village on two
+  hosts of one domain, who signed in on PASS in a tab sees their lists in the frame. On two domains the frame shows nobody signed
+  in: leave the window off, and the counters open a tab. On one host both share a session, and the frame's sandbox separates
+  nothing there.
+
 ## Shared appearance
 
 Smithy and its account pages load the local styles, icons and fonts under `/assets/pass/` on the public

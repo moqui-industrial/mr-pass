@@ -3,7 +3,8 @@
  * may change `cacheControl` (P3: public caching of the anonymous catalog routes, only for a request with no session or
  * signed-in user) or add a `formAction` source to the CSP (P5: the payment relay route, F37). The first route that
  * matches decides. A publicly cached answer varies by Cookie. Pass.xml applies this before any page renders; a page's own
- * headers still win. CC0 plus patent grant.
+ * headers still win. No page may be shown in a frame but those of FRAMED, by the origins of pass@frame-origins. CC0 plus
+ * patent grant.
  */
 /* default-src 'self' (SEC-PSF-04): what no other directive names (frames, fonts, connections, workers, manifests) comes
  * from the site alone, so injected markup loads no frame of another origin and sends nothing to one with fetch or CSS.
@@ -86,6 +87,47 @@ const ROUTES = [
         anonymousOnly: true,
     },
 ]
+/* The pages another origin of pass@frame-origins may show in a frame (mr-three's counters), by app and exact path within the
+ * mount: a customer's or supplier's own lists, which change nothing, and Support's help. A page is not framed until it is listed
+ * here, and nothing below one is. Never list what signs in, keeps an account, pays or checks out, nor a page that is all there is
+ * between a visitor and a change: whoever frames a page can lay their own over it. In a frame every link that leaves such a page
+ * opens a tab (assets/pass/framed.js). */
+const FRAMED = {
+    billing: ['/Invoices'],
+    sales: ['/CustomerQuotes'],
+    support: ['/SupportHome', '/MyCases', '/MyReturns'],
+    supplier: ['/SupplierHome'],
+}
+/* The origins a conf setting names for a page's frame-ancestors, space or comma separated: https://host[:port], or http on
+ * localhost, 127.0.0.1 or a *.localhost name, with :* for any port; anything else is left out. */
+function frameOrigins(setting) {
+    const { addressOf, policyOrigin, WEB } = ec.resource.script(
+        'component://mr-pass/service/pass/WebAddress.js',
+    )
+    return String(ec.factory.getConfValue(setting) || '')
+        .split(/[\s,]+/)
+        .map((origin) => origin.trim().replace(/\/$/, '').toLowerCase())
+        .filter((origin) => {
+            // :* is a policy's way to write any port, not an address's
+            const site = origin.replace(/:\*$/, '')
+            const found = policyOrigin(site, WEB) && addressOf(site, WEB)
+            if (!found || found.tail) return false
+            return (
+                found.scheme === 'https' ||
+                ['localhost', '127.0.0.1'].includes(found.host) ||
+                found.host.endsWith('.localhost')
+            )
+        })
+}
+/* The origins that may frame a request's page: none but for a page of FRAMED, and none for an address with a token of any
+ * name (SupplierHome takes a link's): who holds the address holds what it opens. */
+function framedBy(app, path, parameters) {
+    if (!Object.hasOwn(FRAMED, app || '') || !FRAMED[app].includes(path))
+        return []
+    if (Object.keys(parameters || {}).some((name) => /token/i.test(name)))
+        return []
+    return frameOrigins('pass@frame-origins')
+}
 /* The cookies of a session (the framework's, with the port last on a dev instance, and a servlet container's): a request with one is not anonymous. */
 const SESSION_COOKIES = /^(?:(?:__Host-)?moqui\.session(?:\.\d+)?|moquiSession|JSESSIONID)$/
 /* Whether this request is anonymous and session-less: no signed-in user and no session cookie. */
@@ -108,7 +150,9 @@ const csp = (policy) =>
         .map(([name, sources]) =>
             [
                 name,
-                ...sources,
+                ...(name === 'frame-ancestors' && policy.frameAncestors?.length
+                    ? policy.frameAncestors
+                    : sources),
                 ...(name === 'form-action' ? policy.formAction || [] : []),
                 ...(name === 'img-src' ? policy.imgSrc || [] : []),
             ].join(' '),
@@ -120,12 +164,15 @@ const logoOrigin = (logoUrl) =>
     ec.resource
         .script('component://mr-pass/service/pass/WebAddress.js')
         .policyOrigin(logoUrl) || undefined
-/* Set the headers of a request's route on the response, and answer the policy; logoUrl the site's brand logo. */
+/* Set the headers of a request's route on the response, and answer the policy (isFramed: another origin may frame the page);
+ * logoUrl the site's brand logo. */
 function apply(app, path, logoUrl) {
     const origin = logoOrigin(logoUrl)
+    const frameAncestors = framedBy(app, path, ec.web?.requestParameters)
     const policy = {
         ...policyOf(app, path, app ? anonymous() : false),
         ...(origin ? { imgSrc: [origin] } : {}),
+        ...(frameAncestors.length ? { frameAncestors, isFramed: true } : {}),
     }
     const response = ec.web?.response
     if (response) {
@@ -140,4 +187,14 @@ function apply(app, path, logoUrl) {
     }
     return policy
 }
-;({ ROUTES, policyOf, anonymous, csp, logoOrigin, apply })
+;({
+    ROUTES,
+    FRAMED,
+    policyOf,
+    frameOrigins,
+    framedBy,
+    anonymous,
+    csp,
+    logoOrigin,
+    apply,
+})

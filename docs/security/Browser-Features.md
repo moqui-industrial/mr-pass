@@ -32,6 +32,7 @@ JavaScript is off, the browser is too old for it, or it did not load, the part o
 | Smithy: code in color | Colors | Plain text |
 | A support request, feedback, a marketing form | A field that shows, or must be filled in, by the answer to another | Every field shows; the server applies the same rules when the form is sent |
 | Signing in, a problem report | Looks whether the page's session is still the browser's before it sends | The form is sent as it is, and the server refuses one from another session |
+| A customer's or supplier's list in a frame of the village (`assets/pass/framed.js`, where `pass@frame-origins` allows it) | Links to other pages open a tab | They are followed in the frame, where the browser shows an empty page. The village has a link to the page in a tab beside it |
 | Leaving for another site, where the server asks first (`webapp@leave-notice`) | A question that names the site | The link is followed: only a script can ask |
 
 ## What single functions need
