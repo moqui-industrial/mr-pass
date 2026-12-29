@@ -76,6 +76,10 @@
         <input type="hidden" name="formAction" value="joinSite">
         <button type="submit">${ec.l10n.localize('Join this site')}</button>
       </form>
+    <#elseif ec.web.parameters.verified>
+      <h1>${ec.l10n.localize('Your email is verified')}</h1>
+      <p role="status">${ec.l10n.localize('Sign in with your email and the password you chose.')}</p>
+      <p><a href="${loginHref}">${ec.l10n.localize('Sign in')}</a></p>
     <#elseif ec.web.parameters.saved || ec.web.parameters.token || ec.web.parameters.verify == '1' || view.refusedOp == 'verifyRegistration'>
       <h1>${ec.l10n.localize('Verify your email')}</h1>
       <p>${ec.l10n.localize('Enter the code from your email and choose a password.')}</p>
@@ -108,6 +112,6 @@
       </form>
       <p><a href="${registerHref}&amp;verify=1">${ec.l10n.localize('I already have a code')}</a></p>
     </#if>
-    <#if !siteInfo.authenticated><p>${ec.l10n.localize('Already have an account?')} <a href="${loginHref}">${ec.l10n.localize('Sign in')}</a></p></#if>
+    <#if !siteInfo.authenticated && !ec.web.parameters.verified><p>${ec.l10n.localize('Already have an account?')} <a href="${loginHref}">${ec.l10n.localize('Sign in')}</a></p></#if>
   </#if>
 </div>
