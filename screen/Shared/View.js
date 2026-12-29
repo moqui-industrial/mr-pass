@@ -1583,7 +1583,8 @@ function loadPage(name, siteId, parameters, bases, identity, scope) {
         }
     }
     // the address was just confirmed (Register's save): the page says so, and its forms are done with
-    if (name === 'Register' && parameters.verified && !identity?.authenticated) view.forms = []
+    view.isVerified = name === 'Register' && !!parameters.verified && !identity?.authenticated && wasVerified()
+    if (view.isVerified) view.forms = []
     if (name === 'Settings' && identity?.authenticated) {
         view.formValues.storeProfile = { expectedRevision: 0 }
         const open = identity.site.registrationMode === 'open'
@@ -2319,6 +2320,13 @@ function save(name, siteId, parameters) {
         return { sentBack: true }
     }
 }
+/* That a code was accepted in this session, for the page after it: `?verified=true` alone says nothing, as anybody can send
+   a link with it. The page can be loaded again for ten minutes. */
+const VERIFIED = 'passAddressVerified'
+const setVerified = () => {
+    ec.web.sessionAttributes[VERIFIED] = String(Date.now())
+}
+const wasVerified = () => Date.now() - Number(ec.web?.sessionAttributes?.[VERIFIED] || 0) < 600000
 function saveForm(name, siteId, parameters) {
     const def = definitions[name]
     if (parameters.formAction === 'storeMounts')
@@ -2574,6 +2582,7 @@ function invitationResult(result, bases, origin) {
     load,
     save,
     savedPath,
+    setVerified,
     inputFor,
     preview,
     caseReplyPreview,

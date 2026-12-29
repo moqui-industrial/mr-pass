@@ -75,13 +75,17 @@ feature("after the code of the mail was accepted the page says so and leads to s
     when({site, userId}) {
         const code = userId.padEnd(64, "0")
         sys(() => account(userId, code))
+        ec.web.sessionAttributes.remove("passAddressVerified")
+        // typed by hand it says nothing, as nothing was verified
+        const typed = page(site, "Register", {verified: "true"}).html
         const wrong = post(site, "Register", "verifyRegistration", {token: "0".repeat(64), newPassword: PASSWORD}),
             refused = page(site, "Register").html,
             sent = post(site, "Register", "verifyRegistration", {token: code, newPassword: PASSWORD, returnTo: "/account/Settings"}),
             told = page(site, "Register", {verified: "true"}).html
-        return {wrong, refused, sent, told, isOpen: sys(() => ec.entity.find("moqui.security.UserAccount").condition({userId}).one().disabled !== "Y")}
+        return {typed, wrong, refused, sent, told, isOpen: sys(() => ec.entity.find("moqui.security.UserAccount").condition({userId}).one().disabled !== "Y")}
     },
-    then({wrong, refused, sent, told, isOpen}) {
+    then({typed, wrong, refused, sent, told, isOpen}) {
+        statusOf(typed) == null && forms(typed).includes("PassRegisterBeginRegistration") && !typed.includes("Your email is verified")
         !wrong.location.includes("verified=")
         alertOf(refused) != null && forms(refused).includes("PassRegisterVerifyRegistration")
         isOpen && sent.location.endsWith("/account/Register?verified=true")
