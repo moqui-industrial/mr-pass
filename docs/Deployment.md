@@ -794,7 +794,8 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   issues and comments as they do to topics, and a held one shows "Waiting for review" to its author. A confidential
   issue is read by the Owners of the repository and of the groups above it, the site's operators, and its reporter
   (what was filed and the answers); for everyone else its number is Not Found. An Owner makes it public, or a public one
-  confidential, on the issue's page, which asks again first.
+  confidential, on the issue's page, which asks again first. A commit's `Fixes #12` closes a confidential issue only when
+  who pushes, or who merges, may read it.
 - **Merge requests.** A repository has them unless its Maintainer turns them off (Settings, General). One is opened from a
   branch (Branches, Compare, or `/-/merge-requests/new`), from a fork's branch (`<group>/<repository>:<branch>` as the
   source), by a push to `refs/for/<branch>` from any account that may view the repository, or by an edit on a file's
