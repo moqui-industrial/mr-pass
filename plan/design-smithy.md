@@ -935,9 +935,14 @@ post.
     whatever writes it: a move to another project or out of any, an issue marked with its task elsewhere, and another
     companion project for the repository are refused (`CONFIDENTIAL_ISSUE`; Mantle's `ConfidentialTask.js`, asked by
     entity rules). An Owner makes the issue public to move it. A task above it that is moved leaves it where it is, at
-    the top level of the companion, and says nothing, as who moves that one may not know of it; and a new task with its
-    id is refused as with any id that is taken. A move and a mark at the same moment wait for each other by the issue's
-    row, which is locked before any row of a task: the issues of a move's sub-tasks too, in the order of their ids.
+    the top level of the companion unless that one goes there itself, and says nothing, as who moves that one may not
+    know of it; and a new task with its id is refused as with any id that is taken. The rules read the rows themselves,
+    not as the writer may see them, from whom a mark at that moment hides the task.
+  - **A write and a mark at the same moment** wait for each other by the issue's row, which is locked before any row of
+    a task by whatever writes the task with a project, the one it has too, and for a move the issues of its sub-tasks,
+    in the order of their ids. A write that comes second with the tracker's project is refused, a form that gives it
+    back unchanged too. Where a transaction had the task's row before, the database ends one of the two: an Owner
+    whose mark that was is told that the issue was not marked, and to try again.
   - **The entity filters go by the companion project, not by the issues** (`WorkScope.js` `notHidden`): they leave out the
     confidential issues' tasks in the companions of repositories the user is no Owner of, and leave the plain work there
     as it was. Lists that follow others' changes read a page again when a filter of its user changes, so a filter that
