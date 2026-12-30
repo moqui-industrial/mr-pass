@@ -32,6 +32,7 @@ feature("personal and group usage use separate quota owners and uncached pages",
         group.errors.length == 0
         group.html.includes("usage/alpha")
         group.html.includes("Largest repository")
+        group.html.includes("Release files")
         group.html.includes("usage/bravo")
     }
 })

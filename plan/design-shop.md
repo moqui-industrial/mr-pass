@@ -1163,6 +1163,10 @@ unique period as the nightly `create_RecurringOrders` hand-off, so access does n
 night and the two together still make one occurrence. Ending a card (ShopCustomer) clears its
 contracts' consent and moves each contract's revision on. Commerce's staff retry and cancel
 (`retry#Renewal`, `cancel#RecurringContract`) go through the same coordinator and stop rule.
+A renewal payment sent before such a refund, whose term is not given yet, stands: the charge and its term are kept and the
+contract stays cancelled. The holders of `COMMERCE_SUBSCRIPTION_MANAGE` who work the store are told once per payment (notification topic
+`SubscriptionChargedAfterCancel`), SubscriptionDetail says so until the charge is refunded or its term ends, and the `PsetSubscriptionRenewal`
+email tells the customer in its `note` parameter, which is empty for any other renewal.
 
 ## 11. Content, navigation and cross-app integration
 

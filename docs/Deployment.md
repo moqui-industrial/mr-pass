@@ -20,7 +20,7 @@ frontend through deployment configuration or environment variables:
 | `pass@client-secret` | Server-side deployment secret |
 | `pass@backend-transport` | `rest`, `grpc`, or empty for automatic (below) |
 | `pass@backend-grpc-url` | The authority's gRPC endpoint for direct gRPC: its HTTPS port, which answers gRPC over HTTP/2, such as `grpcs://boss.example.test:443`, or its dedicated gRPC listener when that is on, `grpcs://boss.example.test:4317` |
-| `pass@backend-insecure` | `true` lets the transport send the client secret and the visitors' delegations in clear text (`http://`, `grpc://`) to another host, on a private link only |
+| `pass@backend-insecure` | `true` lets the transport send the client secret and the visitors' delegations in clear text (`http://`, `grpc://`) to another host, on a private link only. The authority refuses plain http from another machine while its `https-enabled` is true: leave that false there, or reach it over https or through a proxy it believes. A frontend on the authority's own machine is exempt |
 | `pass@backend-web-url` | The authority's web address for the browser's SSO front channel; defaults to an http(s) `pass@backend-url`, and is needed with `edge:` (the local node's host name, through the edge node's web access) |
 
 The same operations go to the authority by one of three transports, which callers cannot tell apart (the same results
@@ -627,7 +627,9 @@ and only `dbresource://` and `component://` locations are read.
 subscribes with recorded off-session consent, and `/Subscriptions` lists the contracts (cancel keeps the paid term, change
 the card, resolve a failed renewal). `store#RecurringOffer` keeps the site's `subscriptionUrl` on Shop's Subscriptions
 page. Automatic renewal needs a gateway that charges a kept card off-session (Authorize.Net's CIM profile; the stored
-credential indicators are untried against the sandbox, impl-shop F115). Review photos (PNG or JPEG) are staged under
+credential indicators are untried against the sandbox, impl-shop F115). A renewal is not charged through a gateway that is
+disabled or ended for the store's organization: it waits for the customer to choose another card, or to try again once the
+gateway is back. Review photos (PNG or JPEG) are staged under
 `pass@media-root/reviews` and scanned as the Billing and Support files are; with no scanner the
 review keeps its text and refuses the photo. Cart recovery mails a signed-in customer who turned on the store's cart
 reminders (`/account/EmailPreferences`) a link to `/Recover?recoveryToken=`, which the frontend keeps in its session; guests never get
@@ -794,7 +796,8 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   issues and comments as they do to topics, and a held one shows "Waiting for review" to its author. A confidential
   issue is read by the Owners of the repository and of the groups above it, the site's operators, and its reporter
   (what was filed and the answers); for everyone else its number is Not Found. An Owner makes it public, or a public one
-  confidential, on the issue's page, which asks again first.
+  confidential, on the issue's page, which asks again first. A commit's `Fixes #12` closes a confidential issue only when
+  who pushes, or who merges, may read it.
 - **Merge requests.** A repository has them unless its Maintainer turns them off (Settings, General). One is opened from a
   branch (Branches, Compare, or `/-/merge-requests/new`), from a fork's branch (`<group>/<repository>:<branch>` as the
   source), by a push to `refs/for/<branch>` from any account that may view the repository, or by an edit on a file's
@@ -945,7 +948,9 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   the forum's gate. Publishing (asked again on the release's page) adds the files the tag's latest successful pipeline run
   uploaded; a Maintainer attaches more (an upload of at most 10 MiB, scanned as an attachment is, or a file of the tag's
   pipeline run, or a container image's name), removes one, announces the release in the news category of the nearest
-  group that has one, and withdraws it (the tag stays). A release's files count against the namespace's Git LFS limit.
+  group that has one, and withdraws it (the tag stays). The release files of all the repositories of an account or a
+  group together may take as many bytes as its Git LFS limit; its usage page shows how much they take. They are deleted with
+  their repository.
   Downloads are for whoever may view the repository (a draft's for its Maintainers), as attachments named by Mantle,
   never kept by a cache; a file a pipeline run uploaded is sent from the run's artifact, which the release keeps. The
   source archives of the tag are the Files' downloads.

@@ -216,9 +216,22 @@ function detailPage(context, contractId) {
         ? '<section id="ResolveRenewal"><h2>' +
           esc(ec.l10n.localize('Your renewal')) +
           '</h2><p role="alert">' +
-          esc(ec.l10n.localize('The renewal payment did not go through.')) +
+          esc(
+              s.cardStopped
+                  ? ec.l10n.localize(
+                        'This store no longer charges the card you gave for renewals. Choose another card below.',
+                    )
+                  : ec.l10n.localize('The renewal payment did not go through.'),
+          ) +
           '</p>' +
-          form(context, 'resume', id, ec.l10n.localize('Try the payment again')) +
+          (s.cardStopped
+              ? ''
+              : form(
+                    context,
+                    'resume',
+                    id,
+                    ec.l10n.localize('Try the payment again'),
+                )) +
           '</section>'
         : ''
     const change =
