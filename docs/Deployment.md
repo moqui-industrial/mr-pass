@@ -20,7 +20,7 @@ frontend through deployment configuration or environment variables:
 | `pass@client-secret` | Server-side deployment secret |
 | `pass@backend-transport` | `rest`, `grpc`, or empty for automatic (below) |
 | `pass@backend-grpc-url` | The authority's gRPC endpoint for direct gRPC: its HTTPS port, which answers gRPC over HTTP/2, such as `grpcs://boss.example.test:443`, or its dedicated gRPC listener when that is on, `grpcs://boss.example.test:4317` |
-| `pass@backend-insecure` | `true` lets the transport send the client secret and the visitors' delegations in clear text (`http://`, `grpc://`) to another host, on a private link only |
+| `pass@backend-insecure` | `true` lets the transport send the client secret and the visitors' delegations in clear text (`http://`, `grpc://`) to another host, on a private link only. The authority refuses plain http from another machine while its `https-enabled` is true: leave that false there, or reach it over https or through a proxy it believes. A frontend on the authority's own machine is exempt |
 | `pass@backend-web-url` | The authority's web address for the browser's SSO front channel; defaults to an http(s) `pass@backend-url`, and is needed with `edge:` (the local node's host name, through the edge node's web access) |
 
 The same operations go to the authority by one of three transports, which callers cannot tell apart (the same results
