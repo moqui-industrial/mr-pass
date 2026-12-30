@@ -947,7 +947,9 @@ post.
   issue (a new number and topic with a title and text the Owner writes, which pass the gate, linked from the
   confidential one, which stays confidential). An Owner may also mark a public issue
   confidential; what was already mailed is not recalled, and the page says so.
-- A commit that says `Fixes #n` for a confidential issue completes it and shows no link to anyone else.
+- A commit that says `Fixes #n` for a confidential issue completes it when the person who pushes (for a merge, who merges) may read
+  it, and shows no link to anyone else. By anyone else, and with no known person, it neither completes nor links it: the merge
+  request's page does not count it among what the merge changes, and who merged is not told of it.
 
 ### 8.4 Numbers and references
 
@@ -1406,7 +1408,8 @@ secret is never shown again after it is saved.
 
 **Delete** removes the Smithy rows and the hosted repository (`delete#GitRepository`, which the framework does not
 have yet: N-DELETE), and keeps the tasks of its issues in their project: the issues leave Smithy with the repository,
-and Projects keeps the work items. A repository with forks, or with a release asset, is refused until those are gone.
+and Projects keeps the work items. The files of its releases go with it, once the deletion is committed. A repository with forks
+is refused until those are gone.
 
 **A new repository** (`createRepository`, DG2):
 
@@ -2334,7 +2337,7 @@ Notes for DG1:
 | 15 | `renameRepository` | S `rename#Repository` | POST `r/{id}/rename` | `repositoryId`, `slug`, `expectedRevision` | `repositoryPath`, `revision` | `nameInvalid`, `nameTaken` | Owner |
 | 16 | `transferRepository` | S `transfer#Repository` | POST `r/{id}/transfer` | `repositoryId`, `targetGroupId` (empty: the caller's namespace), `expectedRevision` | `repositoryPath`, `visibility`, `revision` | `nameTaken`, `quotaExceeded`, `Conflict` while its issues are in the old group's shared project (§8.1), `Unauthorized` without Maintainer of the target | Owner |
 | 17 | `setRepositoryArchived` | S `set#RepositoryArchived` | POST `r/{id}/archive` | `repositoryId`, `archived`, `expectedRevision` | `archived`, `closedMergeRequestCount`, `revision` | | Owner |
-| 18 | `deleteRepository` | S `delete#Repository` | DELETE `r/{id}` | `repositoryId`, `confirmPath`, `expectedRevision` | `deleted` (N-DELETE) | `Conflict` with forks or release assets | Owner |
+| 18 | `deleteRepository` | S `delete#Repository` | DELETE `r/{id}` | `repositoryId`, `confirmPath`, `expectedRevision` | `deleted` (N-DELETE) | `Conflict` with forks | Owner |
 | 19 | `findRepositoryMembers` | S `find#RepositoryMembers` | GET `r/{id}/members` | `repositoryId`, `limit`, `cursor` | `memberList` of `member` (inherited ones included), `nextCursor` | | Maintainer (reads; an Owner changes, 20) |
 | 20 | `setRepositoryMember` | S `set#RepositoryMember` | PATCH `r/{id}/members/{handle}` | `repositoryId`, `handle`, `role`, `thruDate`, `expectedRevision` | `member` | `Unprocessable` for an unknown handle | Owner |
 | 21 | `getBranchRules` | S `get#BranchRules` | GET `r/{id}/branch-rules` | `repositoryId` | `ruleList` (`branchRuleId`, `refPattern`, `allowForcePush`, `allowDelete`, `requireMergeRequest`, `requiredApprovals`, `dismissStaleApprovals`, `excludePusherApprovals`, `requiredStatusContexts`, `allowedMergeMethods`, `protectedPaths`, `pathApproversChosen`: an operator set the group that approves these) | | Maintainer |
@@ -2352,7 +2355,7 @@ Notes for DG1:
 | 33 | `removeSshKey` | S `remove#SshKey` | DELETE `me/git-access/keys/{sshKeyId}` | `sshKeyId` | `deleted` | | self |
 | 34 | `createAccessToken` | S `create#AccessToken` | POST `me/git-access/tokens` | `name`, `expiresAt`, `password`, `code`, `operationId` | `tokenId`, `token` (shown once, never kept in the receipt) | | self, confirmed |
 | 35 | `revokeAccessToken` | S `revoke#AccessToken` | DELETE `me/git-access/tokens/{tokenId}` | `tokenId` | `revoked` | | self |
-| 36 | `getQuotaUsage` | S `get#QuotaUsage` | GET `quota` | `groupId` or `handle` (empty: the caller) | (usage from N-USAGE) `owner`, `limits` and `usage`, each with `repositories`, `repositoryBytes`, `lfsBytes`, `runnerMinutes`; `bot`, `botOperatorHandle` | | self; Owner of the group; site owner |
+| 36 | `getQuotaUsage` | S `get#QuotaUsage` | GET `quota` | `groupId` or `handle` (empty: the caller) | (usage from N-USAGE) `owner`, `limits` and `usage`, each with `repositories`, `repositoryBytes`, `lfsBytes`, `releaseBytes`, `runnerMinutes`; `bot`, `botOperatorHandle` | | self; Owner of the group; site owner |
 | 37 | `setQuota` | S `set#Quota` | PATCH `quota` | `groupId` or `handle`, `maxRepositories` (with `handle` only; `Unprocessable` with `groupId`), `maxRepositoryBytes`, `maxLfsBytes`, `runnerMinutesMonthly`, `bot`, `botOperatorHandle`, `reason`, `expectedRevision` | `revision` | | site owner |
 
 `password` and `code` are the framework's re-authentication fields, as Forum's `setSiteRole` takes them.

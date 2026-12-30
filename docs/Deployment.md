@@ -627,7 +627,9 @@ and only `dbresource://` and `component://` locations are read.
 subscribes with recorded off-session consent, and `/Subscriptions` lists the contracts (cancel keeps the paid term, change
 the card, resolve a failed renewal). `store#RecurringOffer` keeps the site's `subscriptionUrl` on Shop's Subscriptions
 page. Automatic renewal needs a gateway that charges a kept card off-session (Authorize.Net's CIM profile; the stored
-credential indicators are untried against the sandbox, impl-shop F115). Review photos (PNG or JPEG) are staged under
+credential indicators are untried against the sandbox, impl-shop F115). A renewal is not charged through a gateway that is
+disabled or ended for the store's organization: it waits for the customer to choose another card, or to try again once the
+gateway is back. Review photos (PNG or JPEG) are staged under
 `pass@media-root/reviews` and scanned as the Billing and Support files are; with no scanner the
 review keeps its text and refuses the photo. Cart recovery mails a signed-in customer who turned on the store's cart
 reminders (`/account/EmailPreferences`) a link to `/Recover?recoveryToken=`, which the frontend keeps in its session; guests never get
@@ -794,7 +796,8 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   issues and comments as they do to topics, and a held one shows "Waiting for review" to its author. A confidential
   issue is read by the Owners of the repository and of the groups above it, the site's operators, and its reporter
   (what was filed and the answers); for everyone else its number is Not Found. An Owner makes it public, or a public one
-  confidential, on the issue's page, which asks again first.
+  confidential, on the issue's page, which asks again first. A commit's `Fixes #12` closes a confidential issue only when
+  who pushes, or who merges, may read it.
 - **Merge requests.** A repository has them unless its Maintainer turns them off (Settings, General). One is opened from a
   branch (Branches, Compare, or `/-/merge-requests/new`), from a fork's branch (`<group>/<repository>:<branch>` as the
   source), by a push to `refs/for/<branch>` from any account that may view the repository, or by an edit on a file's
@@ -945,7 +948,9 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   the forum's gate. Publishing (asked again on the release's page) adds the files the tag's latest successful pipeline run
   uploaded; a Maintainer attaches more (an upload of at most 10 MiB, scanned as an attachment is, or a file of the tag's
   pipeline run, or a container image's name), removes one, announces the release in the news category of the nearest
-  group that has one, and withdraws it (the tag stays). A release's files count against the namespace's Git LFS limit.
+  group that has one, and withdraws it (the tag stays). The release files of all the repositories of an account or a
+  group together may take as many bytes as its Git LFS limit; its usage page shows how much they take. They are deleted with
+  their repository.
   Downloads are for whoever may view the repository (a draft's for its Maintainers), as attachments named by Mantle,
   never kept by a cache; a file a pipeline run uploaded is sent from the run's artifact, which the release keeps. The
   source archives of the tag are the Files' downloads.
