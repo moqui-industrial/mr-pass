@@ -948,7 +948,8 @@ post.
   confidential one, which stays confidential). An Owner may also mark a public issue
   confidential; what was already mailed is not recalled, and the page says so.
 - A commit that says `Fixes #n` for a confidential issue completes it when the person who pushes (for a merge, who merges) may read
-  it, and shows no link to anyone else. By anyone else, and with no known person, it neither completes nor links it.
+  it, and shows no link to anyone else. By anyone else, and with no known person, it neither completes nor links it: the merge
+  request's page does not count it among what the merge changes, and who merged is not told of it.
 
 ### 8.4 Numbers and references
 
