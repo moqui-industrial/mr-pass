@@ -329,7 +329,7 @@ function quotaTable(found) {
     return h`<section id="SmithyUsage"><h2>Usage and limits</h2>
         <div class="card table-wrap" tabindex="0" role="region" aria-label="Resource usage"><table class="lines" id="SmithyQuota">
         <thead><tr><th scope="col">${ownerText(found.owner) || "Resource"}</th><th scope="col">Used</th><th scope="col">Limit</th><th scope="col">Usage</th></tr></thead>
-        <tbody>${row("Repositories", "repositories", String)}${row("Largest repository", "repositoryBytes", sizeText)}${row("Git LFS", "lfsBytes", sizeText)}${row("Runner minutes this month", "runnerMinutes", String)}</tbody></table></div>
+        <tbody>${row("Repositories", "repositories", String)}${row("Largest repository", "repositoryBytes", sizeText)}${row("Git LFS", "lfsBytes", sizeText)}${row("Release files", "releaseBytes", sizeText)}${row("Runner minutes this month", "runnerMinutes", String)}</tbody></table></div>
         ${found.owner?.kind === "group" ? h`<p class="smithy-quiet">Runner minutes cover the top-level group and its subgroups.</p>` : ""}
         ${repos.length ? h`<h3>Repository storage</h3>
             ${usage.repositories > repos.length ? h`<p>Showing ${repos.length} of ${usage.repositories} repositories.</p>` : ""}

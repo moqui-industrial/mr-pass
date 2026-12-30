@@ -2352,7 +2352,7 @@ Notes for DG1:
 | 33 | `removeSshKey` | S `remove#SshKey` | DELETE `me/git-access/keys/{sshKeyId}` | `sshKeyId` | `deleted` | | self |
 | 34 | `createAccessToken` | S `create#AccessToken` | POST `me/git-access/tokens` | `name`, `expiresAt`, `password`, `code`, `operationId` | `tokenId`, `token` (shown once, never kept in the receipt) | | self, confirmed |
 | 35 | `revokeAccessToken` | S `revoke#AccessToken` | DELETE `me/git-access/tokens/{tokenId}` | `tokenId` | `revoked` | | self |
-| 36 | `getQuotaUsage` | S `get#QuotaUsage` | GET `quota` | `groupId` or `handle` (empty: the caller) | (usage from N-USAGE) `owner`, `limits` and `usage`, each with `repositories`, `repositoryBytes`, `lfsBytes`, `runnerMinutes`; `bot`, `botOperatorHandle` | | self; Owner of the group; site owner |
+| 36 | `getQuotaUsage` | S `get#QuotaUsage` | GET `quota` | `groupId` or `handle` (empty: the caller) | (usage from N-USAGE) `owner`, `limits` and `usage`, each with `repositories`, `repositoryBytes`, `lfsBytes`, `releaseBytes`, `runnerMinutes`; `bot`, `botOperatorHandle` | | self; Owner of the group; site owner |
 | 37 | `setQuota` | S `set#Quota` | PATCH `quota` | `groupId` or `handle`, `maxRepositories` (with `handle` only; `Unprocessable` with `groupId`), `maxRepositoryBytes`, `maxLfsBytes`, `runnerMinutesMonthly`, `bot`, `botOperatorHandle`, `reason`, `expectedRevision` | `revision` | | site owner |
 
 `password` and `code` are the framework's re-authentication fields, as Forum's `setSiteRole` takes them.
