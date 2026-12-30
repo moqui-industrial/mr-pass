@@ -627,7 +627,9 @@ and only `dbresource://` and `component://` locations are read.
 subscribes with recorded off-session consent, and `/Subscriptions` lists the contracts (cancel keeps the paid term, change
 the card, resolve a failed renewal). `store#RecurringOffer` keeps the site's `subscriptionUrl` on Shop's Subscriptions
 page. Automatic renewal needs a gateway that charges a kept card off-session (Authorize.Net's CIM profile; the stored
-credential indicators are untried against the sandbox, impl-shop F115). Review photos (PNG or JPEG) are staged under
+credential indicators are untried against the sandbox, impl-shop F115). A renewal is not charged through a gateway that is
+disabled or ended for the store's organization: it waits for the customer to choose another card, or to try again once the
+gateway is back. Review photos (PNG or JPEG) are staged under
 `pass@media-root/reviews` and scanned as the Billing and Support files are; with no scanner the
 review keeps its text and refuses the photo. Cart recovery mails a signed-in customer who turned on the store's cart
 reminders (`/account/EmailPreferences`) a link to `/Recover?recoveryToken=`, which the frontend keeps in its session; guests never get

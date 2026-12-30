@@ -1273,6 +1273,8 @@ export type SubscriptionView = {
     contractId: string; revision: string; name: string; productName: string; price: Money; termText: string; autoRenew: boolean
     billingState: string; billingText: string; accessText: string; hasAccess: boolean; paidThroughText: string
     nextRenewalText: string; nextAmount: Money | null; cancelAtText: string; actionNeeded: boolean; canCancel: boolean
+    /** the store takes no payments through the gateway of the card kept for renewals: another card is needed */
+    cardStopped: boolean
     canRenewPrepaid: boolean
 }
 /** Shop P6 (F6): a card of the PASS Account hub (getAccountHub) */
