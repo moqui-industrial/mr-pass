@@ -949,7 +949,8 @@ off and an owner with no runner minutes left run nothing (Pipelines, below).
   uploaded; a Maintainer attaches more (an upload of at most 10 MiB, scanned as an attachment is, or a file of the tag's
   pipeline run, or a container image's name), removes one, announces the release in the news category of the nearest
   group that has one, and withdraws it (the tag stays). The release files of all the repositories of an account or a
-  group together may take as many bytes as its Git LFS limit; its usage page shows how much they take.
+  group together may take as many bytes as its Git LFS limit; its usage page shows how much they take. They are deleted with
+  their repository.
   Downloads are for whoever may view the repository (a draft's for its Maintainers), as attachments named by Mantle,
   never kept by a cache; a file a pipeline run uploaded is sent from the run's artifact, which the release keeps. The
   source archives of the tag are the Files' downloads.

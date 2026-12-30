@@ -1407,7 +1407,8 @@ secret is never shown again after it is saved.
 
 **Delete** removes the Smithy rows and the hosted repository (`delete#GitRepository`, which the framework does not
 have yet: N-DELETE), and keeps the tasks of its issues in their project: the issues leave Smithy with the repository,
-and Projects keeps the work items. A repository with forks, or with a release asset, is refused until those are gone.
+and Projects keeps the work items. The files of its releases go with it, once the deletion is committed. A repository with forks
+is refused until those are gone.
 
 **A new repository** (`createRepository`, DG2):
 
@@ -2335,7 +2336,7 @@ Notes for DG1:
 | 15 | `renameRepository` | S `rename#Repository` | POST `r/{id}/rename` | `repositoryId`, `slug`, `expectedRevision` | `repositoryPath`, `revision` | `nameInvalid`, `nameTaken` | Owner |
 | 16 | `transferRepository` | S `transfer#Repository` | POST `r/{id}/transfer` | `repositoryId`, `targetGroupId` (empty: the caller's namespace), `expectedRevision` | `repositoryPath`, `visibility`, `revision` | `nameTaken`, `quotaExceeded`, `Conflict` while its issues are in the old group's shared project (§8.1), `Unauthorized` without Maintainer of the target | Owner |
 | 17 | `setRepositoryArchived` | S `set#RepositoryArchived` | POST `r/{id}/archive` | `repositoryId`, `archived`, `expectedRevision` | `archived`, `closedMergeRequestCount`, `revision` | | Owner |
-| 18 | `deleteRepository` | S `delete#Repository` | DELETE `r/{id}` | `repositoryId`, `confirmPath`, `expectedRevision` | `deleted` (N-DELETE) | `Conflict` with forks or release assets | Owner |
+| 18 | `deleteRepository` | S `delete#Repository` | DELETE `r/{id}` | `repositoryId`, `confirmPath`, `expectedRevision` | `deleted` (N-DELETE) | `Conflict` with forks | Owner |
 | 19 | `findRepositoryMembers` | S `find#RepositoryMembers` | GET `r/{id}/members` | `repositoryId`, `limit`, `cursor` | `memberList` of `member` (inherited ones included), `nextCursor` | | Maintainer (reads; an Owner changes, 20) |
 | 20 | `setRepositoryMember` | S `set#RepositoryMember` | PATCH `r/{id}/members/{handle}` | `repositoryId`, `handle`, `role`, `thruDate`, `expectedRevision` | `member` | `Unprocessable` for an unknown handle | Owner |
 | 21 | `getBranchRules` | S `get#BranchRules` | GET `r/{id}/branch-rules` | `repositoryId` | `ruleList` (`branchRuleId`, `refPattern`, `allowForcePush`, `allowDelete`, `requireMergeRequest`, `requiredApprovals`, `dismissStaleApprovals`, `excludePusherApprovals`, `requiredStatusContexts`, `allowedMergeMethods`, `protectedPaths`, `pathApproversChosen`: an operator set the group that approves these) | | Maintainer |

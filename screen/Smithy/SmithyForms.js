@@ -998,7 +998,7 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
                     lines: [
                         "This removes the repository " +
                             r.repositoryPath +
-                            ": its branches, tags and history, its settings and its members' roles. It cannot be undone. A repository with forks or release files is not deleted.",
+                            ": its branches, tags and history, the files of its releases, its settings and its members' roles. It cannot be undone. A repository with forks is not deleted.",
                         "Type the repository's path to confirm."
                     ],
                     fields: {repositoryId: id, expectedRevision: r.revision},
