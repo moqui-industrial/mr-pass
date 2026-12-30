@@ -931,6 +931,20 @@ post.
     the calendar, timers, timesheets, invoices, estimates, release notes, burndown, allocations, search rows,
     notifications, unlink and move). A filter each reader must remember does not hold; membership of a project is a
     rule every reader already applies.
+  - **Nowhere else (December 30, 2026).** As long as an issue is confidential its task is in the companion project,
+    whatever writes it: a move to another project or out of any, an issue marked with its task elsewhere, and another
+    companion project for the repository are refused (`CONFIDENTIAL_ISSUE`; Mantle's `ConfidentialTask.js`, asked by
+    entity rules). An Owner makes the issue public to move it. A task above it that is moved leaves it where it is, at
+    the top level of the companion, and says nothing, as who moves that one may not know of it; and a new task with its
+    id is refused as with any id that is taken. A move and a mark at the same moment wait for each other by the issue's
+    row, which is locked before any row of a task: the issues of a move's sub-tasks too, in the order of their ids.
+  - **The entity filters go by the companion project, not by the issues** (`WorkScope.js` `notHidden`): they leave out the
+    confidential issues' tasks in the companions of repositories the user is no Owner of, and leave the plain work there
+    as it was. Lists that follow others' changes read a page again when a filter of its user changes, so a filter that
+    named the tasks told everybody when an issue was made. **One moment can still be told:** a repository's first
+    confidential issue makes its companion project, which the filters name; those after it change nobody's filter.
+  - **A task that came elsewhere past the rules** (a load of data without them) is found by nobody but an operator: the
+    filters also leave out a `WevConfidential` task in no companion project that has a confidential issue.
 - **The review queue and the classifier.** A held post of a confidential issue is read and decided by its Owners
   only, never by a site or category moderator or in BOSS Comms Moderation, and its text is never sent to the
   classifier (§12.1).
