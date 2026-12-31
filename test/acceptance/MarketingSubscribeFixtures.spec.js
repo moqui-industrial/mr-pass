@@ -23,12 +23,12 @@ feature("provision PASS Marketing's mount, its two offered lists and a known sub
     }
 })
 
-// The Marketing walks (MarketingSubscribeHttp and the other Marketing*Http specs, MarketingPhonePages) read their records and the
-// captured mail as john.doe over entity REST, which grants no entity to anyone by default (docs/security/Attack-Surface.md: AT_ENTITY):
-// this test database gives the instance administrators a view of those entities alone.
+// The Marketing walks (MarketingSubscribeHttp and the other Marketing*Http specs, MarketingPhonePages) read their records as
+// john.doe over entity REST, which grants no entity to anyone by default (docs/security/Attack-Surface.md: AT_ENTITY):
+// this test database gives the instance administrators a view of those entities alone, and of the screen that has the mails as
+// they were sent (test/screen/PassMailTest.xml).
 const READ_GROUP = "PASS_HTTP_MK_RECORDS"
 const readEntities = [
-    "moqui.basic.email.EmailMessage",
     "mantle.marketing.contact.ContactListParty",
     "mantle.marketing.contact.SubscriptionRequest",
     "mantle.marketing.tracking.MarketingTrackingEvent",
@@ -55,6 +55,17 @@ feature("the Marketing walks' record reader: the instance administrators view th
                     .call()
             ec.service
                 .sync()
+                .name("create#moqui.security.ArtifactGroupMember")
+                .parameters({
+                    artifactGroupId: READ_GROUP,
+                    artifactName: "component://mr-pass/test/screen/PassMailTest.xml",
+                    artifactTypeEnumId: "AT_XML_SCREEN",
+                    nameIsPattern: "N",
+                    inheritAuthz: "Y"
+                })
+                .call()
+            ec.service
+                .sync()
                 .name("create#moqui.security.ArtifactAuthz")
                 .parameters({
                     artifactAuthzId: READ_GROUP + "_ADMIN",
@@ -76,6 +87,6 @@ feature("the Marketing walks' record reader: the instance administrators view th
         }
     },
     then({members}) {
-        members == readEntities.length
+        members == readEntities.length + 1
     }
 })

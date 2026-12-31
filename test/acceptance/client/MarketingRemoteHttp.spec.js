@@ -9,6 +9,8 @@ const AUTHORITY = String(params.authority || BASE).replace(/\/$/, "")
 const ADDRESS = "remote." + Date.now().toString(36) + "@example.test"
 const list = {garden: "PASS_HTTP_MK_GARDEN", kitchen: "PASS_HTTP_MK_KITCHEN"}
 const operationId = () => "op" + Date.now() + Math.floor(Math.random() * 1e6)
+// the mails sent to an address, the newest first, as they went out: the stored message keeps no link's token
+const mailsTo = (who, toAddress) => who.get(AUTHORITY + "/apps/PassMailTest/mails", {params: {toAddress}, accept: "json"}).json()
 const read = (who, entity, values) => who.get(AUTHORITY + "/rest/e1/" + entity, {params: values, accept: "json"}).json()
 feature("through the remote frontend a visitor subscribes to one list, a GET changes nothing, and Confirm grants it alone", {
     when() {
@@ -19,10 +21,10 @@ feature("through the remote frontend a visitor subscribes to one list, a GET cha
             form: {contactListId: list.kitchen, emailAddress: ADDRESS, consent: "Y", operationId: operationId()}
         })
         const token = waitUntil(
-            () => {
-                const mail = read(records, "moqui.basic.email.EmailMessage", {toAddresses: ADDRESS, orderByField: "-sentDate"})
-                return mail.map(m => /VerifySubscription\?token=([A-Za-z0-9_-]+)/.exec(String(m.body || ""))?.[1]).find(Boolean)
-            },
+            () =>
+                mailsTo(records, ADDRESS)
+                    .map(m => /VerifySubscription\?token=([A-Za-z0-9_-]+)/.exec(String(m.body || ""))?.[1])
+                    .find(Boolean),
             {timeout: 20}
         )
         const party = read(records, "mantle.party.contact.PartyContactMechInfo", {infoString: ADDRESS})[0]?.partyId

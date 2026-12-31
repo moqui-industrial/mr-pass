@@ -11,6 +11,8 @@ const OFFER = "PASS_HTTP_MR_OFFER_FREE"
 const TICKET = "PASS_HTTP_MR_OFFER_FREE_T"
 const operationId = () => "op" + Date.now() + Math.floor(Math.random() * 1e6)
 const admin = () => session({user: "john.doe"})
+// the mails sent to an address, the newest first, as they went out: the stored message keeps no link's token
+const mailsTo = (who, toAddress) => who.get(AUTHORITY + "/apps/PassMailTest/mails", {params: {toAddress}, accept: "json"}).json()
 const read = (who, entity, values) => who.get(AUTHORITY + "/rest/e1/" + entity, {params: values, accept: "json"}).json()
 const referenceOf = page =>
     /name="ref" value="([A-Za-z0-9_-]+)"/.exec(page)?.[1] || /ref=([A-Za-z0-9_-]+)/.exec(page)?.[1] || null
@@ -27,9 +29,9 @@ function reserve(visitor, quantity, email) {
         follow: true
     }).text
 }
-// the token of the newest receipt link mailed to an address (the captured mail, read over entity REST)
+// the token of the newest receipt link mailed to an address (the captured mail)
 function receiptToken(who, address) {
-    for (const message of read(who, "moqui.basic.email.EmailMessage", {toAddresses: address, orderByField: "-sentDate", pageSize: 5})) {
+    for (const message of mailsTo(who, address)) {
         const found = /\/Registration\?token=([A-Za-z0-9_%-]+)/.exec(String(message.body || ""))
         if (found) return decodeURIComponent(found[1])
     }

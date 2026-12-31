@@ -1,8 +1,8 @@
 // PASS Marketing's subscription over HTTP (IronStone impl-marketing P7, gate 2; design-marketing §16.3 scenario 5), on
 // MarketingSubscribeFixtures' PASS_HTTP data, with plain requests and no JavaScript: a visitor subscribes to one of the two offered
 // lists; a mail scanner's GET of the confirmation link changes nothing; the Confirm button grants that list alone; the Email
-// preferences page withdraws it with a reason; the subscriber's mailbox membership is untouched throughout. The mail and the
-// records are read as john.doe over the authority's entity REST (params.authority, else this server).
+// preferences page withdraws it with a reason; the subscriber's mailbox membership is untouched throughout. The mail (the
+// authority's PassMailTest) and the records are read as john.doe, over the authority's entity REST (params.authority, else this server).
 const BASE = server.url.replace(/\/$/, "")
 const AUTHORITY = String(params.authority || BASE).replace(/\/$/, "")
 const ADDRESS = "walker.mk@example.test"
@@ -15,9 +15,10 @@ const read = (who, entity, values) => who.get(AUTHORITY + "/rest/e1/" + entity, 
 const statusOf = (who, contactListId) =>
     read(who, "mantle.marketing.contact.ContactListParty", {contactListId, partyId: PARTY, orderByField: "-fromDate"})[0]
         ?.statusId ?? null
+// the mails sent to an address, the newest first, as they went out: the stored message keeps no link's token
+const mailsTo = (who, toAddress) => who.get(AUTHORITY + "/apps/PassMailTest/mails", {params: {toAddress}, accept: "json"}).json()
 function newestToken(who) {
-    const mail = read(who, "moqui.basic.email.EmailMessage", {toAddresses: ADDRESS, orderByField: "-sentDate", pageSize: 5})
-    for (const message of mail) {
+    for (const message of mailsTo(who, ADDRESS)) {
         const found = /VerifySubscription\?token=([A-Za-z0-9_-]+)/.exec(String(message.body || ""))
         if (found) return found[1]
     }

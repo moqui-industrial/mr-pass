@@ -194,12 +194,14 @@ feature(
         },
     },
 )
+// by the engine's limit on the steps of a regular expression, or by the time a section has
+const isStopped = (reason) => /too many steps|time budget/.test(reason)
 feature('a section that loops forever stops at its budget and is left out', {
     when() {
         const themeId = variant(state.starter.releaseId, {
-            // catastrophic backtracking: runs for ever without allocating
+            // catastrophic backtracking (the back-reference keeps it from the engine's automaton): runs for ever without allocating
             'sections/hero.html.fancy-locked':
-                "<section class=\"store-hero\">${/(a+)+$/.test('a'.repeat(60) + 'b')}</section>",
+                "<section class=\"store-hero\">${/(a+)+\\1$/.test('a'.repeat(60) + 'b')}</section>",
         })
         const { validated, published } = publish(themeId)
         const started = Date.now()
@@ -216,12 +218,12 @@ feature('a section that loops forever stops at its budget and is left out', {
     then({ validated, published, page, took, back }) {
         validated.ok === true
         validated.diagnostics.some(
-            (d) => d.section === 'hero' && /budget/.test(d.message),
+            (d) => d.section === 'hero' && isStopped(d.message),
         )
         published.releaseId != null
         page.ok === true
         page.omitted.some(
-            (o) => o.section === 'hero' && /time budget/.test(o.reason),
+            (o) => o.section === 'hero' && isStopped(o.reason),
         )
         page.html.includes('id="ShopEmpty"')
         took < 3000

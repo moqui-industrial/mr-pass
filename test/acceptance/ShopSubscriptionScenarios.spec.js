@@ -108,6 +108,11 @@ spec({
                 description: 'A card the provider now declines',
                 authorizeServiceName: 'mantle.account.PaymentTestServices.alwaysDecline#PaymentAuthorization',
             })
+        // permitted for the store's organization: a renewal is charged through no other gateway
+        const organizationPartyId = one('mantle.product.store.ProductStore', { productStoreId: STORE }).organizationPartyId
+        const permitted = { organizationPartyId, paymentGatewayConfigId: 'PASS_ACC_DECLINE' }
+        if (!list('mantle.account.method.PaymentGatewayOrganization', permitted).length)
+            sys('create#mantle.account.method.PaymentGatewayOrganization', { ...permitted, fromDate: ec.user.nowTimestamp })
     },
     cleanup() {
         login('john.doe')

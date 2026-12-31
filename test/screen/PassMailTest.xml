@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For the walks of test/acceptance/client only (test/MoquiConf.xml): the mails sent to an address, as they went out. The stored
+    EmailMessage keeps no link's token (mr-mantle's MessageLinks.js), so a walk that follows a mailed link reads it here. The
+    server keeps its sends in memory (test/acceptance/client/suite.js). -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-include="false">
+    <parameter name="toAddress"/>
+    <!-- the newest first -->
+    <transition name="mails" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const mails = Array.from(ec.factory.getTool('MailCapture').getMessages()).filter((mail) => Array.from(mail.toList).includes(toAddress))
+            ec.web.sendJsonResponse(mails.reverse().map(({subject, body, bodyText}) => ({subject, body, bodyText})))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <widgets><label text="Mails"/></widgets>
+</screen>

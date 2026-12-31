@@ -4,6 +4,8 @@ suite(['ForumHttp', 'SupplierPortalHttp', 'SupportFeedbackHttp', 'SupportPagesHt
     server: {
         components: ['mr-pass'],
         specs: ['ClientFixtures', 'PortalFixtures', 'SupplierPortalFixtures', 'SupportFixtures', 'ShopFixtures', 'SmithyWalkFixtures', 'SmithyContributionFixtures', 'SiteHostsFixtures', 'SalesQuoteFixtures', 'SalesOrderFixtures', 'SalesPhoneFixtures', 'MarketingSubscribeFixtures', 'MarketingFormFixtures', 'MarketingPagesFixtures', 'MarketingTrackingFixtures', 'MarketingRegisterFixtures'],
+        // the walks read the mails as they went out (test/screen/PassMailTest.xml)
+        properties: {moqui_conf__email_client__capture_sends: 'true'},
         conf: 'conf/MoquiLoadTestConf.xml',
     },
 })

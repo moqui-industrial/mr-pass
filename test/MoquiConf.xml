@@ -14,6 +14,12 @@
   <!-- the client walks' server is a production instance: its Shop and portal checkouts pay through the test gateways, which
     Mantle refuses there unless allowed (SEC-BOS-129) -->
   <mantle allow-test-gateways="true"/>
+  <screen-facade>
+    <!-- the mails a walk of test/acceptance/client follows a link of -->
+    <screen location="component://webroot/screen/webroot/apps.xml">
+      <subscreens-item name="PassMailTest" menu-include="false" location="component://mr-pass/test/screen/PassMailTest.xml"/>
+    </screen>
+  </screen-facade>
   <webapp-list>
     <webapp name="webroot">
       <public-site host="127.0.0.1" site-id="PASS_HTTP" screen-location="component://mr-pass/screen/Pass.xml" resolver-service="pass.RouteServices.resolve#Route">
