@@ -7,6 +7,9 @@ IronStone PASS 0.1.0 is the first release of the Public Application Software Sui
 shop, public git hosting (Smithy), and the pages where a business's customers and suppliers pay invoices, accept quotes
 and open support cases.
 
+It is for you to customize, with no institution behind it and no assurance that it is fit or safe for your use ([Read
+this first](https://github.com/moqui/mr-moqui#read-this-first)).
+
 What this release includes is recorded in these files:
 
 - [README.md](README.md): [the apps](README.md#the-apps), how a PASS server runs beside a BOSS server, and why

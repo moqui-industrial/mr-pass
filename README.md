@@ -1,13 +1,14 @@
 # IronStone PASS - Public Application Software Suite
 
-> **Not ready for production (before 0.1.0).** Like [MR Moqui](https://github.com/moqui/mr-moqui#readme), which it
-> runs on, PASS is in early development. Its data model and stored data change without migrations, and a security
-> review is under way with its findings recorded openly in the mr-moqui repository. Run it only on development
-> machines, with no real business data or credentials, and not exposed to the internet. The full notice is at the top
-> of the [mr-moqui README](https://github.com/moqui/mr-moqui#readme).
+> **Read this first.** PASS is a set of applications for you to customize, not a finished product. There is no company
+> behind it, and no assurance that it is fit or safe for your use: whether to run it is your decision and your
+> responsibility. More on that, and on security, is in [MR Moqui's
+> README](https://github.com/moqui/mr-moqui#read-this-first). Until 0.1.0 the data model and stored data change
+> without migrations: use development machines and demo data only, off the public internet.
 
 IronStone PASS is the public-facing application suite for [MR Moqui](https://github.com/moqui/mr-moqui), the Moqui
-framework in Rust, and the companion of [IronStone BOSS](https://github.com/moqui/mr-boss). BOSS is where a
+framework in Rust: working apps to start from and change, and the companion of
+[IronStone BOSS](https://github.com/moqui/mr-boss). BOSS is where a
 business's own people work. PASS is what its customers, suppliers, members and the public see: a community forum, a
 shop, public git hosting, and the pages where a customer pays an invoice, accepts a quote, opens a support case or
 registers for an event.
@@ -86,6 +87,16 @@ Then open `http://shop.zizi.localhost:8091/` for the demo shop, `http://communit
 community (Smithy, with a Forum at `/forum`; sign in as `john.doe`), and `http://127.0.0.1:8091/forum` and
 `http://127.0.0.1:8091/code` for a forum and Smithy with test data. Ctrl-C stops the server and removes the scratch
 database. For a site of your own, start with [Deployment](docs/Deployment.md).
+
+## Moq it
+
+To *moq* is to make by customizing or extending. A public site is where yours has to look and work like yours:
+
+- **The site** mounts the apps you want at the paths you want, by host name ([Deployment](docs/Deployment.md)).
+- **The Shop's look** is a theme, a package of templates and styles you publish
+  ([Themes](https://github.com/moqui/mr-moqui/blob/master/docs/ui/Themes.md)).
+- **Fields, screens and rules** go in a component of your own beside this one
+  ([Moq your apps](https://github.com/moqui/mr-moqui/blob/master/docs/dev/Customizing.md)). Review what you add as a page anyone can reach.
 
 ## Developing
 
