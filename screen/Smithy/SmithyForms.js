@@ -839,12 +839,28 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
     }
     if (current === "branch-rules") {
         const rules = need("getBranchRules", {siteId, repositoryId: id}).ruleList || []
+        const deleting = closed ? null : rules.find(rule => rule.branchRuleId === param("delete"))
+        if (deleting)
+            return page(
+                confirmCard(c, "deleteBranchRule", {
+                    title: ec.resource.expand("Delete the branch rule ${refPattern}?", "", {refPattern: deleting.refPattern}),
+                    lines: [
+                        ec.resource.expand("The branches of ${refPattern} are no longer protected by this rule.", "", {
+                            refPattern: deleting.refPattern
+                        })
+                    ],
+                    fields: {repositoryId: id, branchRuleId: deleting.branchRuleId},
+                    button: ec.l10n.localize("Delete rule"),
+                    cancelHref: at("branch-rules"),
+                    returnTo: at("branch-rules") + query({delete: deleting.branchRuleId}),
+                    successTo: at("branch-rules")
+                })
+            )
         const fresh = formOf(c, "storeBranchRule")
         return page(
             h`<section id="SmithyRuleList" aria-label="Branch rules">${rules.length ? "" : h`<p class="card">No branch has a rule: a Developer pushes to every branch, and a Maintainer forces and deletes.</p>`}${rules.map(
                 rule => {
                     const f = formOf(c, "storeBranchRule", rule.branchRuleId)
-                    const gone = formOf(c, "deleteBranchRule", rule.branchRuleId)
                     return h`<article class="card smithy-row" id="SmithyRule_${rule.branchRuleId}"><h3 class="wrap"><code>${rule.refPattern}</code></h3>${
                         listOf(rule.protectedPaths).length
                             ? h`<p class="wrap"><small>${ec.l10n.localize("Protected files")}: ${listOf(rule.protectedPaths).join(", ")}</small></p>`
@@ -855,9 +871,11 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
                             : h`<details${attributes({open: !!f.error})}><summary>Edit</summary>${open(c, f, {plain: true})}${common}${hidden("branchRuleId", rule.branchRuleId)}${hidden(
                                   "operationId",
                                   portal.operationId()
-                              )}${ruleFields(f, rule)}${submit("Save rule")}</details>${open(c, gone, {plain: true})}${common}${hidden("branchRuleId", rule.branchRuleId)}<p><button aria-label="Delete the rule of ${
-                                  rule.refPattern
-                              }">Delete rule</button></p></form>`
+                              )}${ruleFields(f, rule)}${submit("Save rule")}</details><p><a href="${at("branch-rules")}${query({delete: rule.branchRuleId})}" aria-label="${ec.resource.expand(
+                                  "Delete the rule of ${refPattern}",
+                                  "",
+                                  {refPattern: rule.refPattern}
+                              )}">${ec.l10n.localize("Delete rule")}</a></p>`
                     }</article>`
                 }
             )}</section>${closed || h`${open(c, fresh, {title: "New rule"})}${common}${hidden("branchRuleId", "")}${hidden("operationId", portal.operationId())}${ruleFields(fresh, {})}${submit("Add rule")}`}`
@@ -865,6 +883,23 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
     }
     if (current === "webhooks") {
         const hooks = need("findWebhooks", {siteId, repositoryId: id}).webhookList || []
+        const deleting = closed ? null : hooks.find(hook => hook.webhookId === param("delete"))
+        if (deleting)
+            return page(
+                confirmCard(c, "deleteWebhook", {
+                    title: ec.resource.expand("Delete the webhook to ${url}?", "", {url: deleting.url}),
+                    lines: [
+                        ec.resource.expand("${url} is no longer told of what happens in this repository.", "", {
+                            url: deleting.url
+                        })
+                    ],
+                    fields: {repositoryId: id, webhookId: deleting.webhookId},
+                    button: ec.l10n.localize("Delete webhook"),
+                    cancelHref: at("webhooks"),
+                    returnTo: at("webhooks") + query({delete: deleting.webhookId}),
+                    successTo: at("webhooks")
+                })
+            )
         const shown = param("deliveries")
         const fresh = formOf(c, "storeWebhook")
         return page(
@@ -901,11 +936,11 @@ function repositorySettings(shell, bases, siteInfo, self, tab) {
                                   {
                                       open: !!f.error
                                   }
-                              )}><summary>Edit</summary>${open(c, f, {plain: true})}${key}${hidden("operationId", portal.operationId())}${hookFields(f, hook)}${submit("Save webhook")}</details>${open(
-                                  c,
-                                  formOf(c, "deleteWebhook", hook.webhookId),
-                                  {plain: true}
-                              )}${key}<p><button aria-label="Delete the webhook to ${hook.url}">Delete webhook</button></p></form>`
+                              )}><summary>Edit</summary>${open(c, f, {plain: true})}${key}${hidden("operationId", portal.operationId())}${hookFields(f, hook)}${submit("Save webhook")}</details><p><a href="${at("webhooks")}${query({delete: hook.webhookId})}" aria-label="${ec.resource.expand(
+                                  "Delete the webhook to ${url}",
+                                  "",
+                                  {url: hook.url}
+                              )}">${ec.l10n.localize("Delete webhook")}</a></p>`
                     }</article>`
                 }
             )}</section>${closed || h`${open(c, fresh, {title: "New webhook"})}${common}${hidden("webhookId", "")}${hidden("operationId", portal.operationId())}${hookFields(fresh, {})}${submit("Add webhook")}`}`
@@ -1399,7 +1434,7 @@ const DO = {
         lists: ["allowedMergeMethods"],
         notice: result => "The branch rule was saved." + (result.warning ? " " + result.warning : "")
     },
-    deleteBranchRule: {fields: ["repositoryId", "branchRuleId"], notice: () => "The branch rule was deleted."},
+    deleteBranchRule: {fields: ["repositoryId", "branchRuleId"], confirm: true, notice: () => "The branch rule was deleted."},
     storeWebhook: {
         fields: ["repositoryId", "webhookId", "url", "description", "operationId"],
         optional: ["secret"],
@@ -1407,7 +1442,7 @@ const DO = {
         lists: ["events"],
         notice: () => "The webhook was saved."
     },
-    deleteWebhook: {fields: ["repositoryId", "webhookId"], notice: () => "The webhook was deleted."},
+    deleteWebhook: {fields: ["repositoryId", "webhookId"], confirm: true, notice: () => "The webhook was deleted."},
     // delivered or not, and nothing of what the other server said
     testWebhook: {
         fields: ["repositoryId", "webhookId"],

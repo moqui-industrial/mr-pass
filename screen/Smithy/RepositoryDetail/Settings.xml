@@ -3,7 +3,7 @@
 <!-- RepositorySettings (design-smithy §11 RepositorySettings), at -/settings/<tab>, for a Maintainer and Not Found for anyone
     else: General (updateRepository), Members (findRepositoryMembers; an Owner changes them, setRepositoryMember), Branch
     rules (getBranchRules, storeBranchRule, deleteBranchRule), Webhooks (findWebhooks, storeWebhook, deleteWebhook,
-    testWebhook, findWebhookDeliveries) and, for an Owner, Archive (setRepositoryVisibility, renameRepository,
+    testWebhook, findWebhookDeliveries; a rule and a webhook are deleted after their own page asks again) and, for an Owner, Archive (setRepositoryVisibility, renameRepository,
     transferRepository, setRepositoryArchived, deleteRepository, each ending action asked again on its own page; Hide for
     who may hide), Agreement (DG4) and Forum (DG6, Smithy/SmithyScope.js forumSettings: the repository's subcategory on or
     off, its mailing list); DG5: Pipelines, a Maintainer's (Smithy/SmithyPipelines.js repositorySettings: the runner pools,

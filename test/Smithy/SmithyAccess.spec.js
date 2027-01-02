@@ -245,7 +245,7 @@ feature("code needs a Developer, settings a Maintainer and ownership an Owner: o
         ownerVisibility === "done"
     }
 })
-feature("a branch rule's form saves its protected files and shows them again, and an emptied field takes them out", {
+feature("a branch rule's form saves its protected files and shows them again, and a delete is asked again", {
     when() {
         const f = fixtures()
         const smithy = ec.resource.script("component://mr-pass/screen/Smithy/Smithy.js")
@@ -266,6 +266,8 @@ feature("a branch rule's form saves its protected files and shows them again, an
                 }),
                 paths: row()?.protectedPaths
             })
+            const remove = (branchRuleId, fields) =>
+                f.post(SITE, HOST, "deleteBranchRule", {repositoryId, branchRuleId, returnTo: tab, ...fields}).flash
             const made = save("", "ci.xml, docs/*", "pass-sma-locked-1")
             const id = row().branchRuleId
             // the tab's own view, with no screen rendered: this rule's part of it
@@ -278,11 +280,19 @@ feature("a branch rule's form saves its protected files and shows them again, an
                 line: shown.includes("Protected files: ci.xml, docs/*"),
                 field: (shown.match(/<input[^>]*name="protectedPaths"[^>]*>/) || [""])[0],
                 hint: shown.includes("needs a Maintainer to approve its newest commit"),
-                emptied: save(id, "", "pass-sma-locked-2")
+                emptied: save(id, "", "pass-sma-locked-2"),
+                deleteLink: shown.includes('href="' + tab + "?delete=" + id + '"'),
+                unasked: remove(id, {}).error?.message,
+                deleted: remove(id, {confirm: "yes"}).notice,
+                left: !!row()
             }
         })
     },
-    then({made, line, field, hint, emptied}) {
+    then({made, line, field, hint, emptied, deleteLink, unasked, deleted, left}) {
+        deleteLink === true
+        unasked === "Confirm this change on its own page first."
+        deleted === "The branch rule was deleted."
+        left === false
         made.status === 303
         made.flash.notice === "The branch rule was saved."
         made.paths === "ci.xml,docs/*"
