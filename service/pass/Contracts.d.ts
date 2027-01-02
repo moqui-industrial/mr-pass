@@ -122,7 +122,7 @@ export interface CheckoutView {
         promoCodes: { code: string; label: string | null }[]
         totals: { items: ShopPrice; discounts: ShopPrice; shipping: ShopPrice | null; tax: ShopPrice; total: ShopPrice; dueNow: ShopPrice }
         notices: { code: string; text: string }[]
-        /** what changed at the last freeze: price, unavailable, delivery, quoteExpired, tax, promotionLimit, terms */
+        /** what changed at the last freeze: price, unavailable, delivery, quoteExpired, tax, promotionLimit, promotionEmail, promotionEnded, terms */
         review: { kind: string; text: string; name?: string; before?: string; after?: string }[]
         attempt: CheckoutAttempt | null
         failure: { code: string } | null
