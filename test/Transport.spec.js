@@ -1,3 +1,43 @@
+// The authority's answer that a visitor's sign-in is over ends it in this server's session whole, the authority's own session
+// with it; a visitor who has not signed in yet, such as one at the second factor, keeps that session.
+feature("a sign-in that ended at the authority leaves nothing of it in the visitor's session", {
+    when() {
+        const saved = ec.service.passAuthority
+        ec.service.passAuthority = () => ({
+            names: () => true,
+            call: () => ({ error: { status: 401, error: 'AuthenticationRequired', message: 'Sign in to continue' } }),
+        })
+        const attributes = ec.web.sessionAttributes
+        const names = ['passDelegation', 'passSubject', 'moquiSignedInAt', 'passAuthoritySession']
+        const ask = () => {
+            try {
+                withConf('instance@node-role', 'all-in-one', () =>
+                    withConf('pass@backend-url', 'edge:', () =>
+                        transport().call('getMembership', { siteId: 'PAIRED_SITE' }, { fields: [] }),
+                    ),
+                )
+            } catch (error) {
+                ec.message.clearErrors()
+            }
+            return names.filter((name) => ec.web.sessionAttributes[name] != null)
+        }
+        try {
+            attributes.passAuthoritySession = 'spec-session'
+            const waiting = ask()
+            attributes.passDelegation = 'spec-delegation'
+            attributes.passSubject = '{}'
+            attributes.moquiSignedInAt = '1'
+            return { waiting, ended: ask() }
+        } finally {
+            ec.service.passAuthority = saved
+            for (const name of names) attributes.remove(name)
+        }
+    },
+    then({ waiting, ended }) {
+        waiting.join() == 'passAuthoritySession'
+        ended.length == 0
+    },
+})
 // How PASS chooses its authority's transport (service/pass/Transport.js, mr-moqui plans/archive/Edge-Node.md §5.5 and decision
 // 8): local with no pass@backend-url; rest or grpc when pass@backend-transport says; automatic is gRPC where the host
 // has the binding and a gRPC endpoint is configured, else REST; edge: is gRPC on the link. Settings that cannot work

@@ -207,16 +207,6 @@ function keepDelegation({ credential, subject }) {
     attrs.passSubject = JSON.stringify(subject)
     attrs.moquiSignedInAt = String(ec.user.timestampMillis(ec.user.nowTimestamp))
 }
-function clearRemoteSession() {
-    for (const key of [
-        'passDelegation',
-        'passSubject',
-        'moquiSignedInAt',
-        'passAuthorityCookie',
-        'passAuthoritySession',
-    ])
-        ec.web.sessionAttributes.remove(key)
-}
 /* Shop P4: the session's Shop cart at sign-in and sign-out (Shop/ShopCart.js; never fails either). */
 const shopCart = () =>
     ec.resource.script('component://mr-pass/screen/Shop/ShopCart.js')
@@ -255,7 +245,7 @@ function call(op, parameters, siteId) {
             )
             return {}
         } finally {
-            clearRemoteSession()
+            transport().clearRemoteSession()
             // the browser starts over, as a local sign-out does: nothing the session held stays for the next person
             ec.web.renewSession()
         }
@@ -346,7 +336,7 @@ function callAuthority(op, parameters, siteId) {
             delete result.credential
         }
     }
-    if (op === 'endSession') clearRemoteSession()
+    if (op === 'endSession') transport().clearRemoteSession()
     return result
 }
 /* The addresses and phones the sign-in under way can have a code sent to, as the authority answered them to the right

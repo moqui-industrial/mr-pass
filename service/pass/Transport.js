@@ -324,10 +324,18 @@ const checkUpload = (file) => {
     if (!file || Number(file.size) > MAX_UPLOAD)
         fail('Unprocessable', ec.l10n.localize('Upload exceeds the size limit'))
 }
+/* What this server's session keeps of a visitor's sign-in at the authority: the delegation, whose it is and since when, and
+   the authority's own session (REST's cookie, gRPC's handle). */
+const DELEGATION_KEYS = ['passDelegation', 'passSubject', 'moquiSignedInAt']
+const AUTHORITY_SESSION_KEYS = ['passAuthorityCookie', 'passAuthoritySession']
+function clearRemoteSession() {
+    for (const key of [...DELEGATION_KEYS, ...AUTHORITY_SESSION_KEYS])
+        ec.web.sessionAttributes.remove(key)
+}
+/* The authority answered that the visitor is not signed in: the delegation ends here too, and the authority's session with it.
+   A visitor without one, who may be at the second factor, keeps the authority's session. */
 function signedOut() {
-    ec.web.sessionAttributes.remove('passDelegation')
-    ec.web.sessionAttributes.remove('passSubject')
-    ec.web.sessionAttributes.remove('moquiSignedInAt')
+    if (ec.web.sessionAttributes.passDelegation) clearRemoteSession()
 }
 
 /* ---- REST ---- */
@@ -762,6 +770,7 @@ const account = (action, input, siteId) =>
     statusKind,
     answered,
     refused,
+    clearRemoteSession,
     readThrough,
     CACHED_READS,
     // Shop P4: the anonymous-write rule and its list, which ShopCart checks equal to the authority's
